@@ -20,17 +20,9 @@ project(tasy_rendering_ogre)
         PUBLIC
             OgreRTShaderSystem
             RenderSystem_GL RenderSystem_GL3Plus
+            Codec_STBI
     )
-    add_dependencies(
-        ${PROJECT_NAME}
-        Codec_STBI
-        # Plugin_ParticleFX
-        # Plugin_OctreeSceneManager Plugin_PCZSceneManager Plugin_OctreeZone
-        OgreBites
-        OgreVolume
-        DefaultSamples
-        SampleBrowser
-    )
+    add_dependencies(${PROJECT_NAME} OgreBites OgreVolume DefaultSamples SampleBrowser)
     target_link_libraries(${PROJECT_NAME} PUBLIC tasy_utility)
 
     set(OGRE_SHADER_GENERATOR_TARGET ${PROJECT_NAME})
