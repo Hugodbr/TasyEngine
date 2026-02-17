@@ -85,14 +85,12 @@
             "name": "debug",
             "hidden": true,
             "configuration": "Debug",
-            "jobs": 8,
             "cleanFirst": false
         },
         {
             "name": "release",
             "hidden": true,
             "configuration": "Release",
-            "jobs": 8,
             "cleanFirst": false
         },
 
