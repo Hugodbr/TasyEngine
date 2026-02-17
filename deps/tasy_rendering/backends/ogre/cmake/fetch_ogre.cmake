@@ -95,7 +95,7 @@ function(tasy_fetch_ogre)
     set(OGRE_INSTALL_PDB ON CACHE BOOL "" FORCE)
     set(OGRE_PROJECT_FOLDERS ON CACHE BOOL "" FORCE)
 
-    cmake_policy(SET CMP0148 OLD)
+    cmake_policy(SET CMP0148 NEW)
     FetchContent_Declare(
         ogre
         GIT_REPOSITORY https://github.com/OGRECave/ogre.git
@@ -107,4 +107,7 @@ function(tasy_fetch_ogre)
     )
 
     FetchContent_MakeAvailable(ogre)
+
+    get_target_property(OGRE_INCLUDE_DIRECTORIES OgreMain INTERFACE_INCLUDE_DIRECTORIES)
+    set_target_properties(OgreMain PROPERTIES INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${OGRE_INCLUDE_DIRECTORIES}")
 endfunction()
