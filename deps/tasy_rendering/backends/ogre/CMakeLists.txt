@@ -20,15 +20,17 @@ project(tasy_rendering_ogre)
         PUBLIC
             OgreRTShaderSystem
             RenderSystem_GL RenderSystem_GL3Plus
-            Codec_STBI
-            Plugin_ParticleFX
-            Plugin_OctreeSceneManager Plugin_PCZSceneManager Plugin_OctreeZone
-            OgreBites
-            OgreVolume
-            DefaultSamples
     )
-    add_dependencies(${PROJECT_NAME} SampleBrowser)
-    # target_link_libraries(${PROJECT_NAME} INTERFACE DefaultSamples)
+    add_dependencies(
+        ${PROJECT_NAME}
+        Codec_STBI
+        # Plugin_ParticleFX
+        # Plugin_OctreeSceneManager Plugin_PCZSceneManager Plugin_OctreeZone
+        OgreBites
+        OgreVolume
+        DefaultSamples
+        SampleBrowser
+    )
     target_link_libraries(${PROJECT_NAME} PUBLIC tasy_utility)
 
     set(OGRE_SHADER_GENERATOR_TARGET ${PROJECT_NAME})
@@ -49,8 +51,6 @@ project(tasy_rendering_ogre)
                 src/tasy_rendering_types.hpp
     )
 
-    message(STATUS "[DEBUG] OGRE_MEDIA_DIR=${OGRE_MEDIA_DIR}")
-    message(STATUS "[DEBUG] ogre_SOURCE_DIR=${ogre_SOURCE_DIR}")
     install(
         DIRECTORY ${OGRE_MEDIA_DIR}
         DESTINATION "Media"
