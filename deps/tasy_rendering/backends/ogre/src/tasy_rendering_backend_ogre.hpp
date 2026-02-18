@@ -18,9 +18,10 @@
 
 namespace tasy{
     struct rendering_backend_ogre{        
-        //OGRE MAIN LOOP
         rendering_backend_ogre();
         bool init_ogre();
+        bool update();
+        void end_ogre();
 
         //NODES AND ENTITIES
         scene_id_t push_back_scene();
@@ -30,24 +31,23 @@ namespace tasy{
         /** Creates an entity with given mesh and attach it to the given Ogre::SceneNode */
         void createEntity(node_id_t node_id, scene_id_t scene_id, std::string mesh_name);
         void destroyEntity(node_id_t node_id, scene_id_t scene_id);
-    
-    private:    
-        Ogre::Root ogre_root;
-        Ogre::RenderWindow* ogre_window;
-        Ogre::SceneManager* ogre_scene_mngr;
-        node_storage node_storage{};
-        std::vector<Ogre::SceneManager*> scene_storage{};
+    private:
         struct window_procedure_userdata {
             WNDPROC previous_procedure{nullptr};
             bool close_requested{false};
         };
+        bool error = false;
         window_procedure_userdata data;
         static LRESULT CALLBACK window_procedure(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
-        
-        void load_configuration_file(std::string&& file_name);
-        void setup_renderer();
-        void initialize_shader_generator();
-        void setup_window_handler();
+        Ogre::Root root;
+        MSG queue_message;
+        int queue_message_status;
+        node_storage node_storage{};
+        std::vector<Ogre::SceneManager*> scene_storage{};
+
+        //TO ERASE
+        Ogre::SceneManager* scene_manager;
+        Ogre::RenderWindow* window;
     };
 }
 
