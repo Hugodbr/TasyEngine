@@ -1,10 +1,14 @@
-#include <fmod.hpp>
 #include <iostream>
 #include <tasy_audio.hpp>
+#include <chrono>
+#include <thread>
 
 int main()
 {
-    TASY_AUDIO_HPP::my_awesome_fmod_function();
+    TasyAudio audio = TasyAudio();
+    audio.playSound("hola.wav");
+    std::this_thread::sleep_for(std::chrono::seconds(3));   //Is necesary wait until the audio sound for close everything
 
+    audio.close();
     return 0;
 }

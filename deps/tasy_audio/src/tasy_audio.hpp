@@ -1,9 +1,20 @@
+#pragma once
+#include <string>
 #include <fmod.hpp>
-#include <fmod_studio.hpp>
 
-#ifndef TASY_AUDIO_HPP
-#define TASY_AUDIO_HPP
+class TasyAudio
+{
 
-void my_awesome_fmod_function(void);
+private:
+    FMOD::System* system;
 
-#endif
+public:
+
+    TasyAudio();
+    ~TasyAudio();
+
+    bool init();
+    void close();
+
+    bool playSound(const std::string& path);
+};
