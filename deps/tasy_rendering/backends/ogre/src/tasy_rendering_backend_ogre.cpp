@@ -88,10 +88,10 @@ namespace tasy{
 
 
         static constexpr Ogre::Vector3 node_position{0.0, 0.0, -500.0};
-        auto camera_node = scene_manager->getRootSceneNode()->createChildSceneNode();
+        camera_node = scene_manager->getRootSceneNode()->createChildSceneNode();
         auto camera = scene_manager->createCamera("main_camera");
         camera_node->attachObject(camera);
-        camera_node->setPosition(Ogre::Vector3{-300.0, 300.0, 300.0});
+        camera_node->setPosition(Ogre::Vector3{-150.0, 150.0, 150.0});
         camera_node->lookAt(node_position, Ogre::Node::TransformSpace::TS_WORLD);
 
         auto viewport = window->addViewport(camera);
@@ -101,9 +101,44 @@ namespace tasy{
         //     scene_manager->destroySceneNode(node);
         // };
         auto mesh_node = scene_manager->getRootSceneNode()->createChildSceneNode();
-        auto mesh = scene_manager->createEntity("ogrehead.mesh");
+        auto mesh = scene_manager->createEntity("Sinbad.mesh");
         mesh_node->attachObject(mesh);
         mesh_node->translate(node_position);
+        mesh_node->scale(20.0f, 20.0f, 20.0f);
+
+        Ogre::MeshManager::getSingleton().createPlane(
+            "plane.mesh",
+            Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
+            Ogre::Plane{Ogre::Vector3::UNIT_Y, 0.0f},
+            200.0f, 200.0f,
+            1, 1, true, 1, 5.0f, 5.0f, Ogre::Vector3::UNIT_Z
+        );
+
+        // three planes creating half of a box around the origin, to better visualize the 3D space
+        auto plane_bottom_node = scene_manager->getRootSceneNode()->createChildSceneNode();
+        auto plane_bottom = scene_manager->createEntity("plane.mesh");
+        plane_bottom_node->attachObject(plane_bottom);
+        plane_bottom_node->translate(Ogre::Vector3{0.0, -75.0, 0.0} + node_position);
+        plane_bottom->getSubEntity(0)->getTechnique()->setShininess(64.0f);
+        plane_bottom->getSubEntity(0)->getTechnique()->setSpecular(Ogre::ColourValue{0.5f, 0.5f, 0.5f, 1.0f});
+
+        auto plane_left_node = scene_manager->getRootSceneNode()->createChildSceneNode();
+        auto plane_left = scene_manager->createEntity("plane.mesh");
+        plane_left_node->attachObject(plane_left);
+        plane_left_node->pitch(Ogre::Radian{Ogre::Math::PI / 2.0f});
+        plane_left_node->translate(Ogre::Vector3{0.0, 0.0, -75.0} + node_position);
+        plane_left->getSubEntity(0)->getTechnique()->setShininess(64.0f);
+        plane_left->getSubEntity(0)->getTechnique()->setSpecular(Ogre::ColourValue{0.5f, 0.5f, 0.5f, 1.0f});
+
+        auto plane_right_node = scene_manager->getRootSceneNode()->createChildSceneNode();
+        auto plane_right = scene_manager->createEntity("plane.mesh");
+        plane_right_node->attachObject(plane_right);
+        plane_right_node->pitch(Ogre::Radian{Ogre::Math::PI / 2.0f});
+        plane_right_node->roll(Ogre::Radian{Ogre::Math::PI / 2.0f});
+        plane_right_node->translate(Ogre::Vector3{75.0, 0.0, 0.0} + node_position);
+        plane_right->getSubEntity(0)->getTechnique()->setShininess(64.0f);
+        plane_right->getSubEntity(0)->getTechnique()->setSpecular(Ogre::ColourValue{0.5f, 0.5f, 0.5f, 1.0f});
+
 
         auto light_node = scene_manager->getRootSceneNode()->createChildSceneNode();
         auto light = scene_manager->createLight(Ogre::Light::LightTypes::LT_DIRECTIONAL);
@@ -158,6 +193,15 @@ namespace tasy{
         root.renderOneFrame();
         std::this_thread::sleep_for(std::chrono::milliseconds(16));
         
+        camera_node->setPosition(
+            Ogre::Vector3{
+                std::cos(0.016f) * camera_node->getPosition().x - std::sin(0.016f) * camera_node->getPosition().z,
+                camera_node->getPosition().y,
+                std::sin(0.016f) * camera_node->getPosition().x + std::cos(0.016f) * camera_node->getPosition().z
+            }
+        );
+        camera_node->lookAt(Ogre::Vector3{0.0, 0.0, -500.0}, Ogre::Node::TransformSpace::TS_WORLD);
+
         // TODO: @Eric11195 Here add sample logic to test with objects returned by `tasy_rendering`
         // extern void game_update(Ogre::Root& root);
         // game_update(root);

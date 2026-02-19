@@ -11,7 +11,9 @@ project(ogre_main_loop_tasy_backend)
     add_executable(${PROJECT_NAME})
 
     target_link_libraries(${PROJECT_NAME} PRIVATE tasy_rendering tasy_compile_options)
-
+    
+    set(OGRE_SSR_TARGET ${PROJECT_NAME})
+    add_subdirectory(src/ogre-ssr)
     target_sources(
         ${PROJECT_NAME}
         PRIVATE
