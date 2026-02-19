@@ -83,6 +83,7 @@ namespace tasy{
         SetWindowLongPtr(window_handle, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(window_procedure));
         Ogre::ResourceGroupManager::getSingleton().initialiseAllResourceGroups();
 
+        /*
         scene_manager = root.createSceneManager();
         Ogre::RTShader::ShaderGenerator::getSingleton().addSceneManager(scene_manager);
 
@@ -146,7 +147,7 @@ namespace tasy{
 
         // static_assert(std::is_move_constructible_v<Ogre::Root>);
         scene_manager->setAmbientLight(Ogre::ColourValue{0.35f, 0.35f, 0.55f});
-
+*/
         
         // TODO: @Eric11195 Here add sample logic to allocate a couple of render objects back in `tasy_rendering` storage
         // tasy::rendering_backend_ogre rendering_backend{};
@@ -218,8 +219,9 @@ namespace tasy{
     void rendering_backend_ogre::end_ogre(){
         window->destroy();
 
-        scene_manager->clearScene();
-        root.destroySceneManager(scene_manager);
+        //scene_manager->clearScene();
+        //root.destroySceneManager(scene_manager);
+        while(!scene_storage.empty()) pop_back_scene();
         
         if (error) {
             std::cerr << "Error in message loop" << std::endl;
@@ -234,6 +236,8 @@ namespace tasy{
             //CREATE SCENE IN OGRE
             //push back scene to scene_storage
             //TODO: create scene and add it to scene_storage
+            scene_storage.push_back(root.createSceneManager());
+            Ogre::RTShader::ShaderGenerator::getSingleton().addSceneManager(scene_storage.at(scene_storage.size()-1));
             node_storage.push_back_scene();
 
             tasy::unimplemented_fail("Error: unimplemented function rendering_backend_ogre::push_back_scene");
@@ -242,11 +246,12 @@ namespace tasy{
         void rendering_backend_ogre::pop_back_scene(){
             //ERASE SCENE IN OGRE
             Ogre::SceneManager* ogre_scene = scene_storage.at(scene_storage.size()-1);
-            (void)ogre_scene;
-            //TODO: ITERATE OVER ALL OBJECTS IN THIS SCENE detach from node, and then delete
-            //ogre_scene->destroyAllParticleSystems();ogre_scene->destroyAllEntities();ogre_scene->destroyAllCameras();
+            //(void)ogre_scene;
             scene_storage.pop_back();
             node_storage.pop_back_scene();
+
+            ogre_scene->clearScene();
+            root.destroySceneManager(ogre_scene);
         }
         node_id_t rendering_backend_ogre::create_node(scene_id_t scene_id){
             //CREATE NODE IN OGRE SCENE
@@ -276,5 +281,14 @@ namespace tasy{
         }
         void rendering_backend_ogre::destroyEntity(node_id_t node_id, scene_id_t scene_id){
             node_storage.get_ogre_node(node_id,scene_id)->destroyAllObjects();
+        }
+        void rendering_backend_ogre::create_camera(node_id_t node_id, scene_id_t scene_id){
+            Ogre::Camera* cam = scene_storage.at(scene_id.read_index())->createCamera(std::to_string(number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping));
+            ++number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping;
+            node_storage.get_ogre_node(node_id,scene_id)->attachObject(cam);
+        }
+        void rendering_backend_ogre::create_light(node_id_t node_id, scene_id_t scene_id){
+            Ogre::Light* light = scene_storage.at(scene_id.read_index())->createLight(Ogre::Light::LightTypes::LT_POINT);
+            node_storage.get_ogre_node(node_id,scene_id)->attachObject(light);
         }
 }

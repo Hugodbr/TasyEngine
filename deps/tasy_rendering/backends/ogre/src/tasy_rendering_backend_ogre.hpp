@@ -31,7 +31,10 @@ namespace tasy{
         /** Creates an entity with given mesh and attach it to the given Ogre::SceneNode */
         void createEntity(node_id_t node_id, scene_id_t scene_id, std::string mesh_name);
         void destroyEntity(node_id_t node_id, scene_id_t scene_id);
+        void create_camera(node_id_t node_id, scene_id_t scene_id);
+        void create_light(node_id_t node_id, scene_id_t scene_id);
     private:
+        long long unsigned int number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping = 0;
         struct window_procedure_userdata {
             WNDPROC previous_procedure{nullptr};
             bool close_requested{false};
