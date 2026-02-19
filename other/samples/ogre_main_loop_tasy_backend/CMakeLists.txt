@@ -18,7 +18,7 @@ project(ogre_main_loop_tasy_backend)
             src/main.cpp
 
         PUBLIC
-            FILE_SET ${PROJECT_NAME}_headers
+            FILE_SET ${PROJECT_NAME}_HEADERS
             TYPE HEADERS
             BASE_DIRS src
             FILES

@@ -10,7 +10,7 @@
 #             src/main.cpp
 
 #         PUBLIC
-#             FILE_SET ${PROJECT_NAME}_headers
+#             FILE_SET ${PROJECT_NAME}_HEADERS
 #             TYPE HEADERS
 #             BASE_DIRS src
 #             FILES
@@ -42,7 +42,7 @@ project(sdl_main_loop)
             src/main.cpp
 
         PUBLIC
-            FILE_SET ${PROJECT_NAME}_headers
+            FILE_SET ${PROJECT_NAME}_HEADERS
             TYPE HEADERS
             BASE_DIRS src
             FILES

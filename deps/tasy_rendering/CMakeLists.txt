@@ -19,7 +19,7 @@ project(tasy_rendering)
             src/tasy_rendering_frontend.cpp
 
         PUBLIC
-            FILE_SET ${PROJECT_NAME}_headers
+            FILE_SET ${PROJECT_NAME}_HEADERS
             TYPE HEADERS
             BASE_DIRS src
             FILES
