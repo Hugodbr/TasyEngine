@@ -105,8 +105,8 @@ public:
      * 
      * // FIXME: stronger insert guarantees
     **/
-    template<typename T,typename S = std::remove_cv_t<T>>
-    std::pair<typename view<T>::iterator, bool> insert(const any_sparse_set::key_t key, S&& value);
+    template<typename T>
+    std::pair<typename view<T>::iterator, bool> insert(const any_sparse_set::key_t key, T&& value);
     template<typename T>
     std::pair<typename view<T>::iterator, bool> insert(const any_sparse_set::key_t key, const T& value);
     /**X
@@ -114,8 +114,8 @@ public:
      * Otherwise inserts the element as if by insert
      * Returns true if the insertion took place and false if the assignment took place. The iterator component is pointing at the element that was inserted or updated.
      */
-    template<typename T, typename S = std::remove_cv_t<T>>
-    std::pair<typename view<T>::iterator,bool> insert_or_assign(const any_sparse_set::key_t key, S&& value);
+    template<typename T>
+    std::pair<typename view<T>::iterator,bool> insert_or_assign(const any_sparse_set::key_t key, T&& value);
     template<typename T>
     std::pair<typename view<T>::iterator,bool> insert_or_assign(const any_sparse_set::key_t, const T &value);
 
@@ -234,25 +234,25 @@ void any_sparse_set::clear(){
 }
 
 
-template<typename T, typename S>
-std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::insert(const any_sparse_set::key_t key, S&& value){
+template<typename T>
+std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::insert(const any_sparse_set::key_t key, T&& value){
     if(key >= indices.size()){
-        extendToFit<S>(key+1);
+        extendToFit<T>(key+1);
     }
     else if(indices[key]!=UNUSED){
         return std::make_pair(std::next(data.template iter<T>().begin(), indices[key]) ,false);
     }
     indices[key] = data.used_size;
     keys.push_back(key);
-    data.push<T, S>(std::forward<S>(value));
+    data.push<T>(std::move(value));
     return std::make_pair(std::next(data.template iter<T>().begin(), indices[key]) ,true);
 }
 template<typename T>
 std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::insert(const any_sparse_set::key_t key, const T& value){
     return insert<T>(key, value);
 }
-template<typename T, typename S>
-std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::insert_or_assign(const any_sparse_set::key_t key, S&& value){
+template<typename T>
+std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::insert_or_assign(const any_sparse_set::key_t key, T&& value){
     if(key >= indices.size()){
         extendToFit<T>(key+1);
     }
@@ -262,7 +262,7 @@ std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::inser
     }
     indices[key] = data.used_size;
     keys.push_back(key);
-    data.push<T, S>(std::forward<S>(value));
+    data.push<T>(std::move(value));
     return std::make_pair(std::next(data.template iter<T>().begin(), indices[key]) ,true);
 }
 template <typename T>
@@ -390,7 +390,7 @@ template <typename T>
 inline any_sparse_set::any_sparse_set(std::initializer_list<std::pair<key_t, T>> init_list) {
     data.reserve_exact<T>(init_list.size());
     for (const auto &value : init_list) {
-        insert<T, const T&>(value.first, value.second);
+        insert<T>(value.first, value.second);
     }
 }
 

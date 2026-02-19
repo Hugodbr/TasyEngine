@@ -5,7 +5,9 @@
 
 int main(){
     tasy::any_sparse_set set{};
+    const int a = 5;
     set.insert<int>(2, 10);
+    set.insert<int>(5, a);
     set.insert<int>(10, 3);
     set.emplace<int>(0,2);
     set.insert_or_assign<int>(1,10);
@@ -24,11 +26,11 @@ int main(){
         int a;
         float b;
     };
-    tasy::any_sparse_set set_pair_init{{
-        std::make_pair(tasy::any_sparse_set::key_t{0u}, custom{1, 2.0f}),
-        std::make_pair(tasy::any_sparse_set::key_t{7u}, custom{3, 4.0f}),
-        std::make_pair(tasy::any_sparse_set::key_t{2u}, custom{-1, 3.14f})
-    }};
+    tasy::any_sparse_set set_pair_init{
+        std::pair{tasy::any_sparse_set::key_t{0u}, custom{1, 2.0f}},
+        {tasy::any_sparse_set::key_t{7u}, custom{3, 4.0f}},
+        {tasy::any_sparse_set::key_t{2u}, custom{-1, 3.14f}}
+    };
     std::string output_tuple = "";
     for (custom& P : set_pair_init.iter<custom>()) {
         output_tuple += "{" + std::to_string(P.a) + ", " + std::to_string(P.b) + "}, ";

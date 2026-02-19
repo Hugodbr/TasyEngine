@@ -91,16 +91,16 @@ namespace tasy {
 
         template <typename T>
         void push(const T& value);
-        template <typename T, typename S = std::remove_cv_t<T>>
-        void push(S &&value);
+        template <typename T>
+        void push(T &&value);
         template <typename T, typename... Args>
         T &emplace(Args&&... args);
 
 
         template <typename T>
         void insert(const std::size_t index, const T& value);
-        template <typename T, typename S = std::remove_cv_t<T>>
-        void insert(const std::size_t index, S &&value);
+        template <typename T>
+        void insert(const std::size_t index, T &&value);
         template <typename T, typename... Args>
         T &emplace(const std::size_t index, Args&&... args);
 
@@ -254,12 +254,12 @@ namespace tasy {
         std::construct_at<T>(&this->operator[]<T>(used_size), value);
         ++used_size;
     }
-    template <typename T, typename S>
-    inline void any_vector::push(S &&value) {
+    template <typename T>
+    inline void any_vector::push(T &&value) {
         if (used_size >= allocation_size) {
             reserve<T>(1ull);
         }
-        std::construct_at<T>(&this->operator[]<T>(used_size), std::forward<S>(value));
+        std::construct_at<T>(&this->operator[]<T>(used_size), std::move(value));
         ++used_size;
     }
     template <typename T, typename... Args>
@@ -293,8 +293,8 @@ namespace tasy {
         std::construct_at<T>(&this->operator[]<T>(index), value);
         ++used_size;
     }
-    template <typename T, typename S>
-    inline void any_vector::insert(const std::size_t index, S &&value) {
+    template <typename T>
+    inline void any_vector::insert(const std::size_t index, T &&value) {
         if (index > used_size) tasy_unlikely {
             tasy::debugbreak_fail_message("error: index out of range in call to insert<T>()");
         }
@@ -309,7 +309,7 @@ namespace tasy {
             std::construct_at<T>(to, std::move(*from));
             std::destroy_at(from);
         }
-        std::construct_at<T>(&this->operator[]<T>(index), std::forward<S>(value));
+        std::construct_at<T>(&this->operator[]<T>(index), std::move(value));
         ++used_size;
     }
     template <typename T, typename... Args>
