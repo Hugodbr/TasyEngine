@@ -249,7 +249,7 @@ std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::inser
 }
 template<typename T>
 std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::insert(const any_sparse_set::key_t key, const T& value){
-    return insert<T>(key, value);
+    return insert<T>(key, T{value});
 }
 template<typename T>
 std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::insert_or_assign(const any_sparse_set::key_t key, T&& value){

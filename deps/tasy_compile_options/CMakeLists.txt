@@ -8,12 +8,37 @@ project(tasy_compile_options)
         
 
         include(CheckCXXCompilerFlag)
-        function(enable_cxx_compiler_flag_if_supported flag)
+        include(CMakeParseArguments)
+        function(enable_cxx_compiler_flag_if_supported)
+            set(options REQUIRED)
+            set(oneValueArgs FLAG TARGET)
+            set(multiValueArgs)
+            cmake_parse_arguments(
+                ARG_ENABLE_FLAG
+                "${options}" "${oneValueArgs}" "${multiValueArgs}"
+                ${ARGN}
+            )
+            
+
+            if (NOT ARG_ENABLE_FLAG_FLAG)
+                message(FATAL_ERROR "FLAG argument is required for enable_cxx_compiler_flag_if_supported")
+            endif()
+            set(flag "${ARG_ENABLE_FLAG_FLAG}")
+            set(target "${PROJECT_NAME}")
+            set(required "${ARG_ENABLE_FLAG_REQUIRED}")
+
+            if (ARG_ENABLE_FLAG_TARGET)
+                set(target "${ARG_ENABLE_FLAG_TARGET}")
+            endif()
+
+
             message(STATUS "[${PROJECT_NAME}] Checking if compiler supports warning flag '${flag}'")
             check_cxx_compiler_flag("${flag}" flag_supported)
             if(flag_supported)
                 message(STATUS "[${PROJECT_NAME}] Enabling warning flag '${flag}'")
-                target_compile_options(${PROJECT_NAME} INTERFACE "${flag}")
+                target_compile_options(${target} INTERFACE "${flag}")
+            elseif(required)
+                message(FATAL_ERROR "[${PROJECT_NAME}] Required warning flag '${flag}' is not supported by the compiler")
             else()
                 message(WARNING "[${PROJECT_NAME}] Compiler does not support warning flag '${flag}'")
             endif()
@@ -22,13 +47,13 @@ project(tasy_compile_options)
 
 
         if (MSVC)
-            enable_cxx_compiler_flag_if_supported("/W4")
-            enable_cxx_compiler_flag_if_supported("/WX")
+            enable_cxx_compiler_flag_if_supported(FLAG "/W4")
+            enable_cxx_compiler_flag_if_supported(FLAG "/WX")
         else()
-            enable_cxx_compiler_flag_if_supported("-Wall")
-            enable_cxx_compiler_flag_if_supported("-Werror")
-            enable_cxx_compiler_flag_if_supported("-Wextra")
-            enable_cxx_compiler_flag_if_supported("-Wpedantic")
+            enable_cxx_compiler_flag_if_supported(FLAG "-Wall")
+            enable_cxx_compiler_flag_if_supported(FLAG "-Werror")
+            enable_cxx_compiler_flag_if_supported(FLAG "-Wextra")
+            enable_cxx_compiler_flag_if_supported(FLAG "-Wpedantic")
         endif()
         
 
