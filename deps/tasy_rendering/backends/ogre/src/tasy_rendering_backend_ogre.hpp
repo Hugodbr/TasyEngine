@@ -36,18 +36,19 @@ namespace tasy{
             WNDPROC previous_procedure{nullptr};
             bool close_requested{false};
         };
-        bool error = false;
-        window_procedure_userdata data;
+        bool error{false};
+        window_procedure_userdata data{};
         static LRESULT CALLBACK window_procedure(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
-        Ogre::Root root;
-        MSG queue_message;
-        int queue_message_status;
+        Ogre::Root root{};
+        OgreSetib::SGTechniqueResolverListener shader_technique_solver{nullptr};
+        MSG queue_message{};
+        int queue_message_status{std::numeric_limits<int>::max()};
         node_storage node_storage{};
         std::vector<Ogre::SceneManager*> scene_storage{};
 
-        //TO ERASE
-        Ogre::SceneManager* scene_manager;
-        Ogre::RenderWindow* window;
+        // FIXME: std::unique_ptr
+        Ogre::SceneManager* scene_manager{nullptr};
+        Ogre::RenderWindow* window{nullptr};
     };
 }
 

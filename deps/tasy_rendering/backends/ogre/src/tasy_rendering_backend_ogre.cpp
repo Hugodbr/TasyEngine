@@ -5,7 +5,7 @@
 #include <tasy_error.hpp>
 namespace tasy{
     rendering_backend_ogre::rendering_backend_ogre()
-    : root(Ogre::Root("plugins.cfg")){}
+    : root{"plugins.cfg"} { }
 
 
 
@@ -49,14 +49,19 @@ namespace tasy{
         // for (const auto &rs : renderers) {
         //     std::cout << "[RENDER SYSTEM]: " << rs->getName() << '\n';
         // }
-        root.setRenderSystem(*std::find_if(renderers.begin(), renderers.end(), [](const auto &renderer){
+        const auto renderer = std::find_if(renderers.begin(), renderers.end(), [](const auto &renderer){
             return renderer->getName() == "OpenGL 3+ Rendering Subsystem";
-        }));
+        });
+        if (renderer == renderers.end()) tasy_unlikely {
+            tasy::debugbreak_fail_message(
+                "Error: OpenGL 3+ Rendering Subsystem not found among available renderers in call to rendering_backend_ogre::init_ogre"
+            );
+            return false;
+        }
+        root.setRenderSystem(*renderer);
         window = root.initialise(true);
         std::cout << "Ogre Render Window: " << static_cast<const void*>(window) << std::endl;
         
-        
-        OgreSetib::SGTechniqueResolverListener shader_technique_solver{nullptr};
     #ifdef OGRE_BUILD_COMPONENT_RTSHADERSYSTEM
         if (Ogre::RTShader::ShaderGenerator::initialize()) {
             auto &shader_generator = Ogre::RTShader::ShaderGenerator::getSingleton();
@@ -105,6 +110,7 @@ namespace tasy{
         auto light = scene_manager->createLight(Ogre::Light::LightTypes::LT_DIRECTIONAL);
         light_node->attachObject(light);
 
+        // static_assert(std::is_move_constructible_v<Ogre::Root>);
         scene_manager->setAmbientLight(Ogre::ColourValue{0.35f, 0.35f, 0.55f});
 
         
@@ -145,6 +151,8 @@ namespace tasy{
             return 0;
         }
   */          
+        // tasy::unimplemented_fail("Error: unimplemented function rendering_backend_ogre::init_ogre");
+        return true;
     }
 
     bool rendering_backend_ogre::update(){
