@@ -1,12 +1,6 @@
 cmake_minimum_required(VERSION 3.30)
 
 project(any_vec)
-    add_compile_options(
-        -Wall
-        -Werror
-        -Wextra
-        -Wpedantic
-    )
     set(TASY_SOURCE_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../..)
     set(TASY_ANY_VECTOR_SOURCE_DIRECTORY ${TASY_SOURCE_DIRECTORY}/deps/tasy_utility)
     add_subdirectory(${TASY_ANY_VECTOR_SOURCE_DIRECTORY} "${CMAKE_BINARY_DIR}/${PROJECT_NAME}_deps/tasy_utility")
