@@ -44,17 +44,17 @@
 ## such as `CMAKE_BUILD_TYPE`, `CMAKE_CXX_COMPILER_ID`, etc.
 ## MSVC is one of these variables, and it is set to true if the compiler is MSVC.
 if (MSVC)
-    # add_compile_options(
-    #     /W4
-    #     /WX
-    # )
+    add_compile_options(
+        /W4
+        /WX
+    )
 else()
-    # add_compile_options(
-    #     -Wall
-    #     -Werror
-    #     -Wextra
-    #     -Wpedantic
-    # )
+    add_compile_options(
+        -Wall
+        -Werror
+        -Wextra
+        -Wpedantic
+    )
     
     # Note: The above compiler options are their equivalent sets for MSVC and GCC/Clang.
     # These are: enabling all warnings, -Wall -Wextra -Wpedantic == /W4. These encompass a range of warnings.

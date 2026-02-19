@@ -20,7 +20,6 @@ namespace tasy{
     }
     bool rendering_backend_ogre::init_ogre(){
         std::cout << "Ogre Root: " << static_cast<const void*>(&root) << std::endl;
-        
         // set up resources
         // Load resource paths from config file
         Ogre::ConfigFile configuration_file{};
