@@ -24,8 +24,9 @@ namespace tasy {
     // TODO: add compile option to select underlying entity id type
     using entity_id_underlying_type = std::size_t;
     using entity_id = identifier<
-        identifier_traits<entity_id_underlying_type>,
-        registrable_identifier_traits<entity_id_underlying_type>
+        entity_id_underlying_type,
+        identifier_traits,
+        registrable_identifier_traits
     >;
     using entity = entity_id::value_type;
 }

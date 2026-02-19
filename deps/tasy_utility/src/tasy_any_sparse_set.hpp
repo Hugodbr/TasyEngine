@@ -3,13 +3,15 @@
 
 #include <cstdlib>
 //#include <memory>
-#include <utility>
 #include <iterator>
 #include <vector>
 #include <utility>
+#include <tuple>
+#include <type_traits>
+#include <initializer_list>
 #include "tasy_any_vector.hpp"
 
-namespace tasy{
+namespace tasy {
 struct any_sparse_set{
     using index_t = size_t;
     using key_t = size_t;
@@ -31,6 +33,8 @@ protected:
     /**
      * Extend the capacity of this structure to hold totalCapacity elements
      * Asserts that newTotalCapacity is greater than data.allocation_size
+     * 
+     * // FIXME: This function does not depend on T
      */
     template <typename T>
     void extendToFit(key_t totalCapacity);
@@ -50,12 +54,7 @@ public:
     
     any_sparse_set() = default;
     template <typename T>
-    any_sparse_set(const std::size_t initialSize, const T &default_value);
-    template <typename T>
-    any_sparse_set(std::initializer_list<T> init_list);
-    //By move
-    //sparse_set &operator=(sparse_set &&other);
-    //sparse_set(sparse_set &&other) noexcept;
+    any_sparse_set(std::initializer_list<std::pair<key_t, T>> init_list);
 
     //ITERATORS---------------------------------------------------------------
     template <typename T>
@@ -103,16 +102,22 @@ public:
     /**X
      * Insert element if its not already contained, otherwise does nothing
      * Returns a pair consisting of an iterator to the inserted element (or to the element that prevented the insertion) and a bool value set to true if and only if the insertion took place.
+     * 
+     * // FIXME: stronger insert guarantees
     **/
-    template<class T>
-    std::pair<typename view<T>::iterator,bool> insert(const any_sparse_set::key_t key, T&& value);
+    template<typename T,typename S = std::remove_cv_t<T>>
+    std::pair<typename view<T>::iterator, bool> insert(const any_sparse_set::key_t key, S&& value);
+    template<typename T>
+    std::pair<typename view<T>::iterator, bool> insert(const any_sparse_set::key_t key, const T& value);
     /**X
      * If there was already an element at position key assigns value to that element
      * Otherwise inserts the element as if by insert
      * Returns true if the insertion took place and false if the assignment took place. The iterator component is pointing at the element that was inserted or updated.
      */
-    template<class T>
-    std::pair<typename view<T>::iterator,bool> insert_or_assign(const any_sparse_set::key_t key, T&& value);
+    template<typename T, typename S = std::remove_cv_t<T>>
+    std::pair<typename view<T>::iterator,bool> insert_or_assign(const any_sparse_set::key_t key, S&& value);
+    template<typename T>
+    std::pair<typename view<T>::iterator,bool> insert_or_assign(const any_sparse_set::key_t, const T &value);
 
     /**X
      * Inserts a new element into the container constructed in place with the given args only if there is no element with the key in the container. Otherwise does nothing
@@ -229,22 +234,26 @@ void any_sparse_set::clear(){
 }
 
 
-template<class T>
-std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::insert(const any_sparse_set::key_t key, T&& value){
-    if(key >= data.allocation_size){
-        extendToFit<T>(key+1);
+template<typename T, typename S>
+std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::insert(const any_sparse_set::key_t key, S&& value){
+    if(key >= indices.size()){
+        extendToFit<S>(key+1);
     }
     else if(indices[key]!=UNUSED){
         return std::make_pair(std::next(data.template iter<T>().begin(), indices[key]) ,false);
     }
     indices[key] = data.used_size;
     keys.push_back(key);
-    data.push<T>(value);
+    data.push<T, S>(std::forward<S>(value));
     return std::make_pair(std::next(data.template iter<T>().begin(), indices[key]) ,true);
 }
-template<class T>
-std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::insert_or_assign(const any_sparse_set::key_t key, T&& value){
-    if(key >= data.allocation_size){
+template<typename T>
+std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::insert(const any_sparse_set::key_t key, const T& value){
+    return insert<T>(key, value);
+}
+template<typename T, typename S>
+std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::insert_or_assign(const any_sparse_set::key_t key, S&& value){
+    if(key >= indices.size()){
         extendToFit<T>(key+1);
     }
     else if(indices[key]!=UNUSED){
@@ -253,12 +262,16 @@ std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::inser
     }
     indices[key] = data.used_size;
     keys.push_back(key);
-    data.push<T>(value);
+    data.push<T, S>(std::forward<S>(value));
     return std::make_pair(std::next(data.template iter<T>().begin(), indices[key]) ,true);
+}
+template <typename T>
+std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::insert_or_assign(const any_sparse_set::key_t key, const T &value){
+    return insert_or_assign<T>(key, T{value});
 }
 template<class T, class... Args>
 std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::emplace(const any_sparse_set::key_t key, Args&&... args){
-    if(key >= data.allocation_size){
+    if(key >= indices.size()){
         extendToFit<T>(key+1);
     }
     else if(indices[key]!=UNUSED){
@@ -290,46 +303,50 @@ void sparse_set::swap(sparse_set& other){
 */
 template <class T>
 T any_sparse_set::extract(const any_sparse_set::key_t key){
-    if(key >= data.allocation_size || indices[key] == UNUSED){
-        assert(false && "error: there is no valid element to return with this key in call to extract<T>()");
-        exit(EXIT_FAILURE);
+    if(key >= data.allocation_size || indices[key] == UNUSED) tasy_unlikely{
+        tasy::debugbreak_fail_message("error: there is no valid element to return with this key in call to extract<T>()");
     }
+    tasy::expect_never(key >= data.allocation_size || indices[key] == UNUSED);
     //Copy value
     T extracted_elem = data.at<T>(indices[key]);
-    if(!erase<T>(key)){
-        assert(false && "error: no element was erased, but an element to be erased was created at the beginning of the function in call to extract<T>()");
-        exit(EXIT_FAILURE);
+    const bool erased = erase<T>(key);
+    if(!erased) tasy_unlikely {
+        tasy::debugbreak_fail_message("error: no element was erased, but an element to be erased was created at the beginning of the function in call to extract<T>()");
     }
+    tasy::expect_never(!erased);
     return extracted_elem;
 }
 template <class T>
 T& any_sparse_set::at(const any_sparse_set::key_t key){
-    if(key >= data.allocation_size || indices[key] == UNUSED){
-        assert(false && "error: there is no valid element to return with this key in call to at<T>()");
-        exit(EXIT_FAILURE);
+    if(key >= data.allocation_size || indices[key] == UNUSED) tasy_unlikely {
+        tasy::debugbreak_fail_message("error: there is no valid element to return with this key in call to at<T>()");
     }
+    tasy::expect_never(key >= data.allocation_size || indices[key] == UNUSED);
     return data.at<T>(indices[key]);
 
 }
 template <class T>
-const T& any_sparse_set::at(const any_sparse_set::key_t key) const{
-    if(key >= data.allocation_size || indices[key] == UNUSED){
-        assert(false && "error: there is no valid element to return with this key in call to at<T>()");
-        exit(EXIT_FAILURE);
+const T& any_sparse_set::at(const any_sparse_set::key_t key) const {
+    if(key >= data.allocation_size || indices[key] == UNUSED) tasy_unlikely {
+        tasy::debugbreak_fail_message("error: there is no valid element to return with this key in call to at<T>()");
     }
+    tasy::expect_never(key >= data.allocation_size || indices[key] == UNUSED);
     return data.at<T>(indices[key]);
 }
 template <typename T>
 T& any_sparse_set::operator[](const any_sparse_set::key_t key){
     //If the position is greater that the current reserved elements we create a new element at the specified position
     if(key >= data.allocation_size || indices[key] == UNUSED){
-        if(!insert<T>(key,T()).second){
-            assert(false && "error: a new element at key position could not be created in call to operator[]<T>()");
-            exit(EXIT_FAILURE);
+        const auto [it, inserted] = insert<T>(key, T{});
+        if(!inserted) tasy_unlikely {
+            tasy::debugbreak_fail_message("error: an element was not inserted, but it should have been in call to operator[]<T>()");
         }
+        tasy::expect_never(!inserted);
         // a new element was inserted, therefore we can return it
+        return *it;
+    } else {
+        return at<T>(key);
     }
-    return at<T>(key);
 }
 template <typename T>
 int any_sparse_set::count(const any_sparse_set::key_t key){
@@ -345,9 +362,9 @@ typename any_sparse_set::view<T>::iterator any_sparse_set::find(const any_sparse
 template <typename T>
 any_sparse_set::key_t any_sparse_set::getKey(typename any_sparse_set::view<T>::iterator it){
     if(it < data.iter<T>().begin() || it >= data.iter<T>().end()){
-        assert(false && "Non valid iterator in call to function sparse_set::getKey()");
-        exit(EXIT_FAILURE);
+        tasy::debugbreak_fail_message("error: iterator out of range in call to getKey<T>()");
     }
+    tasy::expect_never(it < data.iter<T>().begin() || it >= data.iter<T>().end());
     return keys[std::distance(data.iter<T>().begin(), it)];
 }
 
@@ -357,31 +374,25 @@ bool any_sparse_set::contains(const any_sparse_set::key_t key){
 }
 template <typename T>
 void any_sparse_set::extendToFit(any_sparse_set::key_t new_size){
-    if(new_size < data.allocation_size){
-        assert(false && "error: new size less than current reserved_size in call to extendToFit<T>()");
-        std::exit(EXIT_FAILURE);
+    if(new_size < indices.size()){
+        tasy::debugbreak_fail_message("error: new size less than current reserved_size in call to extendToFit<T>()");
     }
+    tasy::expect_never(new_size < indices.size());
 
-    tasy::any_sparse_set::key_t number_of_new_elems = new_size-data.allocation_size;
-    indices.resize(new_size);
+    indices.resize(new_size, UNUSED);
     for(any_sparse_set::key_t i = data.allocation_size; i < new_size; ++i){
         indices[i] = UNUSED;
     }
-    data.reserve<T>(number_of_new_elems);
 }
 
+
 template <typename T>
-inline any_sparse_set::any_sparse_set(const std::size_t initialSize, const T &defaultValue) {
-    (void)initialSize;
-    (void)defaultValue;
-    assert(false && "unimplemented: // TODO: constructor with initial size and default value in call to sparse_set::sparse_set<T>()");
-    std::exit(EXIT_FAILURE);
+inline any_sparse_set::any_sparse_set(std::initializer_list<std::pair<key_t, T>> init_list) {
+    data.reserve_exact<T>(init_list.size());
+    for (const auto &value : init_list) {
+        insert<T, const T&>(value.first, value.second);
+    }
 }
-template <typename T>
-inline any_sparse_set::any_sparse_set(std::initializer_list<T> initList) {
-    (void)initList;
-    assert(false && "unimplemented: // TODO: constructor with initializer list in call to sparse_set::sparse_set<T>()");
-    std::exit(EXIT_FAILURE);
-}
+
 }
 #endif

@@ -220,6 +220,7 @@ namespace tasy {
         if (new_capacity < used_size) tasy_unlikely {
             tasy::debugbreak_fail_message("error: new capacity less than current size in call to shrink_exact<T>()");
         }
+        tasy::expect_never(new_capacity < used_size);
 
         if (new_capacity < allocation_size) {
             T* new_values = new_capacity == 0 ? nullptr : static_cast<T*>(
@@ -278,6 +279,8 @@ namespace tasy {
         if (index > used_size) tasy_unlikely {
             tasy::debugbreak_fail_message("error: index out of range in call to insert<T>()");
         }
+        tasy::expect_never(index > used_size);
+
         if (used_size >= allocation_size) {
             reserve<T>(1ull);
         }
@@ -295,6 +298,8 @@ namespace tasy {
         if (index > used_size) tasy_unlikely {
             tasy::debugbreak_fail_message("error: index out of range in call to insert<T>()");
         }
+        tasy::expect_never(index > used_size);
+
         if (used_size >= allocation_size) {
             reserve<T>(1ull);
         }
@@ -312,6 +317,8 @@ namespace tasy {
         if (index > used_size) tasy_unlikely {
             tasy::debugbreak_fail_message("error: index out of range in call to emplace<T>()");
         }
+        tasy::expect_never(index > used_size);
+
         if (used_size >= allocation_size) {
             reserve<T>(1ull);
         }
@@ -340,6 +347,8 @@ namespace tasy {
         if (used_size == 0) tasy_unlikely {
             tasy::debugbreak_fail_message("error: pop from empty vector in call to pop<T>()");
         }
+        tasy::expect_never(used_size == 0);
+
         --used_size;
         T *const ptr = &this->operator[]<T>(used_size);
         std::destroy_at(ptr);
@@ -349,6 +358,8 @@ namespace tasy {
         if (index >= used_size) tasy_unlikely {
             tasy::debugbreak_fail_message("error: index out of range in call to swap_last_pop<T>()");
         }
+        tasy::expect_never(index >= used_size);
+
         T *const ptr = &this->operator[]<T>(index);
         T *const last_ptr = &this->operator[]<T>(used_size - 1);
 
@@ -364,6 +375,8 @@ namespace tasy {
         if (new_size > used_size) tasy_unlikely {
             tasy::debugbreak_fail_message("error: new size greater than current size in call to truncate<T>()");
         }
+        tasy::expect_never(new_size > used_size);
+
         for (std::size_t i = new_size; i < used_size; ++i) {
             T *const ptr = &this->operator[]<T>(i);
             std::destroy_at(ptr);
@@ -394,6 +407,7 @@ namespace tasy {
         if (index >= used_size) tasy_unlikely {
             tasy::debugbreak_fail_message("error: index out of range accessing with at<T>()");
         }
+        tasy::expect_never(index >= used_size);
         return static_cast<T*>(values)[index];
     }
     template <typename T>
@@ -401,6 +415,7 @@ namespace tasy {
         if (index >= used_size) tasy_unlikely {
             tasy::debugbreak_fail_message("error: index out of range accessing with at<T>()");
         }
+        tasy::expect_never(index >= used_size);
         return static_cast<T*>(values)[index];
     }
 
