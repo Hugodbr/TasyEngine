@@ -31,8 +31,9 @@ namespace tasy{
         /** Creates an entity with given mesh and attach it to the given Ogre::SceneNode */
         void createEntity(node_id_t node_id, scene_id_t scene_id, std::string mesh_name);
         void destroyEntity(node_id_t node_id, scene_id_t scene_id);
-        void create_camera(node_id_t node_id, scene_id_t scene_id);
+        camera_id_t create_camera(node_id_t node_id, scene_id_t scene_id);
         void create_light(node_id_t node_id, scene_id_t scene_id);
+        void set_as_main_camera(camera_id_t cam_id, scene_id_t scene_id);
     private:
         long long unsigned int number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping = 0;
         struct window_procedure_userdata {
@@ -46,7 +47,8 @@ namespace tasy{
         OgreSetib::SGTechniqueResolverListener shader_technique_solver{nullptr};
         MSG queue_message{};
         int queue_message_status{std::numeric_limits<int>::max()};
-        node_storage node_storage{};
+        scene_element_storage<Ogre::SceneNode*> node_storage{};
+        scene_element_storage<Ogre::Camera*> camera_storage{};
         std::vector<Ogre::SceneManager*> scene_storage{};
 
         // FIXME: provide camera via another methods. This is just for testing
