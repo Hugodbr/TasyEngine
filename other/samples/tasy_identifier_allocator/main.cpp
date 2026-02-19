@@ -8,7 +8,7 @@
 #include <algorithm>
 // #include <bitset>
 
-using entity_id = tasy::identifier<std::size_t>;
+using entity_id = tasy::identifier<std::size_t, tasy::identifier_traits>;
 using entity = entity_id::value_type;
 
 int main(void) {
@@ -32,13 +32,13 @@ int main(void) {
     
     
     std::cout << "Freeing Entity (Single): " << single << '\n';
-    entity_allocator.free(tasy::make_identifier_from_valid(single));
+    entity_allocator.free(tasy::make_identifier_from_valid<entity_id>(single));
     const auto next_free = std::partition(batch.begin(), batch.end(), [](const entity &e) {
         return ((e & 1ull) == 0ull);
     });
     for (auto it{next_free}; it < batch.end(); ++it) {
         std::cout << "Freeing Entity (Batch): " << *it << '\n';
-        entity_allocator.free(tasy::make_identifier_from_valid(*it));
+        entity_allocator.free(tasy::make_identifier_from_valid<entity_id>(*it));
     }
     for (auto it{next_free}; it < batch.end(); ++it) {
         *it = entity_allocator.allocate().raw();
