@@ -13,8 +13,8 @@ namespace tasy
     static std::array<uint8_t, 5> mouseButtons = {0};
     static std::array<uint8_t, 5> mouseLastButtons = {0};
 
-    static tasy::Vector2 mousePos = {0,0};
-    static tasy::Vector2 mouseLastPos = {0,0};
+    static Vector2 mousePos = {0,0};
+    static Vector2 mouseLastPos = {0,0};
 
     static SDL_Window* win = nullptr;
 
@@ -108,7 +108,7 @@ namespace tasy
     }
     }
 
-    void tasy::init_input(void) {
+    void init_input(void) {
 
         //Initialize SDL
         SDL_Init(SDL_INIT_EVENTS);
@@ -121,7 +121,7 @@ namespace tasy
         previous_frame.reset();
     }
 
-    void tasy::update_input(void) {
+    void update_input(void) {
         //Update previous frame with current one
         previous_frame = current_frame;
         mouseLastButtons = mouseButtons;
@@ -185,50 +185,50 @@ namespace tasy
 
     }
 
-    bool tasy::get_key(Key key)
+    bool get_key(Key key)
     {
         return current_frame[(uint16_t)key];
     }
 
-    bool tasy::get_key_down(Key key)
+    bool get_key_down(Key key)
     {
         return current_frame[(uint16_t)key]
             && !previous_frame[(uint16_t)key];
     }
 
-    bool tasy::get_key_up(Key key)
+    bool get_key_up(Key key)
     {
         return !current_frame[(uint16_t)key]
             && previous_frame[(uint16_t)key];
     }
 
-    bool tasy::get_mouse(uint8_t button)
+    bool get_mouse(uint8_t button)
     {
         if (button >= 5) return false;
 
         return mouseButtons[button];
     }
 
-    bool tasy::get_mouse_down(uint8_t button)
+    bool get_mouse_down(uint8_t button)
     {
         if (button >= 5) return false;
 
         return mouseButtons[button] && !mouseLastButtons[button];
     }
 
-    bool tasy::get_mouse_up(uint8_t button)
+    bool get_mouse_up(uint8_t button)
     {
         if (button >= 5) return false;
 
         return !mouseButtons[button] && mouseLastButtons[button];
     }
 
-    tasy::Vector2 tasy::get_mouse_position(void)
+    Vector2 get_mouse_position(void)
     {
         return mousePos;
     }
 
-    tasy::Vector2 tasy::get_mouse_delta(void)
+    Vector2 get_mouse_delta(void)
     {
         return {mousePos.x - mouseLastPos.x, mousePos.y - mouseLastPos.y};
     }
