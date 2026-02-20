@@ -99,7 +99,7 @@ function(tasy_fetch_ogre)
     FetchContent_Declare(
         ogre
         GIT_REPOSITORY https://github.com/OGRECave/ogre.git
-        GIT_TAG master
+        GIT_TAG "v14.5.2"
         GIT_SHALLOW TRUE
         GIT_PROGRESS TRUE
         SYSTEM

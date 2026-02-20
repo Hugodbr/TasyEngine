@@ -1,17 +1,24 @@
 cmake_minimum_required(VERSION 3.30)
 
-# TODO: this should go in a preset file. I.e. `CMake[User]Presets.json`
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED YES)
-
 project(any_sparse_set)
-    include(compile_options.cmake)
     set(TASY_SOURCE_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../..)
     set(TASY_ANY_SPARSE_SET_SOURCE_DIRECTORY ${TASY_SOURCE_DIRECTORY}/deps/tasy_utility)
-    add_subdirectory(${TASY_ANY_SPARSE_SET_SOURCE_DIRECTORY} ${CMAKE_BINARY_DIR}/tasy_utility)
+    set(TASY_COMPILE_OPTIONS_SOURCE_DIRECTORY ${TASY_SOURCE_DIRECTORY}/deps/tasy_compile_options)
+
+    include(FetchContent)
+    FetchContent_Declare(
+        tasy_utility
+        SOURCE_DIR ${TASY_ANY_SPARSE_SET_SOURCE_DIRECTORY}
+    )
+    FetchContent_MakeAvailable(tasy_utility)
+    FetchContent_Declare(
+        tasy_compile_options
+        SOURCE_DIR ${TASY_COMPILE_OPTIONS_SOURCE_DIRECTORY}
+    )
+    FetchContent_MakeAvailable(tasy_compile_options)
     
     add_executable(${PROJECT_NAME})
-    target_link_libraries(${PROJECT_NAME} PRIVATE tasy_utility)
+    target_link_libraries(${PROJECT_NAME} PRIVATE tasy_utility tasy_compile_options)
 
     target_sources(
         ${PROJECT_NAME}
