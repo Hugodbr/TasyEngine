@@ -9,8 +9,9 @@
 int main(void) {
 
     tasy::init_input();
-    std::cout << "Hello, World!\n";
+    std::cout << "Hello, World! A SDL Window was opened.\n";
 
+    //Change to game loop conditions
     while (true)
     {
         tasy::update_input();
@@ -45,7 +46,7 @@ int main(void) {
             std::cout << "Released Mouse Right Click\n";
         }
 
-        /*
+        
         tasy::Vector2 mouse = tasy::get_mouse_position();
 
         std::cout << "Mouse Position: "
@@ -58,11 +59,8 @@ int main(void) {
         std::cout << "Mouse Delta: "
                   << delta.x << ", "
                   << delta.y << "\n";
-        */
+        
     }
-
-    //std::this_thread::sleep_for(std::chrono::seconds{5});
-
 
     return 0;
 }
