@@ -1,0 +1,3 @@
+struct tasy_node{
+    
+}
