@@ -34,4 +34,11 @@ project(tasy_utility)
                 src/tasy_identifier.hpp
                 src/tasy_identifier_allocator.hpp
                 src/tasy_error.hpp
+
+                src/tasy_type_list.hpp
+                src/tasy_tuple.hpp
+
+                src/hamilton/tasy_vec.hpp
+                src/hamilton/tasy_quaternion.hpp
+                src/hamilton/tasy_spatial.hpp
     )
