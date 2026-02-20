@@ -115,6 +115,21 @@ namespace tasy {
     using type_list_push_back_t = typename type_list_push_back<List, T>::type;
 
 
+    template <typename List, std::size_t N, typename T>
+    struct type_list_extend_with;
+    template <typename ...Ts, typename T>
+    struct type_list_extend_with<type_list<Ts...>, 0ull, T> {
+        using type = type_list<Ts...>;
+    };
+    template <typename ...Ts, std::size_t N, typename T>
+    struct type_list_extend_with<type_list<Ts...>, N, T> {
+        static_assert(N > 0, "static error: N must be greater than 0 in type_list_extend_with");
+        using type = typename type_list_extend_with<type_list<Ts..., T>, N - 1ull, T>::type;
+    };
+    template <typename List, std::size_t N, typename T>
+    using type_list_extend_with_t = typename type_list_extend_with<List, N, T>::type;
+
+
     template <typename List, std::size_t I>
     struct type_list_at {
         static_assert(I < type_list_size_v<List>, "error: index out of bounds in type_list_at");

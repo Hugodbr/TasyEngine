@@ -72,7 +72,7 @@ namespace tasy {
         constexpr vec_type &operator/=(const scalar_type s);
 
 
-        constexpr operator scalar_type &();
+        constexpr operator scalar_type &() &;
         constexpr operator const scalar_type &() const &;
         constexpr operator scalar_type() &&;
 
@@ -1056,7 +1056,7 @@ namespace tasy {
         return normalized_from(norm, std::make_index_sequence<dimension_type_v>{});
     }
     template <std::size_t Dim, typename S>
-    inline constexpr vec<Dim, S>::vec_type vec<Dim, S>::normalized() const {
+    inline vec<Dim, S>::vec_type vec<Dim, S>::normalized() const {
         return normalized_from(norm());
     }
 
@@ -1078,7 +1078,7 @@ namespace tasy {
     }
     template <std::size_t Dim, typename S>
     inline constexpr vec<Dim, S>::vec_type &vec<Dim, S>::operator+=(const vec_type &v) {
-        return add(v);
+        return add(v, std::make_index_sequence<dimension_type_v>{});
     }
 
     template <std::size_t Dim, typename S>
@@ -1089,7 +1089,7 @@ namespace tasy {
     }
     template <std::size_t Dim, typename S>
     inline constexpr vec<Dim, S>::vec_type &vec<Dim, S>::operator-=(const vec_type &v) {
-        return sub(v);
+        return sub(v, std::make_index_sequence<dimension_type_v>{});
     }
 
     template <std::size_t Dim, typename S>
@@ -1100,7 +1100,7 @@ namespace tasy {
     }
     template <std::size_t Dim, typename S>
     inline constexpr vec<Dim, S>::vec_type &vec<Dim, S>::operator*=(const scalar_type s) {
-        return mul(s);
+        return mul(s, std::make_index_sequence<dimension_type_v>{});
     }
 
     template <std::size_t Dim, typename S>
@@ -1112,11 +1112,11 @@ namespace tasy {
     template <std::size_t Dim, typename S>
     inline constexpr vec<Dim, S>::vec_type &vec<Dim, S>::operator/=(const scalar_type s)
     {
-        return div(s);
+        return div(s, std::make_index_sequence<dimension_type_v>{});
     }
 
     template <std::size_t Dim, typename S>
-    inline constexpr vec<Dim, S>::operator scalar_type &() {
+    inline constexpr vec<Dim, S>::operator scalar_type &() & {
         static_assert(Dim == 1ull, "static error: conversion to scalar type is only defined for 1-dimensional vectors");
         return get<0>();
     }

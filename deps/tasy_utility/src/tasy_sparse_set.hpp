@@ -104,9 +104,9 @@ public:
     bool contains(key_t key) const;
 };
 
-// Backwards compatibility with the old name.
-template <typename T>
-using sparse_set = sparse_set<T>;
+// // Backwards compatibility with the old name.
+// template <typename T>
+// using sparse_set = sparse_set<T>;
 
 // ------------------------ view impl ---------------------------------------
 
