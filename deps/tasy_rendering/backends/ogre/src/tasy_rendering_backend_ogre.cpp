@@ -316,7 +316,7 @@ namespace tasy{
         }
         vec3 rendering_backend_ogre::get_node_position(node_id_t node_id, scene_id_t scene_id){
             Ogre::Node* on = node_storage.get_elem(node_id, scene_id);
-            on->getPosition();
+            return on->getPosition();
         }
         void rendering_backend_ogre::set_node_position(vec3 new_pos, node_id_t node_id, scene_id_t scene_id){
             Ogre::Node* on = node_storage.get_elem(node_id, scene_id);

@@ -92,14 +92,12 @@
         {
             "name": "debug",
             "hidden": true,
-            "configuration": "Debug",
-            "cleanFirst": false
+            "configuration": "Debug"
         },
         {
             "name": "release",
             "hidden": true,
-            "configuration": "Release",
-            "cleanFirst": false
+            "configuration": "Release"
         },
 
         {
