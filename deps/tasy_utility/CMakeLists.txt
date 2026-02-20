@@ -22,6 +22,7 @@ project(tasy_utility)
         PRIVATE
             src/tasy_any_vector.cpp
             src/tasy_any_sparse_set.cpp
+            src/tasy_sparse_set.cpp
             src/tasy_error.cpp
         
         PUBLIC
@@ -31,6 +32,7 @@ project(tasy_utility)
             FILES
                 src/tasy_any_vector.hpp
                 src/tasy_any_sparse_set.hpp
+                src/tasy_sparse_set.hpp
                 src/tasy_identifier.hpp
                 src/tasy_identifier_allocator.hpp
                 src/tasy_error.hpp
