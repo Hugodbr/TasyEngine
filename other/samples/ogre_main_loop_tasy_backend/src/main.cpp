@@ -11,8 +11,14 @@ int main(){
     auto light_node = og.create_node(scene1);
     og.create_light(light_node, scene1);
     og.set_as_main_camera(cam_id, scene1);
-    //auto 
-    //og.createEntity()
+    auto ent_node = og.create_node(scene1);
+    og.createEntity(ent_node, scene1, "Sinbad.mesh");
+    og.set_scale_node(tasy::vec3{20.0f,20.0f,20.0f}, ent_node, scene1);
+    
+    static constexpr tasy::vec3 node_position{0.0, 0.0, -500.0};
+    og.set_node_position(node_position, ent_node, scene1);
+    og.node_look_at(node_position, cam_node, scene1);
+    og.set_node_position(tasy::vec3{-150.0, 150.0, 150.0}, cam_node,scene1);
 
     // TODO: enable again when viewport can be obtained
     // ssr_compositor compositor{};
