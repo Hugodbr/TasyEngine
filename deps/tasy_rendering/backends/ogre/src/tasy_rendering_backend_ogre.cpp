@@ -314,4 +314,16 @@ namespace tasy{
             window->removeAllViewports();
             window->addViewport(camera_storage.get_elem(cam_id,scene_id))->setMaterialScheme(Ogre::RTShader::ShaderGenerator::DEFAULT_SCHEME_NAME);
         }
+        vec3 rendering_backend_ogre::get_node_position(node_id_t node_id, scene_id_t scene_id){
+            Ogre::Node* on = node_storage.get_elem(node_id, scene_id);
+            on->getPosition();
+        }
+        void rendering_backend_ogre::set_node_position(vec3 new_pos, node_id_t node_id, scene_id_t scene_id){
+            Ogre::Node* on = node_storage.get_elem(node_id, scene_id);
+            on->setPosition(new_pos);
+        }
+        void rendering_backend_ogre::add_to_node_position(vec3 delta_pos, node_id_t node_id, scene_id_t scene_id){
+            Ogre::Node* on = node_storage.get_elem(node_id, scene_id);
+            on->setPosition(on->getPosition()+delta_pos);
+        }
 }

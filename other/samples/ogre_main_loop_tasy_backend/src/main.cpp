@@ -11,6 +11,8 @@ int main(){
     auto light_node = og.create_node(scene1);
     og.create_light(light_node, scene1);
     og.set_as_main_camera(cam_id, scene1);
+    //auto 
+    //og.createEntity()
 
     // TODO: enable again when viewport can be obtained
     // ssr_compositor compositor{};

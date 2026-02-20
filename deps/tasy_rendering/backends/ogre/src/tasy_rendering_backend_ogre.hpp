@@ -34,6 +34,9 @@ namespace tasy{
         camera_id_t create_camera(node_id_t node_id, scene_id_t scene_id);
         void create_light(node_id_t node_id, scene_id_t scene_id);
         void set_as_main_camera(camera_id_t cam_id, scene_id_t scene_id);
+        vec3 get_node_position(node_id_t node_id, scene_id_t scene_id);
+        void set_node_position(vec3 new_pos, node_id_t node_id, scene_id_t scene_id);
+        void add_to_node_position(vec3 delta_pos, node_id_t node_id, scene_id_t scene_id);
     private:
         long long unsigned int number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping = 0;
         struct window_procedure_userdata {
