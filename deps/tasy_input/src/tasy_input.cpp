@@ -7,19 +7,19 @@ namespace tasy
 {
 
     //Sustituir por std::bitset<(uint16_t)Key::Count>
-    static std::bitset<256> current_frame;
-    static std::bitset<256> previous_frame;
+    std::bitset<Key::Count> current_frame;
+    std::bitset<Key::Count> previous_frame;
 
-    static std::array<uint8_t, 5> mouseButtons = {0};
-    static std::array<uint8_t, 5> mouseLastButtons = {0};
+    std::array<uint8_t, 5> mouseButtons = {0};
+    std::array<uint8_t, 5> mouseLastButtons = {0};
 
-    static Vector2 mousePos = {0,0};
-    static Vector2 mouseLastPos = {0,0};
+    Vector2 mousePos = {0,0};
+    Vector2 mouseLastPos = {0,0};
 
-    static SDL_Window* win = nullptr;
+    SDL_Window* win = nullptr;
 
     // Mapping for mouse buttons to int
-    static uint8_t map_mouse_button(uint8_t mouseButton)
+    uint8_t map_mouse_button(uint8_t mouseButton)
     {
         switch (mouseButton)
         {
