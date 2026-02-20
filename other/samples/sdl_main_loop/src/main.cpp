@@ -15,17 +15,17 @@ int main(void) {
     {
         tasy::update_input();
 
-        if (tasy::get_key(Key::A))
+        if (tasy::get_key(tasy::Key::A))
         {
             std::cout << "Holding A\n";
         }
 
-        if (tasy::get_key_down(Key::S))
+        if (tasy::get_key_down(tasy::Key::S))
         {
             std::cout << "Pressed S\n";
         }
 
-        if (tasy::get_key_up(Key::D))
+        if (tasy::get_key_up(tasy::Key::D))
         {
             std::cout << "Released D\n";
         }

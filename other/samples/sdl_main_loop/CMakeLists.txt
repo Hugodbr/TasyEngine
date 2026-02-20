@@ -3,19 +3,21 @@ cmake_minimum_required(VERSION 3.30)
 project(sdl_main_loop)    
     set(TASY_SOURCE_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../..)
     set(TASY_INPUT_SOURCE_DIRECTORY ${TASY_SOURCE_DIRECTORY}/deps/tasy_input)
+    set(TASY_COMPILE_OPTIONS_SOURCE_DIRECTORY ${TASY_SOURCE_DIRECTORY}/deps/tasy_compile_options)
     
-    add_subdirectory(${TASY_INPUT_SOURCE_DIRECTORY} "${CMAKE_BINARY_DIR}/tasy_input")
+    include(FetchContent)
+    FetchContent_Declare(
+        tasy_input
+        SOURCE_DIR ${TASY_INPUT_SOURCE_DIRECTORY}
+    )
+    FetchContent_MakeAvailable(tasy_input)
+    FetchContent_Declare(
+        tasy_compile_options
+        SOURCE_DIR ${TASY_COMPILE_OPTIONS_SOURCE_DIRECTORY}
+    )
+    FetchContent_MakeAvailable(tasy_compile_options)
     add_executable(${PROJECT_NAME})
-    # TODO: see nice way to propagate compile options except to Ogre
-    # target_compile_options(
-    #     ${PROJECT_NAME}
-    #     PRIVATE
-    #     -Wall
-    #     -Werror
-    #     -Wextra
-    #     -Wpedantic
-    # )
-    target_link_libraries(${PROJECT_NAME} PRIVATE tasy_input)
+    target_link_libraries(${PROJECT_NAME} PRIVATE tasy_input tasy_compile_options)
 
     target_sources(
         ${PROJECT_NAME}
