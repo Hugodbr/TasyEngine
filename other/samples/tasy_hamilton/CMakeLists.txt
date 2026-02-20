@@ -1,6 +1,14 @@
 cmake_minimum_required(VERSION 3.30)
 
 project(tasy_hamilton)
+    # find_program(
+    #     CLANG_TIDY_EXE
+    #     NAMES "clang-tidy"
+    #     DOC "Path to clang-tidy executable"
+    # )
+    # すごいな！
+    # set(CMAKE_CXX_CLANG_TIDY "${CLANG_TIDY_EXE};-checks=*;-warnings-as-errors=*")
+    
     set(TASY_SOURCE_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../..)
     set(TASY_COMPILE_OPTIONS_SOURCE_DIRECTORY ${TASY_SOURCE_DIRECTORY}/deps/tasy_compile_options)
     set(TASY_UTILITY_SOURCE_DIRECTORY ${TASY_SOURCE_DIRECTORY}/deps/tasy_utility)
