@@ -418,8 +418,10 @@ void any_sparse_set::extendToFit(any_sparse_set::key_t new_size){
     }
     tasy::expect_never(new_size < indices.size());
 
+    size_t indices_size_anterior = indices.size();
+
     indices.resize(new_size, UNUSED);
-    for(any_sparse_set::key_t i = data.allocation_size; i < new_size; ++i){
+    for(any_sparse_set::key_t i = indices_size_anterior; i < new_size; ++i){
         indices[i] = UNUSED;
     }
 }
