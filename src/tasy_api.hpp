@@ -27,8 +27,10 @@ static_assert(TASY_API_EXPORT != TASY_API_IMPORT, "TASY_API_EXPORT and TASY_API_
 static_assert(false, "Either TASY_API_EXPORT or TASY_API_IMPORT must be true");
 #endif
 
+#else
+#define TASY_API __attribute__((visibility("default")))
 #endif
-#define TASY_API 
+
 #endif
 
 #endif
