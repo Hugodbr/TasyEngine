@@ -40,3 +40,6 @@ PUBLIC FILE_SET ${PROJECT_NAME}_headers TYPE HEADERS BASE_DIRS src
     src/tasy_engine.hpp
 )
 
+# TODO: see if this can be moved to module
+fmod_copy_dlls(${PROJECT_NAME})
+

@@ -56,13 +56,14 @@ namespace tasy{
         scene_element_storage<Ogre::SceneNode*> node_storage{};
         scene_element_storage<Ogre::Camera*> camera_storage{};
         std::vector<Ogre::SceneManager*> scene_storage{};
-
+        
         // FIXME: provide camera via another methods. This is just for testing
         Ogre::SceneNode *camera_node{nullptr};
 
         // FIXME: std::unique_ptr
         Ogre::SceneManager* scene_manager{nullptr};
     public:
+        // FIXME: RAII!
         // FIXME: provide window via another methods. This is just for testing
         Ogre::RenderWindow* window{nullptr};
     };

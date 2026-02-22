@@ -1,9 +1,13 @@
 #include "tasy_engine.hpp"
 #include <tasy_rendering_backend_ogre.hpp>
+#include <tasy_audio.hpp>
 
 int main() {
     tasy::Engine();
+    // tasy::pla
     tasy::rendering_backend_ogre backend{};
+    TasyAudio audio{};
+    audio.init();
 
     backend.init_ogre();
     auto scene = backend.push_back_scene();
@@ -28,4 +32,6 @@ int main() {
 
     }
     backend.end_ogre();
+
+    audio.close();
 }

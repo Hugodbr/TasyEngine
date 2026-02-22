@@ -6,6 +6,7 @@ class TasyAudio
 {
 
 private:
+    // FIXME: RAII!
     FMOD::System* system;
 
 public:
