@@ -16,6 +16,7 @@
 
 #if !NDEBUG || TASY_ERROR_PRINTS_STDERR
 #include <iostream>
+#include <type_traits>
 #endif
 namespace tasy {
 
@@ -61,19 +62,25 @@ namespace tasy {
 #endif
 
 
-    inline void unreachable(void) {
+    inline constexpr void unreachable(void) {
+        if (std::is_constant_evaluated()) {
+            throw "fatal error: unreachable code reached in a constant evaluated context";
+        } else {
 #if TASY_COMPILER == TASY_COMPILER_CLANG
-        __builtin_unreachable();
+            __builtin_unreachable();
 #elif TASY_COMPILER == TASY_COMPILER_GCC
-        __builtin_unreachable();
+            __builtin_unreachable();
 #elif TASY_COMPILER == TASY_COMPILER_MSVC
-        __assume(0);
+            __assume(0);
 #endif
+        }
     }
 
-    inline void debugbreak_unreachable(const std::string_view message) {
+    inline constexpr void debugbreak_unreachable(const std::string_view message) {
 #if !NDEBUG || TASY_ERROR_PRINTS_STDERR
-        std::cerr << "\x1B[31m""TASY ERROR!""\x1B[0m" " " << message << '\n';
+        if (!std::is_constant_evaluated()) {
+            std::cerr << "\x1B[31m""TASY ERROR!""\x1B[0m" " " << message << '\n';
+        }
 #endif
         (void)message;
         assert(false && "fatal error: unreachable code reached");
@@ -81,7 +88,7 @@ namespace tasy {
     }
 
 
-    inline bool expect(const bool condition) {
+    inline constexpr bool expect(const bool condition) {
 #if TASY_COMPILER == TASY_COMPILER_CLANG
         return __builtin_expect((condition), 1);
 #elif TASY_COMPILER == TASY_COMPILER_GCC
@@ -90,7 +97,7 @@ namespace tasy {
         return condition;
 #endif
     }
-    inline bool expect_not(const bool condition) {
+    inline constexpr bool expect_not(const bool condition) {
 #if TASY_COMPILER == TASY_COMPILER_CLANG
         return __builtin_expect((condition), 0);
 #elif TASY_COMPILER == TASY_COMPILER_GCC
@@ -100,13 +107,13 @@ namespace tasy {
 #endif
     }
 
-    inline bool expect_never(const bool condition) {
+    inline constexpr bool expect_never(const bool condition) {
         if (condition) {
             unreachable();
         }
         return false;
     }
-    inline bool expect_always(const bool condition) {
+    inline constexpr bool expect_always(const bool condition) {
         if (!condition) {
             unreachable();
         }
@@ -114,41 +121,55 @@ namespace tasy {
     }
 
 
-    tasy_noreturn inline void exit_success(void) {
-        std::exit(EXIT_SUCCESS);
+    tasy_noreturn inline constexpr void exit_success(void) {
+        if (std::is_constant_evaluated()) {
+            throw "fatal error: exit_success called in a constant evaluated context";
+        } else {
+            std::exit(EXIT_SUCCESS);
+        }
     }
-    tasy_noreturn inline void exit_failure(void) {
-        std::exit(EXIT_FAILURE);
+    tasy_noreturn inline constexpr void exit_failure(void) {
+        if (std::is_constant_evaluated()) {
+            throw "fatal error: exit_failure called in a constant evaluated context";
+        } else {
+            std::exit(EXIT_FAILURE);
+        }
     }
-    tasy_noreturn inline void debugbreak_fail(void) {
-        assert(false && "fatal error: fail and exit called");
+    tasy_noreturn inline constexpr void debugbreak_fail(void) {
+        if (!std::is_constant_evaluated()) {
+            assert(false && "fatal error: fail and exit called");
+        }
         exit_failure();
     }
 
-    tasy_noreturn inline void debugbreak_fail_message(const std::string_view message) {
+    tasy_noreturn inline constexpr void debugbreak_fail_message(const std::string_view message) {
 #if !NDEBUG || TASY_ERROR_PRINTS_STDERR
-        std::cerr << "\x1B[31m""TASY ERROR!""\x1B[0m" " " << message << '\n';
+        if (!std::is_constant_evaluated()) {
+            std::cerr << "\x1B[31m""TASY ERROR!""\x1B[0m" " " << message << '\n';
+        }
 #endif
         (void)message;
         debugbreak_fail();
     }
 
-    inline void debugbreak_fail_if(const bool condition) {
+    inline constexpr void debugbreak_fail_if(const bool condition) {
         if (expect_not(condition)) tasy_unlikely {
             debugbreak_fail();
         }
         expect_never(condition);
     }
-    inline void debugbreak_fail_unless(const bool condition, const std::string_view message) {
+    inline constexpr void debugbreak_fail_unless(const bool condition, const std::string_view message) {
         if (expect_not(!condition)) tasy_unlikely {
             debugbreak_fail_message(message);
         }
         expect_always(condition);
     }
 
-    tasy_noreturn inline void unimplemented_fail(const std::string_view message) {
+    tasy_noreturn inline constexpr void unimplemented_fail(const std::string_view message) {
 #if !NDEBUG || TASY_ERROR_PRINTS_STDERR
-        std::cerr << "\x1B[33m""TASY UNIMPLEMENTED!""\x1B[0m" " " << message << '\n';
+        if (!std::is_constant_evaluated()) {
+            std::cerr << "\x1B[33m""TASY UNIMPLEMENTED!""\x1B[0m" " " << message << '\n';
+        }
 #endif
         (void)message;
         debugbreak_fail();

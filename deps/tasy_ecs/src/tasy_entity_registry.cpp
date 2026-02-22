@@ -16,12 +16,10 @@ void tasy::entity_registry::register_entity(const entity id) {
     const auto identifier = make_identifier_from_unchecked<entity_id>(id);
     
     const entity index = identifier.read_index();
-    if (is_identifier_invalid(identifier)) { // Does not come from a call to `allocate_entity`: bits start with 0xXX...
-        static constexpr entity_id invalid_identifier{
+    if (is_identifier_invalid(identifier)) { // Does not come from a call to `allocate_entity`: bits start with 0x11...
+        static constexpr entity_id invalid_identifier{make_entity_from_external_unchecked(
             registrable_identifier_traits<entity>::mask_index_invalid_type::value
-            | registrable_identifier_traits<entity>::mask_unregistered_type::value
-            | validity_traits<entity>::mask_invalid_type::value
-        };
+        )};
         if (index >= allocator.identifiers.size()) {
             const std::size_t new_size = static_cast<std::size_t>(index + 1ull);
             allocator.identifiers.reserve(
@@ -104,3 +102,6 @@ void tasy::entity_registry::free_entity(const entity id) {
 
     allocator.free(identifier);
 }
+
+extern inline constexpr tasy::entity tasy::make_entity_from_external_unchecked(const entity_id::value_type external_id);
+extern inline constexpr tasy::entity tasy::make_entity_from_external(const entity_id::value_type external_id);
