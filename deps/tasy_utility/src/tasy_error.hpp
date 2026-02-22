@@ -64,7 +64,10 @@ namespace tasy {
 
     inline constexpr void unreachable(void) {
         if (std::is_constant_evaluated()) {
+            // FIXME: investigate comptime evaluation in msvc 
+#if TASY_COMPILER != TASY_COMPILER_MSVC
             throw "fatal error: unreachable code reached in a constant evaluated context";
+#endif
         } else {
 #if TASY_COMPILER == TASY_COMPILER_CLANG
             __builtin_unreachable();
@@ -79,7 +82,9 @@ namespace tasy {
     inline constexpr void debugbreak_unreachable(const std::string_view message) {
 #if !NDEBUG || TASY_ERROR_PRINTS_STDERR
         if (!std::is_constant_evaluated()) {
+#if TASY_COMPILER != TASY_COMPILER_MSVC
             std::cerr << "\x1B[31m""TASY ERROR!""\x1B[0m" " " << message << '\n';
+#endif
         }
 #endif
         (void)message;
@@ -123,14 +128,18 @@ namespace tasy {
 
     tasy_noreturn inline constexpr void exit_success(void) {
         if (std::is_constant_evaluated()) {
+#if TASY_COMPILER != TASY_COMPILER_MSVC
             throw "fatal error: exit_success called in a constant evaluated context";
+#endif
         } else {
             std::exit(EXIT_SUCCESS);
         }
     }
     tasy_noreturn inline constexpr void exit_failure(void) {
         if (std::is_constant_evaluated()) {
+#if TASY_COMPILER != TASY_COMPILER_MSVC
             throw "fatal error: exit_failure called in a constant evaluated context";
+#endif
         } else {
             std::exit(EXIT_FAILURE);
         }
@@ -145,7 +154,9 @@ namespace tasy {
     tasy_noreturn inline constexpr void debugbreak_fail_message(const std::string_view message) {
 #if !NDEBUG || TASY_ERROR_PRINTS_STDERR
         if (!std::is_constant_evaluated()) {
+#if TASY_COMPILER != TASY_COMPILER_MSVC
             std::cerr << "\x1B[31m""TASY ERROR!""\x1B[0m" " " << message << '\n';
+#endif
         }
 #endif
         (void)message;
@@ -168,7 +179,9 @@ namespace tasy {
     tasy_noreturn inline constexpr void unimplemented_fail(const std::string_view message) {
 #if !NDEBUG || TASY_ERROR_PRINTS_STDERR
         if (!std::is_constant_evaluated()) {
+#if TASY_COMPILER != TASY_COMPILER_MSVC
             std::cerr << "\x1B[33m""TASY UNIMPLEMENTED!""\x1B[0m" " " << message << '\n';
+#endif
         }
 #endif
         (void)message;

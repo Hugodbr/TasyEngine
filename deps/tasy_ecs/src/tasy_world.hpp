@@ -361,21 +361,21 @@ namespace tasy {
     inline world::view<Ts...>::iterator world::view<Ts...>::begin() {
         const component_id leading_component = std::get<0>(components).first;
         auto &leading_storage = w.storages.at(w.components.allocator.identifiers.at(leading_component.read_index()).read_index());
-        auto storages = make_iterator_storage_tuple<Ts...>(*this, std::index_sequence_for<Ts...>{});
+        auto storages_tuple = make_iterator_storage_tuple<Ts...>(*this, std::index_sequence_for<Ts...>{});
         const entity *first_entity = &leading_storage.components.get_dense_to_index_vector().front();
         return iterator{
-            storages,
-            make_iterator_value_tuple<Ts...>(storages, first_entity, std::index_sequence_for<Ts...>{}).value()
+            storages_tuple,
+            make_iterator_value_tuple<Ts...>(storages_tuple, first_entity, std::index_sequence_for<Ts...>{}).value()
         };
     }
     template <typename... Ts>
     inline world::view<Ts...>::iterator world::view<Ts...>::end() {
         const component_id leading_component = std::get<0>(components).first;
         auto &leading_storage = w.storages.at(w.components.allocator.identifiers.at(leading_component.read_index()).read_index());
-        auto storages = make_iterator_storage_tuple<Ts...>(*this, std::index_sequence_for<Ts...>{});
+        auto storages_tuple = make_iterator_storage_tuple<Ts...>(*this, std::index_sequence_for<Ts...>{});
         const entity *past_the_end_entity = &leading_storage.components.get_dense_to_index_vector().back() + 1ull;
         return iterator{
-            storages,
+            storages_tuple,
             make_iterator_value_tuple_past_end<Ts...>(past_the_end_entity, std::index_sequence_for<Ts...>{})
         };
     }
