@@ -2,11 +2,10 @@
 #define TASY_ENTITY_HPP
 
 #include <tasy_identifier.hpp>
-#include <tasy_type_list.hpp>
 #include "tasy_registrable.hpp"
 
 namespace tasy {
-    // TODO: add compile option to select underlying entity id type
+    // TODO: add compile option to select underlying component id type
     using entity_id_underlying_type = std::size_t;
     using entity_id = identifier<
         entity_id_underlying_type,

@@ -35,5 +35,7 @@ project(tasy_ecs)
                 src/tasy_storage.hpp
                 src/tasy_registry.hpp
                 src/tasy_world.hpp
+                src/tasy_registrable.hpp
                 src/tasy_entity.hpp
+                src/tasy_component.hpp
     )

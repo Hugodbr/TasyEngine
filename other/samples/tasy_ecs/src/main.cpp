@@ -17,6 +17,59 @@ int main(void) {
     world.register_entity(external_e1);
     world.register_entity(external_e3);
 
+
+    struct position {
+        float x{};
+        float y{};
+    };
+    struct velocity {
+        float x{};
+        float y{};
+    };
+    struct damage {
+        std::uint16_t amount{};
+    };
+    const static tasy::component component_position = world.allocate_component();
+    const static tasy::component component_velocity = world.allocate_component();
+    const static tasy::component component_damage = tasy::make_identifier_from_external<tasy::component_id>(9);
+    world.register_component(component_position);
+    world.register_component(component_velocity);
+    world.register_component(component_damage);
+    
+    world.insert(component_position, e0, position{1.f, 2.f});
+    world.insert(component_velocity, e0, velocity{0.5f, 0.5f});
+    world.insert(component_position, e1, position{3.f, 4.f});
+    world.insert(component_velocity, e1, velocity{1.f, 1.f});
+    world.insert(component_position, external_e0, position{5.f, 6.f});
+    world.insert(component_velocity, external_e0, velocity{1.5f, 1.5f});
+    world.insert(component_position, external_e1, position{7.f, 8.f});
+    world.insert(component_velocity, external_e1, velocity{2.f, 2.f});
+    world.insert(component_position, external_e3, position{9.f, 10.f});
+    world.insert(component_velocity, external_e3, velocity{2.5f, 2.5f});
+
+    world.insert(component_damage, e0, damage{10});
+    world.insert(component_damage, e1, damage{20});
+    world.insert(component_damage, external_e1, damage{40});
+
+    world.erase<position>(component_position, e1);
+    world.erase_ok<velocity>(component_velocity, e1);
+    world.erase_ok<velocity>(component_velocity, e1); // already erased, should return false.
+
+    world.find<position>(component_position, e0);
+    world.find<velocity>(component_velocity, e0);
+    world.find_ok<position>(component_position, e1);
+    world.find_ok<velocity>(component_velocity, e1);
+    world.find_ok<position>(component_position, external_e1);
+    
+    world.unregister_component(component_damage);
+    world.unregister_component(component_velocity);
+    world.unregister_component(component_position);
+
+    // world.free_component(component_damage);
+    world.free_component(component_velocity);
+    world.free_component(component_position);
+
+
     world.unregister_entity(external_e3);
     world.unregister_entity(external_e1);
     world.unregister_entity(external_e0);

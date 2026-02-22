@@ -6,6 +6,7 @@
 #include <tasy_identifier_allocator.hpp>
 #include "tasy_registrable.hpp"
 
+
 namespace tasy {
 
     template <typename I>
@@ -13,10 +14,14 @@ namespace tasy {
         identifier_allocator<I> allocator{};
         using value_type = typename I::value_type;
 
+        // TODO: make constexpr
         value_type allocate_identifier();
         void register_identifier(const value_type id);
         void unregister_identifier(const value_type id);
         void free_identifier(const value_type id);
+
+        auto is_registered(const value_type id) -> std::pair<std::reference_wrapper<I>, bool>;
+        auto is_registered(const value_type id) const -> std::pair<std::reference_wrapper<const I>, bool>;
     };
 
     template <typename I>
@@ -104,37 +109,21 @@ namespace tasy {
         }
 
     }
+
     template <typename I>
     inline void registry<I>::unregister_identifier(const value_type id) {
-        const auto identifier = make_identifier_from_unchecked<I>(id);
-        const value_type index = identifier.read_index();
-        if (index >= allocator.identifiers.size()) tasy_unlikely {
-            tasy::debugbreak_fail_message(
-                "error: index out of bounds, in call to unregister_identifier(), on the argument `id`."
-            );
-        }
-        tasy::expect_never(index >= allocator.identifiers.size());
-        
-        auto &stored = allocator.identifiers.at(index);
-        if (stored.read_index() != index) tasy_unlikely {
-            tasy::debugbreak_fail_message(
-                "error: mismatch, in call to unregister_identifier(), on the argument `id` with the stored value."
-            );
-        }
-
-        const bool already_unregistered = is_identifier_unregistered(stored);
-        if (already_unregistered) tasy_unlikely {
+        const auto [stored, registered] = is_registered(id);
+        if (!registered) tasy_unlikely {
             tasy::debugbreak_fail_message(
                 "error: called unregister_identifier() on an identifier that has already been unregistered."
             );
         }
-        tasy::expect_never(already_unregistered);
+        tasy::expect_never(!registered);
 
-        set_identifier_unregistered(stored);
-        if (is_identifier_invalid(stored)) { // Does not come from a call to `allocate_identifier` but IS REGISTERED: bits start with 0x11...
-            stored.write_index(registrable_traits<value_type>::mask_index_invalid_type::value);
+        set_identifier_unregistered(stored.get());
+        if (is_identifier_invalid(stored.get())) { // Does not come from a call to `allocate_identifier` but IS REGISTERED: bits start with 0x11...
+            stored.get().write_index(registrable_traits<value_type>::mask_index_invalid_type::value);
         } // else { // Comes from a call to `allocate_identifier` and IS REGISTERED: bits start with 0x00... }
-
     }
     template <typename I>
     inline void registry<I>::free_identifier(const value_type id) {
@@ -148,6 +137,47 @@ namespace tasy {
         tasy::expect_never(still_registered);
 
         allocator.free(identifier);
+    }
+
+    template <typename I>
+    auto registry<I>::is_registered(const typename I::value_type id) ->
+        std::pair<std::reference_wrapper<I>, bool> {
+        const auto identifier = make_identifier_from_unchecked<I>(id);
+        const typename I::value_type index = identifier.read_index();
+        if (index >= allocator.identifiers.size()) tasy_unlikely {
+            tasy::debugbreak_fail_message(
+                "error: index out of bounds, in call to is_identifier_registered(), on the argument `id`."
+            );
+        }
+        tasy::expect_never(index >= allocator.identifiers.size());
+
+        auto &stored = allocator.identifiers.at(index);
+        if (stored.read_index() != index) tasy_unlikely {
+            tasy::debugbreak_fail_message(
+                "error: mismatch, in call to is_identifier_registered(), on the argument `id` with the stored value."
+            );
+        }
+        return std::make_pair(std::ref(stored), !is_identifier_unregistered(stored));
+    }
+    template <typename I>
+    auto registry<I>::is_registered(const typename I::value_type id) const ->
+        std::pair<std::reference_wrapper<const I>, bool> {
+        const auto identifier = make_identifier_from_unchecked<I>(id);
+        const typename I::value_type index = identifier.read_index();
+        if (index >= allocator.identifiers.size()) tasy_unlikely {
+            tasy::debugbreak_fail_message(
+                "error: index out of bounds, in call to is_identifier_registered(), on the argument `id`."
+            );
+        }
+        tasy::expect_never(index >= allocator.identifiers.size());
+
+        const auto &stored = allocator.identifiers.at(index);
+        if (stored.read_index() != index) tasy_unlikely {
+            tasy::debugbreak_fail_message(
+                "error: mismatch, in call to is_identifier_registered(), on the argument `id` with the stored value."
+            );
+        }
+        return std::make_pair(std::cref(stored), !is_identifier_unregistered(stored));
     }
 }
 

@@ -40,7 +40,7 @@ namespace tasy {
         template <typename T>
         void insert(const any_sparse_set::key_t entity, const T &component);
         template <typename T, typename... Args>
-        void emplace(const any_sparse_set::key_t entity, Args &&...args);
+        T &emplace(const any_sparse_set::key_t entity, Args &&...args);
 
         template <typename T>
         void erase(const any_sparse_set::key_t entity);
@@ -63,7 +63,8 @@ namespace tasy {
         if(it != components.iter<T>().end()){
             return std::make_pair(std::ref(*it), true);
         } else {
-            return std::make_pair(std::ref(T{}), false);
+            static T dangling{};
+            return std::make_pair(std::ref(dangling), false);
         }
     }
     template <typename T>
@@ -72,7 +73,8 @@ namespace tasy {
         if(it != components.iter<T>().end()){
             return std::make_pair(std::cref(*it), true);
         } else {
-            return std::make_pair(std::cref(T{}), false);
+            static const T dangling{};
+            return std::make_pair(std::cref(dangling), false);
         }
     }
 
@@ -92,7 +94,7 @@ namespace tasy {
         insert<T>(entity, T{component});
     }
     template <typename T, typename... Args>
-    inline void storage::emplace(const any_sparse_set::key_t entity, Args &&...args) {
+    inline T &storage::emplace(const any_sparse_set::key_t entity, Args &&...args) {
         const auto pair = components.emplace<T>(entity, std::forward<Args>(args)...);
         const bool already_exists = !pair.second;
         if (already_exists) tasy_unlikely{
@@ -101,6 +103,7 @@ namespace tasy {
             );
         }
         tasy::expect_never(already_exists);
+        return *pair.first;
     }
 
     template <typename T>
