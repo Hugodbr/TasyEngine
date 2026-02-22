@@ -26,8 +26,10 @@ set_target_properties(${PROJECT_NAME} PROPERTIES ENABLE_EXPORTS TRUE)
 
 
 # We link them in the order of their tiers to ensure that dependencies are correctly resolved.
-target_link_libraries(${PROJECT_NAME} PRIVATE
-    tasy_compile_options
+target_link_libraries(${PROJECT_NAME} PUBLIC tasy_compile_options) # link transitively
+target_link_libraries(
+    ${PROJECT_NAME}
+    PRIVATE
     tasy_utility tasy_component
     tasy_ecs tasy_input tasy_rendering tasy_physics tasy_scripting
     tasy_audio
