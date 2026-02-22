@@ -1,3 +1,14 @@
-struct tasy_node{
-    
+#pragma once
+
+#include <stdint.h>
+#include "tasy_rendering_backend_ogre.hpp"
+
+namespace tasy{
+struct tasyNode{
+    /**
+     * Stores the unique identifier of the OGRE node the entity is associated with. 
+     * Will be accessed during the Game Loop End stage to convey Transform information to OGRE.
+     */
+    node_id_t ogreNodeID;
 };
+}
