@@ -1,4 +1,5 @@
-#pragma once
+#ifndef TASY_NODE   
+#define TASY_NODE
 
 #include <stdint.h>
 #include "tasy_rendering_backend_ogre.hpp"
@@ -12,3 +13,5 @@ struct tasyNode{
     node_id_t ogreNodeID;
 };
 }
+
+#endif
