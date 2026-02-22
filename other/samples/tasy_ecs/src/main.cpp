@@ -9,9 +9,9 @@ int main(void) {
     world.register_entity(e0);
     world.register_entity(e1);
 
-    const auto external_e0 = tasy::make_entity_from_external(6);
-    const auto external_e1 = tasy::make_entity_from_external(5);
-    const auto external_e3 = tasy::make_entity_from_external(7);
+    const auto external_e0 = tasy::make_identifier_from_external<tasy::entity_id>(6);
+    const auto external_e1 = tasy::make_identifier_from_external<tasy::entity_id>(5);
+    const auto external_e3 = tasy::make_identifier_from_external<tasy::entity_id>(7);
 
     world.register_entity(external_e0);
     world.register_entity(external_e1);

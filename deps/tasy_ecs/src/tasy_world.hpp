@@ -2,13 +2,14 @@
 #define TASY_WORLD_HPP
 
 #include <tasy_sparse_set.hpp>
-#include "tasy_entity_registry.hpp"
+#include "tasy_registry.hpp"
+#include "tasy_entity.hpp"
 #include "tasy_storage.hpp"
 
 namespace tasy {
     struct world {
         sparse_set<storage> storages{};
-        entity_registry entities{};
+        registry<entity_id> entities{};
 
         entity allocate_entity();
         void register_entity(const entity id);
