@@ -24,12 +24,16 @@ project(tasy_ecs)
         ${PROJECT_NAME}
         PRIVATE
             src/tasy_storage.cpp
+            src/tasy_entity_registry.cpp
+            src/tasy_world.cpp
         
         PUBLIC
             FILE_SET ${PROJECT_NAME}_HEADERS
             TYPE HEADERS
             BASE_DIRS src
             FILES
-                src/tasy_entity.hpp
                 src/tasy_storage.hpp
+                src/tasy_entity_registry.hpp
+                src/tasy_world.hpp
+                src/tasy_entity.hpp
     )

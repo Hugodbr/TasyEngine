@@ -187,22 +187,22 @@ namespace tasy {
 
     template <typename I>
     inline constexpr bool is_identifier_invalid(const I identifier) {
-        static_assert(type_list_contains_v<I::traits_list, validity_traits>, "static error: identifier type does not have validity_traits");
+        static_assert(type_list_contains_v<typename I::traits_list, validity_traits<typename I::value_type>>, "static error: identifier type does not have validity_traits");
         return (identifier.raw() & validity_traits<typename I::value_type>::mask_invalid_type::value) != 0;
     }
     template <typename I>
     inline constexpr void set_identifier_invalid(I &identifier) {
-        static_assert(type_list_contains_v<I::traits_list, validity_traits>, "static error: identifier type does not have validity_traits");
+        static_assert(type_list_contains_v<typename I::traits_list, validity_traits<typename I::value_type>>, "static error: identifier type does not have validity_traits");
         identifier.raw() |= validity_traits<typename I::value_type>::mask_invalid_type::value;
     }
     template <typename I>
     inline constexpr void unset_identifier_invalid(I &identifier) {
-        static_assert(type_list_contains_v<I::traits_list, validity_traits>, "static error: identifier type does not have validity_traits");
+        static_assert(type_list_contains_v<typename I::traits_list, validity_traits<typename I::value_type>>, "static error: identifier type does not have validity_traits");
         identifier.raw() &= ~validity_traits<typename I::value_type>::mask_invalid_type::value;
     }
     template <typename I>
     inline constexpr void toggle_identifier_invalid(I &identifier) {
-        static_assert(type_list_contains_v<I::traits_list, validity_traits>, "static error: identifier type does not have validity_traits");
+        static_assert(type_list_contains_v<typename I::traits_list, validity_traits<typename I::value_type>>, "static error: identifier type does not have validity_traits");
         identifier.raw() ^= validity_traits<typename I::value_type>::mask_invalid_type::value;
     }
 
