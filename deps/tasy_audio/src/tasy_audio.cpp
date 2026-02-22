@@ -39,6 +39,7 @@ bool TasyAudio::playSound(const std::string& path){
 
     FMOD::Sound* sound;
     FMOD::Channel* channel;
+    (void)channel;
 
     //Load the sound
     if (system->createSound(path.c_str(), FMOD_DEFAULT, nullptr, &sound) != FMOD_OK)

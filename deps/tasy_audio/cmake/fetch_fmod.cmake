@@ -13,7 +13,6 @@ FetchContent_GetProperties(
     SOURCE_DIR FMOD_SOURCE
 )
 set(FMOD_ROOT "${FMOD_SOURCE}/api" CACHE PATH "")
-message(STATUS "[DEBUG] FMOD_ROOT: ${FMOD_ROOT}")
 # set(FMOD_ROOT "${CMAKE_CURRENT_LIST_DIR}/../fmod/api" CACHE PATH "")
 
 
