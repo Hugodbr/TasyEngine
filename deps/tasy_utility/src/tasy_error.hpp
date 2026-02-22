@@ -64,9 +64,14 @@ namespace tasy {
 
     inline constexpr void unreachable(void) {
         if (std::is_constant_evaluated()) {
-            // FIXME: investigate comptime evaluation in msvc 
-#if TASY_COMPILER != TASY_COMPILER_MSVC
-            throw "fatal error: unreachable code reached in a constant evaluated context";
+#if TASY_COMPILER == TASY_COMPILER_MSVC
+#pragma message ( \
+    "tasy warning: unreachable code POTENTIALLY reached in a constant evaluated context\n" \
+    "tasy note: it is not possible to discern if this this is a false positive of an actual code-path reaching unreachable code when compiling with MSVC.\n" \
+    "tasy note: please check all evaluations in your code of compile-time error assertions." \
+)
+#else
+        throw "fatal error: unreachable code reached in a constant evaluated context";
 #endif
         } else {
 #if TASY_COMPILER == TASY_COMPILER_CLANG
@@ -128,7 +133,13 @@ namespace tasy {
 
     tasy_noreturn inline constexpr void exit_success(void) {
         if (std::is_constant_evaluated()) {
-#if TASY_COMPILER != TASY_COMPILER_MSVC
+#if TASY_COMPILER == TASY_COMPILER_MSVC
+#pragma message ( \
+    "tasy warning: exit_success POTENTIALLY called in a constant evaluated context\n" \
+    "tasy note: it is not possible to discern if this this is a false positive of an actual code-path reaching an exit_success call code when compiling with MSVC.\n" \
+    "tasy note: please check all evaluations in your code of compile-time error assertions." \
+)
+#else
             throw "fatal error: exit_success called in a constant evaluated context";
 #endif
         } else {
@@ -137,8 +148,14 @@ namespace tasy {
     }
     tasy_noreturn inline constexpr void exit_failure(void) {
         if (std::is_constant_evaluated()) {
-#if TASY_COMPILER != TASY_COMPILER_MSVC
-            throw "fatal error: exit_failure called in a constant evaluated context";
+#if TASY_COMPILER == TASY_COMPILER_MSVC
+#pragma message ( \
+    "tasy warning: exit_failure POTENTIALLY called in a constant evaluated context\n" \
+    "tasy note: it is not possible to discern if this this is a false positive of an actual code-path reaching an exit_failure call code when compiling with MSVC.\n" \
+    "tasy note: please check all evaluations in your code of compile-time error assertions." \
+)
+#else
+        throw "fatal error: exit_failure called in a constant evaluated context";
 #endif
         } else {
             std::exit(EXIT_FAILURE);
