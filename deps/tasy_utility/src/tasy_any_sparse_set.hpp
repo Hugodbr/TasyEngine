@@ -16,7 +16,7 @@ struct any_sparse_set{
     using index_t = size_t;
     using key_t = size_t;
 protected:
-    const key_t UNUSED = key_t(~(0ull));
+    inline static constexpr key_t UNUSED = key_t(~(0ull));
     any_vector data{};
     /**
      * INDEX ARRAY

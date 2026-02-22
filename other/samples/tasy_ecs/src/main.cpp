@@ -61,6 +61,11 @@ int main(void) {
     world.find_ok<velocity>(component_velocity, e1);
     world.find_ok<position>(component_position, external_e1);
     
+    // TODO: think api for cleaning
+    world.storages.at(world.components.is_registered(component_damage).first.get().read_index()).components.clear<damage>();
+    world.storages.at(world.components.is_registered(component_velocity).first.get().read_index()).components.clear<velocity>();
+    world.storages.at(world.components.is_registered(component_position).first.get().read_index()).components.clear<position>();
+
     world.unregister_component(component_damage);
     world.unregister_component(component_velocity);
     world.unregister_component(component_position);
