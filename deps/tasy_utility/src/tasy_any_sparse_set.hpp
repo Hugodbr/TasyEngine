@@ -106,9 +106,13 @@ public:
      * // FIXME: stronger insert guarantees
     **/
     template<typename T>
-    std::pair<typename view<T>::iterator, bool> insert(const any_sparse_set::key_t key, T&& value);
+    typename view<T>::iterator insert(const any_sparse_set::key_t key, T&& value);
     template<typename T>
-    std::pair<typename view<T>::iterator, bool> insert(const any_sparse_set::key_t key, const T& value);
+    typename view<T>::iterator insert(const any_sparse_set::key_t key, const T& value);
+    template<typename T>
+    std::pair<typename view<T>::iterator, bool> insert_ok(const any_sparse_set::key_t key, T&& value);
+    template<typename T>
+    std::pair<typename view<T>::iterator, bool> insert_ok(const any_sparse_set::key_t key, const T& value);
     /**X
      * If there was already an element at position key assigns value to that element
      * Otherwise inserts the element as if by insert
@@ -133,6 +137,9 @@ public:
      */
     template <class T>
     bool erase(const any_sparse_set::key_t key);
+    
+    template <class T>
+    bool erase_ok(const any_sparse_set::key_t key);
 
     /**
      * Exchanges the contents of the container with those of other. Does not invoke any move, copy, or swap operations on individual elements.
@@ -182,6 +189,8 @@ public:
      */
     template <typename T>
     typename any_sparse_set::view<T>::iterator find(const key_t key);
+    template <typename T>
+    typename any_sparse_set::view<T>::iterator find_ok(const key_t key);
 
     /**
      * returns key of given iterator
@@ -235,7 +244,23 @@ void any_sparse_set::clear(){
 
 
 template<typename T>
-std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::insert(const any_sparse_set::key_t key, T&& value){
+any_sparse_set::view<T>::iterator any_sparse_set::insert(const any_sparse_set::key_t key, T&& value){
+    std::pair<typename any_sparse_set::view<T>::iterator,bool> result = insert_ok(key,std::move(value));
+    if(!result.second)tasy_unlikely{
+        tasy::debugbreak_fail_message("error: element could not be inserted with this key in call to insert<T>()");
+    }
+    return result.first;
+}
+template<typename T>
+any_sparse_set::view<T>::iterator any_sparse_set::insert(const any_sparse_set::key_t key, const T& value){
+    std::pair<typename any_sparse_set::view<T>::iterator,bool> result = insert_ok(key,T{value});
+    if(!result.second)tasy_unlikely{
+        tasy::debugbreak_fail_message("error: element could not be inserted with this key in call to insert<T>()");
+    }
+    return result.first;
+}
+template<typename T>
+std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::insert_ok(const any_sparse_set::key_t key, T&& value){
     if(key >= indices.size()){
         extendToFit<T>(key+1);
     }
@@ -248,7 +273,7 @@ std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::inser
     return std::make_pair(std::next(data.template iter<T>().begin(), indices[key]) ,true);
 }
 template<typename T>
-std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::insert(const any_sparse_set::key_t key, const T& value){
+std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::insert_ok(const any_sparse_set::key_t key, const T& value){
     return insert<T>(key, T{value});
 }
 template<typename T>
@@ -284,6 +309,13 @@ std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::empla
 }
 template <class T>
 bool any_sparse_set::erase(const any_sparse_set::key_t key){
+    if(!erase_ok<T>(key)) tasy_unlikely{
+        tasy::debugbreak_fail_message("error: there is no valid element to erase with this key in call to erase<T>()");
+    }
+    return true;
+}
+template <class T>
+bool any_sparse_set::erase_ok(const any_sparse_set::key_t key){
     if(key >= data.allocation_size || indices[key]==UNUSED) return false;
     //swap data array
     data.swap_last_pop<T>(indices[key]);
@@ -337,7 +369,7 @@ template <typename T>
 T& any_sparse_set::operator[](const any_sparse_set::key_t key){
     //If the position is greater that the current reserved elements we create a new element at the specified position
     if(key >= data.allocation_size || indices[key] == UNUSED){
-        const auto [it, inserted] = insert<T>(key, T{});
+        const auto [it, inserted] = insert_ok<T>(key, T{});
         if(!inserted) tasy_unlikely {
             tasy::debugbreak_fail_message("error: an element was not inserted, but it should have been in call to operator[]<T>()");
         }
@@ -355,6 +387,13 @@ int any_sparse_set::count(const any_sparse_set::key_t key){
 
 template <typename T>
 typename any_sparse_set::view<T>::iterator any_sparse_set::find(const any_sparse_set::key_t key){
+    if(key >= data.allocation_size || indices[key]==UNUSED) tasy_unlikely{
+        tasy::debugbreak_fail_message("error: key to non-valid element in call to find<T>()");
+    }
+    return std::next(data.template iter<T>().begin(), indices[key]);
+}
+template <typename T>
+typename any_sparse_set::view<T>::iterator any_sparse_set::find_ok(const any_sparse_set::key_t key){
     if(key >= data.allocation_size || indices[key]==UNUSED) return data.template iter<T>().end();
     return std::next(data.template iter<T>().begin(), indices[key]);
 }
@@ -379,8 +418,10 @@ void any_sparse_set::extendToFit(any_sparse_set::key_t new_size){
     }
     tasy::expect_never(new_size < indices.size());
 
+    size_t indices_size_anterior = indices.size();
+
     indices.resize(new_size, UNUSED);
-    for(any_sparse_set::key_t i = data.allocation_size; i < new_size; ++i){
+    for(any_sparse_set::key_t i = indices_size_anterior; i < new_size; ++i){
         indices[i] = UNUSED;
     }
 }
