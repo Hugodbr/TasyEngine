@@ -7,8 +7,8 @@ namespace tasy
 {
 
     //Sustituir por std::bitset<(uint16_t)Key::Count>
-    std::bitset<Key::Count> current_frame;
-    std::bitset<Key::Count> previous_frame;
+    std::bitset<256> current_frame;
+    std::bitset<256> previous_frame;
 
     std::array<uint8_t, 5> mouseButtons = {0};
     std::array<uint8_t, 5> mouseLastButtons = {0};

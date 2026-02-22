@@ -196,14 +196,15 @@ namespace tasy{
         root.renderOneFrame();
         std::this_thread::sleep_for(std::chrono::milliseconds(16));
         
-        camera_node->setPosition(
-            Ogre::Vector3{
-                std::cos(0.016f) * camera_node->getPosition().x - std::sin(0.016f) * camera_node->getPosition().z,
-                camera_node->getPosition().y,
-                std::sin(0.016f) * camera_node->getPosition().x + std::cos(0.016f) * camera_node->getPosition().z
-            }
-        );
-        camera_node->lookAt(Ogre::Vector3{0.0, 0.0, -500.0}, Ogre::Node::TransformSpace::TS_WORLD);
+        // TODO: test swaying camera again when we have a valid one 
+        // camera_node->setPosition(
+        //     Ogre::Vector3{
+        //         std::cos(0.016f) * camera_node->getPosition().x - std::sin(0.016f) * camera_node->getPosition().z,
+        //         camera_node->getPosition().y,
+        //         std::sin(0.016f) * camera_node->getPosition().x + std::cos(0.016f) * camera_node->getPosition().z
+        //     }
+        // );
+        // camera_node->lookAt(Ogre::Vector3{0.0, 0.0, -500.0}, Ogre::Node::TransformSpace::TS_WORLD);
 
         // TODO: @Eric11195 Here add sample logic to test with objects returned by `tasy_rendering`
         // extern void game_update(Ogre::Root& root);
@@ -239,12 +240,31 @@ namespace tasy{
             //push back scene to scene_storage
             //TODO: create scene and add it to scene_storage
             scene_storage.push_back(root.createSceneManager());
+<<<<<<< HEAD
             Ogre::RTShader::ShaderGenerator::getSingleton().addSceneManager(scene_storage.at(scene_storage.size()-1));
             node_storage.push_back_scene();
             camera_storage.push_back_scene();
 
             tasy::unimplemented_fail("Error: unimplemented function rendering_backend_ogre::push_back_scene");
             // return scene_id_t{};
+=======
+            auto new_scene = scene_storage.at(scene_storage.size()-1);
+            Ogre::RTShader::ShaderGenerator::getSingleton().addSceneManager(new_scene);
+
+            // TODO: 
+            // auto camera_node = new_scene->getRootSceneNode()->createChildSceneNode();
+            // auto camera = new_scene->createCamera(/*TODO*/);
+            // camera_node->attachObject(camera);
+
+            // auto viewport = window->addViewport(camera);
+            // viewport->setMaterialScheme(Ogre::RTShader::ShaderGenerator::DEFAULT_SCHEME_NAME);
+
+            node_storage.push_back_scene();
+            camera_storage.push_back_scene();
+
+            // XXX: 何!?　なぜIDが分からない？　チェックしたほうがいいよ。
+            return make_identifier_from_unchecked<scene_id_t>(scene_storage.size()-1);
+>>>>>>> 7975097712e1c7fa953cac053f7b235cb169a031
         }
         void rendering_backend_ogre::pop_back_scene(){
             //ERASE SCENE IN OGRE
