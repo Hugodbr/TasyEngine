@@ -23,6 +23,7 @@ FetchContent_MakeAvailable(
 # message(STATUS "[DEBUG] CMAKE_INSTALL_PREFIX: ${CMAKE_INSTALL_PREFIX}")
 add_executable(${PROJECT_NAME})
 set_target_properties(${PROJECT_NAME} PROPERTIES ENABLE_EXPORTS TRUE)
+target_compile_definitions(${PROJECT_NAME} PRIVATE TASY_API_EXPORT=true)
 
 
 # We link them in the order of their tiers to ensure that dependencies are correctly resolved.
@@ -39,9 +40,12 @@ target_sources(${PROJECT_NAME}
 PRIVATE
     src/main.cpp
     src/tasy_engine.cpp
+    src/tasy_entrypoint.cpp
 PUBLIC FILE_SET ${PROJECT_NAME}_headers TYPE HEADERS BASE_DIRS src 
     FILES
     src/tasy_engine.hpp
+    src/tasy_entrypoint.hpp
+    src/tasy_api.hpp
 )
 
 # TODO: see if this can be moved to module
