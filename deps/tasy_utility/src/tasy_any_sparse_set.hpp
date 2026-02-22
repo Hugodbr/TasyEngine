@@ -323,6 +323,8 @@ bool any_sparse_set::erase_ok(const any_sparse_set::key_t key){
     keys[indices[key]] = keys[data.used_size];
     //swap indice array
     indices[keys[data.used_size]] = indices[key];
+
+    keys.pop_back();
     //mark erased element as unused
     indices[key] = UNUSED;
     return true;
