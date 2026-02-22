@@ -50,16 +50,16 @@ namespace tasy {
     
     template <typename T>
     inline T &storage::find(const any_sparse_set::key_t entity) {
-        return components.at<T>(entity);
+        return *components.find<T>(entity);
     }
     template <typename T>
     inline const T &storage::find(const any_sparse_set::key_t entity) const {
-        return components.at<T>(entity);
+        return *components.find<T>(entity);
     }
 
     template <typename T>
     inline auto storage::find_ok(const any_sparse_set::key_t entity) -> std::pair<std::reference_wrapper<T>, bool> {
-        const auto it = components.find<T>(entity);
+        const auto it = components.find_ok<T>(entity);
         if(it != components.iter<T>().end()){
             return std::make_pair(std::ref(*it), true);
         } else {
@@ -69,7 +69,7 @@ namespace tasy {
     }
     template <typename T>
     inline auto storage::find_ok(const any_sparse_set::key_t entity) const -> std::pair<std::reference_wrapper<const T>, bool> {
-        const auto it = components.find<T>(entity);
+        const auto it = components.find_ok<T>(entity);
         if(it != components.iter<T>().end()){
             return std::make_pair(std::cref(*it), true);
         } else {
@@ -80,14 +80,7 @@ namespace tasy {
 
     template <typename T>
     inline void storage::insert(const any_sparse_set::key_t entity, T &&component) {
-        const auto pair = components.insert<T>(entity, std::move(component));
-        const bool already_exists = !pair.second;
-        if (already_exists) tasy_unlikely{
-            tasy::debugbreak_fail_message(
-                "error: an element was not inserted due to an element with the same key already existing in call to insert<T>()"
-            );
-        }
-        tasy::expect_never(already_exists);
+        components.insert<T>(entity, std::move(component));
     }
     template <typename T>
     inline void storage::insert(const any_sparse_set::key_t entity, const T &component) {
@@ -108,17 +101,11 @@ namespace tasy {
 
     template <typename T>
     inline void storage::erase(const any_sparse_set::key_t entity) {
-        const bool erased = erase_ok<T>(entity);
-        if (!erased) tasy_unlikely {
-            tasy::debugbreak_fail_message(
-                "error: an element was not erased due to there being no element with the given key in call to erase<T>()"
-            );
-        }
-        tasy::expect_never(!erased);
+        components.erase<T>(entity);
     }
     template <typename T>
     inline bool storage::erase_ok(const any_sparse_set::key_t entity) {
-        return components.erase<T>(entity);
+        return components.erase_ok<T>(entity);
     }
 }
 

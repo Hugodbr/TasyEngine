@@ -14,8 +14,10 @@ namespace tasy {
 
         using bits_meta_type = base_traits::bits_meta_type;
         
+        using offset_index_invalid_type = typename base_traits::offset_index_type;
+        using bits_index_invalid_type = typename base_traits::bits_index_type;
         using mask_index_invalid_type =
-            typename base_traits::template make_mask<typename base_traits::offset_index_type, typename base_traits::bits_index_type>;
+            typename base_traits::template make_mask<offset_index_invalid_type, bits_index_invalid_type>;
     };
     
     

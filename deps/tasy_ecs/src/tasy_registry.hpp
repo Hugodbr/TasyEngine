@@ -36,7 +36,10 @@ namespace tasy {
     }
     template <typename I>
     inline constexpr typename I::value_type make_identifier_from_external(const typename I::value_type external_id) {
-        if (external_id >= registrable_traits<typename I::value_type>::mask_index_invalid_type::value) tasy_unlikely {
+        if (
+            (external_id << registrable_traits<typename I::value_type>::offset_index_invalid_type::value)
+            >= registrable_traits<typename I::value_type>::mask_index_invalid_type::value
+        ) tasy_unlikely {
             tasy::debugbreak_fail_message(
                 "error: external identifier value is out of bounds, in call to make_identifier_from_external()."
             );
