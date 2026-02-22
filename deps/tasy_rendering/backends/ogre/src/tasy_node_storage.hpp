@@ -9,6 +9,7 @@ namespace tasy{
 template<typename T>
 struct scene_element_storage{
     std::vector<std::vector<T>> scene_nodes_per_scene{};
+    // TODO: why dont use the alias? tasy::node_id_t
     std::vector<identifier_allocator<tasy::identifier<size_t,identifier_traits, validity_traits,scene_id_trait>>> id_allocator_per_scene{};
     /**
      * Does not erase the scene, it only eliminates the scene_node pointers of all the elements of that scene 

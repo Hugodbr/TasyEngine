@@ -36,15 +36,16 @@ namespace tasy {
     }
     template <typename I>
     inline constexpr typename I::value_type make_identifier_from_external(const typename I::value_type external_id) {
-        if (
-            (external_id << registrable_traits<typename I::value_type>::offset_index_invalid_type::value)
-            >= registrable_traits<typename I::value_type>::mask_index_invalid_type::value
-        ) tasy_unlikely {
+        const bool exceeds_unregistered_bound = external_id >= (
+            registrable_traits<typename I::value_type>::mask_index_invalid_type::value
+            >> registrable_traits<typename I::value_type>::offset_index_invalid_type::value
+        );
+        if (exceeds_unregistered_bound) tasy_unlikely {
             tasy::debugbreak_fail_message(
                 "error: external identifier value is out of bounds, in call to make_identifier_from_external()."
             );
         }
-        tasy::expect_never(external_id >= registrable_traits<typename I::value_type>::mask_index_invalid_type::value);
+        tasy::expect_never(exceeds_unregistered_bound);
 
         return make_identifier_from_external_unchecked<I>(external_id);
     }
@@ -67,7 +68,7 @@ namespace tasy {
         const auto identifier = make_identifier_from_unchecked<I>(id);
     
         const value_type index = identifier.read_index();
-        if (is_identifier_invalid(identifier)) { // Does not come from a call to `allocate_identifier`: bits start with 0x11...
+        if (is_identifier_invalid(identifier)) { // Does not come from a call to `allocate_identifier`: bits start with 0b11...
             static constexpr I invalid_identifier{make_identifier_from_invalid<I>(
                 make_identifier_from_external_unchecked<I>(
                     registrable_traits<typename I::value_type>::mask_index_invalid_type::value
@@ -94,7 +95,7 @@ namespace tasy {
                 stored.write_index(index);
                 unset_identifier_unregistered(stored);
             }
-        } else { // Comes from a call to `allocate_identifier`: bits start with 0x01...
+        } else { // Comes from a call to `allocate_identifier`: bits start with 0b01...
             if (index >= allocator.identifiers.size()) tasy_unlikely {
                 tasy::debugbreak_fail_message(
                     "error: index out of bounds, in call to register_identifier(), on the argument `id`."
@@ -124,9 +125,9 @@ namespace tasy {
         tasy::expect_never(!registered);
 
         set_identifier_unregistered(stored.get());
-        if (is_identifier_invalid(stored.get())) { // Does not come from a call to `allocate_identifier` but IS REGISTERED: bits start with 0x11...
+        if (is_identifier_invalid(stored.get())) { // Does not come from a call to `allocate_identifier` but IS REGISTERED: bits start with 0b11...
             stored.get().write_index(registrable_traits<value_type>::mask_index_invalid_type::value);
-        } // else { // Comes from a call to `allocate_identifier` and IS REGISTERED: bits start with 0x00... }
+        } // else { // Comes from a call to `allocate_identifier` and IS REGISTERED: bits start with 0b00... }
     }
     template <typename I>
     inline void registry<I>::free_identifier(const value_type id) {

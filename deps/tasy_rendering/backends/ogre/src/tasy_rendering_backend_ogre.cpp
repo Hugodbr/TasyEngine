@@ -121,16 +121,17 @@ namespace tasy{
         scene_id_t rendering_backend_ogre::push_back_scene(){
             //Peta si hay más escenas de las que soporta nuestro motor 2^6 = 64
             size_t new_scene_id = scene_storage.size();
-            if(
-                (new_scene_id << scene_id_trait<size_t>::offset_index_type::value)
-                    >= scene_id_trait<size_t>::mask_index_invalid_type::value
-            ) tasy_unlikely{
+            const bool exceeds_scene_id_bound = new_scene_id >= (
+                scene_id_trait<size_t>::mask_scene_id_type::value
+                >> scene_id_trait<size_t>::offset_scene_id_type::value
+            );
+            if(exceeds_scene_id_bound) tasy_unlikely{
                 tasy::debugbreak_fail_message(
                     "error: scene index is out of bounds, in call to push_back_scene()."
                 );
             }
-            tasy::expect_never(new_scene_id >= scene_id_trait<size_t>::mask_index_invalid_type::value);
-            
+            tasy::expect_never(exceeds_scene_id_bound);
+
             scene_storage.push_back(root.createSceneManager());
             auto new_scene = scene_storage.at(new_scene_id);
             Ogre::RTShader::ShaderGenerator::getSingleton().addSceneManager(new_scene);
