@@ -28,10 +28,10 @@ namespace tasy {
             return first;
         } else {
             identifier_type &first = identifiers.at(free_next);
-            if (first.is_invalid()) {
+            if (is_identifier_invalid(first)) {
                 const typename identifier_type::value_type next_index = first.read_index();
                 first.write_index(free_next);
-                first.unset_invalid();
+                unset_identifier_invalid(first);
                 
                 free_next = next_index;
                 --free_count;
@@ -49,7 +49,7 @@ namespace tasy {
     inline void identifier_allocator<Identifier>::free(const identifier_type id) {
         const typename identifier_type::value_type index = id.read_index();
         identifier_type &first = identifiers.at(index);
-        if (first.is_invalid()) tasy_unlikely {
+        if (is_identifier_invalid(first)) tasy_unlikely {
             tasy::debugbreak_fail_message(
                 "error: called free<Identifier>() on a identifier that has already been freed."
             );
@@ -60,7 +60,7 @@ namespace tasy {
         }
 
         first.write_index(free_next);
-        first.set_invalid();
+        set_identifier_invalid(first);
         free_next = std::size_t{index};
         ++free_count;
     }
