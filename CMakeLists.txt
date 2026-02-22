@@ -22,6 +22,8 @@ FetchContent_MakeAvailable(
 
 # message(STATUS "[DEBUG] CMAKE_INSTALL_PREFIX: ${CMAKE_INSTALL_PREFIX}")
 add_executable(${PROJECT_NAME})
+set_target_properties(${PROJECT_NAME} PROPERTIES ENABLE_EXPORTS TRUE)
+
 
 # We link them in the order of their tiers to ensure that dependencies are correctly resolved.
 target_link_libraries(${PROJECT_NAME} PRIVATE
