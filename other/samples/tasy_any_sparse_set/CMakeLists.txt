@@ -10,15 +10,14 @@ project(any_sparse_set)
         tasy_utility
         SOURCE_DIR ${TASY_ANY_SPARSE_SET_SOURCE_DIRECTORY}
     )
-    FetchContent_MakeAvailable(tasy_utility)
     FetchContent_Declare(
         tasy_compile_options
         SOURCE_DIR ${TASY_COMPILE_OPTIONS_SOURCE_DIRECTORY}
     )
-    FetchContent_MakeAvailable(tasy_compile_options)
+    FetchContent_MakeAvailable(tasy_compile_options tasy_utility)
     
     add_executable(${PROJECT_NAME})
-    target_link_libraries(${PROJECT_NAME} PRIVATE tasy_utility tasy_compile_options)
+    target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options tasy_utility)
 
     target_sources(
         ${PROJECT_NAME}

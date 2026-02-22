@@ -2,29 +2,34 @@ cmake_minimum_required(VERSION 3.30)
 
 project(tasy_engine)
 
-add_subdirectory(deps/tasy_audio)
-add_subdirectory(deps/tasy_compile_options)
-add_subdirectory(deps/tasy_ecs)
-add_subdirectory(deps/tasy_input)
-add_subdirectory(deps/tasy_rendering)
-add_subdirectory(deps/tasy_utility)
-add_subdirectory(deps/tasy_physics)
-add_subdirectory(deps/tasy_component)
-add_subdirectory(deps/tasy_scripting)
+include(FetchContent)
+# FetchContent_Declare(tasy_audio SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/deps/tasy_audio)
+FetchContent_Declare(tasy_compile_options SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/deps/tasy_compile_options)
+FetchContent_Declare(tasy_ecs SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/deps/tasy_ecs)
+FetchContent_Declare(tasy_input SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/deps/tasy_input)
+FetchContent_Declare(tasy_rendering SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/deps/tasy_rendering)
+FetchContent_Declare(tasy_utility SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/deps/tasy_utility)
+FetchContent_Declare(tasy_physics SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/deps/tasy_physics)
+FetchContent_Declare(tasy_component SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/deps/tasy_component)
+FetchContent_Declare(tasy_scripting SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/deps/tasy_scripting)
 
+FetchContent_MakeAvailable(
+    tasy_compile_options # Tier 1 dependency: all other modules depend on this
+    tasy_utility tasy_component # Tier 2 dependencies: depend on compile options, but not on each other 
+    tasy_ecs tasy_input tasy_rendering tasy_physics tasy_scripting # Tier 3 dependencies: depend on tier 1 and 2, but not on each other
+    # tasy_audio
+)
+
+# message(STATUS "[DEBUG] CMAKE_INSTALL_PREFIX: ${CMAKE_INSTALL_PREFIX}")
 add_executable(${PROJECT_NAME})
 
+# We link them in the order of their tiers to ensure that dependencies are correctly resolved.
 target_link_libraries(${PROJECT_NAME} PRIVATE
-    tasy_audio
-    tasy_ecs
-    tasy_input
-    tasy_rendering
-    tasy_utility
-    tasy_physics
-    tasy_component
-    tasy_scripting
     tasy_compile_options
-    )
+    tasy_utility tasy_component
+    tasy_ecs tasy_input tasy_rendering tasy_physics tasy_scripting
+    # tasy_audio
+)
 
 target_sources(${PROJECT_NAME} 
 PRIVATE

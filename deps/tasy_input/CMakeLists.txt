@@ -6,11 +6,6 @@ project(tasy_input)
     set(TASY_COMPILE_OPTIONS_SOURCE_DIRECTORY ${TASY_SOURCE_DIRECTORY}/deps/tasy_compile_options)
     
     include(FetchContent)
-    # FetchContent_Declare(
-    #     tasy_utility
-    #     SOURCE_DIR ${TASY_UTILITY_SOURCE_DIRECTORY}
-    # )
-    # FetchContent_MakeAvailable(tasy_utility)
     FetchContent_Declare(
         tasy_compile_options
         SOURCE_DIR ${TASY_COMPILE_OPTIONS_SOURCE_DIRECTORY}

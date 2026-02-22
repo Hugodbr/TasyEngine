@@ -10,13 +10,12 @@ project(tasy_utility)
         SOURCE_DIR ${TASY_COMPILE_OPTIONS_SOURCE_DIRECTORY}
     )
     FetchContent_MakeAvailable(tasy_compile_options)
-    if(NOT TARGET tasy_utility)
-        add_library(${PROJECT_NAME})
+    add_library(${PROJECT_NAME})
+    
+    if (MSVC)
+        enable_cxx_compiler_flag_if_supported(FLAG "/Zc:__cplusplus" TARGET ${PROJECT_NAME} REQUIRED)
     endif()
-        if (MSVC)
-            enable_cxx_compiler_flag_if_supported(FLAG "/Zc:__cplusplus" TARGET ${PROJECT_NAME} REQUIRED)
-        endif()
-        target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options)
+    target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options)
 
     target_sources(
         ${PROJECT_NAME}
