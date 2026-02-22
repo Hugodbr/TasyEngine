@@ -80,7 +80,14 @@ namespace tasy {
 
     template <typename T>
     inline void storage::insert(const any_sparse_set::key_t entity, T &&component) {
-        components.insert<T>(entity, std::move(component));
+        const auto pair = components.insert_ok<T>(entity, std::move(component));
+        const bool already_exists = !pair.second;
+        if (already_exists) tasy_unlikely{
+            tasy::debugbreak_fail_message(
+                "error: an element was not inserted due to an element with the same key already existing in call to insert<T>()"
+            );
+        }
+        tasy::expect_never(already_exists);
     }
     template <typename T>
     inline void storage::insert(const any_sparse_set::key_t entity, const T &component) {
