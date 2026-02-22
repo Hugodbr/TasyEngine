@@ -1,4 +1,20 @@
-set(FMOD_ROOT "${CMAKE_CURRENT_LIST_DIR}/../fmod/api" CACHE PATH "")
+include(FetchContent)
+FetchContent_Declare(
+    fmod_files_for_cmake_download
+    GIT_REPOSITORY https://github.com/Eric11195/fmod_files_for_cmake_download.git
+    GIT_TAG main
+    GIT_SHALLOW TRUE
+    GIT_PROGRESS TRUE
+    SYSTEM
+)
+FetchContent_MakeAvailable(fmod_files_for_cmake_download)
+FetchContent_GetProperties(
+    fmod_files_for_cmake_download
+    SOURCE_DIR FMOD_SOURCE
+)
+set(FMOD_ROOT "${FMOD_SOURCE}/api" CACHE PATH "")
+message(STATUS "[DEBUG] FMOD_ROOT: ${FMOD_ROOT}")
+# set(FMOD_ROOT "${CMAKE_CURRENT_LIST_DIR}/../fmod/api" CACHE PATH "")
 
 
 add_library(fmod SHARED IMPORTED)
