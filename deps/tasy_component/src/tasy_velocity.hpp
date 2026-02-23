@@ -6,7 +6,7 @@
 namespace tasy{
     struct velocity{
         vec3_f32 linear;
-        
+        vec3_f32 angular;
     };
 }
 
