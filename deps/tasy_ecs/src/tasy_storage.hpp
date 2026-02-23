@@ -18,47 +18,48 @@ namespace tasy {
             // flags_has_side_effects = 1ull << 2ull,
             // flags_engine_storage = 1ull << 3ull,
         };
+        using container = any_sparse_set;
         
         // void *userdata{nullptr}; // XXX
         // std::shared_mutex mutex{}; // XXX: this works as a read/write lock for the storage.
-        any_sparse_set components{};
+        container components{};
         flags_underlying_type flags{flags::flags_none};
 
         
         template <typename T>
-        T &find(const any_sparse_set::key_t entity);
+        T &find(const container::key_t entity);
         template <typename T>
-        const T &find(const any_sparse_set::key_t entity) const;
+        const T &find(const container::key_t entity) const;
 
         template <typename T>
-        auto find_ok(const any_sparse_set::key_t entity) -> std::pair<std::reference_wrapper<T>, bool>;
+        auto find_ok(const container::key_t entity) -> std::pair<std::reference_wrapper<T>, bool>;
         template <typename T>
-        auto find_ok(const any_sparse_set::key_t entity) const -> std::pair<std::reference_wrapper<const T>, bool>;
+        auto find_ok(const container::key_t entity) const -> std::pair<std::reference_wrapper<const T>, bool>;
 
         template <typename T>
-        void insert(const any_sparse_set::key_t entity, T &&component);
+        void insert(const container::key_t entity, T &&component);
         template <typename T>
-        void insert(const any_sparse_set::key_t entity, const T &component);
+        void insert(const container::key_t entity, const T &component);
         template <typename T, typename... Args>
-        T &emplace(const any_sparse_set::key_t entity, Args &&...args);
+        T &emplace(const container::key_t entity, Args &&...args);
 
         template <typename T>
-        void erase(const any_sparse_set::key_t entity);
+        void erase(const container::key_t entity);
         template <typename T>
-        bool erase_ok(const any_sparse_set::key_t entity);
+        bool erase_ok(const container::key_t entity);
     };
     
     template <typename T>
-    inline T &storage::find(const any_sparse_set::key_t entity) {
+    inline T &storage::find(const container::key_t entity) {
         return *components.find<T>(entity);
     }
     template <typename T>
-    inline const T &storage::find(const any_sparse_set::key_t entity) const {
+    inline const T &storage::find(const container::key_t entity) const {
         return *components.find<T>(entity);
     }
 
     template <typename T>
-    inline auto storage::find_ok(const any_sparse_set::key_t entity) -> std::pair<std::reference_wrapper<T>, bool> {
+    inline auto storage::find_ok(const container::key_t entity) -> std::pair<std::reference_wrapper<T>, bool> {
         const auto it = components.find_ok<T>(entity);
         if(it != components.iter<T>().end()){
             return std::make_pair(std::ref(*it), true);
@@ -68,7 +69,7 @@ namespace tasy {
         }
     }
     template <typename T>
-    inline auto storage::find_ok(const any_sparse_set::key_t entity) const -> std::pair<std::reference_wrapper<const T>, bool> {
+    inline auto storage::find_ok(const container::key_t entity) const -> std::pair<std::reference_wrapper<const T>, bool> {
         const auto it = components.find_ok<T>(entity);
         if(it != components.iter<T>().end()){
             return std::make_pair(std::cref(*it), true);
@@ -79,7 +80,7 @@ namespace tasy {
     }
 
     template <typename T>
-    inline void storage::insert(const any_sparse_set::key_t entity, T &&component) {
+    inline void storage::insert(const container::key_t entity, T &&component) {
         const auto pair = components.insert_ok<T>(entity, std::move(component));
         const bool already_exists = !pair.second;
         if (already_exists) tasy_unlikely{
@@ -90,11 +91,11 @@ namespace tasy {
         tasy::expect_never(already_exists);
     }
     template <typename T>
-    inline void storage::insert(const any_sparse_set::key_t entity, const T &component) {
+    inline void storage::insert(const container::key_t entity, const T &component) {
         insert<T>(entity, T{component});
     }
     template <typename T, typename... Args>
-    inline T &storage::emplace(const any_sparse_set::key_t entity, Args &&...args) {
+    inline T &storage::emplace(const container::key_t entity, Args &&...args) {
         const auto pair = components.emplace<T>(entity, std::forward<Args>(args)...);
         const bool already_exists = !pair.second;
         if (already_exists) tasy_unlikely{
@@ -107,11 +108,11 @@ namespace tasy {
     }
 
     template <typename T>
-    inline void storage::erase(const any_sparse_set::key_t entity) {
+    inline void storage::erase(const container::key_t entity) {
         components.erase<T>(entity);
     }
     template <typename T>
-    inline bool storage::erase_ok(const any_sparse_set::key_t entity) {
+    inline bool storage::erase_ok(const container::key_t entity) {
         return components.erase_ok<T>(entity);
     }
 }

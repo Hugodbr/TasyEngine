@@ -126,7 +126,7 @@ namespace tasy {
         const auto stored_entity = entities.get_identifier_registered_expect(entity_id);
 
         auto &storage = storages.at(stored_component.read_index());
-        return storage.template erase_ok<T>(stored_entity.get().read_index());
+        return storage.template erase_ok<T>(stored_entity.read_index());
     }
 }
 
