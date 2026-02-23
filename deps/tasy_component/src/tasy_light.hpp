@@ -1,5 +1,5 @@
-#ifndef TASY_CAMERA 
-#define TASY_CAMERA
+#ifndef TASY_LIGHT 
+#define TASY_LIGHT
 
 #include <tasy_rendering_types.hpp>
 
@@ -24,6 +24,7 @@ struct light{
     const types light_type;
     /**
      * This is the range in which light has its maximum intensity
+     * After changing this parameter tasy will convey it to the render system at the end of the frame
      */
     float range;
 };
