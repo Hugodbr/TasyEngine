@@ -11,7 +11,6 @@
 
 #include <cassert>
 #include <cstdlib>
-#include <cstdbool>
 #include <string_view>
 
 #if !NDEBUG || TASY_ERROR_PRINTS_STDERR
