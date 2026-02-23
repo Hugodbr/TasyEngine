@@ -1,0 +1,32 @@
+#ifndef TASY_CAMERA 
+#define TASY_CAMERA
+
+#include <tasy_rendering_types.hpp>
+
+namespace tasy{
+
+struct light{
+    enum types : uint8_t{
+        LT_POINT, //Point light sources give off light equally in all directions, so require only position not direction.
+        LT_DIRECTIONAL, //Directional lights simulate parallel light beams from a distant source, hence have direction but no position.
+        LT_SPOTLIGHT, //Spotlights simulate a cone of light from a source so require position and direction, plus extra values for falloff.
+        LT_RECLIGHT //A rectangular area light, requires position, direction, width and height.
+    };
+    /**
+     * Stores the unique identifier of the camera this entity holds. 
+     */
+    light_id_t light_id;
+    /**
+     * Stores which tipe of light this is. 
+     * Cannot be changed after construction. 
+     * Light types are found on tasy::light::types
+     */
+    const types light_type;
+    /**
+     * This is the range in which light has its maximum intensity
+     */
+    float range;
+};
+}
+
+#endif

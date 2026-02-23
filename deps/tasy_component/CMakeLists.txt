@@ -1,7 +1,24 @@
 cmake_minimum_required(VERSION 3.30)
 
 project(tasy_component)
+    set(TASY_SOURCE_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../..)
+    set(TASY_UTILITY_SOURCE_DIRECTORY ${TASY_SOURCE_DIRECTORY}/deps/tasy_utility)
+    set(TASY_COMPILE_OPTIONS_SOURCE_DIRECTORY ${TASY_SOURCE_DIRECTORY}/deps/tasy_compile_options)
+    
+    include(FetchContent)
+    FetchContent_Declare(
+        tasy_utility
+        SOURCE_DIR ${TASY_UTILITY_SOURCE_DIRECTORY}
+    )
+    FetchContent_Declare(
+        tasy_compile_options
+        SOURCE_DIR ${TASY_COMPILE_OPTIONS_SOURCE_DIRECTORY}
+    )
+    FetchContent_MakeAvailable(tasy_compile_options tasy_utility)
+
     add_library(${PROJECT_NAME})
+    target_link_libraries(${PROJECT_NAME} PUBLIC tasy_utility)    
+    target_link_libraries(${PROJECT_NAME} PUBLIC tasy_compile_options)
 
     target_sources(${PROJECT_NAME}
     PUBLIC FILE_SET ${PROJECT_NAME}_headers TYPE HEADERS BASE_DIRS src 

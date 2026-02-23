@@ -15,12 +15,10 @@ namespace tasy{
         using bits_meta_type = base_traits::bits_meta_type;
     };
 
+    using light_id_t = identifier<std::size_t, identifier_traits, validity_traits, scene_id_trait>; 
     using node_id_t = identifier<std::size_t, identifier_traits, validity_traits, scene_id_trait>;
     using scene_id_t = uint8_t;
     using camera_id_t = identifier<std::size_t,identifier_traits, validity_traits, scene_id_trait>;
 
-    using node = node_id_t::value_type;
-    //using scene = scene_id_t::value_type;
-    using camera = camera_id_t::value_type;
     typedef Ogre::Vector3 vec3;
 }
