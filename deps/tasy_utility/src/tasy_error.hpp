@@ -65,12 +65,12 @@ namespace tasy {
         if (std::is_constant_evaluated()) {
 #if TASY_COMPILER == TASY_COMPILER_MSVC
 #pragma message ( \
-    "tasy warning: unreachable code POTENTIALLY reached in a constant evaluated context\n" \
-    "tasy note: it is not possible to discern if this this is a false positive of an actual code-path reaching unreachable code when compiling with MSVC.\n" \
-    "tasy note: please check all evaluations in your code of compile-time error assertions." \
+    "[tasy] warning: unreachable code POTENTIALLY reached in a constant evaluated context\n" \
+    "[tasy] note: it is not possible to discern if this this is a FALSE POSITIVE of an actual code-path reaching unreachable code when compiling with MSVC.\n" \
+    "[tasy] note: please check all evaluations in your code of compile-time error assertions." \
 )
 #else
-        throw "fatal error: unreachable code reached in a constant evaluated context";
+        throw "[tasy] fatal error: unreachable code reached in a constant evaluated context";
 #endif
         } else {
 #if TASY_COMPILER == TASY_COMPILER_CLANG
@@ -86,13 +86,11 @@ namespace tasy {
     inline constexpr void debugbreak_unreachable(const std::string_view message) {
 #if !NDEBUG || TASY_ERROR_PRINTS_STDERR
         if (!std::is_constant_evaluated()) {
-#if TASY_COMPILER != TASY_COMPILER_MSVC
-            std::cerr << "\x1B[31m""TASY ERROR!""\x1B[0m" " " << message << '\n';
-#endif
+            std::cerr << "\x1B[31m""[tasy] error:""\x1B[0m" " " << message << '\n';
         }
 #endif
         (void)message;
-        assert(false && "fatal error: unreachable code reached");
+        assert(false && "[tasy] error: unreachable code reached");
         unreachable();
     }
 
@@ -134,12 +132,12 @@ namespace tasy {
         if (std::is_constant_evaluated()) {
 #if TASY_COMPILER == TASY_COMPILER_MSVC
 #pragma message ( \
-    "tasy warning: exit_success POTENTIALLY called in a constant evaluated context\n" \
-    "tasy note: it is not possible to discern if this this is a false positive of an actual code-path reaching an exit_success call code when compiling with MSVC.\n" \
-    "tasy note: please check all evaluations in your code of compile-time error assertions." \
+    "[tasy] warning: exit_success POTENTIALLY called in a constant evaluated context\n" \
+    "[tasy] note: it is not possible to discern if this this is a FALSE POSITIVE of an actual code-path reaching an exit_success call code when compiling with MSVC.\n" \
+    "[tasy] note: please check all evaluations in your code of compile-time error assertions." \
 )
 #else
-            throw "fatal error: exit_success called in a constant evaluated context";
+            throw "[tasy] fatal error: exit_success called in a constant evaluated context";
 #endif
         } else {
             std::exit(EXIT_SUCCESS);
@@ -149,12 +147,12 @@ namespace tasy {
         if (std::is_constant_evaluated()) {
 #if TASY_COMPILER == TASY_COMPILER_MSVC
 #pragma message ( \
-    "tasy warning: exit_failure POTENTIALLY called in a constant evaluated context\n" \
-    "tasy note: it is not possible to discern if this this is a false positive of an actual code-path reaching an exit_failure call code when compiling with MSVC.\n" \
-    "tasy note: please check all evaluations in your code of compile-time error assertions." \
+    "[tasy] warning: exit_failure POTENTIALLY called in a constant evaluated context\n" \
+    "[tasy] note: it is not possible to discern if this this is a FALSE POSITIVE of an actual code-path reaching an exit_failure call code when compiling with MSVC.\n" \
+    "[tasy] note: please check all evaluations in your code of compile-time error assertions." \
 )
 #else
-        throw "fatal error: exit_failure called in a constant evaluated context";
+        throw "[tasy] fatal error: exit_failure called in a constant evaluated context";
 #endif
         } else {
             std::exit(EXIT_FAILURE);
@@ -162,7 +160,7 @@ namespace tasy {
     }
     tasy_noreturn inline constexpr void debugbreak_fail(void) {
         if (!std::is_constant_evaluated()) {
-            assert(false && "fatal error: fail and exit called");
+            assert(false && "[tasy] error: fail and exit called");
         }
         exit_failure();
     }
@@ -170,9 +168,7 @@ namespace tasy {
     tasy_noreturn inline constexpr void debugbreak_fail_message(const std::string_view message) {
 #if !NDEBUG || TASY_ERROR_PRINTS_STDERR
         if (!std::is_constant_evaluated()) {
-#if TASY_COMPILER != TASY_COMPILER_MSVC
-            std::cerr << "\x1B[31m""TASY ERROR!""\x1B[0m" " " << message << '\n';
-#endif
+            std::cerr << "\x1B[31m""[tasy] error:""\x1B[0m" " " << message << '\n';
         }
 #endif
         (void)message;
@@ -195,9 +191,7 @@ namespace tasy {
     tasy_noreturn inline constexpr void unimplemented_fail(const std::string_view message) {
 #if !NDEBUG || TASY_ERROR_PRINTS_STDERR
         if (!std::is_constant_evaluated()) {
-#if TASY_COMPILER != TASY_COMPILER_MSVC
-            std::cerr << "\x1B[33m""TASY UNIMPLEMENTED!""\x1B[0m" " " << message << '\n';
-#endif
+            std::cerr << "\x1B[33m""[tasy] unimplemented error:""\x1B[0m" " " << message << '\n';
         }
 #endif
         (void)message;
