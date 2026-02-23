@@ -24,4 +24,6 @@ project(tasy_component)
     PUBLIC FILE_SET ${PROJECT_NAME}_headers TYPE HEADERS BASE_DIRS src 
         FILES
         src/tasy_node.hpp
+        src/tasy_camera.hpp
+        src/tasy_light.hpp
     )
