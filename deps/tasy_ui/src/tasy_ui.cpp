@@ -5,10 +5,10 @@ namespace tasy
     void init_ui(void) {
         Ogre::OverlayManager& overlay_manager = Ogre::OverlayManager::getSingleton();
         // Create overlay
-        Ogre::Overlay* overlay = om.create("MyOverlay");
+        Ogre::Overlay* overlay = overlay_manager.create("MyOverlay");
 
         // Create a panel
-        auto panel = static_cast<Ogre::OverlayContainer*>(om.createOverlayElement("Panel", "MyPanel"));
+        auto panel = static_cast<Ogre::OverlayContainer*>(overlay_manager.createOverlayElement("Panel", "MyPanel"));
         panel->setMetricsMode(Ogre::GMM_PIXELS);
         panel->setPosition(10, 10);
         panel->setDimensions(200, 50);
