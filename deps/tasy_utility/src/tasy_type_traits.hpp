@@ -11,5 +11,12 @@ namespace tasy {
     template <typename T>
     using remove_cvref_t = typename remove_cvref<T>::type;
 
+    // template <typename T, auto V = std::false_type::value>
+    // struct static_error : T {
+    //     static_assert(V, "error: static assertion failed in instantiation of tasy::static_error<T>");
+    //     using type = static_error;
+    // };
+    // template <typename T, auto V = std::false_type::value>
+    // using static_error_t = typename static_error<T, V>::type;
 }
 #endif

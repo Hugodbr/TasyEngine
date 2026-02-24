@@ -90,7 +90,17 @@ namespace tasy {
                 return it;
             }
         };
-        using const_iterator = iterator;
+        struct const_iterator_error : public iterator {
+            static_assert(
+                is_const_iterable_v,
+                "static error: view_leading<Ts...>::const_iterator is only available if all Ts are const or non-reference types"
+            );
+        };
+        using const_iterator = std::conditional_t<
+            is_const_iterable_v,
+            iterator,
+            const_iterator_error
+        >;
 
         iterator begin();
         iterator end();
@@ -335,6 +345,8 @@ namespace tasy {
             is_const_iterable_v,
             "error: view_leading<Ts...>::begin() const is only available if all Ts are const or non-reference types"
         );
+        // if constexpr (is_const_iterable_v) {
+        // }
         const_iterator result{storages, typename const_iterator::index_type{0ull}};
         bool dereferenciable = std::get<const typename const_iterator::key_type *>(result.operator->()) != nullptr;
         while (!dereferenciable) {
@@ -349,6 +361,8 @@ namespace tasy {
             is_const_iterable_v,
             "error: view_leading<Ts...>::end() const is only available if all Ts are const or non-reference types"
         );
+        // if constexpr (is_const_iterable_v) {
+        // }
         return const_iterator{
             storages,
             typename const_iterator::index_type(std::get<0>(storages).get().components.get_dense_to_index_vector().size())
