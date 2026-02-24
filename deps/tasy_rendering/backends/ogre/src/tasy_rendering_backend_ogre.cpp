@@ -138,6 +138,7 @@ namespace tasy{
 
             node_storage.push_back_scene();
             camera_storage.push_back_scene();
+            light_storage.push_back_scene();
 
             return static_cast<scene_id_t>(new_scene_id);
         }
@@ -147,6 +148,7 @@ namespace tasy{
             scene_storage.pop_back();
             node_storage.pop_back_scene();
             camera_storage.pop_back_scene();
+            light_storage.pop_back_scene();
 
             ogre_scene->clearScene();
             root.destroySceneManager(ogre_scene);
