@@ -155,7 +155,7 @@ namespace tasy{
 
             ogre_scene->clearScene();
             root.destroySceneManager(ogre_scene);
-            return scene_storage.size()-1;
+            return scene_id_t(scene_storage.size()-1);
         }
         node_id_t rendering_backend_ogre::create_node(const scene_id_t scene_id){
             //CREATE NODE IN OGRE SCENE
