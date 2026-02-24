@@ -1,17 +1,15 @@
 #ifndef TASY_NODE   
 #define TASY_NODE
 
-#include <stdint.h>
-#include <tasy_identifier.hpp>
-#include "tasy_rendering_backend_ogre.hpp"
+#include <tasy_rendering_types.hpp>
 
 namespace tasy{
-struct tasy_node{
+struct node{
     /**
-     * Stores the unique identifier of the OGRE node the entity is associated with. 
-     * Will be accessed during the Game Loop End stage to convey Transform information to OGRE.
+     * Stores the unique identifier of the tasy node the entity is associated with. 
+     * Will be accessed during the Game Loop End stage to convey Transform information to tasy rendering system.
      */
-    node_id_t ogre_node_ID;
+    node_id_t node_id;
 };
 }
 

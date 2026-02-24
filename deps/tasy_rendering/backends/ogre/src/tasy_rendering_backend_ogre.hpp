@@ -32,7 +32,7 @@ namespace tasy{
         void createEntity(const node_id_t node_id, const scene_id_t scene_id, const std::string& mesh_name);
         void destroyEntity(const node_id_t node_id, const scene_id_t scene_id);
         camera_id_t create_camera(const node_id_t node_id, const scene_id_t scene_id);
-        void create_light(const node_id_t node_id, const scene_id_t scene_id);
+        light_id_t create_light(const node_id_t node_id, const scene_id_t scene_id);
         void set_as_main_camera(const camera_id_t cam_id, const scene_id_t scene_id);
         vec3 get_node_position(const node_id_t node_id, const scene_id_t scene_id);
         void set_node_position(const vec3 new_pos, const node_id_t node_id, const scene_id_t scene_id);
@@ -55,6 +55,7 @@ namespace tasy{
         int queue_message_status{std::numeric_limits<int>::max()};
         scene_element_storage<Ogre::SceneNode*> node_storage{};
         scene_element_storage<Ogre::Camera*> camera_storage{};
+        scene_element_storage<Ogre::Light*> light_storage{};
         std::vector<Ogre::SceneManager*> scene_storage{};
         
         // FIXME: provide camera via another methods. This is just for testing

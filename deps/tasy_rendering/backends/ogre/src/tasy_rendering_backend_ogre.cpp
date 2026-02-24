@@ -186,13 +186,14 @@ namespace tasy{
             node_storage.get_elem(node_id,scene_id)->attachObject(cam);
             return camera_storage.insert_element(cam, scene_id);
         }
-        void rendering_backend_ogre::create_light(const node_id_t node_id, const scene_id_t scene_id){
+        light_id_t rendering_backend_ogre::create_light(const node_id_t node_id, const scene_id_t scene_id){
             if(scene_id >= scene_storage.size()){
                 assert(false && "Error: Trying to create a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::create_node");
                 exit(EXIT_FAILURE);
             }
             Ogre::Light* light = scene_storage.at(scene_id)->createLight(Ogre::Light::LightTypes::LT_POINT);
             node_storage.get_elem(node_id,scene_id)->attachObject(light);
+            return light_storage.insert_element(light, scene_id);
         }
         void rendering_backend_ogre::set_as_main_camera(const camera_id_t cam_id, const scene_id_t scene_id){
             window->removeAllViewports();
