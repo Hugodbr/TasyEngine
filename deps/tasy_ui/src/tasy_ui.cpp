@@ -1,20 +1,54 @@
 #include "tasy_ui.hpp"
+#include <iostream>
 
 namespace tasy
 {
-    void init_ui(void) {
-        Ogre::OverlayManager& overlay_manager = Ogre::OverlayManager::getSingleton();
-        // Create overlay
-        Ogre::Overlay* overlay = overlay_manager.create("MyOverlay");
+    TasyUI::TasyUI() : overlay_manager(&Ogre::OverlayManager::getSingleton()) { }
 
-        // Create a panel
-        auto panel = static_cast<Ogre::OverlayContainer*>(overlay_manager.createOverlayElement("Panel", "MyPanel"));
+    TasyUI::~TasyUI() {
+        if (overlay) {
+            hideUI();
+            overlay_manager->destroy(overlay);
+        }
+    }
+
+    void TasyUI::initUI(std::string UI_name) {
+        overlay = overlay_manager->create(UI_name);
+    }
+
+    void TasyUI::addImage(std::string texture_name, Ogre::Real x, Ogre::Real y, Ogre::Real width, Ogre::Real height)
+    {
+        // Panel es contenedor visual que se añade después a un overlay
+        // createOverlayElement devuelve un OverlayElement*, y Ogre recomienda
+        // hacer un static_cast a PanelOverlayElement* para acceder a sus propiedades 2D
+        Ogre::PanelOverlayElement* panel = static_cast<Ogre::PanelOverlayElement*>
+            (overlay_manager->createOverlayElement("Panel", "img" + std::to_string(element_counter)));
+        element_counter++;
+
+        // Configurar el panel
         panel->setMetricsMode(Ogre::GMM_PIXELS);
-        panel->setPosition(10, 10);
-        panel->setDimensions(200, 50);
+        panel->setPosition(x, y);
+        panel->setDimensions(width, height);
 
-        // Add to overlay and show
+        // Asignar imagen al panel
+        crearMaterial(texture_name);
+        panel->setMaterialName(texture_name);
+
+        // Añadir panel al overlay
         overlay->add2D(panel);
-        overlay->show();
+    }
+
+    void TasyUI::crearMaterial(std::string materialName) {
+        Ogre::MaterialPtr mat = Ogre::MaterialManager::getSingleton().create(
+            materialName, Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);
+
+        Ogre::Pass* pass = mat->getTechnique(0)->getPass(0);
+        pass->setLightingEnabled(true);
+        pass->setSceneBlending(Ogre::SBT_TRANSPARENT_ALPHA);
+
+        Ogre::TextureUnitState* tu = pass->createTextureUnitState();
+        tu->setTextureName(materialName);
+
+        mat->load();
     }
 }

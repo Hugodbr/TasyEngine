@@ -9,6 +9,7 @@
 
 #include <tasy_rendering_backend_ogre.hpp> //Tasy
 #include <tasy_input.hpp> //Tasy
+#include <tasy_ui.hpp> //Tasy
 
 
 //Extras
@@ -153,8 +154,12 @@ int main(void) {
     scene_manager->setAmbientLight(Ogre::ColourValue{0.35f, 0.35f, 0.55f});
 
 
+    // TASY_UI
     // UI (OverlaySystem)
-    tasy::init_ui();
+    tasy::TasyUI* ui = nullptr;
+    ui = new tasy::TasyUI();
+    ui->initUI("MyOverlay");
+    ui->addImage("pantalla.png", 0, 0, 1920/2, 1080/2);
 
     
     // TODO: @Eric11195 Here add sample logic to allocate a couple of render objects back in `tasy_rendering` storage
