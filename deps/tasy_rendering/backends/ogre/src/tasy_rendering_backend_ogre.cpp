@@ -142,7 +142,10 @@ namespace tasy{
 
             return static_cast<scene_id_t>(new_scene_id);
         }
-        void rendering_backend_ogre::pop_back_scene(){
+        scene_id_t rendering_backend_ogre::pop_back_scene(){
+            // scene cannot be popped if there is no scene in the first place
+            debugbreak_fail_if(scene_storage.size()==0);
+            
             //ERASE SCENE IN OGRE
             Ogre::SceneManager* ogre_scene = scene_storage.at(scene_storage.size()-1);
             scene_storage.pop_back();
@@ -152,7 +155,7 @@ namespace tasy{
 
             ogre_scene->clearScene();
             root.destroySceneManager(ogre_scene);
-            
+            return scene_storage.size()-1;
         }
         node_id_t rendering_backend_ogre::create_node(const scene_id_t scene_id){
             //CREATE NODE IN OGRE SCENE

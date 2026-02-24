@@ -74,6 +74,18 @@ namespace tasy {
          * Trying to create a component of that cmp_id after this function will result in an error
          */
         void unregister_component(tasy::component cmp_id);
+        /**
+         * Creates a new scene on the engine, only visible objects are assigned to a scene.
+         * Scenes are treated like a stack. The one active is the upper one, and the only operations possible are push or pop to the top of the scene stack
+         * Return value: the scene identifier
+         */
+        scene create_and_push_scene();
+        /**
+         * Pops the current scene from the scene stack, the scene directly under this scene on the stack will become the active scene
+         * If at the end of a frame the number of scenes on the stack is zero the game will close
+         */
+        scene pop_scene();
+
 
         private:
         tasy::rendering_backend_ogre engine_rendering;
