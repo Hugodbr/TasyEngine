@@ -20,6 +20,11 @@ namespace tasy {
             std::reference_wrapper<const storage>,
             std::reference_wrapper<storage>
         >;
+        using is_const_iterable = std::conjunction<
+            std::disjunction<std::negation<std::is_reference<Ts>>, std::is_const<std::remove_reference_t<Ts>>>...
+        >;
+        inline static constexpr auto is_const_iterable_v = is_const_iterable::value;
+
         using view_type = std::tuple<storage_ref_t<Ts>...>;
         view_type storages;
 
@@ -85,9 +90,12 @@ namespace tasy {
                 return it;
             }
         };
+        using const_iterator = iterator;
 
         iterator begin();
         iterator end();
+        const_iterator begin() const;
+        const_iterator end() const;
     };
     template <typename Leading, typename... Ts, std::size_t... Is>
     auto view_leading_iterator_at_ptr_ok(
@@ -191,14 +199,17 @@ namespace tasy {
     
     template <typename ...Ts>
     inline view_leading<Ts...>::iterator::pointer_type view_leading<Ts...>::iterator::operator->() const {
+        static_assert(sizeof...(Ts) > 0, "error: view_leading<Ts...>::iterator::operator->() is not defined for empty component list");
         return view_leading_iterator_at_ptr<Ts...>(*this, 0);
     }
     template <typename ...Ts>
     inline view_leading<Ts...>::iterator::deref_type view_leading<Ts...>::iterator::operator*() const {
+        static_assert(sizeof...(Ts) > 0, "error: view_leading<Ts...>::iterator::operator*() is not defined for empty component list");
         return view_leading_iterator_at<Ts...>(*this, 0);
     }
     template <typename ...Ts>
     inline view_leading<Ts...>::iterator::deref_type view_leading<Ts...>::iterator::operator[](difference_type offset) const {
+        static_assert(sizeof...(Ts) > 0, "error: view_leading<Ts...>::iterator::operator[]() is not defined for empty component list");
         return view_leading_iterator_at<Ts...>(*this, offset);
     }
 
@@ -315,6 +326,32 @@ namespace tasy {
         return iterator{
             storages,
             typename iterator::index_type(std::get<0>(storages).get().components.get_dense_to_index_vector().size())
+        };
+    }
+    
+    template <typename... Ts>
+    inline typename view_leading<Ts...>::const_iterator view_leading<Ts...>::begin() const {
+        static_assert(
+            is_const_iterable_v,
+            "error: view_leading<Ts...>::begin() const is only available if all Ts are const or non-reference types"
+        );
+        const_iterator result{storages, typename const_iterator::index_type{0ull}};
+        bool dereferenciable = std::get<const typename const_iterator::key_type *>(result.operator->()) != nullptr;
+        while (!dereferenciable) {
+            ++result;
+            dereferenciable = std::get<const typename const_iterator::key_type *>(result.operator->()) != nullptr;
+        }
+        return result;
+    }
+    template <typename... Ts>
+    inline typename view_leading<Ts...>::const_iterator view_leading<Ts...>::end() const {
+        static_assert(
+            is_const_iterable_v,
+            "error: view_leading<Ts...>::end() const is only available if all Ts are const or non-reference types"
+        );
+        return const_iterator{
+            storages,
+            typename const_iterator::index_type(std::get<0>(storages).get().components.get_dense_to_index_vector().size())
         };
     }
 }

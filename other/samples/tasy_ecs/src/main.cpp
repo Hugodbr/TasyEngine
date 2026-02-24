@@ -61,10 +61,9 @@ int main(void) {
     world.find_ok<velocity>(component_velocity, e1);
     world.find_ok<position>(component_position, external_e1);
     
+    auto view = world.iter_leading<position &, const velocity>(component_position, component_velocity);
     for (std::size_t i{0}; i < 2; ++i) {
-
-        for (auto [entity, pos, vel]
-            : world.iter_leading<position &, const velocity>(component_position, component_velocity)) {
+        for (auto [entity, pos, vel] : view) {
             std::cout << "entity: " << entity << "\n";
             std::cout << "\tposition: " << pos.x << ", " << pos.y << "\n";
             std::cout << "\tvelocity: " << vel.x << ", " << vel.y << "\n";
