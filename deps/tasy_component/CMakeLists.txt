@@ -16,9 +16,9 @@ project(tasy_component)
     )
     FetchContent_MakeAvailable(tasy_compile_options tasy_utility)
 
-    add_library(${PROJECT_NAME})
-    target_link_libraries(${PROJECT_NAME} PUBLIC tasy_utility)    
-    target_link_libraries(${PROJECT_NAME} PUBLIC tasy_compile_options)
+    add_library(${PROJECT_NAME} INTERFACE)
+    target_link_libraries(${PROJECT_NAME} INTERFACE tasy_compile_options)
+    target_link_libraries(${PROJECT_NAME} INTERFACE tasy_utility)    
 
     target_sources(${PROJECT_NAME}
     PUBLIC FILE_SET ${PROJECT_NAME}_headers TYPE HEADERS BASE_DIRS src 
