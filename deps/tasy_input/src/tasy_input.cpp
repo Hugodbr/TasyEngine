@@ -16,7 +16,7 @@ namespace tasy
     Vector2 mousePos = {0,0};
     Vector2 mouseLastPos = {0,0};
 
-    SDL_Window* win = nullptr;
+    //SDL_Window* win = nullptr;
 
     // Mapping for mouse buttons to int
     uint8_t map_mouse_button(uint8_t mouseButton)
@@ -43,7 +43,7 @@ namespace tasy
         SDL_Init(SDL_INIT_EVENTS);
 
         //Create window
-        win = SDL_CreateWindow("Input Test", 500, 500, SDL_WINDOW_RESIZABLE);
+        //win = SDL_CreateWindow("Input Test", 500, 500, SDL_WINDOW_RESIZABLE);
         
         //Reset and empty inputs
         current_frame.reset();
@@ -95,7 +95,7 @@ namespace tasy
 
             case SDL_EVENT_QUIT:
             {
-                SDL_DestroyWindow(win);
+                //SDL_DestroyWindow(win);
                 SDL_Quit();
                 exit(0);
             }
