@@ -147,6 +147,15 @@ namespace tasy {
     using type_list_at_t = typename type_list_at<List, I>::type;
 
 
+    template <std::size_t I, typename ...Ts>
+    struct parameter_pack_at {
+        static_assert(I < sizeof...(Ts), "error: index out of bounds in parameter_pack_at");
+        using type = typename type_list_at<type_list<Ts...>, I>::type;
+    };
+    template <std::size_t I, typename ...Ts>
+    using parameter_pack_at_t = typename parameter_pack_at<I, Ts...>::type;
+
+
     template <typename List, typename T>
     struct type_list_index_of : public std::integral_constant<std::size_t, type_list_size_v<List>> {
         static_assert(type_list_contains_v<T, List>, "error: type not found in type_list_index_of");

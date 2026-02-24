@@ -38,5 +38,5 @@ project(tasy_ecs)
                 src/tasy_registrable.hpp
                 src/tasy_entity.hpp
                 src/tasy_component.hpp
-                src/tasy_view.hpp
+                src/world/tasy_view_leading.hpp
     )

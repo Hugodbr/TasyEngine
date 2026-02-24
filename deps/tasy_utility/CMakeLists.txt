@@ -38,6 +38,7 @@ project(tasy_utility)
                 src/tasy_error.hpp
 
                 src/tasy_type_list.hpp
+                src/tasy_type_traits.hpp
                 src/tasy_tuple.hpp
 
                 src/hamilton/tasy_vec.hpp

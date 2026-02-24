@@ -1,0 +1,15 @@
+#ifndef TASY_TYPE_TRAITS_HPP
+#define TASY_TYPE_TRAITS_HPP
+
+#include <type_traits>
+
+namespace tasy {
+    template <typename T>
+    struct remove_cvref {
+        using type = std::remove_cv_t<std::remove_reference_t<T>>;
+    };
+    template <typename T>
+    using remove_cvref_t = typename remove_cvref<T>::type;
+
+}
+#endif
