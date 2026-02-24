@@ -21,9 +21,11 @@ project(tasy_component)
     target_link_libraries(${PROJECT_NAME} INTERFACE tasy_utility)    
 
     target_sources(${PROJECT_NAME}
-    PUBLIC FILE_SET ${PROJECT_NAME}_headers TYPE HEADERS BASE_DIRS src 
-        FILES
-        src/tasy_node.hpp
-        src/tasy_camera.hpp
-        src/tasy_light.hpp
+        PUBLIC FILE_SET ${PROJECT_NAME}_HEADERS 
+            TYPE HEADERS 
+            BASE_DIRS src 
+            FILES
+                src/tasy_node.hpp
+                src/tasy_camera.hpp
+                src/tasy_light.hpp
     )
