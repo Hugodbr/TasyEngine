@@ -1,9 +1,12 @@
 #include "tasy_engine.hpp"
-#include <tasy_rendering_backend_ogre.hpp>
-#include <tasy_audio.hpp>
 #include <iostream>
 
 int main() {
+    tasy::Engine engine{};
+    engine.init();
+    while(engine.update()){}
+    engine.cleanup();
+    /*
     tasy::Engine();
     // tasy::pla
     tasy::rendering_backend_ogre backend{};
@@ -36,4 +39,5 @@ int main() {
 
 
     audio.close();
-}
+    */
+    }

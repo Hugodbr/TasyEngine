@@ -20,5 +20,7 @@ namespace tasy{
     using scene_id_t = uint8_t;
     using camera_id_t = identifier<std::size_t,identifier_traits, validity_traits, scene_id_trait>;
 
+    using scene = scene_id_t;
+
     typedef Ogre::Vector3 vec3;
 }

@@ -2,7 +2,7 @@
 
 #include <fmod.hpp>
 #include <iostream>
-
+namespace tasy{
 TasyAudio::TasyAudio(){
     init();
 }
@@ -52,4 +52,5 @@ bool TasyAudio::playSound(const std::string& path){
     //system->playSound(sound, nullptr, false, &channel);
 
     return true;
+}
 }

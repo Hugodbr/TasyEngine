@@ -2,6 +2,7 @@
 #include <string>
 #include <fmod.hpp>
 
+namespace tasy{
 class TasyAudio
 {
 
@@ -19,3 +20,4 @@ public:
 
     bool playSound(const std::string& path);
 };
+}

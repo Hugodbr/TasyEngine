@@ -23,9 +23,19 @@ namespace tasy{
         bool update();
         void end_ogre();
 
+        inline size_t get_scene_stack_size() {
+            return scene_storage.size();
+        };
+
         //NODES AND ENTITIES
+        /**
+         * Pushes scene to the top of the scene stack, returns the id of the scene just created
+         */
         scene_id_t push_back_scene();
-        void pop_back_scene();
+        /**
+         * Pops scene at the top of the scene stack, returns the id of the scene directly behind the popped scene
+         */
+        scene_id_t pop_back_scene();
         node_id_t create_node(const scene_id_t scene);
         void erase_node(const node_id_t node_id, const scene_id_t scene_id);
         /** Creates an entity with given mesh and attach it to the given Ogre::SceneNode */
