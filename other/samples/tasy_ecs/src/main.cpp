@@ -61,16 +61,23 @@ int main(void) {
     world.find_ok<velocity>(component_velocity, e1);
     world.find_ok<position>(component_position, external_e1);
     
-    for (auto [entity, pos, vel] : world.iter_leading<position &, velocity>(component_position, component_velocity)) {
-        std::cout << "entity: " << *entity << "\n";
-        std::cout << "\tposition: " << pos.get().x << ", " << pos.get().y << "\n";
-        std::cout << "\tvelocity: " << vel.x << ", " << vel.y << "\n";
+    for (std::size_t i{0}; i < 2; ++i) {
+
+        for (auto [entity, pos, vel]
+            : world.iter_leading<position &, const velocity>(component_position, component_velocity)) {
+            std::cout << "entity: " << entity << "\n";
+            std::cout << "\tposition: " << pos.x << ", " << pos.y << "\n";
+            std::cout << "\tvelocity: " << vel.x << ", " << vel.y << "\n";
+            // std::cout << "\tdamage: " << dam.amount << "\n";
+            pos.x += vel.x;
+            pos.y += vel.y;
+        }
     }
     
     // TODO: think api for cleaning
-    world.storages.at(world.components.is_registered(component_damage).first.get().read_index()).components.clear<damage>();
-    world.storages.at(world.components.is_registered(component_velocity).first.get().read_index()).components.clear<velocity>();
-    world.storages.at(world.components.is_registered(component_position).first.get().read_index()).components.clear<position>();
+    world.storages.at(world.components.get_identifier_registered_expect(component_damage).read_index()).components.clear<damage>();
+    world.storages.at(world.components.get_identifier_registered_expect(component_velocity).read_index()).components.clear<velocity>();
+    world.storages.at(world.components.get_identifier_registered_expect(component_position).read_index()).components.clear<position>();
 
     world.unregister_component(component_damage);
     world.unregister_component(component_velocity);

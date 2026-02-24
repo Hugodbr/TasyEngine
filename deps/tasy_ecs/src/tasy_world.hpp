@@ -10,6 +10,7 @@
 #include "tasy_entity.hpp"
 #include "tasy_component.hpp"
 #include "tasy_storage.hpp"
+#include "tasy_view.hpp"
 
 namespace tasy {
     struct world {
@@ -51,8 +52,8 @@ namespace tasy {
         template <typename T>
         bool erase_ok(const component component_id, const entity entity_id);
 
-        // template <typename ...Ts, typename ...Components>
-        // view<Ts...> iter_leading(Components ...pools);
+        template <typename ...Ts, typename ...Components>
+        view<Ts...> iter_leading(Components ...pools);
     };
 
     template <typename T>
@@ -128,6 +129,22 @@ namespace tasy {
         auto &storage = storages.at(stored_component.read_index());
         return storage.template erase_ok<T>(stored_entity.read_index());
     }
+
+    template <typename ...Ts, typename ...Components>
+    inline view<Ts...> world::iter_leading(Components ...pools) {
+        static_assert(
+            std::conjunction_v<std::is_same<Components, component>...>,
+            "error: iter_leading() expects component identifiers as arguments"
+        );
+        return view<Ts...>{
+            std::make_tuple(
+                std::ref<typename std::pair<storage, Ts>::first_type>(
+                    storages.at(components.get_identifier_registered_expect(pools).read_index())
+                )...
+            )
+        };
+    }
+
 }
 
 #endif

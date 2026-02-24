@@ -15,8 +15,8 @@ namespace tasy {
 struct any_sparse_set{
     using index_t = size_t;
     using key_t = size_t;
-protected:
     inline static constexpr key_t UNUSED = key_t(~(0ull));
+protected:
     any_vector data{};
     /**
      * INDEX ARRAY
@@ -39,6 +39,12 @@ protected:
     template <typename T>
     void extendToFit(key_t totalCapacity);
 public:
+    const any_vector &get_values() const {
+        return data;
+    }
+    any_vector &get_values() {
+        return data;
+    }
     /**
      * gives you a constant reference to the BACKLINK array
      */
@@ -191,6 +197,10 @@ public:
     typename any_sparse_set::view<T>::iterator find(const key_t key);
     template <typename T>
     typename any_sparse_set::view<T>::iterator find_ok(const key_t key);
+    template <typename T>
+    typename any_sparse_set::view<T>::const_iterator find(const key_t key) const;
+    template <typename T>
+    typename any_sparse_set::view<T>::const_iterator find_ok(const key_t key) const;
 
     /**
      * returns key of given iterator
@@ -396,6 +406,19 @@ typename any_sparse_set::view<T>::iterator any_sparse_set::find(const any_sparse
 }
 template <typename T>
 typename any_sparse_set::view<T>::iterator any_sparse_set::find_ok(const any_sparse_set::key_t key){
+    if(key >= data.allocation_size || indices[key]==UNUSED) return data.template iter<T>().end();
+    return std::next(data.template iter<T>().begin(), indices[key]);
+}
+
+template <typename T>
+inline typename any_sparse_set::view<T>::const_iterator any_sparse_set::find(const key_t key) const {
+    if(key >= data.allocation_size || indices[key]==UNUSED) tasy_unlikely{
+        tasy::debugbreak_fail_message("error: key to non-valid element in call to find<T>() const");
+    }
+    return std::next(data.template iter<T>().begin(), indices[key]);
+}
+template <typename T>
+inline typename any_sparse_set::view<T>::const_iterator any_sparse_set::find_ok(const key_t key) const {
     if(key >= data.allocation_size || indices[key]==UNUSED) return data.template iter<T>().end();
     return std::next(data.template iter<T>().begin(), indices[key]);
 }

@@ -22,6 +22,7 @@ project(tasy_rendering_ogre)
     set(OGRE_BIN_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY} CACHE PATH "Directory where Ogre DLLs will be copied to")
     set(OGRE_LIB_DIRECTORY ${CMAKE_LIBRARY_OUTPUT_DIRECTORY} CACHE PATH "Directory where Ogre libraries will be copied to")
     set(CMAKE_INSTALL_PREFIX "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/.." CACHE PATH "Directory where the final executable and its dependencies will be installed to" FORCE)
+    set(OGRE_MEDIA_PATH "media" CACHE PATH "Directory where Ogre media will be copied to" FORCE)
 
     include(cmake/fetch_ogre.cmake)
     tasy_fetch_ogre()
