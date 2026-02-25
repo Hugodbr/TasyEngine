@@ -2,12 +2,16 @@
 #include <tasy_audio.hpp>
 #include <tasy_rendering_backend_ogre.hpp>
 #include <tasy_world.hpp>
+#include <tasy_input.hpp>
+
+#include <windows.h>
 
 namespace tasy {
     struct engine {
         void init();
         bool update();
         void cleanup();
+        scene get_active_scene();
 
         /**
          * Creates an entity and returns its id. 
@@ -94,11 +98,20 @@ namespace tasy {
          */
         scene pop_scene();
 
+        void demand_exit();
 
-        private:
+    private:
+        /**If this variable is false tasy::engine::update will return false, and in doing so the main loop will break, exiting the application*/
+        bool game_should_continue = true;
+        HMODULE game_plugin;
+        typedef void game_function(void);
+        game_function* init_game=nullptr;
+        game_function* update_game=nullptr;
+        game_function* end_game=nullptr;
         tasy::rendering_backend_ogre engine_rendering;
         tasy::TasyAudio engine_audio;
         tasy::world engine_world;
+        tasy::input engine_input;
         /**
          * This method is responsible for copying all info that has changed in the engine since the last frame to the rendering process
          * (Pass all the positions and orientations back to ogre)
