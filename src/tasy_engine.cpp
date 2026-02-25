@@ -6,6 +6,7 @@ namespace tasy{
         engine_rendering.init_ogre();
         engine_audio.init();
         engine_input.init_input();
+        node_component_id = register_component();
         //LOAD GAME
         game_plugin = LoadLibraryA("game_plugin");
         if(game_plugin==NULL){

@@ -326,7 +326,7 @@ bool any_sparse_set::erase(const any_sparse_set::key_t key){
 }
 template <class T>
 bool any_sparse_set::erase_ok(const any_sparse_set::key_t key){
-    if(key >= data.allocation_size || indices[key]==UNUSED) return false;
+    if(key >= indices.size() || indices[key]==UNUSED) return false;
     //swap data array
     data.swap_last_pop<T>(indices[key]);
     //swap key array
