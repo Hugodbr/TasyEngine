@@ -40,11 +40,9 @@ target_sources(${PROJECT_NAME}
 PRIVATE
     src/main.cpp
     src/tasy_engine.cpp
-    src/tasy_entrypoint.cpp
 PUBLIC FILE_SET ${PROJECT_NAME}_headers TYPE HEADERS BASE_DIRS src 
     FILES
     src/tasy_engine.hpp
-    src/tasy_entrypoint.hpp
     src/tasy_api.hpp
 )
 
