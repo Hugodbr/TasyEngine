@@ -26,6 +26,8 @@ project(tasy_ecs)
             src/tasy_storage.cpp
             src/tasy_registry.cpp
             src/tasy_world.cpp
+            src/tasy_resource.cpp
+
         
         PUBLIC
             FILE_SET ${PROJECT_NAME}_HEADERS
@@ -38,5 +40,6 @@ project(tasy_ecs)
                 src/tasy_registrable.hpp
                 src/tasy_entity.hpp
                 src/tasy_component.hpp
+                src/tasy_resource.hpp
                 src/world/tasy_view_leading.hpp
     )

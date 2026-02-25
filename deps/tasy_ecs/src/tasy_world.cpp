@@ -24,11 +24,11 @@ tasy::component tasy::world::allocate_component() {
 }
 void tasy::world::register_component(const component id) {
     components.register_identifier(id);
-    const auto stored = components.get_identifier_registered_expect(id);
+    const auto stored = get_registered_component(id);
     storages.insert(stored.read_index(), storage{});
 }
 void tasy::world::unregister_component(const component id) {
-    const auto stored = components.get_identifier_registered_expect(id);
+    const auto stored = get_registered_component(id);
     storages.erase(stored.read_index());
     components.unregister_identifier(id);
 }
@@ -36,6 +36,24 @@ void tasy::world::free_component(const component id) {
     components.free_identifier(id);
 }
 
+tasy::resource tasy::world::allocate_resource() {
+    return resources.allocate_identifier();
+}
+void tasy::world::unregister_resource(const resource id) {
+    const auto stored = get_registered_resource(id);
+    resource_store.erase(stored.read_index());
+    resources.unregister_identifier(id);
+}
+void tasy::world::free_resource(const resource id) {
+    resources.free_identifier(id);
+}
+
 tasy::entity_id tasy::world::get_registered_entity(const entity id) const {
     return entities.get_identifier_registered_expect(id);
+}
+tasy::component_id tasy::world::get_registered_component(const component id) const {
+    return components.get_identifier_registered_expect(id);
+}
+tasy::resource_id tasy::world::get_registered_resource(const resource id) const {
+    return resources.get_identifier_registered_expect(id);
 }

@@ -1,4 +1,6 @@
 #include <tasy_world.hpp>
+#include <iostream>
+#include <chrono>
 
 int main(void) {
     tasy::world world{};
@@ -35,6 +37,25 @@ int main(void) {
     world.register_component(component_position);
     world.register_component(component_velocity);
     world.register_component(component_damage);
+    std::cout << "component position id: " << component_position << "\n";
+    std::cout << "component velocity id: " << component_velocity << "\n";
+    std::cout << "component damage id: " << component_damage << "\n";
+
+
+    struct global_points {
+        std::uint64_t points{};
+    };
+    struct global_time {
+        using seconds = std::chrono::duration<float, std::chrono::seconds::period>;
+        seconds time{};
+    };
+    const static tasy::resource resource_global_points = world.allocate_resource();
+    const static tasy::resource resource_global_time = tasy::make_identifier_from_external<tasy::resource_id>(8);
+    world.register_resource(resource_global_points, global_points{1000});
+    world.register_resource(resource_global_time, global_time{global_time::seconds(1.5f)});
+    std::cout << "resource global points id: " << resource_global_points << "\n";
+    std::cout << "resource global time id: " << resource_global_time << "\n";
+
     
     world.insert(component_position, e0, position{1.f, 2.f});
     world.insert(component_velocity, e0, velocity{0.5f, 0.5f});
@@ -62,7 +83,8 @@ int main(void) {
     world.find_ok<position>(component_position, external_e1);
     
     auto view = world.iter_leading<position &, const velocity>(component_position, component_velocity);
-    for (std::size_t i{0}; i < 2; ++i) {
+    static constexpr std::size_t iterations{2};
+    for (std::size_t i{0}; i < iterations; ++i) {
         for (auto [entity, pos, vel] : view) {
             std::cout << "entity: " << entity << "\n";
             std::cout << "\tposition: " << pos.x << ", " << pos.y << "\n";
@@ -70,8 +92,15 @@ int main(void) {
             // std::cout << "\tdamage: " << dam.amount << "\n";
             pos.x += vel.x;
             pos.y += vel.y;
+
+            if (std::hypot(vel.x, vel.y) > 5.0f) {
+                world.find_resource<global_points>(resource_global_points).points += 100;
+            }
         }
+        world.find_resource<global_time>(resource_global_time).time += global_time::seconds(1.0f);
     }
+    std::cout << "global points: " << world.find_resource<global_points>(resource_global_points).points << "\n";
+    std::cout << "global time: " << world.find_resource<global_time>(resource_global_time).time.count() << "\n";
     
     // TODO: think api for cleaning
     world.storages.at(world.components.get_identifier_registered_expect(component_damage).read_index()).components.clear<damage>();

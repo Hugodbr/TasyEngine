@@ -116,6 +116,7 @@ namespace tasy {
         using iterator = typename view_leading<Leading, Ts...>::iterator;
         const typename iterator::index_type index =
             std::ptrdiff_t(it.current_index) + offset;
+        // TODO: provide API into inner storage (container)
         const typename iterator::key_type *key_ptr =
             &std::get<0>(it.storages).get().components.get_dense_to_index_vector().at(index);
         
@@ -127,17 +128,17 @@ namespace tasy {
                 tasy::remove_cvref_t<tasy::parameter_pack_at_t<Is, Ts...>>
             >(*key_ptr)...
         );
-        if ((true && ... && std::get<Is>(partial_result).second)) {
+        if ((true && ... && std::get<Is>(partial_result).has_value())) {
             return std::make_tuple(
                 key_ptr,
                 &leading_result,
-                &std::get<Is>(partial_result).first.get()...
+                &std::get<Is>(partial_result).value().get()...
             );
         } else {
             return std::make_tuple(
                 nullptr,
                 &leading_result,
-                (&std::get<Is>(partial_result).first.get())...
+                (&std::get<Is>(partial_result).value().get())...
             );
         }
     }
@@ -161,17 +162,17 @@ namespace tasy {
                 tasy::remove_cvref_t<tasy::parameter_pack_at_t<Is, Ts...>>
             >(key)...
         );
-        if ((true && ... && std::get<Is>(partial_result).second)) {
+        if ((true && ... && std::get<Is>(partial_result).has_value())) {
             return std::make_tuple(
                 std::ref(key),
                 std::ref(leading_result),
-                (std::ref(std::get<Is>(partial_result).first.get()))...
+                (std::ref(std::get<Is>(partial_result).value().get()))...
             );
         } else {
             return std::make_tuple(
                 std::ref(view_leading<Ts...>::iterator::invalid),
                 std::ref(leading_result),
-                std::ref((std::get<Is>(partial_result).first.get()))...
+                std::ref((std::get<Is>(partial_result).value().get()))...
             );
         }
     }
