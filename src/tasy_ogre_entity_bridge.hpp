@@ -7,7 +7,8 @@
 
 namespace tasy{
     struct ogre_entity_bridge{
-        void create_and_attach_entity(Engine&, rendering_backend_ogre&, std::string&, scene_id_t);
+        void create_and_attach_entity(engine&, std::string&, scene_id_t);
+        void attach_entity(engine&, std::string&, entity);
     };
 };
 
