@@ -35,3 +35,7 @@ void tasy::world::unregister_component(const component id) {
 void tasy::world::free_component(const component id) {
     components.free_identifier(id);
 }
+
+tasy::entity_id tasy::world::get_registered_entity(const entity id) const {
+    return entities.get_identifier_registered_expect(id);
+}

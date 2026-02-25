@@ -6,6 +6,7 @@
 #include <tasy_any_sparse_set.hpp>
 #include <functional>
 #include <utility>
+#include <optional>
 
 namespace tasy {
     struct storage {
@@ -32,9 +33,9 @@ namespace tasy {
         const T &find(const container::key_t entity) const;
 
         template <typename T>
-        auto find_ok(const container::key_t entity) -> std::pair<std::reference_wrapper<T>, bool>;
+        auto find_ok(const container::key_t entity) -> std::optional<std::reference_wrapper<T>>;
         template <typename T>
-        auto find_ok(const container::key_t entity) const -> std::pair<std::reference_wrapper<const T>, bool>;
+        auto find_ok(const container::key_t entity) const -> std::optional<std::reference_wrapper<const T>>;
 
         template <typename T>
         void insert(const container::key_t entity, T &&component);
@@ -47,6 +48,8 @@ namespace tasy {
         void erase(const container::key_t entity);
         template <typename T>
         bool erase_ok(const container::key_t entity);
+
+        std::size_t size() const; 
     };
     
     template <typename T>
@@ -59,23 +62,21 @@ namespace tasy {
     }
 
     template <typename T>
-    inline auto storage::find_ok(const container::key_t entity) -> std::pair<std::reference_wrapper<T>, bool> {
+    inline auto storage::find_ok(const container::key_t entity) -> std::optional<std::reference_wrapper<T>> {
         const auto it = components.find_ok<T>(entity);
         if(it != components.iter<T>().end()){
-            return std::make_pair(std::ref(*it), true);
+            return std::make_optional(std::ref(*it));
         } else {
-            static T dangling{};
-            return std::make_pair(std::ref(dangling), false);
+            return std::nullopt;
         }
     }
     template <typename T>
-    inline auto storage::find_ok(const container::key_t entity) const -> std::pair<std::reference_wrapper<const T>, bool> {
+    inline auto storage::find_ok(const container::key_t entity) const -> std::optional<std::reference_wrapper<const T>> {
         const auto it = components.find_ok<T>(entity);
         if(it != components.iter<T>().end()){
-            return std::make_pair(std::cref(*it), true);
+            return std::make_optional(std::cref(*it));
         } else {
-            static const T dangling{};
-            return std::make_pair(std::cref(dangling), false);
+            return std::nullopt;
         }
     }
 
@@ -92,7 +93,14 @@ namespace tasy {
     }
     template <typename T>
     inline void storage::insert(const container::key_t entity, const T &component) {
-        insert<T>(entity, T{component});
+        const auto pair = components.insert_ok<T>(entity, component);
+        const bool already_exists = !pair.second;
+        if (already_exists) tasy_unlikely {
+            tasy::debugbreak_fail_message(
+                "error: an element was not inserted due to an element with the same key already existing in call to insert<T>()"
+            );
+        }
+        tasy::expect_never(already_exists);
     }
     template <typename T, typename... Args>
     inline T &storage::emplace(const container::key_t entity, Args &&...args) {

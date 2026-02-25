@@ -252,7 +252,7 @@ namespace tasy {
         current_index += offset;
         bool dereferenciable = false;
         if (offset > 0) {
-            const index_type end = std::get<0>(storages).get().components.get_dense_to_index_vector().size();
+            const index_type end = std::get<0>(storages).get().size();
             while (current_index < end) {
                 dereferenciable = std::get<const typename iterator::key_type *>(
                     view_leading_iterator_at_ptr_ok<Ts...>(*this, 0)
@@ -283,7 +283,7 @@ namespace tasy {
         current_index -= offset;
         bool dereferenciable = std::get<const typename iterator::key_type *>(this->operator->()) != nullptr;
         if (offset < 0) {
-            const index_type end = std::get<0>(storages).get().components.get_dense_to_index_vector().size();
+            const index_type end = std::get<0>(storages).get().size();
             while (current_index < end) {
                 dereferenciable = std::get<const typename iterator::key_type *>(
                     view_leading_iterator_at_ptr_ok<Ts...>(*this, 0)
@@ -335,7 +335,7 @@ namespace tasy {
     inline view_leading<Ts...>::iterator view_leading<Ts...>::end() {
         return iterator{
             storages,
-            typename iterator::index_type(std::get<0>(storages).get().components.get_dense_to_index_vector().size())
+            typename iterator::index_type(std::get<0>(storages).get().size())
         };
     }
     
@@ -365,7 +365,7 @@ namespace tasy {
         // }
         return const_iterator{
             storages,
-            typename const_iterator::index_type(std::get<0>(storages).get().components.get_dense_to_index_vector().size())
+            typename const_iterator::index_type(std::get<0>(storages).get().size())
         };
     }
 }

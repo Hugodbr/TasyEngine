@@ -6,7 +6,7 @@
 
 namespace tasy {
     extern "C++" {
-        TASY_API void engine_hello(Engine &engine);
+        TASY_API void engine_hello(engine &engine);
     }
 }
 

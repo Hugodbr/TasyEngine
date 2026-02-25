@@ -4,8 +4,7 @@
 #include <tasy_world.hpp>
 
 namespace tasy {
-
-    struct Engine {
+    struct engine {
         void init();
         bool update();
         void cleanup();
@@ -29,45 +28,54 @@ namespace tasy {
         tasy::component register_component();
         /**
          * Adds a component of cmp_id type to ent_id entity.
-         * If a component_value is given, the component will be initialized with that data, otherwise there is no guarantee that the info it holds its valid
-         * Return value: a reference to the created component
+         * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
+         * Otherwise, the application will abort with a failure.
          */
         template <typename T>
-        T& add_component(tasy::entity ent_id, tasy::component cmp_id, T&& component_value={});
+        void add_component(tasy::component cmp_id, tasy::entity ent_id, T&& component_value);
         /**
          * Adds a component of cmp_id type to ent_id entity.
-         * If a component_value is given, the component will be initialized with that data, otherwise there is no guarantee that the info it holds its valid
-         * Return value: a reference to the created component
+         * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
+         * Return value: a boolean indicating whether a new component was created (true) or (false) if it did nothing
          */
-        template <typename T>
-        std::optional<T&> add_component_ok(tasy::entity ent_id, tasy::component cmp_id, const T& component_value);
+        // template <typename T>
+        // bool add_component_ok(tasy::component cmp_id, tasy::entity ent_id, const T& component_value);
                 /**
          * Adds a component of cmp_id type to ent_id entity.
-         * If a component_value is given, the component will be initialized with that data, otherwise there is no guarantee that the info it holds its valid
-         * Return value: a reference to the created component
+         * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
+         * Return value: a boolean indicating whether a new component was created (true) or (false) if it did nothing
          */
-        template <typename T>
-        std::optional<T&> add_component_ok(tasy::entity ent_id, tasy::component cmp_id, T&& component_value={});
+        // template <typename T>
+        // bool add_component_ok(tasy::component cmp_id, tasy::entity ent_id, T&& component_value);
+        
         /**
          * Adds a component of cmp_id type to ent_id entity.
-         * If a component_value is given, the component will be initialized with that data, otherwise there is no guarantee that the info it holds its valid
-         * Return value: a reference to the created component
+         * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
          */
         template <typename T>
-        T& add_component(tasy::entity ent_id, tasy::component cmp_id, const T& component_value);
+        void add_component(tasy::component cmp_id, tasy::entity ent_id, const T& component_value);
+
+        template <typename T>
+        T &find_component(tasy::component cmp_id, tasy::entity ent_id);
+        template <typename T>
+        const T &find_component(tasy::component cmp_id, tasy::entity ent_id) const;
+        template <typename T>
+        auto find_component_ok(tasy::component cmp_id, tasy::entity ent_id) -> std::optional<std::reference_wrapper<T>>;
+        template <typename T>
+        auto find_component_ok(tasy::component cmp_id, tasy::entity ent_id) const -> std::optional<std::reference_wrapper<const T>>;
+
         /**
          * Erases the component of cmp_id type of the ent_id entity
-         * This will throw an exception if that's not possible
+         * This will abort the application with a failure if the entity did not have a component of that type
          */
         template <typename T>
-        void erase_component(tasy::entity ent_id, tasy::component cmp_id);
+        void erase_component(tasy::component cmp_id, tasy::entity ent_id);
         /**
          * Erases the component of cmp_id type of the ent_id entity
-         * This will throw an exception if that's not possible
-         * Return value: returns true if the component could be erased
+         * Return value: returns true if the component was present and erased
          */
         template <typename T>
-        bool erase_component_ok(tasy::entity ent_id, tasy::component cmp_id);
+        bool erase_component_ok(tasy::component cmp_id, tasy::entity ent_id);
         /**
          * Use this function when cmp_id component type is no longer needed.
          * This method will throw an exception if there is still any entity with a component of this type attached
@@ -99,29 +107,50 @@ namespace tasy {
     };
 
     template <typename T>
-    T& Engine::add_component(tasy::entity ent_id, tasy::component cmp_id, T&& component_value){
-        return *engine_world.storages.at(cmp_id).components.insert(ent_id, component_value);
+    void engine::add_component(tasy::component cmp_id, tasy::entity ent_id, T&& component_value){
+        engine_world.insert(cmp_id, ent_id, std::move(component_value));
     }
     template <typename T>
-    T& Engine::add_component(tasy::entity ent_id, tasy::component cmp_id, const T& component_value){
-        return *engine_world.storages.at(cmp_id).components.insert(ent_id, component_value);
+    void engine::add_component(tasy::component cmp_id, tasy::entity ent_id, const T& component_value){
+        engine_world.insert(cmp_id, ent_id, component_value);
+    }
+    
+    template <typename T>
+    inline T &engine::find_component(tasy::component cmp_id, tasy::entity ent_id) {
+        return engine_world.find<T>(cmp_id, ent_id);
     }
     template <typename T>
-    std::optional<T&> Engine::add_component_ok(tasy::entity ent_id, tasy::component cmp_id, T&& component_value){   
-        auto insert_ok_return = *engine_world.storages.at(cmp_id).components.insert_ok(ent_id, component_value);
-        return insert_ok_return.second ? *insert_ok_return.first : std::nullopt;
+    inline const T &engine::find_component(tasy::component cmp_id, tasy::entity ent_id) const {
+        return engine_world.find<T>(cmp_id, ent_id);
     }
     template <typename T>
-    std::optional<T&> Engine::add_component_ok(tasy::entity ent_id, tasy::component cmp_id, const T& component_value){
-        auto insert_ok_return = *engine_world.storages.at(cmp_id).components.insert_ok(ent_id, component_value);
-        return insert_ok_return.second ? *insert_ok_return.first : std::nullopt;
+    inline auto engine::find_component_ok(tasy::component cmp_id, tasy::entity ent_id) -> std::optional<std::reference_wrapper<T>> {
+        return engine_world.find_ok<T>(cmp_id, ent_id);
     }
     template <typename T>
-    void Engine::erase_component(tasy::entity ent_id, tasy::component cmp_id){
-        engine_world.storages.at(cmp_id).components.erase(ent_id);
+    inline auto engine::find_component_ok(tasy::component cmp_id, tasy::entity ent_id) const -> std::optional<std::reference_wrapper<const T>> {
+        return engine_world.find_ok<T>(cmp_id, ent_id);
+    }
+
+    // XXX: Removed because it encourages uncertainty to the caller and it is not efficient to implement.
+    // Call find_ok() before add_component() if you want to know if the component was already present or not.
+    // template <typename T>
+    // bool Engine::add_component_ok(tasy::component cmp_id, tasy::entity ent_id, T&& component_value){
+    //     auto insert_ok_return = *engine_world.storages.at(cmp_id).insert_ok(ent_id, component_value);
+    //     return insert_ok_return.second ? *insert_ok_return.first : std::nullopt;
+    // }
+    // }
+    // template <typename T>
+    // bool Engine::add_component_ok(tasy::entity ent_id, tasy::component cmp_id, const T& component_value){
+    //     auto insert_ok_return = *engine_world.storages.at(cmp_id).insert_ok(ent_id, component_value);
+    //     return insert_ok_return.second ? *insert_ok_return.first : std::nullopt;
+    // }
+    template <typename T>
+    void engine::erase_component(tasy::component cmp_id, tasy::entity ent_id){
+        engine_world.erase<T>(cmp_id, ent_id);
     }
     template <typename T>
-    bool Engine::erase_component_ok(tasy::entity ent_id, tasy::component cmp_id){
-        return engine_world.storages.at(cmp_id).components.erase_ok(ent_id);
+    bool engine::erase_component_ok(tasy::component cmp_id, tasy::entity ent_id){
+        return engine_world.erase_ok<T>(cmp_id, ent_id);
     }
 }

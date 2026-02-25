@@ -36,9 +36,9 @@ namespace tasy {
         const T &find(const component component_id, const entity entity_id) const;
 
         template <typename T>
-        auto find_ok(const component component_id, const entity entity_id) -> std::pair<std::reference_wrapper<T>, bool>;
+        auto find_ok(const component component_id, const entity entity_id) -> std::optional<std::reference_wrapper<T>>;
         template <typename T>
-        auto find_ok(const component component_id, const entity entity_id) const -> std::pair<std::reference_wrapper<const T>, bool>;
+        auto find_ok(const component component_id, const entity entity_id) const -> std::optional<std::reference_wrapper<const T>>;
 
         template <typename T>
         void insert(const component component_id, const entity entity_id, T &&component);
@@ -51,6 +51,17 @@ namespace tasy {
         void erase(const component component_id, const entity entity_id);
         template <typename T>
         bool erase_ok(const component component_id, const entity entity_id);
+        
+
+        // TODO: verification of runtime size of type and alignement. OR even RTTI check.
+        template <typename T>
+        storage &find_storage(const component component_id);
+        // TODO: verification of runtime size of type and alignement. OR even RTTI check.
+        template <typename T>
+        const storage &find_storage(const component component_id) const;
+
+
+        tasy::entity_id get_registered_entity(const entity id) const;
 
         template <typename ...Ts, typename ...Components>
         view_leading<Ts...> iter_leading(Components ...pools);
@@ -58,47 +69,37 @@ namespace tasy {
 
     template <typename T>
     inline T &world::find(const component component_id, const entity entity_id) {
-        const auto stored_component = components.get_identifier_registered_expect(component_id);
-        const auto stored_entity = entities.get_identifier_registered_expect(entity_id);
-        // TODO: verification of runtime size of type and alignement. OR even RTTI check.
-        auto &storage = storages.at(stored_component.read_index());
+        const auto stored_entity = get_registered_entity(entity_id);
+        auto &storage = find_storage<T>(component_id);
         return storage.template find<T>(stored_entity.read_index());
     }
     template <typename T>
     inline const T &world::find(const component component_id, const entity entity_id) const {
-        const auto stored_component = components.get_identifier_registered_expect(component_id);
-        const auto stored_entity = entities.get_identifier_registered_expect(entity_id);
-        // TODO: verification of runtime size of type and alignement. OR even RTTI check.
-        
-        auto &storage = storages.at(stored_component.read_index());
+        const auto stored_entity = get_registered_entity(entity_id);
+        const auto &storage = find_storage<T>(component_id);
         return storage.template find<T>(stored_entity.read_index());
     }
 
     template <typename T>
-    inline auto world::find_ok(const component component_id, const entity entity_id) -> std::pair<std::reference_wrapper<T>, bool> {
-        const auto stored_component = components.get_identifier_registered_expect(component_id);
-        const auto stored_entity = entities.get_identifier_registered_expect(entity_id);
-        // TODO: verification of runtime size of type and alignement. OR even RTTI check.
-
-        auto &storage = storages.at(stored_component.read_index());
+    inline auto world::find_ok(const component component_id, const entity entity_id) -> std::optional<std::reference_wrapper<T>> {
+        const auto stored_entity = get_registered_entity(entity_id);
+        auto &storage = find_storage<T>(component_id);
         return storage.template find_ok<T>(stored_entity.read_index());
     }
     template <typename T>
-    inline auto world::find_ok(const component component_id, const entity entity_id) const -> std::pair<std::reference_wrapper<const T>, bool> {
-        const auto stored_component = components.get_identifier_registered_expect(component_id);
-        const auto stored_entity = entities.get_identifier_registered_expect(entity_id);
+    inline auto world::find_ok(const component component_id, const entity entity_id) const ->
+        std::optional<std::reference_wrapper<const T>> {
+        const auto stored_entity = get_registered_entity(entity_id);
 
-        auto &storage = storages.at(stored_component.read_index());
+        const auto &storage = find_storage<T>(component_id);
         return storage.template find_ok<T>(stored_entity.read_index());
     }
 
     template <typename T>
     inline void world::insert(const component component_id, const entity entity_id, T &&component) {
-        const auto stored_component = components.get_identifier_registered_expect(component_id);
-        const auto stored_entity = entities.get_identifier_registered_expect(entity_id);
-
-        auto &storage = storages.at(stored_component.read_index());
-        storage.template insert<T>(stored_entity.read_index(), std::forward<T>(component));
+        const auto stored_entity = get_registered_entity(entity_id);
+        auto &storage = find_storage<T>(component_id);
+        storage.template insert<T>(stored_entity.read_index(), std::move(component));
     }
     template <typename T>
     inline void world::insert(const component component_id, const entity entity_id, const T &component) {
@@ -106,28 +107,33 @@ namespace tasy {
     }
     template <typename T, typename... Args>
     inline T &world::emplace(const component component_id, const entity entity_id, Args &&...args) {
-        const auto stored_component = components.get_identifier_registered_expect(component_id);
-        const auto stored_entity = entities.get_identifier_registered_expect(entity_id);
-
-        auto &storage = storages.at(stored_component.read_index());
+        const auto stored_entity = get_registered_entity(entity_id);
+        auto &storage = find_storage<T>(component_id);
         return storage.template emplace<T>(stored_entity.read_index(), std::forward<Args>(args)...);
     }
 
     template <typename T>
     inline void world::erase(const component component_id, const entity entity_id) {
-        const auto stored_component = components.get_identifier_registered_expect(component_id);
-        const auto stored_entity = entities.get_identifier_registered_expect(entity_id);
-
-        auto &storage = storages.at(stored_component.read_index());
+        const auto stored_entity = get_registered_entity(entity_id);
+        auto &storage = find_storage<T>(component_id);
         storage.template erase<T>(stored_entity.read_index());
     }
     template <typename T>
     inline bool world::erase_ok(const component component_id, const entity entity_id) {
-        const auto stored_component = components.get_identifier_registered_expect(component_id);
-        const auto stored_entity = entities.get_identifier_registered_expect(entity_id);
-
-        auto &storage = storages.at(stored_component.read_index());
+        const auto stored_entity = get_registered_entity(entity_id);
+        auto &storage = find_storage<T>(component_id);
         return storage.template erase_ok<T>(stored_entity.read_index());
+    }
+
+    template <typename T>
+    inline storage &world::find_storage(const component component_id) {
+        const auto stored_component = components.get_identifier_registered_expect(component_id);
+        return storages.at(stored_component.read_index());
+    }
+    template <typename T>
+    inline const storage &world::find_storage(const component component_id) const {
+        const auto stored_component = components.get_identifier_registered_expect(component_id);
+        return storages.at(stored_component.read_index());
     }
 
     template <typename ...Ts, typename ...Components>
@@ -139,7 +145,7 @@ namespace tasy {
         return view_leading<Ts...>{
             std::make_tuple(
                 std::ref<typename std::pair<storage, Ts>::first_type>(
-                    storages.at(components.get_identifier_registered_expect(pools).read_index())
+                    find_storage<Ts>(pools)
                 )...
             )
         };

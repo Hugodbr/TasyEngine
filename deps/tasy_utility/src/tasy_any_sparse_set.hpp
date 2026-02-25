@@ -88,11 +88,11 @@ public:
     /**X
      * Returns true if the number of elements in this container equals zero
      */
-    bool empty(){return data.used_size==0;}
+    bool empty() const { return data.size() == 0;}
     /**X
      * Returns number of existing elements in this container
      */
-    size_t size(){return data.used_size; }
+    size_t size() const { return data.size(); }
     /**
      * Returns total number of elements that this container could hold
      */
