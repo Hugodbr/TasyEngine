@@ -14,6 +14,7 @@ namespace tasy
 
     void TasyUI::initUI(std::string UI_name) {
         overlay = overlay_manager->create(UI_name);
+        overlay->show();
     }
 
     void TasyUI::addImage(std::string texture_name, Ogre::Real x, Ogre::Real y, Ogre::Real width, Ogre::Real height)
