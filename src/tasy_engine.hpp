@@ -113,7 +113,11 @@ namespace tasy {
         game_function* init_game=nullptr;
         game_function* update_game=nullptr;
         game_function* end_game=nullptr;
-
+        game_function* fixed_update_game=nullptr;
+        tasy::rendering_backend_ogre engine_rendering;
+        tasy::TasyAudio engine_audio;
+        tasy::world engine_world;
+        tasy::input engine_input;
         /**
          * This method is responsible for copying all info that has changed in the engine since the last frame to the rendering process
          * (Pass all the positions and orientations back to ogre)
