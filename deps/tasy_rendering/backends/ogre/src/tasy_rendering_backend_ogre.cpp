@@ -166,67 +166,74 @@ namespace tasy{
             Ogre::SceneNode* ogre_node = scene_storage.at(scene_id)->getRootSceneNode()->createChildSceneNode();
             return node_storage.insert_element(ogre_node, scene_id);
         }
-        void rendering_backend_ogre::erase_node(const node_id_t node_id, const scene_id_t scene_id){
+        void rendering_backend_ogre::erase_node(const node_id_t node_id){
+            scene_id_t scene_id = find_node_scene(node_id);
             if(scene_id >= scene_storage.size()){
                 assert(false && "Error: Trying to erase a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::erase_node");
                 exit(EXIT_FAILURE);
             }
-            scene_storage.at(scene_id)->destroySceneNode(node_storage.get_elem(node_id,scene_id));
-            node_storage.erase_elem(node_id,scene_id);
+            scene_storage.at(scene_id)->destroySceneNode(node_storage.get_elem(node_id));
+            node_storage.erase_elem(node_id);
         }
-        void rendering_backend_ogre::createEntity(const node_id_t node_id, const scene_id_t scene_id, const std::string& mesh_name){
+        void rendering_backend_ogre::createEntity(const node_id_t node_id, const std::string& mesh_name){
+            scene_id_t scene_id = find_node_scene(node_id);
             Ogre::Entity* ogre_entity = scene_storage.at(scene_id)->createEntity(mesh_name);
-            node_storage.get_elem(node_id, scene_id)->attachObject(ogre_entity);
+            node_storage.get_elem(node_id)->attachObject(ogre_entity);
         }
-        void rendering_backend_ogre::destroyEntity(const node_id_t node_id, const scene_id_t scene_id){
-            node_storage.get_elem(node_id,scene_id)->destroyAllObjects();
+        void rendering_backend_ogre::destroyEntity(const node_id_t node_id){
+            node_storage.get_elem(node_id)->destroyAllObjects();
         }
-        camera_id_t rendering_backend_ogre::create_camera(const node_id_t node_id, const scene_id_t scene_id){
+        camera_id_t rendering_backend_ogre::create_camera(const node_id_t node_id){
+            scene_id_t scene_id = find_node_scene(node_id);
             if(scene_id >= scene_storage.size()){
                 assert(false && "Error: Trying to create a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::create_node");
                 exit(EXIT_FAILURE);
             }
             Ogre::Camera* cam = scene_storage.at(scene_id)->createCamera(std::to_string(number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping));
             ++number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping;
-            node_storage.get_elem(node_id,scene_id)->attachObject(cam);
+            node_storage.get_elem(node_id)->attachObject(cam);
             return camera_storage.insert_element(cam, scene_id);
         }
-        light_id_t rendering_backend_ogre::create_light(const node_id_t node_id, const scene_id_t scene_id){
+        light_id_t rendering_backend_ogre::create_light(const node_id_t node_id){
+            scene_id_t scene_id = find_node_scene(node_id);
             if(scene_id >= scene_storage.size()){
                 assert(false && "Error: Trying to create a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::create_node");
                 exit(EXIT_FAILURE);
             }
             Ogre::Light* light = scene_storage.at(scene_id)->createLight(Ogre::Light::LightTypes::LT_POINT);
-            node_storage.get_elem(node_id,scene_id)->attachObject(light);
-            return light_storage.insert_element(light, scene_id);
+            node_storage.get_elem(node_id)->attachObject(light);
+            return light_storage.insert_element(light,scene_id);
         }
-        void rendering_backend_ogre::set_as_main_camera(const camera_id_t cam_id, const scene_id_t scene_id){
+        void rendering_backend_ogre::set_as_main_camera(const camera_id_t cam_id){
             window->removeAllViewports();
-            window->addViewport(camera_storage.get_elem(cam_id,scene_id))->setMaterialScheme(Ogre::RTShader::ShaderGenerator::DEFAULT_SCHEME_NAME);
+            window->addViewport(camera_storage.get_elem(cam_id))->setMaterialScheme(Ogre::RTShader::ShaderGenerator::DEFAULT_SCHEME_NAME);
         }
-        vec3 rendering_backend_ogre::get_node_position(const node_id_t node_id, const scene_id_t scene_id){
-            Ogre::Node* on = node_storage.get_elem(node_id, scene_id);
+        vec3 rendering_backend_ogre::get_node_position(const node_id_t node_id){
+            Ogre::Node* on = node_storage.get_elem(node_id);
             return on->getPosition();
         }
-        void rendering_backend_ogre::set_node_position(const vec3 new_pos, const node_id_t node_id, const scene_id_t scene_id){
-            Ogre::Node* on = node_storage.get_elem(node_id, scene_id);
+        void rendering_backend_ogre::set_node_position(const vec3 new_pos, const node_id_t node_id){
+            Ogre::Node* on = node_storage.get_elem(node_id);
             on->setPosition(new_pos);
         }
-        void rendering_backend_ogre::translate_node(const vec3 delta_pos, const node_id_t node_id, const scene_id_t scene_id){
-            Ogre::Node* on = node_storage.get_elem(node_id, scene_id);
+        void rendering_backend_ogre::translate_node(const vec3 delta_pos, const node_id_t node_id){
+            Ogre::Node* on = node_storage.get_elem(node_id);
             on->setPosition(on->getPosition()+delta_pos);
         }
         
-        void rendering_backend_ogre::node_look_at(const vec3 look_at_point, const node_id_t node_id, const scene_id_t scene_id){
-            Ogre::SceneNode* oc = node_storage.get_elem(node_id, scene_id);
+        void rendering_backend_ogre::node_look_at(const vec3 look_at_point, const node_id_t node_id){
+            Ogre::SceneNode* oc = node_storage.get_elem(node_id);
             oc->lookAt(look_at_point, Ogre::Node::TransformSpace::TS_LOCAL);
         }
-        void rendering_backend_ogre::scale_node(const vec3 scale_multiplier, const node_id_t node_id, const scene_id_t scene_id){
-            Ogre::SceneNode* oc = node_storage.get_elem(node_id, scene_id);
+        void rendering_backend_ogre::scale_node(const vec3 scale_multiplier, const node_id_t node_id){
+            Ogre::SceneNode* oc = node_storage.get_elem(node_id);
             oc->scale(scale_multiplier);
         }
-        void rendering_backend_ogre::set_scale_node(const vec3 new_scale, const node_id_t node_id, const scene_id_t scene_id){
-            Ogre::SceneNode* oc = node_storage.get_elem(node_id, scene_id);
+        void rendering_backend_ogre::set_scale_node(const vec3 new_scale, const node_id_t node_id){
+            Ogre::SceneNode* oc = node_storage.get_elem(node_id);
             oc->setScale(new_scale);
+        }
+        scene_id_t rendering_backend_ogre::find_node_scene(node_id_t node){
+            return (scene_id_t) node.read_meta<scene_id_trait>();
         }
 }

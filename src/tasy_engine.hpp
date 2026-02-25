@@ -108,6 +108,7 @@ namespace tasy {
         game_function* init_game=nullptr;
         game_function* update_game=nullptr;
         game_function* end_game=nullptr;
+        game_function* fixed_update_game=nullptr;
         tasy::rendering_backend_ogre engine_rendering;
         tasy::TasyAudio engine_audio;
         tasy::world engine_world;

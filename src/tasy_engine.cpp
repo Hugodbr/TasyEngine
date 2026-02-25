@@ -15,6 +15,7 @@ namespace tasy{
             init_game = (game_function*)GetProcAddress(game_plugin, "init_game");
             update_game = (game_function*)GetProcAddress(game_plugin, "update_game");
             end_game = (game_function*)GetProcAddress(game_plugin, "end_game");
+            fixed_update_game = (game_function*)GetProcAddress(game_plugin, "fixed_update_game");
         }
         if(init_game) init_game();
     }
@@ -24,6 +25,7 @@ namespace tasy{
 
         //GAME
         if(update_game) update_game();
+        //TODO: Call fixed update the amount of times needed each frame
 
         //If either ogre or the game demands the close, or the number of scenes on the stack is zero end the game
         game_should_continue = game_should_continue && !engine_input.input_requested_close && engine_rendering.update() && engine_rendering.get_scene_stack_size()>0;
