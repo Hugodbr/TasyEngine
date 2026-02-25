@@ -6,6 +6,7 @@ namespace tasy{
         engine_rendering.init_ogre();
         engine_audio.init();
         engine_input.init_input();
+        node_component_id = register_component();
         //LOAD GAME
         game_plugin = LoadLibraryA("game_plugin");
         if(game_plugin==NULL){
@@ -53,7 +54,7 @@ namespace tasy{
     tasy::entity engine::create_entity(){
         tasy::entity new_entity = engine_world.allocate_entity();
         engine_world.register_entity(new_entity);
-        return new_entity;
+        return engine_world.get_registered_entity(new_entity).raw();
     }
     void engine::erase_entity(tasy::entity entity_id){
         engine_world.unregister_entity(entity_id);
@@ -63,7 +64,7 @@ namespace tasy{
     tasy::component engine::register_component(){
         tasy::component new_cmp = engine_world.allocate_component();
         engine_world.register_component(new_cmp);
-        return new_cmp;
+        return engine_world.get_registered_component(new_cmp).raw();
     }
     void engine::unregister_component(tasy::component cmp_id){
         bool entities_with_this_component_is_zero = engine_world.storages.at(cmp_id).size() == 0; 
