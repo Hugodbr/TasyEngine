@@ -41,5 +41,7 @@ project(tasy_ecs)
                 src/tasy_entity.hpp
                 src/tasy_component.hpp
                 src/tasy_resource.hpp
+                src/world/tasy_view_traits.hpp
                 src/world/tasy_view_leading.hpp
+                src/world/tasy_view.hpp
     )

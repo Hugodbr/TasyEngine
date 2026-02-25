@@ -1,64 +1,37 @@
-#ifndef TASY_VIEW_HPP
-#define TASY_VIEW_HPP
+#ifndef TASY_VIEW_LEADING_HPP
+#define TASY_VIEW_LEADING_HPP
 
 #include <type_traits>
 #include <cstddef>
 #include <tuple>
 #include <tasy_type_list.hpp>
 #include <tasy_type_traits.hpp>
-#include "tasy_storage.hpp"
+#include "tasy_view_traits.hpp"
+#include "../tasy_storage.hpp"
 
 namespace tasy {
 
     // XXX: NOT THREAD SAFE
     template <typename... Ts>
     struct view_leading {
-        using components_list = tasy::type_list<Ts...>;
-        template <typename T>
-        using storage_ref_t = std::conditional_t<
-            std::is_const_v<std::remove_reference_t<T>>,
-            std::reference_wrapper<const storage>,
-            std::reference_wrapper<storage>
-        >;
-        using is_const_iterable = std::conjunction<
-            std::disjunction<std::negation<std::is_reference<Ts>>, std::is_const<std::remove_reference_t<Ts>>>...
-        >;
-        inline static constexpr auto is_const_iterable_v = is_const_iterable::value;
-
-        using view_type = std::tuple<storage_ref_t<Ts>...>;
+        using traits = view_traits<storage, view_leading>;
+        using view_type = typename traits::view_type;
         view_type storages;
 
         // TODO: consider defaulting to reverse iterator
         struct iterator {
-            using index_type = std::ptrdiff_t;
-            using key_type = storage::container::key_t;
-            inline static constexpr view_leading<Ts...>::iterator::key_type invalid{
+            inline static constexpr traits::key_type invalid{
                 storage::container::UNUSED
             };
+            using key_type = typename traits::key_type;
+            using index_type = typename traits::index_type;
+            using difference_type = typename traits::difference_type;
+
+            using pointer_type = typename traits::template pointer_type<key_type>;
+            using deref_type = typename traits::template deref_type<key_type>;
 
             view_type storages;
             index_type current_index;
-            
-            template <typename T>
-            using value_type_single_t = std::conditional_t<
-                std::is_const_v<std::remove_reference_t<T>>, const tasy::remove_cvref_t<T>, tasy::remove_cvref_t<T>
-            >;
-            template <typename T>
-            using reference_type_single_t = std::conditional_t<
-                std::is_const_v<std::remove_reference_t<T>>, const tasy::remove_cvref_t<T>&, tasy::remove_cvref_t<T>&
-            >;
-            template <typename T>
-            using pointer_type_single_t = std::conditional_t<
-                std::is_const_v<std::remove_reference_t<T>>, const tasy::remove_cvref_t<T>*, tasy::remove_cvref_t<T>*
-            >;
-            template <typename T>
-            using deref_type_single_t = std::conditional_t<
-                std::is_reference_v<T>, reference_type_single_t<T>, value_type_single_t<T>
-            >;
-            
-            using difference_type = std::ptrdiff_t;
-            using pointer_type = std::tuple<const key_type *, pointer_type_single_t<Ts>...>;
-            using deref_type = std::tuple<const key_type &, deref_type_single_t<Ts>...>;
 
             pointer_type operator->() const;
             deref_type operator*() const;
@@ -90,18 +63,8 @@ namespace tasy {
                 return it;
             }
         };
-        struct const_iterator_error : public iterator {
-            static_assert(
-                is_const_iterable_v,
-                "static error: view_leading<Ts...>::const_iterator is only available if all Ts are const or non-reference types"
-            );
-        };
-        using const_iterator = std::conditional_t<
-            is_const_iterable_v,
-            iterator,
-            const_iterator_error
-        >;
 
+        using const_iterator = traits::template const_iterator<iterator>;
         iterator begin();
         iterator end();
         const_iterator begin() const;
@@ -343,7 +306,7 @@ namespace tasy {
     template <typename... Ts>
     inline typename view_leading<Ts...>::const_iterator view_leading<Ts...>::begin() const {
         static_assert(
-            is_const_iterable_v,
+            traits::is_const_iterable_v,
             "error: view_leading<Ts...>::begin() const is only available if all Ts are const or non-reference types"
         );
         // if constexpr (is_const_iterable_v) {
@@ -359,7 +322,7 @@ namespace tasy {
     template <typename... Ts>
     inline typename view_leading<Ts...>::const_iterator view_leading<Ts...>::end() const {
         static_assert(
-            is_const_iterable_v,
+            traits::is_const_iterable_v,
             "error: view_leading<Ts...>::end() const is only available if all Ts are const or non-reference types"
         );
         // if constexpr (is_const_iterable_v) {
