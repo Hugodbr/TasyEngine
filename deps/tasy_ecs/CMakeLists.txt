@@ -36,6 +36,7 @@ project(tasy_ecs)
             FILES
                 src/world/tasy_storage.hpp
                 src/world/tasy_view_traits.hpp
+                src/world/tasy_view_common.hpp
                 src/world/tasy_view_leading.hpp
                 src/world/tasy_view.hpp
                 src/tasy_registry.hpp
