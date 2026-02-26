@@ -37,19 +37,19 @@ namespace tasy{
          */
         scene_id_t pop_back_scene();
         node_id_t create_node(const scene_id_t scene);
-        void erase_node(const node_id_t node_id, const scene_id_t scene_id);
+        void erase_node(const node_id_t node_id);
         /** Creates an entity with given mesh and attach it to the given Ogre::SceneNode */
-        void createEntity(const node_id_t node_id, const scene_id_t scene_id, const std::string& mesh_name);
-        void destroyEntity(const node_id_t node_id, const scene_id_t scene_id);
-        camera_id_t create_camera(const node_id_t node_id, const scene_id_t scene_id);
-        light_id_t create_light(const node_id_t node_id, const scene_id_t scene_id);
-        void set_as_main_camera(const camera_id_t cam_id, const scene_id_t scene_id);
-        vec3 get_node_position(const node_id_t node_id, const scene_id_t scene_id);
-        void set_node_position(const vec3 new_pos, const node_id_t node_id, const scene_id_t scene_id);
-        void translate_node(const vec3 delta_pos, const node_id_t node_id, const scene_id_t scene_id);
-        void scale_node(const vec3 scale_multiplier, const node_id_t node_id, const scene_id_t scene_id);
-        void set_scale_node(const vec3 new_scale, const node_id_t node_id, const scene_id_t scene_id);
-        void node_look_at(const vec3 look_at_point, const node_id_t node_id, const scene_id_t scene_id);
+        void createEntity(const node_id_t node_id, const std::string& mesh_name);
+        void destroyEntity(const node_id_t node_id);
+        camera_id_t create_camera(const node_id_t node_id);
+        light_id_t create_light(const node_id_t node_id);
+        void set_as_main_camera(const camera_id_t cam_id);
+        vec3 get_node_position(const node_id_t node_id);
+        void set_node_position(const vec3 new_pos, const node_id_t node_id);
+        void translate_node(const vec3 delta_pos, const node_id_t node_id);
+        void scale_node(const vec3 scale_multiplier, const node_id_t node_id);
+        void set_scale_node(const vec3 new_scale, const node_id_t node_id);
+        void node_look_at(const vec3 look_at_point, const node_id_t node_id);
     private:
         long long unsigned int number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping = 0;
         struct window_procedure_userdata {
@@ -73,6 +73,10 @@ namespace tasy{
 
         // FIXME: std::unique_ptr
         Ogre::SceneManager* scene_manager{nullptr};
+        /**
+         * Return the scene id of the scene "node" lives in
+         */
+        scene_id_t find_node_scene(node_id_t node);
     public:
         // FIXME: RAII!
         // FIXME: provide window via another methods. This is just for testing

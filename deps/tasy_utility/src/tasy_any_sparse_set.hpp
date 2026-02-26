@@ -326,7 +326,7 @@ bool any_sparse_set::erase(const any_sparse_set::key_t key){
 }
 template <class T>
 bool any_sparse_set::erase_ok(const any_sparse_set::key_t key){
-    if(key >= data.allocation_size || indices[key]==UNUSED) return false;
+    if(key >= indices.size() || indices[key]==UNUSED) return false;
     //swap data array
     data.swap_last_pop<T>(indices[key]);
     //swap key array
@@ -347,10 +347,10 @@ void sparse_set::swap(sparse_set& other){
 */
 template <class T>
 T any_sparse_set::extract(const any_sparse_set::key_t key){
-    if(key >= data.allocation_size || indices[key] == UNUSED) tasy_unlikely{
+    if(key >= indices.size() || indices[key] == UNUSED) tasy_unlikely{
         tasy::debugbreak_fail_message("error: there is no valid element to return with this key in call to extract<T>()");
     }
-    tasy::expect_never(key >= data.allocation_size || indices[key] == UNUSED);
+    tasy::expect_never(key >= indices.size() || indices[key] == UNUSED);
     //Copy value
     T extracted_elem = data.at<T>(indices[key]);
     const bool erased = erase<T>(key);
@@ -362,25 +362,25 @@ T any_sparse_set::extract(const any_sparse_set::key_t key){
 }
 template <class T>
 T& any_sparse_set::at(const any_sparse_set::key_t key){
-    if(key >= data.allocation_size || indices[key] == UNUSED) tasy_unlikely {
+    if(key >= indices.size() || indices[key] == UNUSED) tasy_unlikely {
         tasy::debugbreak_fail_message("error: there is no valid element to return with this key in call to at<T>()");
     }
-    tasy::expect_never(key >= data.allocation_size || indices[key] == UNUSED);
+    tasy::expect_never(key >= indices.size() || indices[key] == UNUSED);
     return data.at<T>(indices[key]);
 
 }
 template <class T>
 const T& any_sparse_set::at(const any_sparse_set::key_t key) const {
-    if(key >= data.allocation_size || indices[key] == UNUSED) tasy_unlikely {
+    if(key >= indices.size() || indices[key] == UNUSED) tasy_unlikely {
         tasy::debugbreak_fail_message("error: there is no valid element to return with this key in call to at<T>()");
     }
-    tasy::expect_never(key >= data.allocation_size || indices[key] == UNUSED);
+    tasy::expect_never(key >= indices.size() || indices[key] == UNUSED);
     return data.at<T>(indices[key]);
 }
 template <typename T>
 T& any_sparse_set::operator[](const any_sparse_set::key_t key){
     //If the position is greater that the current reserved elements we create a new element at the specified position
-    if(key >= data.allocation_size || indices[key] == UNUSED){
+    if(key >= indices.size() || indices[key] == UNUSED){
         const auto [it, inserted] = insert_ok<T>(key, T{});
         if(!inserted) tasy_unlikely {
             tasy::debugbreak_fail_message("error: an element was not inserted, but it should have been in call to operator[]<T>()");
@@ -399,27 +399,27 @@ int any_sparse_set::count(const any_sparse_set::key_t key){
 
 template <typename T>
 typename any_sparse_set::view<T>::iterator any_sparse_set::find(const any_sparse_set::key_t key){
-    if(key >= data.allocation_size || indices[key]==UNUSED) tasy_unlikely{
+    if(key >= indices.size() || indices[key]==UNUSED) tasy_unlikely{
         tasy::debugbreak_fail_message("error: key to non-valid element in call to find<T>()");
     }
     return std::next(data.template iter<T>().begin(), indices[key]);
 }
 template <typename T>
 typename any_sparse_set::view<T>::iterator any_sparse_set::find_ok(const any_sparse_set::key_t key){
-    if(key >= data.allocation_size || indices[key]==UNUSED) return data.template iter<T>().end();
+    if(key >= indices.size() || indices[key]==UNUSED) return data.template iter<T>().end();
     return std::next(data.template iter<T>().begin(), indices[key]);
 }
 
 template <typename T>
 inline typename any_sparse_set::view<T>::const_iterator any_sparse_set::find(const key_t key) const {
-    if(key >= data.allocation_size || indices[key]==UNUSED) tasy_unlikely{
+    if(key >= indices.size() || indices[key]==UNUSED) tasy_unlikely{
         tasy::debugbreak_fail_message("error: key to non-valid element in call to find<T>() const");
     }
     return std::next(data.template iter<T>().begin(), indices[key]);
 }
 template <typename T>
 inline typename any_sparse_set::view<T>::const_iterator any_sparse_set::find_ok(const key_t key) const {
-    if(key >= data.allocation_size || indices[key]==UNUSED) return data.template iter<T>().end();
+    if(key >= indices.size() || indices[key]==UNUSED) return data.template iter<T>().end();
     return std::next(data.template iter<T>().begin(), indices[key]);
 }
 

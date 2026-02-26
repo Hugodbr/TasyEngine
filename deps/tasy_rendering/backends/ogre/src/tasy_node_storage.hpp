@@ -8,7 +8,7 @@
 namespace tasy{
 template<typename T>
 struct scene_element_storage{
-    std::vector<std::vector<T>> scene_nodes_per_scene{};
+    std::vector<std::vector<T>> nodes_per_scene{};
     // TODO: why dont use the alias? tasy::node_id_t
     std::vector<identifier_allocator<tasy::identifier<size_t,identifier_traits, validity_traits,scene_id_trait>>> id_allocator_per_scene{};
     /**
@@ -27,20 +27,25 @@ struct scene_element_storage{
      * Returns the position in which the ogre scene node was stored.
      * That position is relative to its scene
      */
-    tasy::identifier<size_t,identifier_traits, validity_traits, scene_id_trait> insert_element(T scene_node_ptr, const scene_id_t scene_id);
+    tasy::identifier<size_t,identifier_traits, validity_traits, scene_id_trait> insert_element(T node_ptr, const scene_id_t scene_id);
     /**
      * Erases an scene node of a given scene by scene_node_id
      * This function will throw an error if there was no valid scene_node at that location
      */
-    void erase_elem(const tasy::identifier<size_t,identifier_traits, validity_traits, scene_id_trait> scene_node_id, const scene_id_t scene_id);
+    void erase_elem(const tasy::identifier<size_t,identifier_traits, validity_traits, scene_id_trait> node_id);
     /**
      * Returns pointer to the scene_node with given node_id in scene
      */
-    T get_elem(const tasy::identifier<size_t,identifier_traits, validity_traits,scene_id_trait> node_id, const scene_id_t scene_id);
+    T get_elem(const tasy::identifier<size_t,identifier_traits, validity_traits,scene_id_trait> node_id);
+private:
+    /**
+     * Returns the scene in which the given element lives
+     */
+    scene_id_t find_node_scene(node_id_t node);
 };
     template<typename T>
     tasy::identifier<size_t,identifier_traits, validity_traits,scene_id_trait> scene_element_storage<T>::insert_element(T s, const scene_id_t scene_id){
-        std::vector<T>& v = scene_nodes_per_scene.at(scene_id);
+        std::vector<T>& v = nodes_per_scene.at(scene_id);
         tasy::identifier<size_t,identifier_traits, validity_traits, scene_id_trait> position_for_new_scene_node = id_allocator_per_scene.at(scene_id).allocate();
         position_for_new_scene_node.write_meta<scene_id_trait>(scene_id);
         const auto position_index = position_for_new_scene_node.read_index();
@@ -57,8 +62,9 @@ struct scene_element_storage{
         return position_for_new_scene_node;
     }
     template<typename T>
-    T scene_element_storage<T>::get_elem(const tasy::identifier<size_t,identifier_traits, validity_traits,scene_id_trait> node_id, const scene_id_t scene_id){
-        auto ogre_node = scene_nodes_per_scene.at(scene_id).at(node_id.read_index());
+    T scene_element_storage<T>::get_elem(const tasy::identifier<size_t,identifier_traits, validity_traits,scene_id_trait> node_id){
+        scene_id_t scene_id = find_node_scene(node_id);
+        auto ogre_node = nodes_per_scene.at(scene_id).at(node_id.read_index());
         if(ogre_node==nullptr){
             assert(false && "The node node_storage::get_ogre_node is searching for has previously been destroyed");
             exit(EXIT_FAILURE);
@@ -67,34 +73,39 @@ struct scene_element_storage{
     }
     template <typename T>
     void scene_element_storage<T>::pop_back_scene(){
-        scene_nodes_per_scene.pop_back();
+        nodes_per_scene.pop_back();
         id_allocator_per_scene.pop_back();
     }
     template<typename T>
     void scene_element_storage<T>::push_back_scene(){
-        scene_nodes_per_scene.emplace_back();
+        nodes_per_scene.emplace_back();
         id_allocator_per_scene.emplace_back();
     }
     
     template<typename T>
     void scene_element_storage<T>::update_scene_count(std::size_t n){
-        while(n < scene_nodes_per_scene.size()){
+        while(n < nodes_per_scene.size()){
             pop_back_scene();
         }
-        while(n > scene_nodes_per_scene.size()){
+        while(n > nodes_per_scene.size()){
             push_back_scene();
         }
     }
 
     template<typename T>
-    void scene_element_storage<T>::erase_elem(const tasy::identifier<size_t,identifier_traits, validity_traits,scene_id_trait> scene_node_id, const scene_id_t scene_id){
-        std::vector<T>& v = scene_nodes_per_scene.at(scene_id);
-        Ogre::SceneNode*& ogre_node = v.at(scene_node_id.read_index());
+    void scene_element_storage<T>::erase_elem(const tasy::identifier<size_t,identifier_traits, validity_traits,scene_id_trait> node_id){
+        scene_id_t scene_id = find_node_scene(node_id);
+        std::vector<T>& v = nodes_per_scene.at(scene_id);
+        Ogre::SceneNode*& ogre_node = v.at(node_id.read_index());
         if(ogre_node==nullptr){
             assert(false && "Error: erasing non existing scene node at scene_node_id location in call to tasy::erase_scene_node in tasy_ogre_node_storage line 50");
             exit(EXIT_FAILURE);
         }
-        id_allocator_per_scene.at(scene_id).free(scene_node_id);
+        id_allocator_per_scene.at(scene_id).free(node_id);
         ogre_node = nullptr;
+    }
+    template <typename T>
+    scene_id_t scene_element_storage<T>::find_node_scene(node_id_t node){
+        return (scene_id_t) node.read_meta<scene_id_trait>();
     }
 }

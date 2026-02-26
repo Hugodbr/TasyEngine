@@ -1,25 +1,13 @@
 #include "tasy_input.hpp"
 #include <SDL3/SDL.h>
-#include <bitset>
-#include <array>
 
 namespace tasy
 {
 
-    //Sustituir por std::bitset<(uint16_t)Key::Count>
-    std::bitset<256> current_frame;
-    std::bitset<256> previous_frame;
-
-    std::array<uint8_t, 5> mouseButtons = {0};
-    std::array<uint8_t, 5> mouseLastButtons = {0};
-
-    Vector2 mousePos = {0,0};
-    Vector2 mouseLastPos = {0,0};
-
     //SDL_Window* win = nullptr;
 
     // Mapping for mouse buttons to int
-    uint8_t map_mouse_button(uint8_t mouseButton)
+    uint8_t input::map_mouse_button(uint8_t mouseButton)
     {
         switch (mouseButton)
         {
@@ -33,11 +21,11 @@ namespace tasy
     }
 
     // Mapping for keyboard from SDL to tasy::Key
-    static Key map_keyboard(SDL_Scancode scancode) {
+    input::Key input::map_keyboard(SDL_Scancode scancode) {
         return static_cast<Key>(scancode);
     }
 
-    void init_input(void) {
+    void input::init_input(void) {
 
         //Initialize SDL
         SDL_Init(SDL_INIT_EVENTS);
@@ -50,7 +38,7 @@ namespace tasy
         previous_frame.reset();
     }
 
-    void update_input(void) {
+    void input::update_input(void) {
         //Update previous frame with current one
         previous_frame = current_frame;
         mouseLastButtons = mouseButtons;
@@ -96,8 +84,9 @@ namespace tasy
             case SDL_EVENT_QUIT:
             {
                 //SDL_DestroyWindow(win);
-                SDL_Quit();
-                exit(0);
+                //SDL_Quit();
+                //exit(0);
+                input_requested_close = true;
             }
 
             default:
@@ -114,50 +103,50 @@ namespace tasy
 
     }
 
-    bool get_key(Key key)
+    bool input::get_key(Key key)
     {
         return current_frame[(uint16_t)key];
     }
 
-    bool get_key_down(Key key)
+    bool input::get_key_down(Key key)
     {
         return current_frame[(uint16_t)key]
             && !previous_frame[(uint16_t)key];
     }
 
-    bool get_key_up(Key key)
+    bool input::get_key_up(Key key)
     {
         return !current_frame[(uint16_t)key]
             && previous_frame[(uint16_t)key];
     }
 
-    bool get_mouse(uint8_t button)
+    bool input::get_mouse(uint8_t button)
     {
         if (button >= 5) return false;
 
         return mouseButtons[button];
     }
 
-    bool get_mouse_down(uint8_t button)
+    bool input::get_mouse_down(uint8_t button)
     {
         if (button >= 5) return false;
 
         return mouseButtons[button] && !mouseLastButtons[button];
     }
 
-    bool get_mouse_up(uint8_t button)
+    bool input::get_mouse_up(uint8_t button)
     {
         if (button >= 5) return false;
 
         return !mouseButtons[button] && mouseLastButtons[button];
     }
 
-    Vector2 get_mouse_position(void)
+    input::screen_position input::get_mouse_position(void)
     {
         return mousePos;
     }
 
-    Vector2 get_mouse_delta(void)
+    input::screen_position input::get_mouse_delta(void)
     {
         return {mousePos.x - mouseLastPos.x, mousePos.y - mouseLastPos.y};
     }

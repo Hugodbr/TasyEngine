@@ -14,6 +14,7 @@ namespace tasy
 
     void TasyUI::initUI(std::string UI_name) {
         overlay = overlay_manager->create(UI_name);
+        overlay->show();
     }
 
     void TasyUI::addImage(std::string texture_name, Ogre::Real x, Ogre::Real y, Ogre::Real width, Ogre::Real height)
@@ -39,16 +40,23 @@ namespace tasy
     }
 
     void TasyUI::crearMaterial(std::string materialName) {
-        Ogre::MaterialPtr mat = Ogre::MaterialManager::getSingleton().create(
+        Ogre::MaterialManager& matMgr = Ogre::MaterialManager::getSingleton();
+        
+        if (matMgr.resourceExists(materialName)) return; // Comprobamos si existe el material
+        
+        // Creamos material
+        Ogre::MaterialPtr mat = matMgr.create(
             materialName, Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);
 
+        // Lo configuramos
         Ogre::Pass* pass = mat->getTechnique(0)->getPass(0);
-        pass->setLightingEnabled(true);
-        pass->setSceneBlending(Ogre::SBT_TRANSPARENT_ALPHA);
+        pass->setLightingEnabled(true); // lightning
+        pass->setSceneBlending(Ogre::SBT_TRANSPARENT_ALPHA); // alpha blending
+        pass->setDepthCheckEnabled(false); // depth check
 
+        // Lo cargamos
         Ogre::TextureUnitState* tu = pass->createTextureUnitState();
         tu->setTextureName(materialName);
-
         mat->load();
     }
 }
