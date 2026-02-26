@@ -200,6 +200,20 @@ namespace tasy {
     ) -> typename View<Ts...>::iterator::deref_type {
         return view_iterator_gather_ok<View, Leading, Ts...>(it, offset, std::index_sequence_for<Ts...>{});
     }
+
+    template <template <typename ...Ts> typename View, typename ...Ts, std::size_t ...Is>
+    auto view_iterator_storages(
+        const typename View<Ts...>::iterator &it,
+        std::index_sequence<Is...>
+    ) -> std::array<std::reference_wrapper<const typename View<Ts...>::storage_type>, sizeof...(Ts)>{
+        return {std::cref(std::get<Is>(it.storages))...};
+    }
+    template <template <typename ...Ts> typename View, typename ...Ts>
+    auto view_iterator_storages(
+        const typename View<Ts...>::iterator &it
+    ) -> std::array<std::reference_wrapper<const typename View<Ts...>::storage_type>, sizeof...(Ts)> {
+        return view_iterator_storages<View, Ts...>(it, std::index_sequence_for<Ts...>{});
+    }
 }
 
 #endif

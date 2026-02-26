@@ -66,372 +66,95 @@ namespace tasy {
         const_iterator end() const;
     };
 
-    template <typename ...Ts, std::size_t ...Is>
-    auto view_iterator_storage_array(const typename view<Ts...>::iterator &it, std::index_sequence<Is...>) {
-        using const_storage_ref = typename view<Ts...>::traits::const_storage_ref_t;
-        return std::array<const_storage_ref, sizeof...(Ts)>{std::cref(std::get<Is>(it.storages).get())...};
-    }
     template <typename ...Ts>
-    auto view_iterator_storage_array(const typename view<Ts...>::iterator &it) {
-        return view_iterator_storage_array<Ts...>(it, std::index_sequence_for<Ts...>{});
-    }
-
-    template <std::size_t I, typename ...Ts>
-    auto view_iterator_split_select(const typename view<Ts...>::iterator &it) {
-        using traits = typename view<Ts...>::traits;
-        typename traits::storage_type dangling{};
-        if constexpr (traits::template is_const_accessible_v<typename traits::template component_at_t<I>>) {
-            return std::get<I>(it.storages);
-        } else {
-            return std::cref(dangling);
-        }
-    }
-    template <std::size_t I, typename ...Ts>
-    auto view_iterator_split_select_mut(const typename view<Ts...>::iterator &it) {
-        using traits = typename view<Ts...>::traits;
-        typename traits::storage_type dangling{};
-        if constexpr (traits::template is_const_accessible_v<typename traits::template component_at_t<I>>) {
-            return std::ref(dangling);
-        } else {
-            return std::get<I>(it.storages);
-        }
-    }
-    template <typename ...Ts, std::size_t ...Is>
-    auto view_iterator_split(const typename view<Ts...>::iterator &it, std::index_sequence<Is...>) -> 
-    std::pair<
-        typename view<Ts...>::traits::mut_view,
-        typename view<Ts...>::traits::const_view
-    > {
-        using traits = typename view<Ts...>::traits;
-        using mut_view = traits::mut_view;
-        using const_view = traits::const_view;
-        static_assert(
-            std::conjunction_v<
-                std::is_const<std::remove_reference_t<std::unwrap_reference_t<std::tuple_element_t<Is, const_view>>>>...
-            >   ,
-            "fatal error: "
-        );
-        static_assert(
-            std::conjunction_v<
-                std::negation<std::is_const<std::remove_reference_t<std::unwrap_reference_t<std::tuple_element_t<Is, mut_view>>>>>...
-            >,
-            "fatal error: "
-        );
-        static_assert(
-            std::conjunction_v<
-                std::is_same<
-                    std::bool_constant<std::is_const_v<std::remove_reference_t<std::unwrap_reference_t<std::tuple_element_t<Is, decltype(it.storages)>>>>>,
-                    std::bool_constant<traits::template is_const_accessible_v<typename traits::template component_at_t<Is>>>
-                >...
-            >,
-            "fatal error: "
-        );
-
-
-        return std::make_pair(
-            std::make_tuple(view_iterator_split_select_mut<Is, Ts...>(it)...),
-            std::make_tuple(view_iterator_split_select<Is, Ts...>(it)...)
-        );
-    }
-    template <typename ...Ts>
-    auto view_iterator_split(const typename view<Ts...>::iterator &it) {
-        return view_iterator_split<Ts...>(it, std::index_sequence_for<Ts...>{});
-    }
-    template <typename ...Ts, std::size_t ...Is>
-    auto view_iterator_split_array(const typename view<Ts...>::iterator &it, std::index_sequence<Is...>) {
-        using mut_storage_ref = typename view<Ts...>::traits::mut_storage_ref_t;
-        using const_storage_ref = typename view<Ts...>::traits::const_storage_ref_t;
-        auto split = view_iterator_split<Ts...>(it);
-        return std::make_pair(
-            std::array<mut_storage_ref, sizeof...(Ts)>{std::get<Is>(split.first)...},
-            std::array<const_storage_ref, sizeof...(Ts)>{std::get<Is>(split.second)...}
-        );
-    }
-    template <typename ...Ts>
-    auto view_iterator_split_array(const typename view<Ts...>::iterator &it) {
-        return view_iterator_split_array<Ts...>(it, std::index_sequence_for<Ts...>{});
-    }
-    template <typename T, typename ...Ts>
-    auto view_iterator_storage_at(const auto &split, const std::size_t index) {
-        using traits = typename view<Ts...>::traits;
-        if constexpr (traits::template is_const_accessible_v<T>) {
-            return split.second.at(index);
-        } else {
-            return split.first.at(index);
-        }
-    }
-
-    template <std::size_t I, typename ...Ts>
-    std::optional<std::reference_wrapper<const typename view<Ts...>::iterator::key_type>> view_iterator_leading_storage_key_single_at(
-        const auto &split,
+    auto view_iterator_gather_dyn_ptr_ok(
         const typename view<Ts...>::iterator &it,
-        const typename view<Ts...>::iterator::index_type index
-    ) {
-        if (I == it.leading_storage) {
-            return std::cref(view_iterator_storage_at<tasy::parameter_pack_at_t<I, Ts...>, Ts...>(split, I).get().components.get_dense_to_index_vector().at(index));
-        } else {
-            return std::nullopt;
-        }
-    }
-    template <typename ...Ts, std::size_t ...Is>
-    const typename view<Ts...>::iterator::key_type &view_iterator_leading_storage_key_at(
-        const auto &split,
-        const typename view<Ts...>::iterator &it,
-        const typename view<Ts...>::iterator::index_type index,
-        std::index_sequence<Is...>
-    ) {
-        std::optional<std::reference_wrapper<const typename view<Ts...>::iterator::key_type>> result{};
-        ((result = view_iterator_leading_storage_key_single_at<Is, Ts...>(split, it, index)) || ...);
-        return result.value().get();
-    }
-    template <typename ...Ts>
-    const typename view<Ts...>::iterator::key_type &view_iterator_leading_storage_key_at(
-        const auto &split,
-        const typename view<Ts...>::iterator &it,
-        const typename view<Ts...>::iterator::index_type index
-    ) {
-        return view_iterator_leading_storage_key_at<Ts...>(split, it, index, std::index_sequence_for<Ts...>{});
-    }
-
-    template <std::size_t I, typename ...Ts>
-    void view_iterator_leading_single_at(
-        auto &destination,
-        const auto &split,
-        const typename view<Ts...>::iterator &it,
-        const typename view<Ts...>::iterator::index_type index
-    ) {
-        if (I == it.leading_storage) {
-            auto &&storage = view_iterator_storage_at<tasy::parameter_pack_at_t<I, Ts...>, Ts...>(split, I);
-            destination = storage.get().components.get_values().template at<
-                tasy::remove_cvref_t<tasy::parameter_pack_at_t<I, Ts...>>
-            >(index);
-        }
-    }
-    template <std::size_t I, typename ...Ts>
-    void view_iterator_leading_single_ptr_at(
-        auto &destination,
-        const auto &split,
-        const typename view<Ts...>::iterator &it,
-        const typename view<Ts...>::iterator::index_type index
-    ) {
-        if (I == it.leading_storage) {
-            auto &&storage = view_iterator_storage_at<tasy::parameter_pack_at_t<I, Ts...>, Ts...>(split, I);
-            destination = &storage.get().components.get_values().template at<
-                tasy::remove_cvref_t<tasy::parameter_pack_at_t<I, Ts...>>
-            >(index);
-        }
-    }
-    template <typename ...Ts, std::size_t ...Is>
-    void view_iterator_leading_at(
-        typename view<Ts...>::iterator::deref_wrap_type &destination,
-        const auto &split,
-        const typename view<Ts...>::iterator &it,
-        const typename view<Ts...>::iterator::index_type index,
-        std::index_sequence<Is...>
-    ) {
-        (view_iterator_leading_single_at<Is, Ts...>(std::get<Is + 1ull>(destination), split, it, index), ...);
-    }
-    template <typename ...Ts, std::size_t ...Is>
-    void view_iterator_leading_ptr_at(
-        typename view<Ts...>::iterator::pointer_type &destination,
-        const auto &split,
-        const typename view<Ts...>::iterator &it,
-        const typename view<Ts...>::iterator::index_type index,
-        std::index_sequence<Is...>
-    ) {
-        (view_iterator_leading_single_ptr_at<Is, Ts...>(std::get<Is + 1ull>(destination), split, it, index), ...);
-    }
-    template <typename ...Ts>
-    void view_iterator_leading_at(
-        typename view<Ts...>::iterator::deref_wrap_type &destination,
-        const auto &split,
-        const typename view<Ts...>::iterator &it,
-        const typename view<Ts...>::iterator::index_type index
-    ) {
-        view_iterator_leading_at<Ts...>(destination, split, it, index, std::index_sequence_for<Ts...>{});
-    }
-    template <typename ...Ts>
-    void view_iterator_leading_ptr_at(
-        typename view<Ts...>::iterator::pointer_type &destination,
-        const auto &split,
-        const typename view<Ts...>::iterator &it,
-        const typename view<Ts...>::iterator::index_type index
-    ) {
-        view_iterator_leading_ptr_at<Ts...>(destination, split, it, index, std::index_sequence_for<Ts...>{});
-    }
-    template <std::size_t I, typename ...Ts>
-    bool view_iterator_nonleading_single_at(
-        auto &destination,
-        const auto &split,
-        const typename view<Ts...>::iterator &it,
-        const typename view<Ts...>::iterator::key_type &key
-    ) {
-        if (I != it.leading_storage) {
-            auto &&storage = view_iterator_storage_at<tasy::parameter_pack_at_t<I, Ts...>, Ts...>(split, I).get();
-            auto result = storage.template find_ok<
-                tasy::remove_cvref_t<tasy::parameter_pack_at_t<I, Ts...>>
-            >(key);
-            if (result.has_value()) {
-                destination = result.value();
-                return true;
-            } else {
-                return false;
-            }
-        } else {
-            return true;
-        }
-    }
-    template <std::size_t I, typename ...Ts>
-    bool view_iterator_nonleading_single_ptr_at(
-        auto &destination,
-        const auto &split,
-        const typename view<Ts...>::iterator &it,
-        const typename view<Ts...>::iterator::key_type &key
-    ) {
-        if (I != it.leading_storage) {
-            auto &&storage = view_iterator_storage_at<tasy::parameter_pack_at_t<I, Ts...>, Ts...>(split, I).get();
-            auto result = storage.template find_ok<
-                tasy::remove_cvref_t<tasy::parameter_pack_at_t<I, Ts...>>
-            >(key);
-            if (result.has_value()) {
-                destination = &result.value().get();
-                return true;
-            } else {
-                return false;
-            }
-        } else {
-            return true;
-        }
-    }
-    template <typename ...Ts, std::size_t ...Is>
-    bool view_iterator_nonleading_at(
-        typename view<Ts...>::iterator::deref_wrap_type &destination,
-        const auto &split,
-        const typename view<Ts...>::iterator &it,
-        const typename view<Ts...>::iterator::key_type &key,
-        std::index_sequence<Is...>
-    ) {
-        if ((true && ... && view_iterator_nonleading_single_at<Is, Ts...>(std::get<Is + 1ull>(destination), split, it, key))) {
-            return true;
-        } else {
-            return false;
-        }
-    }
-    template <typename ...Ts, std::size_t ...Is>
-    bool view_iterator_nonleading_ptr_at(
-        typename view<Ts...>::iterator::pointer_type &destination,
-        const auto &split,
-        const typename view<Ts...>::iterator &it,
-        const typename view<Ts...>::iterator::key_type &key,
-        std::index_sequence<Is...>
-    ) {
-        if ((true && ... && view_iterator_nonleading_single_ptr_at<Is, Ts...>(std::get<Is + 1ull>(destination), split, it, key))) {
-            return true;
-        } else {
-            return false;
-        }
-    }
-    template <typename ...Ts>
-    bool view_iterator_nonleading_at(
-        typename view<Ts...>::iterator::deref_wrap_type &destination,
-        const auto &split,
-        const typename view<Ts...>::iterator &it,
-        const typename view<Ts...>::iterator::key_type &key
-    ) {
-        return view_iterator_nonleading_at<Ts...>(destination, split, it, key, std::index_sequence_for<Ts...>{});
-    }
-    template <typename ...Ts>
-    bool view_iterator_nonleading_ptr_at(
-        typename view<Ts...>::iterator::pointer_type &destination,
-        const auto &split,
-        const typename view<Ts...>::iterator &it,
-        const typename view<Ts...>::iterator::key_type &key
-    ) {
-        return view_iterator_nonleading_ptr_at<Ts...>(destination, split, it, key, std::index_sequence_for<Ts...>{});
-    }
-
-    template <typename... Ts, std::size_t... Is>
-    auto view_iterator_at_ptr_ok(
-        const typename view<Ts...>::iterator &it,
-        std::ptrdiff_t offset,
-        std::index_sequence<Is...>
+        const typename view<Ts...>::iterator::difference_type offset
     ) -> typename view<Ts...>::iterator::pointer_type {
         using iterator = typename view<Ts...>::iterator;
-        const auto split = view_iterator_split_array<Ts...>(it);
-        const typename iterator::index_type index =
-            std::ptrdiff_t(it.current_index) + offset;
+        using difference_type = typename iterator::difference_type;
+        using pointer_type = typename iterator::pointer_type;
+        static constexpr auto gather_if_leading = []<std::size_t I>(const iterator &it, const difference_type offset, pointer_type &destination) -> bool {
+            if (I == it.leading_storage) {
+                destination = view_iterator_gather_ptr_ok<view, I, Ts...>(it, offset);
+                return true;
+            } else {
+                return false;
+            }
+        };
+        static constexpr auto gather = []<std::size_t ...Is>(const iterator &it, const difference_type offset, pointer_type &destination, std::index_sequence<Is...>) -> bool {
+            return ((false
+                || ...
+                || gather_if_leading.template operator()<Is>(it, offset, destination)
+            ));
+        };
 
-        // TODO: provide API into inner storage (container)
-        const typename iterator::key_type *key_ptr = &view_iterator_leading_storage_key_at<Ts...>(split, it, index);        
-        typename view<Ts...>::iterator::pointer_type result{};
-        view_iterator_leading_ptr_at<Ts...>(result, split, it, index);
-        if (view_iterator_nonleading_ptr_at<Ts...>(result, split, it, *key_ptr)) {
-            std::get<0>(result) = key_ptr;
+        pointer_type result{};
+        const bool gather_ok = gather(std::index_sequence_for<Ts...>{});
+        if (gather_ok) tasy_likely {
+            tasy::expect_always(gather_ok);
             return result;
         } else {
-            std::get<0>(result) = nullptr;
-            return result;
+            tasy::debugbreak_fail_message("error: attempt to dereference non-dereferenciable iterator in call to view_iterator_gather_dyn_ptr_ok<Ts...>()");
         }
     }
-    template <typename ...Ts, std::size_t ...Is>
-    auto view_iterator_at_ok(
+    template <typename ...Ts>
+    auto view_iterator_gather_dyn_ok(
         const typename view<Ts...>::iterator &it,
-        const std::ptrdiff_t offset,
-        std::index_sequence<Is...>
+        const typename view<Ts...>::iterator::difference_type offset
     ) -> typename view<Ts...>::iterator::deref_type {
         using iterator = typename view<Ts...>::iterator;
-        const auto split = view_iterator_split_array<Ts...>(it);
-        const typename iterator::index_type index =
-            std::ptrdiff_t(it.current_index) + offset;
-        
-        const typename iterator::key_type &key = view_iterator_leading_storage_key_at<Ts...>(split, it, index);
-        std::tuple<
-            tasy::remove_cvref_t<tasy::parameter_pack_at_t<Is, Ts...>>...
-        > dangling{};
-        typename view<Ts...>::iterator::deref_wrap_type result{
-            std::cref(view<Ts...>::iterator::invalid),
-            (std::ref(std::get<Is>(dangling)))...
+        using difference_type = typename iterator::difference_type;
+        using deref_wrap_type = typename iterator::deref_wrap_type;
+        static constexpr auto gather_if_leading = []<std::size_t I>(const iterator &it, const difference_type offset, deref_wrap_type &destination) -> bool {
+            if (I == it.leading_storage) {
+                destination = view_iterator_gather_wrap_ok<view, I, Ts...>(it, offset);
+                return true;
+            } else {
+                return false;
+            }
         };
-        view_iterator_leading_at<Ts...>(result, split, it, index);
-        if (view_iterator_nonleading_at<Ts...>(result, split, it, key)) {
-            return std::make_tuple(
-                std::cref(key),
-                (std::ref(std::get<Is + 1ull>(result).get()))...
-            );
+        static constexpr auto gather = []<std::size_t ...Is>(const iterator &it, const difference_type offset, deref_wrap_type &destination, std::index_sequence<Is...>) -> bool {
+            return ((false
+                || ...
+                || gather_if_leading.template operator()<Is>(it, offset, destination)
+            ));
+        };
+
+        deref_wrap_type result{
+            std::cref(iterator::invalid_key),
+            std::ref(tasy::dangling<tasy::remove_cvref_t<Ts>>())...
+        };
+        const bool gather_ok = gather(std::index_sequence_for<Ts...>{});
+        if (gather_ok) tasy_likely {
+            tasy::expect_always(gather_ok);
+            return ()<std::size_t ...Is>(deref_wrap_type &&wrapped, std::index_sequence<Is...>{}) {
+                return std::make_tuple(
+                    std::cref(std::get<0>(wrapped)),
+                    std::ref(std::get<Is + 1ull>(wrapped))...
+                );
+            }(std::move(result), std::index_sequence_for<Ts...>{});
         } else {
-            return std::make_tuple(
-                std::cref(view<Ts...>::iterator::invalid),
-                (std::ref(std::get<Is + 1ull>(result).get()))...
-            );
+            tasy::debugbreak_fail_message("error: attempt to dereference non-dereferenciable iterator in call to view_iterator_gather_dyn_ok<Ts...>()");
         }
     }
     template <typename ...Ts>
-    auto view_iterator_at_ptr_ok(const typename view<Ts...>::iterator &it, std::ptrdiff_t offset) ->
-        typename view<Ts...>::iterator::pointer_type {
-        return view_iterator_at_ptr_ok<Ts...>(it, offset, std::index_sequence_for<Ts...>{});
-    }
-    template <typename ...Ts>
-    auto view_iterator_at_ok(const typename view<Ts...>::iterator &it, std::ptrdiff_t offset) ->
+    auto view_iterator_gather_dyn(const typename view<Ts...>::iterator &it, std::ptrdiff_t offset) ->
         typename view<Ts...>::iterator::deref_type {
-        return view_iterator_at_ok<Ts...>(it, offset, std::index_sequence_for<Ts...>{});
-    }
-    template <typename ...Ts>
-    auto view_iterator_at(const typename view<Ts...>::iterator &it, std::ptrdiff_t offset) ->
-        typename view<Ts...>::iterator::deref_type {
-        auto result = view_iterator_at_ok<Ts...>(it, offset);
+        auto result = view_iterator_gather_dyn_ok<Ts...>(it, offset);
         tasy::debugbreak_fail_unless(
             std::get<0>(result) != view<Ts...>::iterator::invalid,
-            "error: attempt to dereference non-dereferenciable iterator in call to view_iterator_at<Ts...>()"
+            "error: attempt to dereference non-dereferenciable iterator in call to view_iterator_gather_dyn<Ts...>()"
         );
         return result;
     }
     template <typename ...Ts>
-    auto view_iterator_at_ptr(const typename view<Ts...>::iterator &it, std::ptrdiff_t offset) ->
+    auto view_iterator_gather_dyn_ptr(const typename view<Ts...>::iterator &it, std::ptrdiff_t offset) ->
         typename view<Ts...>::iterator::pointer_type {
-        auto result = view_iterator_at_ptr_ok<Ts...>(it, offset);
+        auto result = view_iterator_gather_ptr_ok<Ts...>(it, offset);
         tasy::debugbreak_fail_unless(
             std::get<0>(result) != nullptr,
-            "error: attempt to dereference non-dereferenciable iterator in call to view_iterator_at_ptr<Ts...>()"
+            "error: attempt to dereference non-dereferenciable iterator in call to view_iterator_gather_ptr<Ts...>()"
         );
         return result;
     }
@@ -440,17 +163,17 @@ namespace tasy {
     template <typename ...Ts>
     inline view<Ts...>::iterator::pointer_type view<Ts...>::iterator::operator->() const {
         static_assert(sizeof...(Ts) > 0, "error: view<Ts...>::iterator::operator->() is not defined for empty component list");
-        return view_iterator_at_ptr<Ts...>(*this, 0);
+        return view_iterator_gather_dyn_ptr<Ts...>(*this, 0);
     }
     template <typename ...Ts>
     inline view<Ts...>::iterator::deref_type view<Ts...>::iterator::operator*() const {
         static_assert(sizeof...(Ts) > 0, "error: view<Ts...>::iterator::operator*() is not defined for empty component list");
-        return view_iterator_at<Ts...>(*this, 0);
+        return view_iterator_gather_dyn<Ts...>(*this, 0);
     }
     template <typename ...Ts>
     inline view<Ts...>::iterator::deref_type view<Ts...>::iterator::operator[](difference_type offset) const {
         static_assert(sizeof...(Ts) > 0, "error: view<Ts...>::iterator::operator[]() is not defined for empty component list");
-        return view_iterator_at<Ts...>(*this, offset);
+        return view_iterator_gather_dyn<Ts...>(*this, offset);
     }
 
 
@@ -485,7 +208,7 @@ namespace tasy {
             const index_type end = view_iterator_storage_array<Ts...>(*this).at(leading_storage).get().size();
             while (current_index < end) {
                 dereferenciable = std::get<const typename iterator::key_type *>(
-                    view_iterator_at_ptr_ok<Ts...>(*this, 0)
+                    view_iterator_gather_ptr_ok<Ts...>(*this, 0)
                 ) != nullptr;
                 if (!dereferenciable) {
                     ++current_index;
@@ -497,7 +220,7 @@ namespace tasy {
             const index_type begin = 0;
             while (current_index > begin) {
                 dereferenciable = std::get<const typename iterator::key_type *>(
-                    view_iterator_at_ptr_ok<Ts...>(*this, 0)
+                    view_iterator_gather_ptr_ok<Ts...>(*this, 0)
                 ) != nullptr;
                 if (!dereferenciable) {
                     --current_index;
@@ -516,7 +239,7 @@ namespace tasy {
             const index_type end = view_iterator_storage_array<Ts...>(*this).at(leading_storage).get().size();
             while (current_index < end) {
                 dereferenciable = std::get<const typename iterator::key_type *>(
-                    view_iterator_at_ptr_ok<Ts...>(*this, 0)
+                    view_iterator_gather_ptr_ok<Ts...>(*this, 0)
                 ) != nullptr;
                 if (!dereferenciable) {
                     ++current_index;
@@ -528,7 +251,7 @@ namespace tasy {
             const index_type begin = 0;
             while (current_index > begin) {
                 dereferenciable = std::get<const typename iterator::key_type *>(
-                    view_iterator_at_ptr_ok<Ts...>(*this, 0)
+                    view_iterator_gather_ptr_ok<Ts...>(*this, 0)
                 ) != nullptr;
                 if (!dereferenciable) {
                     --current_index;
@@ -566,12 +289,12 @@ namespace tasy {
         const typename iterator::index_type end = view_iterator_storage_array<Ts...>(result).at(result.leading_storage).get().size();
         if (result.current_index < end) {
             bool dereferenciable = std::get<const typename iterator::key_type *>(
-                view_iterator_at_ptr_ok<Ts...>(result, 0)
+                view_iterator_gather_ptr_ok<Ts...>(result, 0)
             ) != nullptr;
             while (!dereferenciable && result.current_index < end) {
                 ++result;
                 dereferenciable = std::get<const typename iterator::key_type *>(
-                    view_iterator_at_ptr_ok<Ts...>(result, 0)
+                    view_iterator_gather_ptr_ok<Ts...>(result, 0)
                 ) != nullptr;
             }
         }
@@ -597,16 +320,17 @@ namespace tasy {
         // if constexpr (is_const_iterable_v) {
         // }
         const_iterator result{storages, typename const_iterator::index_type{0ll}, view_get_leading_storage<Ts...>(*this)};
+        static_assert(false, "// TODO: use storages!");
         const typename const_iterator::index_type end = view_iterator_storage_array<Ts...>(result).at(result.leading_storage).get().size();
         if (result.current_index < end) {
             bool dereferenciable = std::get<const typename const_iterator::key_type *>(
-                view_iterator_at_ptr_ok<Ts...>(result, 0)
+                view_iterator_gather_ptr_ok<Ts...>(result, 0)
             ) != nullptr;
             
             while (!dereferenciable && result.current_index < end) {
                 ++result;
                 dereferenciable = std::get<const typename const_iterator::key_type *>(
-                    view_iterator_at_ptr_ok<Ts...>(result, 0)
+                    view_iterator_gather_ptr_ok<Ts...>(result, 0)
                 ) != nullptr;
             }
         }

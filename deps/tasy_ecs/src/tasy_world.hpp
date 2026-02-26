@@ -34,7 +34,7 @@ namespace tasy {
         void free_component(const component id);
 
         resource allocate_resource();
-        // static_assert(false, "// FIXME: separate register resource into registration and insertion");
+        static_assert(false, "// FIXME: separate register resource into registration and insertion");
         template <typename T>
         void register_resource(const resource id, T &&res);
         template <typename T>
