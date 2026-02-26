@@ -21,12 +21,6 @@ namespace tasy{
         if(init_game) 
         {   
             //TODO: I think we must initialize here the game context and bind all the functions. 
-            /*
-             * Something like:
-              gameContext.get_key = [](tasy::input::Key key){ return engine_input.get_key(key); };
-              ?? but im not sure how to get access to the gameContext
-             */
-
 
             init_game();
         }
