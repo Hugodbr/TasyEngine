@@ -18,7 +18,18 @@ namespace tasy{
             end_game = (game_function*)GetProcAddress(game_plugin, "end_game");
             fixed_update_game = (game_function*)GetProcAddress(game_plugin, "fixed_update_game");
         }
-        if(init_game) init_game();
+        if(init_game) 
+        {   
+            //TODO: I think we must initialize here the game context and bind all the functions. 
+            /*
+             * Something like:
+              gameContext.get_key = [](tasy::input::Key key){ return engine_input.get_key(key); };
+              ?? but im not sure how to get access to the gameContext
+             */
+
+
+            init_game();
+        }
     }
     bool engine::update(){
         //ENGINE
