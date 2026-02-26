@@ -51,8 +51,10 @@ int main(void) {
     };
     const static tasy::resource resource_global_points = world.allocate_resource();
     const static tasy::resource resource_global_time = tasy::make_identifier_from_external<tasy::resource_id>(8);
-    world.register_resource(resource_global_points, global_points{1000});
-    world.register_resource(resource_global_time, global_time{global_time::seconds(1.5f)});
+    world.register_resource(resource_global_points);
+    world.register_resource(resource_global_time);
+    world.emplace_resource<global_points>(resource_global_points, global_points{1000});
+    world.emplace_resource<global_time>(resource_global_time, global_time{global_time::seconds(1.5f)});
     std::cout << "resource global points id: " << resource_global_points << "\n";
     std::cout << "resource global time id: " << resource_global_time << "\n";
 
@@ -116,6 +118,9 @@ int main(void) {
     world.storages.at(world.components.get_identifier_registered_expect(component_damage).read_index()).components.clear<damage>();
     world.storages.at(world.components.get_identifier_registered_expect(component_velocity).read_index()).components.clear<velocity>();
     world.storages.at(world.components.get_identifier_registered_expect(component_position).read_index()).components.clear<position>();
+
+    world.unregister_resource(resource_global_time);
+    world.unregister_resource(resource_global_points);
 
     world.unregister_component(component_damage);
     world.unregister_component(component_velocity);

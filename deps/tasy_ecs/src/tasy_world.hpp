@@ -34,13 +34,7 @@ namespace tasy {
         void free_component(const component id);
 
         resource allocate_resource();
-        static_assert(false, "// FIXME: separate register resource into registration and insertion");
-        template <typename T>
-        void register_resource(const resource id, T &&res);
-        template <typename T>
-        void register_resource(const resource id, const T &res);
-        template <typename T, typename... Args>
-        T &register_resource(const resource id, Args &&...args);
+        void register_resource(const resource id);
         void unregister_resource(const resource id);
         void free_resource(const resource id);
 
@@ -77,6 +71,13 @@ namespace tasy {
 
 
         template <typename T>
+        void insert_resource(const resource resource_id, T &&res);
+        template <typename T>
+        void insert_resource(const resource resource_id, const T &res);
+        template <typename T, typename... Args>
+        T &emplace_resource(const resource resource_id, Args &&...args);
+        
+        template <typename T>
         T &find_resource(const resource resource_id);
         template <typename T>
         const T &find_resource(const resource resource_id) const;
@@ -85,6 +86,7 @@ namespace tasy {
         template <typename T>
         auto find_resource_ok(const resource resource_id) const -> std::optional<std::reference_wrapper<const T>>;
 
+        
         tasy::entity_id get_registered_entity(const entity id) const;
         tasy::component_id get_registered_component(const component id) const;
         tasy::resource_id get_registered_resource(const resource id) const;
@@ -94,25 +96,6 @@ namespace tasy {
         template <typename ...Ts, typename ...Components>
         view<Ts...> iter(Components ...pools);
     };
-
-    template <typename T>
-    inline void world::register_resource(const resource id, T &&res) {
-        resources.register_identifier(id);
-        const auto stored = get_registered_resource(id);
-        resource_store.insert<T>(stored.read_index(), std::move(res));
-    }
-    template <typename T>
-    inline void world::register_resource(const resource id, const T &res) {
-        resources.register_identifier(id);
-        const auto stored = get_registered_resource(id);
-        resource_store.insert<T>(stored.read_index(), res);
-    }
-    template <typename T, typename... Args>
-    inline T &world::register_resource(const resource id, Args &&...args) {
-        resources.register_identifier(id);
-        const auto stored = get_registered_resource(id);
-        return resource_store.emplace<T>(stored.read_index(), std::forward<Args>(args)...);
-    }
 
     template <typename T>
     inline T &world::find(const component component_id, const entity entity_id)
@@ -182,6 +165,22 @@ namespace tasy {
     inline const storage &world::find_storage(const component component_id) const {
         const auto stored_component = components.get_identifier_registered_expect(component_id);
         return storages.at(stored_component.read_index());
+    }
+
+    template <typename T>
+    inline void world::insert_resource(const resource resource_id, T &&res) {
+        const auto stored_resource = get_registered_resource(resource_id);
+        resource_store.insert<T>(stored_resource.read_index(), std::move(res));
+    }
+    template <typename T>
+    inline void world::insert_resource(const resource resource_id, const T &res) {
+        const auto stored_resource = get_registered_resource(resource_id);
+        resource_store.insert<T>(stored_resource.read_index(), res);
+    }
+    template <typename T, typename... Args>
+    inline T &world::emplace_resource(const resource resource_id, Args &&...args) {
+        const auto stored_resource = get_registered_resource(resource_id);
+        return resource_store.emplace<T>(stored_resource.read_index(), std::forward<Args>(args)...);
     }
 
     template <typename T>
