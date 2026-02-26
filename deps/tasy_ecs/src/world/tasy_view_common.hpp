@@ -79,7 +79,7 @@ namespace tasy {
 
         const key_type *key_ptr = view_iterator_leading_single_ptr_ok<View, Leading, Ts...>(std::get<Leading + 1ull>(result), it, index);
         if (view_iterator_nonlading_gather_ptr_ok<View, Ts...>(result, it, *key_ptr, tasy::make_index_sequence_offset<1ull, Leading>{})
-            && view_iterator_nonlading_gather_ptr_ok<View, Ts...>(result, it, *key_ptr, tasy::make_index_sequence_offset<(Leading + 1ull) + 1ull, (sizeof...(Ts) - Leading - 1ull) - 1ull>{})
+            && view_iterator_nonlading_gather_ptr_ok<View, Ts...>(result, it, *key_ptr, tasy::make_index_sequence_offset<(Leading + 1ull) + 1ull, (sizeof...(Ts) - Leading - 1ull)>{})
         ) {
             std::get<0>(result) = key_ptr;
             return result;
@@ -162,7 +162,7 @@ namespace tasy {
 
         const key_type &key = view_iterator_leading_single_ok<View, Leading, Ts...>(std::get<Leading + 1ull>(result), it, index);
         if (view_iterator_nonlading_gather_ok<View, Ts...>(result, it, key, tasy::make_index_sequence_offset<1ull, Leading>{})
-            && view_iterator_nonlading_gather_ok<View, Ts...>(result, it, key, tasy::make_index_sequence_offset<(Leading + 1ull) + 1ull, (sizeof...(Ts) - Leading - 1ull) - 1ull>{})
+            && view_iterator_nonlading_gather_ok<View, Ts...>(result, it, key, tasy::make_index_sequence_offset<(Leading + 1ull) + 1ull, (sizeof...(Ts) - Leading - 1ull)>{})
         ) {
             std::get<0>(result) = std::cref(key);
             return result;
