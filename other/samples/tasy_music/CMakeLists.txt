@@ -5,11 +5,11 @@ project(tasy_music)
 include(FetchContent)
 FetchContent_Declare(
     tasy_compile_options
-    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../deps/tasy_compile_options
+    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../../deps/tasy_compile_options
 )
 FetchContent_Declare(
     tasy_audio
-    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../deps/tasy_audio
+    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../../deps/tasy_audio
 )
 FetchContent_MakeAvailable(
     # tasy_compile_options

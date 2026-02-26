@@ -28,7 +28,7 @@ void TasyAudio::close(){
 
     if (system){
         system->close();
-        //system->release();
+        system->release();
         system = nullptr;
     }
 }
@@ -49,7 +49,7 @@ bool TasyAudio::playSound(const std::string& path){
     }
 
     //play sound
-    //system->playSound(sound, nullptr, false, &channel);
+    system->playSound(sound, nullptr, false, &channel);
 
     return true;
 }

@@ -6,11 +6,11 @@
 int main()
 {
     
-    TasyAudio audio = TasyAudio();
-    //audio.playSound("hola.wav");
-    //std::this_thread::sleep_for(std::chrono::seconds(3));   //Is necesary wait until the audio sound for close everything
+    tasy::TasyAudio audio = tasy::TasyAudio();
+    audio.playSound("hola.wav");
+    std::this_thread::sleep_for(std::chrono::seconds(3));   //Is necesary wait until the audio sound for close everything
 
-    //audio.close();
+    audio.close();
     
     return 0;
 }
