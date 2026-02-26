@@ -10,8 +10,9 @@
 #include "tasy_entity.hpp"
 #include "tasy_component.hpp"
 #include "tasy_resource.hpp"
-#include "tasy_storage.hpp"
+#include "world/tasy_storage.hpp"
 #include "world/tasy_view_leading.hpp"
+#include "world/tasy_view.hpp"
 
 namespace tasy {
     struct world {
@@ -89,6 +90,8 @@ namespace tasy {
 
         template <typename ...Ts, typename ...Components>
         view_leading<Ts...> iter_leading(Components ...pools);
+        template <typename ...Ts, typename ...Components>
+        view<Ts...> iter(Components ...pools);
     };
 
     template <typename T>
@@ -215,7 +218,20 @@ namespace tasy {
             )
         };
     }
-
+    template <typename... Ts, typename... Components>
+    inline view<Ts...> world::iter(Components... pools) {
+        static_assert(
+            std::conjunction_v<std::is_same<Components, component>...>,
+            "error: iter() expects component identifiers as arguments"
+        );
+        return view<Ts...>{
+            std::make_tuple(
+                std::ref<typename std::pair<storage, Ts>::first_type>(
+                    find_storage<Ts>(pools)
+                )...
+            )
+        };
+    }
 }
 
 #endif

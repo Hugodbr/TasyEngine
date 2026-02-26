@@ -73,6 +73,7 @@ int main(void) {
     world.insert(component_damage, external_e1, damage{40});
 
     world.erase<position>(component_position, e1);
+    world.erase<position>(component_position, external_e3);
     world.erase_ok<velocity>(component_velocity, e1);
     world.erase_ok<velocity>(component_velocity, e1); // already erased, should return false.
 
@@ -81,11 +82,20 @@ int main(void) {
     world.find_ok<position>(component_position, e1);
     world.find_ok<velocity>(component_velocity, e1);
     world.find_ok<position>(component_position, external_e1);
-    
-    auto view = world.iter_leading<position &, const velocity>(component_position, component_velocity);
+
+    std::cout << "[VIEW ITER] ==== ==== ==== ====\n";
+    auto view = world.iter<const velocity &, const position &>(component_velocity, component_position);
+    for (auto [entity, vel, pos] : view) {
+        std::cout << "entity: " << entity << "\n";
+        std::cout << "\tposition: " << pos.x << ", " << pos.y << "\n";
+        std::cout << "\tvelocity: " << vel.x << ", " << vel.y << "\n";
+        // std::cout << "\tdamage: " << dam.amount << "\n";
+    }
+    std::cout << "[VIEW LEADING ITER] ==== ==== ==== ====\n";
+    auto view_leading = world.iter_leading<position &, const velocity>(component_position, component_velocity);
     static constexpr std::size_t iterations{2};
     for (std::size_t i{0}; i < iterations; ++i) {
-        for (auto [entity, pos, vel] : view) {
+        for (auto [entity, pos, vel] : view_leading) {
             std::cout << "entity: " << entity << "\n";
             std::cout << "\tposition: " << pos.x << ", " << pos.y << "\n";
             std::cout << "\tvelocity: " << vel.x << ", " << vel.y << "\n";

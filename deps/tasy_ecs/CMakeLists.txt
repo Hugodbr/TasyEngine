@@ -23,7 +23,7 @@ project(tasy_ecs)
     target_sources(
         ${PROJECT_NAME}
         PRIVATE
-            src/tasy_storage.cpp
+            src/world/tasy_storage.cpp
             src/tasy_registry.cpp
             src/tasy_world.cpp
             src/tasy_resource.cpp
@@ -34,14 +34,14 @@ project(tasy_ecs)
             TYPE HEADERS
             BASE_DIRS src
             FILES
-                src/tasy_storage.hpp
+                src/world/tasy_storage.hpp
+                src/world/tasy_view_traits.hpp
+                src/world/tasy_view_leading.hpp
+                src/world/tasy_view.hpp
                 src/tasy_registry.hpp
                 src/tasy_world.hpp
                 src/tasy_registrable.hpp
                 src/tasy_entity.hpp
                 src/tasy_component.hpp
                 src/tasy_resource.hpp
-                src/world/tasy_view_traits.hpp
-                src/world/tasy_view_leading.hpp
-                src/world/tasy_view.hpp
     )

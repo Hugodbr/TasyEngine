@@ -23,7 +23,7 @@ namespace tasy{
     tasy::entity engine::create_entity(){
         tasy::entity new_entity = engine_world.allocate_entity();
         engine_world.register_entity(new_entity);
-        return new_entity;
+        return new_entity; // XXX: conflict notice
     }
     void engine::erase_entity(tasy::entity entity_id){
         engine_world.unregister_entity(entity_id);
@@ -33,7 +33,7 @@ namespace tasy{
     tasy::component engine::register_component(){
         tasy::component new_cmp = engine_world.allocate_component();
         engine_world.register_component(new_cmp);
-        return new_cmp;
+        return new_cmp; // XXX: conflict notice
     }
     void engine::unregister_component(tasy::component cmp_id){
         bool entities_with_this_component_is_zero = engine_world.storages.at(cmp_id).size() == 0; 

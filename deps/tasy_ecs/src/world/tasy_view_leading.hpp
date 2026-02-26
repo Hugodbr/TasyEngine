@@ -1,13 +1,8 @@
 #ifndef TASY_VIEW_LEADING_HPP
 #define TASY_VIEW_LEADING_HPP
 
-#include <type_traits>
-#include <cstddef>
-#include <tuple>
-#include <tasy_type_list.hpp>
-#include <tasy_type_traits.hpp>
 #include "tasy_view_traits.hpp"
-#include "../tasy_storage.hpp"
+#include "tasy_storage.hpp"
 
 namespace tasy {
 
@@ -20,12 +15,12 @@ namespace tasy {
 
         // TODO: consider defaulting to reverse iterator
         struct iterator {
-            inline static constexpr traits::key_type invalid{
-                storage::container::UNUSED
-            };
             using key_type = typename traits::key_type;
             using index_type = typename traits::index_type;
             using difference_type = typename traits::difference_type;
+            inline static constexpr key_type invalid{
+                storage::container::UNUSED
+            };
 
             using pointer_type = typename traits::template pointer_type<key_type>;
             using deref_type = typename traits::template deref_type<key_type>;
@@ -70,6 +65,7 @@ namespace tasy {
         const_iterator begin() const;
         const_iterator end() const;
     };
+
     template <typename Leading, typename... Ts, std::size_t... Is>
     auto view_leading_iterator_at_ptr_ok(
         const typename view_leading<Leading, Ts...>::iterator &it,
@@ -98,10 +94,13 @@ namespace tasy {
                 &std::get<Is>(partial_result).value().get()...
             );
         } else {
+            std::tuple<
+                tasy::remove_cvref_t<tasy::parameter_pack_at_t<Is, Ts...>>...
+            > dangling{};
             return std::make_tuple(
                 nullptr,
                 &leading_result,
-                (&std::get<Is>(partial_result).value().get())...
+                (&std::get<Is>(dangling))...
             );
         }
     }
@@ -132,10 +131,13 @@ namespace tasy {
                 (std::ref(std::get<Is>(partial_result).value().get()))...
             );
         } else {
+            std::tuple<
+                tasy::remove_cvref_t<tasy::parameter_pack_at_t<Is, Ts...>>...
+            > dangling{};
             return std::make_tuple(
-                std::ref(view_leading<Ts...>::iterator::invalid),
+                std::ref(view_leading<Leading, Ts...>::iterator::invalid),
                 std::ref(leading_result),
-                std::ref((std::get<Is>(partial_result).value().get()))...
+                std::ref(std::get<Is>(dangling))...
             );
         }
     }
@@ -245,7 +247,7 @@ namespace tasy {
     template <typename ...Ts>
     inline view_leading<Ts...>::iterator& view_leading<Ts...>::iterator::operator-=(difference_type offset) {
         current_index -= offset;
-        bool dereferenciable = std::get<const typename iterator::key_type *>(this->operator->()) != nullptr;
+        bool dereferenciable = false;
         if (offset < 0) {
             const index_type end = std::get<0>(storages).get().size();
             while (current_index < end) {
@@ -288,10 +290,17 @@ namespace tasy {
     template<typename ...Ts>
     inline view_leading<Ts...>::iterator view_leading<Ts...>::begin() {
         iterator result{storages, typename iterator::index_type{0ull}};
-        bool dereferenciable = std::get<const typename iterator::key_type *>(result.operator->()) != nullptr;
-        while (!dereferenciable) {
-            ++result;
-            dereferenciable = std::get<const typename iterator::key_type *>(result.operator->()) != nullptr;
+        typename iterator::index_type end = std::get<0>(storages).get().size();
+        if (result.current_index < end) {
+            bool dereferenciable = std::get<const typename iterator::key_type *>(
+                view_leading_iterator_at_ptr_ok<Ts...>(result, 0)
+            ) != nullptr;
+            while (!dereferenciable && result.current_index < end) {
+                ++result;
+                dereferenciable = std::get<const typename iterator::key_type *>(
+                    view_leading_iterator_at_ptr_ok<Ts...>(result, 0)
+                ) != nullptr;
+            }
         }
         return result;
     }
@@ -312,10 +321,18 @@ namespace tasy {
         // if constexpr (is_const_iterable_v) {
         // }
         const_iterator result{storages, typename const_iterator::index_type{0ull}};
-        bool dereferenciable = std::get<const typename const_iterator::key_type *>(result.operator->()) != nullptr;
-        while (!dereferenciable) {
-            ++result;
-            dereferenciable = std::get<const typename const_iterator::key_type *>(result.operator->()) != nullptr;
+        const typename const_iterator::index_type end = std::get<0>(storages).get().size();
+
+        if (result.current_index < end) {
+            bool dereferenciable = std::get<const typename const_iterator::key_type *>(
+                view_leading_iterator_at_ptr_ok<Ts...>(result, 0)
+            ) != nullptr;
+            while (!dereferenciable && result.current_index < end) {
+                ++result;
+                dereferenciable = std::get<const typename const_iterator::key_type *>(
+                    view_leading_iterator_at_ptr_ok<Ts...>(result, 0)
+                ) != nullptr;
+            }
         }
         return result;
     }
