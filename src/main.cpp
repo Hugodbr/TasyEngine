@@ -26,7 +26,8 @@ int main() {
 
     tasy::node_id_t light_node;
     tasy::light_id_t my_light = engine.engine_rendering.create_light(light_node = engine.engine_rendering.create_node(scene));
-
+    (void)my_light;
+    
     tasy::entity sinbad_entity = engine.create_entity();
     tasy::create_and_attach_entity(engine,sinbad_entity,scene,"Sinbad.mesh");
 

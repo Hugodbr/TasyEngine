@@ -322,7 +322,6 @@ namespace tasy {
         // if constexpr (is_const_iterable_v) {
         // }
         const_iterator result{storages, typename const_iterator::index_type{0ll}, view_get_leading_storage<Ts...>(*this)};
-        static_assert(false, "// TODO: use storages!");
         const typename const_iterator::index_type end = view_iterator_storages<view, Ts...>(result).at(result.leading_storage).get().size();
         if (result.current_index < end) {
             bool dereferenciable = std::get<const typename const_iterator::key_type *>(
