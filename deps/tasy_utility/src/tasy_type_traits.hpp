@@ -29,7 +29,7 @@ namespace tasy {
 
     template <typename T>
     T &dangling() {
-        alignas(T) static std::uint8_t buffer[sizeof(T)] = {0};
+        alignas(T) /*static*/ std::uint8_t buffer[sizeof(T)] = {0};
         return *std::launder(reinterpret_cast<T *>(buffer));
     }
 }

@@ -10,13 +10,15 @@ namespace tasy {
     struct view {
         using traits = view_traits<storage, view>;
         using view_type = typename traits::view_type;
+        using storage_type = typename traits::storage_type;
         view_type storages;
+        
         struct iterator {
             using index_type = typename traits::index_type;
             using key_type = typename traits::key_type;
             using difference_type = typename traits::difference_type;
-            inline static constexpr key_type invalid{
-                storage::container::UNUSED
+            inline static constexpr key_type invalid_key{
+                storage_type::container::UNUSED
             };
             
             using pointer_type = typename traits::template pointer_type<key_type>;
@@ -90,7 +92,7 @@ namespace tasy {
         };
 
         pointer_type result{};
-        const bool gather_ok = gather(std::index_sequence_for<Ts...>{});
+        const bool gather_ok = gather(it, offset, result, std::index_sequence_for<Ts...>{});
         if (gather_ok) tasy_likely {
             tasy::expect_always(gather_ok);
             return result;
@@ -108,7 +110,7 @@ namespace tasy {
         using deref_wrap_type = typename iterator::deref_wrap_type;
         static constexpr auto gather_if_leading = []<std::size_t I>(const iterator &it, const difference_type offset, deref_wrap_type &destination) -> bool {
             if (I == it.leading_storage) {
-                destination = view_iterator_gather_wrap_ok<view, I, Ts...>(it, offset);
+                view_iterator_gather_wrap_ok<view, I, Ts...>(destination, it, offset);
                 return true;
             } else {
                 return false;
@@ -125,10 +127,10 @@ namespace tasy {
             std::cref(iterator::invalid_key),
             std::ref(tasy::dangling<tasy::remove_cvref_t<Ts>>())...
         };
-        const bool gather_ok = gather(std::index_sequence_for<Ts...>{});
+        const bool gather_ok = gather(it, offset, result, std::index_sequence_for<Ts...>{});
         if (gather_ok) tasy_likely {
             tasy::expect_always(gather_ok);
-            return ()<std::size_t ...Is>(deref_wrap_type &&wrapped, std::index_sequence<Is...>{}) {
+            return []<std::size_t ...Is>(deref_wrap_type &&wrapped, std::index_sequence<Is...>) {
                 return std::make_tuple(
                     std::cref(std::get<0>(wrapped)),
                     std::ref(std::get<Is + 1ull>(wrapped))...
@@ -143,7 +145,7 @@ namespace tasy {
         typename view<Ts...>::iterator::deref_type {
         auto result = view_iterator_gather_dyn_ok<Ts...>(it, offset);
         tasy::debugbreak_fail_unless(
-            std::get<0>(result) != view<Ts...>::iterator::invalid,
+            std::get<0>(result) != view<Ts...>::iterator::invalid_key,
             "error: attempt to dereference non-dereferenciable iterator in call to view_iterator_gather_dyn<Ts...>()"
         );
         return result;
@@ -205,10 +207,10 @@ namespace tasy {
         current_index += offset;
         bool dereferenciable = false;
         if (offset > 0) {
-            const index_type end = view_iterator_storage_array<Ts...>(*this).at(leading_storage).get().size();
+            const index_type end = view_iterator_storages<view, Ts...>(*this).at(leading_storage).get().size();
             while (current_index < end) {
                 dereferenciable = std::get<const typename iterator::key_type *>(
-                    view_iterator_gather_ptr_ok<Ts...>(*this, 0)
+                    view_iterator_gather_dyn_ptr_ok<Ts...>(*this, 0)
                 ) != nullptr;
                 if (!dereferenciable) {
                     ++current_index;
@@ -220,7 +222,7 @@ namespace tasy {
             const index_type begin = 0;
             while (current_index > begin) {
                 dereferenciable = std::get<const typename iterator::key_type *>(
-                    view_iterator_gather_ptr_ok<Ts...>(*this, 0)
+                    view_iterator_gather_dyn_ptr_ok<Ts...>(*this, 0)
                 ) != nullptr;
                 if (!dereferenciable) {
                     --current_index;
@@ -236,10 +238,10 @@ namespace tasy {
         current_index -= offset;
         bool dereferenciable = false;
         if (offset < 0) {
-            const index_type end = view_iterator_storage_array<Ts...>(*this).at(leading_storage).get().size();
+            const index_type end = view_iterator_storages<view, Ts...>(*this).at(leading_storage).get().size();
             while (current_index < end) {
                 dereferenciable = std::get<const typename iterator::key_type *>(
-                    view_iterator_gather_ptr_ok<Ts...>(*this, 0)
+                    view_iterator_gather_dyn_ptr_ok<view, Ts...>(*this, 0)
                 ) != nullptr;
                 if (!dereferenciable) {
                     ++current_index;
@@ -251,7 +253,7 @@ namespace tasy {
             const index_type begin = 0;
             while (current_index > begin) {
                 dereferenciable = std::get<const typename iterator::key_type *>(
-                    view_iterator_gather_ptr_ok<Ts...>(*this, 0)
+                    view_iterator_gather_dyn_ptr_ok<view, Ts...>(*this, 0)
                 ) != nullptr;
                 if (!dereferenciable) {
                     --current_index;
@@ -286,15 +288,15 @@ namespace tasy {
     inline view<Ts...>::iterator view<Ts...>::begin() {
         iterator result{storages, typename iterator::index_type{0ll}, view_get_leading_storage<Ts...>(*this)};
         
-        const typename iterator::index_type end = view_iterator_storage_array<Ts...>(result).at(result.leading_storage).get().size();
+        const typename iterator::index_type end = view_iterator_storages<view, Ts...>(result).at(result.leading_storage).get().size();
         if (result.current_index < end) {
             bool dereferenciable = std::get<const typename iterator::key_type *>(
-                view_iterator_gather_ptr_ok<Ts...>(result, 0)
+                view_iterator_gather_dyn_ptr_ok<Ts...>(result, 0)
             ) != nullptr;
             while (!dereferenciable && result.current_index < end) {
                 ++result;
                 dereferenciable = std::get<const typename iterator::key_type *>(
-                    view_iterator_gather_ptr_ok<Ts...>(result, 0)
+                    view_iterator_gather_dyn_ptr_ok<Ts...>(result, 0)
                 ) != nullptr;
             }
         }
@@ -307,7 +309,7 @@ namespace tasy {
             typename iterator::index_type{0ll},
             view_get_leading_storage<Ts...>(*this)
         };
-        end.current_index = view_iterator_storage_array<Ts...>(end).at(end.leading_storage).get().size();
+        end.current_index = view_iterator_storages<view, Ts...>(end).at(end.leading_storage).get().size();
         return end;
     }
     
@@ -321,16 +323,16 @@ namespace tasy {
         // }
         const_iterator result{storages, typename const_iterator::index_type{0ll}, view_get_leading_storage<Ts...>(*this)};
         static_assert(false, "// TODO: use storages!");
-        const typename const_iterator::index_type end = view_iterator_storage_array<Ts...>(result).at(result.leading_storage).get().size();
+        const typename const_iterator::index_type end = view_iterator_storages<view, Ts...>(result).at(result.leading_storage).get().size();
         if (result.current_index < end) {
             bool dereferenciable = std::get<const typename const_iterator::key_type *>(
-                view_iterator_gather_ptr_ok<Ts...>(result, 0)
+                view_iterator_gather_dyn_ptr_ok<Ts...>(result, 0)
             ) != nullptr;
             
             while (!dereferenciable && result.current_index < end) {
                 ++result;
                 dereferenciable = std::get<const typename const_iterator::key_type *>(
-                    view_iterator_gather_ptr_ok<Ts...>(result, 0)
+                    view_iterator_gather_dyn_ptr_ok<Ts...>(result, 0)
                 ) != nullptr;
             }
         }
@@ -349,7 +351,7 @@ namespace tasy {
             typename const_iterator::index_type{0ll},
             view_get_leading_storage<Ts...>(*this)
         };
-        end.current_index = view_iterator_storage_array<Ts...>(end).at(end.leading_storage).get().size();
+        end.current_index = view_iterator_storages<view, Ts...>(end).at(end.leading_storage).get().size();
         return end;
     }
 }

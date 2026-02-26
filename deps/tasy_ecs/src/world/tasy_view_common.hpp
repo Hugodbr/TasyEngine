@@ -145,40 +145,24 @@ namespace tasy {
     }
     template <template <typename ...Ts> typename View, typename std::size_t Leading, typename ...Ts>
     auto view_iterator_gather_wrap_ok(
+        typename View<Ts...>::iterator::deref_wrap_type &destination,
         const typename View<Ts...>::iterator &it,
         const typename View<Ts...>::iterator::difference_type offset
-    ) -> typename View<Ts...>::iterator::deref_wrap_type {
+    ) -> void {
         using iterator = typename View<Ts...>::iterator;
         using key_type = typename iterator::key_type;
         using index_type = typename iterator::index_type;
         using difference_type = typename iterator::difference_type;
 
-        using deref_wrap_type = typename iterator::deref_wrap_type;
         const index_type index = difference_type(it.current_index) + offset;
-        deref_wrap_type result{
-            std::cref(iterator::invalid_key),
-            std::ref(tasy::dangling<tasy::remove_cvref_t<Ts>>())...
-        };
-
-        // static constexpr auto dbg = []<std::size_t ...Is>(std::index_sequence<Is...>){
-        //     ((std::cout << "storage " << Is << '\n'), ...);
-        // };
-        // std::cout << "size below: " << tasy::make_index_sequence_offset<0ull, Leading>::size() << '\n';
-        // std::cout << "size above: " << tasy::make_index_sequence_offset<(Leading + 1ull), (sizeof...(Ts))>::size() << '\n';
-        // std::cout << "Leading: " << Leading << '\n';
-        // std::cout << "size of...: " << sizeof...(Ts) << '\n';
-        // dbg(tasy::make_index_sequence_offset<0ull, Leading>{});
-        // dbg(tasy::make_index_sequence_offset<Leading + 1ull, (sizeof...(Ts) - Leading)>{});
-
-        const key_type &key = view_iterator_leading_single_ok<View, Leading, Ts...>(std::get<Leading + 1ull>(result), it, index);
-        if (view_iterator_nonlading_gather_ok<View, Ts...>(result, it, key, tasy::make_index_sequence_offset<0ull, Leading>{})
-            && view_iterator_nonlading_gather_ok<View, Ts...>(result, it, key, tasy::make_index_sequence_offset<(Leading + 1ull), (sizeof...(Ts) - Leading - 1ull)>{})
+        const key_type &key = view_iterator_leading_single_ok<View, Leading, Ts...>(std::get<Leading + 1ull>(destination), it, index);
+        
+        if (view_iterator_nonlading_gather_ok<View, Ts...>(destination, it, key, tasy::make_index_sequence_offset<0ull, Leading>{})
+            && view_iterator_nonlading_gather_ok<View, Ts...>(destination, it, key, tasy::make_index_sequence_offset<(Leading + 1ull), (sizeof...(Ts) - Leading - 1ull)>{})
         ) {
-            std::get<0>(result) = std::cref(key);
-            return result;
+            std::get<0>(destination) = std::cref(key);
         } else {
-            std::get<0>(result) = std::cref(iterator::invalid_key);
-            return result;
+            std::get<0>(destination) = std::cref(iterator::invalid_key);
         }
     }
     template <template <typename ...Ts> typename View, typename std::size_t Leading, typename ...Ts, std::size_t ...Is>
@@ -187,7 +171,13 @@ namespace tasy {
         const typename View<Ts...>::iterator::difference_type offset,
         std::index_sequence<Is...>
     ) -> typename View<Ts...>::iterator::deref_type {
-        auto wrapped_result = view_iterator_gather_wrap_ok<View, Leading, Ts...>(it, offset);
+        using iterator = typename View<Ts...>::iterator;
+        using deref_wrap_type = typename iterator::deref_wrap_type;
+        deref_wrap_type wrapped_result{
+            std::cref(iterator::invalid_key),
+            std::ref(tasy::dangling<tasy::remove_cvref_t<Ts>>())...
+        };
+        view_iterator_gather_wrap_ok<View, Leading, Ts...>(wrapped_result, it, offset);
         return std::make_tuple(
             std::cref(std::get<0>(wrapped_result)),
             (std::ref(std::get<Is + 1ull>(wrapped_result).get()))...

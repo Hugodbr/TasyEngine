@@ -12,6 +12,7 @@ namespace tasy {
     struct view_leading {
         using traits = view_traits<storage, view_leading>;
         using view_type = typename traits::view_type;
+        using storage_type = typename traits::storage_type;
         view_type storages;
 
         // TODO: consider defaulting to reverse iterator
@@ -20,7 +21,7 @@ namespace tasy {
             using index_type = typename traits::index_type;
             using difference_type = typename traits::difference_type;
             inline static constexpr key_type invalid_key{
-                storage::container::UNUSED
+                storage_type::container::UNUSED
             };
 
             using pointer_type = typename traits::template pointer_type<key_type>;
