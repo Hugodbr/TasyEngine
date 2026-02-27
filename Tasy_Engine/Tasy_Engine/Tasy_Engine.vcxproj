@@ -21,6 +21,20 @@
   <ItemGroup>
     <ClInclude Include="src\api\tasy_engine.hpp" />
     <ClInclude Include="src\api\tasy_game_api.hpp" />
+    <ClInclude Include="src\audio\fmod\api\core\inc\fmod.h" />
+    <ClInclude Include="src\audio\fmod\api\core\inc\fmod.hpp" />
+    <ClInclude Include="src\audio\fmod\api\core\inc\fmod_codec.h" />
+    <ClInclude Include="src\audio\fmod\api\core\inc\fmod_common.h" />
+    <ClInclude Include="src\audio\fmod\api\core\inc\fmod_dsp.h" />
+    <ClInclude Include="src\audio\fmod\api\core\inc\fmod_dsp_effects.h" />
+    <ClInclude Include="src\audio\fmod\api\core\inc\fmod_errors.h" />
+    <ClInclude Include="src\audio\fmod\api\core\inc\fmod_output.h" />
+    <ClInclude Include="src\audio\fmod\api\fsbank\inc\fsbank.h" />
+    <ClInclude Include="src\audio\fmod\api\fsbank\inc\fsbank_errors.h" />
+    <ClInclude Include="src\audio\fmod\api\studio\inc\fmod_studio.h" />
+    <ClInclude Include="src\audio\fmod\api\studio\inc\fmod_studio.hpp" />
+    <ClInclude Include="src\audio\fmod\api\studio\inc\fmod_studio_common.h" />
+    <ClInclude Include="src\audio\tasy_audio.hpp" />
     <ClInclude Include="src\core\tasy_api.hpp" />
     <ClInclude Include="src\core\tasy_error.hpp" />
     <ClInclude Include="src\core\tasy_identifier.hpp" />
@@ -33,6 +47,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="src\audio\tasy_audio.cpp" />
     <ClCompile Include="src\core\tasy_engine.cpp" />
     <ClCompile Include="src\core\tasy_error.cpp" />
     <ClCompile Include="src\core\tasy_registry.cpp" />

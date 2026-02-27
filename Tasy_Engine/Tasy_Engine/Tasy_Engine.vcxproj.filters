@@ -28,6 +28,9 @@
     <Filter Include="src\render\ogre">
       <UniqueIdentifier>{8e92cdb6-181a-448b-bcd9-94a2e0dbdf3e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\audio\fmod">
+      <UniqueIdentifier>{b9fecb75-6351-46e4-96e6-27ed5401a51b}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\render\ogre\tasy_ogre_entity_bridge.hpp">
@@ -63,6 +66,48 @@
     <ClInclude Include="src\core\tasy_identifier_allocator.hpp">
       <Filter>src\core</Filter>
     </ClInclude>
+    <ClInclude Include="src\audio\tasy_audio.hpp">
+      <Filter>src\audio</Filter>
+    </ClInclude>
+    <ClInclude Include="src\audio\fmod\api\core\inc\fmod.h">
+      <Filter>src\audio\fmod</Filter>
+    </ClInclude>
+    <ClInclude Include="src\audio\fmod\api\core\inc\fmod.hpp">
+      <Filter>src\audio\fmod</Filter>
+    </ClInclude>
+    <ClInclude Include="src\audio\fmod\api\core\inc\fmod_codec.h">
+      <Filter>src\audio\fmod</Filter>
+    </ClInclude>
+    <ClInclude Include="src\audio\fmod\api\core\inc\fmod_common.h">
+      <Filter>src\audio\fmod</Filter>
+    </ClInclude>
+    <ClInclude Include="src\audio\fmod\api\core\inc\fmod_dsp.h">
+      <Filter>src\audio\fmod</Filter>
+    </ClInclude>
+    <ClInclude Include="src\audio\fmod\api\core\inc\fmod_dsp_effects.h">
+      <Filter>src\audio\fmod</Filter>
+    </ClInclude>
+    <ClInclude Include="src\audio\fmod\api\core\inc\fmod_errors.h">
+      <Filter>src\audio\fmod</Filter>
+    </ClInclude>
+    <ClInclude Include="src\audio\fmod\api\core\inc\fmod_output.h">
+      <Filter>src\audio\fmod</Filter>
+    </ClInclude>
+    <ClInclude Include="src\audio\fmod\api\fsbank\inc\fsbank.h">
+      <Filter>src\audio\fmod</Filter>
+    </ClInclude>
+    <ClInclude Include="src\audio\fmod\api\fsbank\inc\fsbank_errors.h">
+      <Filter>src\audio\fmod</Filter>
+    </ClInclude>
+    <ClInclude Include="src\audio\fmod\api\studio\inc\fmod_studio.h">
+      <Filter>src\audio\fmod</Filter>
+    </ClInclude>
+    <ClInclude Include="src\audio\fmod\api\studio\inc\fmod_studio.hpp">
+      <Filter>src\audio\fmod</Filter>
+    </ClInclude>
+    <ClInclude Include="src\audio\fmod\api\studio\inc\fmod_studio_common.h">
+      <Filter>src\audio\fmod</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\render\ogre\tasy_ogre_entity_bridge.cpp">
@@ -78,5 +123,8 @@
       <Filter>src\core</Filter>
     </ClCompile>
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="src\audio\tasy_audio.cpp">
+      <Filter>src\audio</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>
