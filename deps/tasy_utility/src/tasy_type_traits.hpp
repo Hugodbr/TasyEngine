@@ -11,12 +11,26 @@ namespace tasy {
     template <typename T>
     using remove_cvref_t = typename remove_cvref<T>::type;
 
-    // template <typename T, auto V = std::false_type::value>
-    // struct static_error : T {
-    //     static_assert(V, "error: static assertion failed in instantiation of tasy::static_error<T>");
-    //     using type = static_error;
-    // };
-    // template <typename T, auto V = std::false_type::value>
-    // using static_error_t = typename static_error<T, V>::type;
+
+    template <std::size_t Offset, std::size_t ...Is>
+    struct index_sequence_offset {
+        using type = std::index_sequence<(Is + Offset)...>;
+    };
+    template <std::size_t Offset, std::size_t ...Is>
+    using index_sequence_offset_t = typename index_sequence_offset<Offset, Is...>::type;
+
+    inline static constexpr auto make_index_sequence_offset_impl = []<std::size_t Offset, std::size_t ...Is>(std::index_sequence<Is...>) {
+        return index_sequence_offset_t<Offset, Is...>{};
+    };
+    template <std::size_t Offset, std::size_t N>
+    using make_index_sequence_offset =
+        decltype(make_index_sequence_offset_impl.template operator()<Offset>(std::make_index_sequence<N>{}));
+
+
+    template <typename T>
+    T &dangling() {
+        alignas(T) /*static*/ std::uint8_t buffer[sizeof(T)] = {0};
+        return *std::launder(reinterpret_cast<T *>(buffer));
+    }
 }
 #endif

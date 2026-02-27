@@ -42,6 +42,7 @@ namespace tasy {
         using reference_type_single_t = std::conditional_t<
             std::is_const_v<std::remove_reference_t<T>>, const tasy::remove_cvref_t<T>&, tasy::remove_cvref_t<T>&
         >;
+
         template <typename T>
         using pointer_type_single_t = std::conditional_t<
             is_const_accessible_v<T>, const tasy::remove_cvref_t<T>*, tasy::remove_cvref_t<T>*
@@ -50,12 +51,12 @@ namespace tasy {
         using deref_type_single_t = std::conditional_t<
             std::is_reference_v<T>, reference_type_single_t<T>, value_type_single_t<T>
         >;
-
         template <typename T>
-        using reference_wrap_type_single_t = std::conditional_t<
+        using deref_wrap_type_single_t = std::conditional_t<
             is_const_accessible_v<T>, std::reference_wrapper<const tasy::remove_cvref_t<T>>, std::reference_wrapper<tasy::remove_cvref_t<T>>
         >;
 
+        
         using key_type = typename storage_type::container::key_t;
         using index_type = std::conditional_t<
             std::is_signed_v<typename storage_type::container::index_t>,
@@ -89,9 +90,8 @@ namespace tasy {
         using pointer_type = std::tuple<const K *, typename base_traits::template pointer_type_single_t<Ts>...>;
         template <typename K>
         using deref_type = std::tuple<const K &, typename base_traits::template deref_type_single_t<Ts>...>;
-
         template <typename K>
-        using deref_wrap_type = std::tuple<std::reference_wrapper<const K>, typename base_traits::template reference_wrap_type_single_t<Ts>...>;
+        using deref_wrap_type = std::tuple<std::reference_wrapper<const K>, typename base_traits::template deref_wrap_type_single_t<Ts>...>;
 
         template <typename Iterator>
         struct const_iterator_error : public Iterator {

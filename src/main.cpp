@@ -17,7 +17,13 @@ int main() {
     engine.find_component<int>(c_int, e) = 10;
     engine.find_component<float>(c_float, e) = 6.28f;
 
-
+    const auto view = engine.engine_world.iter<const int, const float>(c_int, c_float);
+    // auto view = engine.engine_world.iter_leading<const int, const float>(c_int, c_float);
+    for (const auto [entity, i, f] : view) {
+        std::cout << "entity: " << entity << "\n";
+        std::cout << "\tint component: " << i << "\n";
+        std::cout << "\tfloat component: " << f << "\n";
+    }
     tasy::scene_id_t scene = engine.create_and_push_scene();
 
     tasy::node_id_t camera_node;
@@ -26,6 +32,7 @@ int main() {
 
     tasy::node_id_t light_node;
     tasy::light_id_t my_light = engine.engine_rendering.create_light(light_node = engine.engine_rendering.create_node(scene));
+    (void)my_light;
 
     tasy::entity sinbad_entity = engine.create_entity();
     tasy::create_and_attach_entity(engine,sinbad_entity,scene,"Sinbad.mesh");

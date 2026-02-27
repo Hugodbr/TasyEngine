@@ -30,7 +30,7 @@ namespace tasy{
 
         if (system){
             system->close();
-            system->release();
+            //system->release();
             system = nullptr;
         }
     }

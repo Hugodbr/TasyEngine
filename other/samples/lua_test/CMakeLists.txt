@@ -7,7 +7,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Include dependency fetching logic (Lua + Sol2)
 include(cmake/fetch_sol.cmake)
 
-add_executable(lua_test main.cpp)
+add_executable(lua_test src/main.cpp)
+
+# Le decimos al compilador que la carpeta 'src' es donde viven nuestros .hpp
+target_include_directories(lua_test PRIVATE src)
 
 # Link dependencies:
 # - sol2::sol2 (Header-only C++ binding wrapper)
