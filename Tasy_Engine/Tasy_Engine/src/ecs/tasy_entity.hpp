@@ -1,8 +1,8 @@
 #ifndef TASY_ENTITY_HPP
 #define TASY_ENTITY_HPP
 
-#include <tasy_identifier.hpp>
-#include "tasy_registrable.hpp"
+#include "../core/tasy_identifier.hpp"
+#include "../core/tasy_registrable.hpp"
 
 namespace tasy {
     // TODO: add compile option to select underlying component id type
