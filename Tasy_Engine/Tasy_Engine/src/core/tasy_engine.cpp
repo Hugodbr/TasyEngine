@@ -1,8 +1,9 @@
-#include "tasy_engine.hpp"
-#include <tasy_error.hpp>
+#include "../api/tasy_engine.hpp"
+#include "tasy_error.hpp"
 
 namespace tasy{
     void engine::init(){
+        /*
         engine_rendering.init_ogre();
         engine_audio.init();
         engine_input.init_input();
@@ -24,8 +25,10 @@ namespace tasy{
 
             init_game();
         }
+        */
     }
     bool engine::update(){
+        /*
         //ENGINE
         engine_input.update_input();
 
@@ -36,8 +39,10 @@ namespace tasy{
         //If either ogre or the game demands the close, or the number of scenes on the stack is zero end the game
         game_should_continue = game_should_continue && !engine_input.input_requested_close && engine_rendering.update() && engine_rendering.get_scene_stack_size()>0;
         return game_should_continue;
+        */
     }
     void engine::cleanup(){
+        /*
         //GAME
         if(end_game) end_game();
         
@@ -50,7 +55,9 @@ namespace tasy{
         SDL_Quit();
         engine_rendering.end_ogre();
         engine_audio.close();
+        */
     }
+    /*
     scene engine::get_active_scene(){
         return scene(engine_rendering.get_scene_stack_size()-1); 
     }
@@ -88,4 +95,5 @@ namespace tasy{
     void engine::demand_exit(){
         game_should_continue = false;
     }
+    */
 }
