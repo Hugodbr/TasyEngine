@@ -1,22 +1,60 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Archivos de origen">
-      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    <Filter Include="src">
+      <UniqueIdentifier>{fe738036-ec96-43a3-93ae-26669fe53cf0}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Archivos de encabezado">
-      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
-      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    <Filter Include="src\utils">
+      <UniqueIdentifier>{bc0dd323-1b1c-4770-aad6-6c69b3c2be14}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Archivos de recursos">
-      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
-      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    <Filter Include="src\api">
+      <UniqueIdentifier>{259a3227-a09d-473f-b87e-338fe9213a6d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\audio">
+      <UniqueIdentifier>{2e9acb6e-cbd0-4013-99ec-eef949e4b6c9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core">
+      <UniqueIdentifier>{b2535af6-a03d-4312-8cc0-2ea8a3b105d6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ecs">
+      <UniqueIdentifier>{e60df7a6-bc17-4d4d-8b22-f4c4528a178a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\input">
+      <UniqueIdentifier>{fc5455f0-3aa6-4a89-b40a-cd81a6278fff}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render">
+      <UniqueIdentifier>{b945b9f9-3a88-485c-8101-e862a92dc281}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render\ogre">
+      <UniqueIdentifier>{8e92cdb6-181a-448b-bcd9-94a2e0dbdf3e}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Tasy_Engine.cpp">
-      <Filter>Archivos de origen</Filter>
+    <ClCompile Include="main.cpp" />
+	<Folder Include="src\core"/>
+    <Compile Include="src\core\tasy_engine.cpp">
+    </Compile>
+    <ClCompile Include="src\render\ogre\tasy_ogre_entity_bridge.cpp">
     </ClCompile>
+    <ClCompile Include="src\core\tasy_error.cpp">
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\core\tasy_api.hpp">
+    </ClInclude>
+    <ClInclude Include="src\api\tasy_engine.hpp">
+    </ClInclude>
+    <ClInclude Include="src\api\tasy_game_api.hpp">
+    </ClInclude>
+    <ClInclude Include="src\render\ogre\tasy_ogre_entity_bridge.hpp">
+    </ClInclude>
+    <ClInclude Include="src\ecs\tasy_entity.hpp">
+    </ClInclude>
+    <ClInclude Include="src\core\tasy_error.hpp">
+    </ClInclude>
+    <ClInclude Include="src\core\tasy_identifier.hpp">
+    </ClInclude>
+    <ClInclude Include="src\core\tasy_type_list.hpp">
+    </ClInclude>
   </ItemGroup>
 </Project>

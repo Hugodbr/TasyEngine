@@ -1,11 +1,8 @@
-#include "../api/tasy_engine.hpp"
-//#include <tasy_error.hpp>
+#include "tasy_engine.hpp"
+#include <tasy_error.hpp>
 
 namespace tasy{
-
-    /*
     void engine::init(){
-        
         engine_rendering.init_ogre();
         engine_audio.init();
         engine_input.init_input();
@@ -91,5 +88,4 @@ namespace tasy{
     void engine::demand_exit(){
         game_should_continue = false;
     }
-    */
 }

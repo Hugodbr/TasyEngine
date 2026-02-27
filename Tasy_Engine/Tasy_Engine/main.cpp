@@ -1,17 +1,13 @@
 #include "src/api/tasy_engine.hpp"
-//#include "engine_utils/tasy_ogre_entity_bridge.hpp"
+#include "src/render/ogre/tasy_ogre_entity_bridge.hpp"
+#include <string>
 #include <iostream>
 
-/*
-* Main del motor. 
-* Se encarga de crear el engine y dar pie al bucle dde juego
-*/
-
 int main() {
-    /*
     tasy::engine engine{};
     engine.init();
 
+    /*
     tasy::entity e = engine.create_entity();
     const tasy::component c_int = engine.register_component();
     const tasy::component c_float = engine.register_component();
