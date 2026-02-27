@@ -1,9 +1,9 @@
 #ifndef OGRE_ENTITY_BRIDGE
 #define OGRE_ENTITY_BRIDGE
-#include "tasy_rendering_backend_ogre.hpp"
-#include "../../tasy_component/src/tasy_node.hpp"
-#include "tasy_engine.hpp"
-#include "tasy_node_storage.hpp"
+//#include "tasy_rendering_backend_ogre.hpp"
+//#include "../../tasy_component/src/tasy_node.hpp"
+#include "../../api/tasy_engine.hpp"
+//#include "tasy_node_storage.hpp"
 #include <string>
 
 namespace tasy{
@@ -14,7 +14,7 @@ namespace tasy{
      * @param scene_id The identifier of the scene to create the OGRE entity in.
      * @param mesh_name The key to load the OGRE entity's mesh from.
      */
-    void create_and_attach_entity(engine& eng, entity entity_id, scene scene_id, const std::string& mesh_name);
+    //void create_and_attach_entity(engine& eng, entity entity_id, scene scene_id, const std::string& mesh_name);
 };
 
 #endif

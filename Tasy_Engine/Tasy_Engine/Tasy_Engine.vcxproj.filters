@@ -30,31 +30,47 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="main.cpp" />
-	<Folder Include="src\core"/>
-    <Compile Include="src\core\tasy_engine.cpp">
-    </Compile>
-    <ClCompile Include="src\render\ogre\tasy_ogre_entity_bridge.cpp">
-    </ClCompile>
-    <ClCompile Include="src\core\tasy_error.cpp">
-    </ClCompile>
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="src\core\tasy_api.hpp">
-    </ClInclude>
-    <ClInclude Include="src\api\tasy_engine.hpp">
-    </ClInclude>
-    <ClInclude Include="src\api\tasy_game_api.hpp">
-    </ClInclude>
     <ClInclude Include="src\render\ogre\tasy_ogre_entity_bridge.hpp">
+      <Filter>src\render\ogre</Filter>
     </ClInclude>
     <ClInclude Include="src\ecs\tasy_entity.hpp">
+      <Filter>src\ecs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\tasy_api.hpp">
+      <Filter>src\core</Filter>
     </ClInclude>
     <ClInclude Include="src\core\tasy_error.hpp">
+      <Filter>src\core</Filter>
     </ClInclude>
     <ClInclude Include="src\core\tasy_identifier.hpp">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\tasy_registry.hpp">
+      <Filter>src\core</Filter>
     </ClInclude>
     <ClInclude Include="src\core\tasy_type_list.hpp">
+      <Filter>src\core</Filter>
     </ClInclude>
+    <ClInclude Include="src\api\tasy_engine.hpp">
+      <Filter>src\api</Filter>
+    </ClInclude>
+    <ClInclude Include="src\api\tasy_game_api.hpp">
+      <Filter>src\api</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\render\ogre\tasy_ogre_entity_bridge.cpp">
+      <Filter>src\render\ogre</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\tasy_engine.cpp">
+      <Filter>src\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\tasy_error.cpp">
+      <Filter>src\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\tasy_registry.cpp">
+      <Filter>src\core</Filter>
+    </ClCompile>
+    <ClCompile Include="main.cpp" />
   </ItemGroup>
 </Project>

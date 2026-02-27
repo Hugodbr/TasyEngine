@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Tasy_Engine/Tasy_Engine.vcxproj" />
+  <Project Path="Tasy_Engine/Tasy_Engine.vcxproj" Id="9d8e9784-b5e3-4142-a56d-b50debbb628f" />
 </Solution>

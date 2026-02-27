@@ -19,20 +19,22 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="main.cpp" />
-    <ClCompile Include="src\core\tasy_engine.cpp" />
-    <ClCompile Include="src\core\tasy_error.cpp" />
-    <ClCompile Include="src\render\ogre\tasy_ogre_entity_bridge.cpp" />
-  </ItemGroup>
-  <ItemGroup>
     <ClInclude Include="src\api\tasy_engine.hpp" />
     <ClInclude Include="src\api\tasy_game_api.hpp" />
     <ClInclude Include="src\core\tasy_api.hpp" />
     <ClInclude Include="src\core\tasy_error.hpp" />
     <ClInclude Include="src\core\tasy_identifier.hpp" />
+    <ClInclude Include="src\core\tasy_registry.hpp" />
     <ClInclude Include="src\core\tasy_type_list.hpp" />
     <ClInclude Include="src\ecs\tasy_entity.hpp" />
     <ClInclude Include="src\render\ogre\tasy_ogre_entity_bridge.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="src\core\tasy_engine.cpp" />
+    <ClCompile Include="src\core\tasy_error.cpp" />
+    <ClCompile Include="src\core\tasy_registry.cpp" />
+    <ClCompile Include="src\render\ogre\tasy_ogre_entity_bridge.cpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
