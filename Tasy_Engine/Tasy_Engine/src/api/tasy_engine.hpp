@@ -1,8 +1,9 @@
 #pragma once
-//#include <tasy_audio.hpp>
-//#include <../render/ogre/tasy_rendering_backend_ogre.hpp>
+//#include <tasy_rendering_backend_ogre.hpp>
 //#include <tasy_world.hpp>
 //#include <tasy_input.hpp>
+
+#include "../audio/tasy_audio.hpp"
 
 #include <windows.h>
 
@@ -21,17 +22,20 @@ namespace tasy {
          * Return value: id of the new entity
          */
         //tasy::entity create_entity();
+
         /**
          * Erases the entity with the given id
          * In doing so, all its components will be erased or invalidated
          */
         //void erase_entity(tasy::entity);
+
         /**
          * Before being able to attach any component to an entity its nedeed to register that type of component
          * Several componentes may have the same underlying type. Different components are only differenced by its id
          * Return value: id of the new component type
          */
         //tasy::component register_component();
+
         /**
          * Adds a component of cmp_id type to ent_id entity.
          * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
@@ -39,6 +43,7 @@ namespace tasy {
          */
         //template <typename T>
         //void add_component(tasy::component cmp_id, tasy::entity ent_id, T&& component_value);
+
         /**
          * Adds a component of cmp_id type to ent_id entity.
          * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
@@ -46,6 +51,7 @@ namespace tasy {
          */
         // template <typename T>
         // bool add_component_ok(tasy::component cmp_id, tasy::entity ent_id, const T& component_value);
+
                 /**
          * Adds a component of cmp_id type to ent_id entity.
          * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.

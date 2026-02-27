@@ -57,6 +57,12 @@
     <ClInclude Include="src\api\tasy_game_api.hpp">
       <Filter>src\api</Filter>
     </ClInclude>
+    <ClInclude Include="src\core\tasy_registrable.hpp">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\tasy_identifier_allocator.hpp">
+      <Filter>src\core</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\render\ogre\tasy_ogre_entity_bridge.cpp">

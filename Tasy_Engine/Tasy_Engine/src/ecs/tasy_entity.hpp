@@ -7,13 +7,15 @@
 namespace tasy {
     // TODO: add compile option to select underlying component id type
     using entity_id_underlying_type = std::size_t;
+
     using entity_id = identifier<
         entity_id_underlying_type,
         identifier_traits,
         validity_traits,
         registrable_traits
     >;
-    using entity = entity_id::value_type;
+
+    using entity = entity_id_underlying_type;
 }
 
 

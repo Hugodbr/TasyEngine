@@ -24,6 +24,8 @@
     <ClInclude Include="src\core\tasy_api.hpp" />
     <ClInclude Include="src\core\tasy_error.hpp" />
     <ClInclude Include="src\core\tasy_identifier.hpp" />
+    <ClInclude Include="src\core\tasy_identifier_allocator.hpp" />
+    <ClInclude Include="src\core\tasy_registrable.hpp" />
     <ClInclude Include="src\core\tasy_registry.hpp" />
     <ClInclude Include="src\core\tasy_type_list.hpp" />
     <ClInclude Include="src\ecs\tasy_entity.hpp" />
