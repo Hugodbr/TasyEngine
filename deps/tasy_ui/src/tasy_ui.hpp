@@ -19,6 +19,8 @@
 
 #include <string>
 
+struct tasy::image2d;
+
 namespace tasy {
 
     /**
@@ -40,10 +42,11 @@ namespace tasy {
 
     class TasyUI {
     public:
-        TasyUI();
+        TasyUI(int screen_width, int screen_height);
         ~TasyUI();
         void initUI(std::string UI_name);
         void addImage(std::string texture_name, Ogre::Real x, Ogre::Real y, Ogre::Real width, Ogre::Real height);
+        void addImage(tasy::image2d image);
 
         void clearUI() { if (overlay) overlay->clear(); }
         void showUI() { if (overlay) overlay->show(); }
@@ -55,6 +58,9 @@ namespace tasy {
         Ogre::OverlayManager* overlay_manager = nullptr;
         Ogre::Overlay* overlay = nullptr;
         int element_counter = 0;
+
+        int screen_width = 0;
+        int screen_height = 0;
     };
 }
 

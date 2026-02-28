@@ -8,8 +8,9 @@
 #include <OgreSGTechniqueResolverListener.hpp>
 
 #include <tasy_rendering_backend_ogre.hpp> //Tasy
-#include <tasy_input.hpp> //Tasy
 #include <tasy_ui.hpp> //Tasy
+#include <tasy_input.hpp> //Tasy
+#include <tasy_image2d.hpp> //Component
 
 
 //Extras
@@ -156,10 +157,18 @@ int main(void) {
 
     // TASY_UI
     // UI (OverlaySystem)
-    tasy::TasyUI* ui = nullptr;
-    ui = new tasy::TasyUI();
-    ui->initUI("MyOverlay");
-    ui->addImage("pantalla.png", 0, 0, 1920/2, 1080/2);
+    tasy::TasyUI ui = tasy::TasyUI();
+    ui.initUI("MenuPrincipal");
+
+    // Opcion 1
+    tasy::image2d img1{"pantalla.png", {0, 0}, {1920/2, 1080/2}};
+    ui.addImage(img1); 
+
+    // Opcion 2
+    ui.addImage({"pantalla.png", {0, 0}, {1920/2, 1080/2}});
+
+    // Opcion 3
+    // ui.
 
     
     // TODO: @Eric11195 Here add sample logic to allocate a couple of render objects back in `tasy_rendering` storage

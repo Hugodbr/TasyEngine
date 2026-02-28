@@ -1,9 +1,10 @@
 #include "tasy_ui.hpp"
 #include <iostream>
+#include "tasy_image2d.hpp"
 
 namespace tasy
 {
-    TasyUI::TasyUI() : overlay_manager(&Ogre::OverlayManager::getSingleton()) { }
+    TasyUI::TasyUI(int screen_width, int screen_height) : overlay_manager(&Ogre::OverlayManager::getSingleton()), screen_width(screen_width), screen_height(screen_height) { }
 
     TasyUI::~TasyUI() {
         if (overlay) {
@@ -17,6 +18,10 @@ namespace tasy
         overlay->show();
     }
 
+    void TasyUI::addImage(tasy::image2d image) {
+        addImage(image.name, image.position.x, image.position.y, image.scale.x, image.scale.y);
+    }
+
     void TasyUI::addImage(std::string texture_name, Ogre::Real x, Ogre::Real y, Ogre::Real width, Ogre::Real height)
     {
         // Panel es contenedor visual que se añade después a un overlay
@@ -28,8 +33,8 @@ namespace tasy
 
         // Configurar el panel
         panel->setMetricsMode(Ogre::GMM_PIXELS);
-        panel->setPosition(x, y);
-        panel->setDimensions(width, height);
+        panel->setPosition(x * screen_width, y * screen_height);
+        panel->setDimensions(width * screen_width, height * screen_height);
 
         // Asignar imagen al panel
         crearMaterial(texture_name);

@@ -13,10 +13,10 @@ project(tasy_ui)
         tasy_rendering_ogre
         SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/backends/ogre
     )
-    FetchContent_MakeAvailable(tasy_compile_options tasy_ui)
+    FetchContent_MakeAvailable(tasy_compile_options tasy_rendering_ogre)
     
     add_library(${PROJECT_NAME})
-    target_link_libraries(${PROJECT_NAME} PUBLIC tasy_ui)
+    target_link_libraries(${PROJECT_NAME} PUBLIC tasy_rendering_ogre)
     target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options)
 
     target_sources(

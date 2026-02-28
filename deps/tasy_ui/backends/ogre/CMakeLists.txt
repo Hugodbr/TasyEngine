@@ -34,6 +34,7 @@ project(tasy_rendering_ogre)
             OgreRTShaderSystem
             RenderSystem_GL RenderSystem_GL3Plus
             Codec_STBI
+            OgreOverlay
     )
     add_dependencies(${PROJECT_NAME} OgreBites OgreVolume DefaultSamples SampleBrowser)
     target_link_libraries(${PROJECT_NAME} PUBLIC tasy_utility)
