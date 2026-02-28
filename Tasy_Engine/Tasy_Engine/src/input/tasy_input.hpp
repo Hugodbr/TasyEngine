@@ -7,6 +7,7 @@
 #include <array>
 
 namespace tasy {
+    /*
     struct input {
         enum Key : uint16_t {
             Invalid = SDL_SCANCODE_UNKNOWN,
@@ -89,15 +90,16 @@ namespace tasy {
             int x;
             int y;
         };
+    */
 
         /**
          * Initializes input
         */
-        void init_input(void);
+        //void init_input(void);
         /**
          * Updates input once per frame
         */
-        void update_input(void);
+        //void update_input(void);
 
         // KEYBOARD RELATED METHODS
 
@@ -105,17 +107,17 @@ namespace tasy {
          * Gets key while pressed.
          * True if key found, false if not
         */
-        bool get_key(Key key);
+        //bool get_key(Key key);
         /**
          * Gets key when pressed. Once per frame
          * True if key found, false if not
         */
-        bool get_key_down(Key key);
+        //bool get_key_down(Key key);
         /**
          * Gets key when released. Once per frame
          * True if key found, false if not
         */
-        bool get_key_up(Key key);
+        //bool get_key_up(Key key);
 
         // MOUSE RELATED METHODS
 
@@ -123,37 +125,38 @@ namespace tasy {
          * Gets button while pressed
          * True if button found, false if not
         */
-        bool get_mouse(uint8_t button);
+        //bool get_mouse(uint8_t button);
         /**
          * Gets button when pressed. Once per frame
          * True if button found, false if not
         */
-        bool get_mouse_down(uint8_t button);
+        //bool get_mouse_down(uint8_t button);
         /**
          * Gets button when released. Once per frame
          * True if button found, false if not
         */
-        bool get_mouse_up(uint8_t button);
+        //bool get_mouse_up(uint8_t button);
         /**
          * Gets current mouse position
         */
-        screen_position get_mouse_position(void);
+        //screen_position get_mouse_position(void);
         /**
          * Gets difference between current mouse position and previous mouse position
         */
-        screen_position get_mouse_delta(void);
-    private:
-        std::bitset<256> current_frame;
-        std::bitset<256> previous_frame;
+        //screen_position get_mouse_delta(void);
+    //private:
 
-        std::array<uint8_t, 5> mouseButtons = { 0 };
-        std::array<uint8_t, 5> mouseLastButtons = { 0 };
+        //std::bitset<256> current_frame;
+        //std::bitset<256> previous_frame;
 
-        screen_position mousePos = { 0,0 };
-        screen_position mouseLastPos = { 0,0 };
-        uint8_t map_mouse_button(uint8_t mouseButton);
-        Key map_keyboard(SDL_Scancode scancode);
-    };
+        //std::array<uint8_t, 5> mouseButtons = { 0 };
+        //std::array<uint8_t, 5> mouseLastButtons = { 0 };
+
+        //screen_position mousePos = { 0,0 };
+        //screen_position mouseLastPos = { 0,0 };
+        //uint8_t map_mouse_button(uint8_t mouseButton);
+        //Key map_keyboard(SDL_Scancode scancode);
+   // };
 }
 
 #endif

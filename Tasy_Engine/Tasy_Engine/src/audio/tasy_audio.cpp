@@ -1,7 +1,6 @@
 #include "tasy_audio.hpp"
-
-#include <fmod.hpp>
 #include <iostream>
+
 namespace tasy{
     TasyAudio::TasyAudio(){
         root = "";
@@ -55,7 +54,7 @@ namespace tasy{
         return true;
     }
 
-    void TasyAudio::createSound(const std::string& key){
+    void TasyAudio::createSound(const std::string& r, const std::string& key){
 
         if (!system) return;
 
@@ -65,9 +64,10 @@ namespace tasy{
 
         //Load the sound
         //Construction of the path -> root + key + back
-        if (system->createSound((root + key + back).c_str(), FMOD_DEFAULT, nullptr, &sound) != FMOD_OK)
+        if (system->createSound((r + key + back).c_str(), FMOD_DEFAULT, nullptr, &sound) != FMOD_OK)
         {
             std::cout << "Sound do not loaded\n";
+            std::cout << "Route: " + r + key + back + "\n";
             return;
         }
 

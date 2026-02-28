@@ -31,6 +31,12 @@
     <Filter Include="src\audio\fmod">
       <UniqueIdentifier>{b9fecb75-6351-46e4-96e6-27ed5401a51b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="samples">
+      <UniqueIdentifier>{0da70834-2bba-47c1-9999-1217c2c062bf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="samples\Tasy_music">
+      <UniqueIdentifier>{b4c05ecf-bf8b-459e-942c-16e88d36b2bb}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\render\ogre\tasy_ogre_entity_bridge.hpp">
@@ -131,6 +137,9 @@
     </ClCompile>
     <ClCompile Include="src\input\tasy_input.cpp">
       <Filter>src\input</Filter>
+    </ClCompile>
+    <ClCompile Include="samples\tasy_music\src\main.cpp">
+      <Filter>samples\Tasy_music</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

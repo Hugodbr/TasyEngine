@@ -35,7 +35,7 @@ public:
 
     bool playSound(const std::string& path);
 
-    void createSound(const std::string& path);
+    void createSound(const std::string& r, const std::string& path);
 
     //Load the sound While playing
     //Todavia no se si estos sonidos se pueden guardar como los que se cargan desde el inicio

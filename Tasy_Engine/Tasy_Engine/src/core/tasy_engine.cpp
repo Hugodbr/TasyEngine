@@ -40,6 +40,7 @@ namespace tasy{
         game_should_continue = game_should_continue && !engine_input.input_requested_close && engine_rendering.update() && engine_rendering.get_scene_stack_size()>0;
         return game_should_continue;
         */
+        return true;
     }
     void engine::cleanup(){
         /*

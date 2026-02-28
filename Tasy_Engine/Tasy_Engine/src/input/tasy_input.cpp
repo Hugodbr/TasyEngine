@@ -3,6 +3,7 @@
 
 namespace tasy
 {
+    /*
 
     //SDL_Window* win = nullptr;
 
@@ -150,5 +151,6 @@ namespace tasy
     {
         return { mousePos.x - mouseLastPos.x, mousePos.y - mouseLastPos.y };
     }
+    */
 
 }
