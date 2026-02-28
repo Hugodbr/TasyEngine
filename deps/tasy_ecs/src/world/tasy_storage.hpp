@@ -8,6 +8,13 @@
 #include <utility>
 #include <optional>
 
+/**
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * IMPORTANTE:
+ * Ver tasy_world.hpp. Tiene una capa de abstracción sobre todo esto, es posible que no necesites acceder aquí
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ */
+
 namespace tasy {
     struct storage {
         using flags_underlying_type = std::uint8_t;

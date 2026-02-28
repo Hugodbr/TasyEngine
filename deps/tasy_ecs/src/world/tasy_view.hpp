@@ -5,6 +5,15 @@
 #include "tasy_view_traits.hpp"
 #include "tasy_storage.hpp"
 
+
+/**
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * IMPORTANTE:
+ * Ver tasy_world.hpp. Tiene una capa de abstracción sobre todo esto, es posible que no necesites acceder aquí.
+ * Ver tasy_world::iter_leading y tasy_world::iter
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ */
+
 namespace tasy {
     template <typename... Ts>
     struct view {
