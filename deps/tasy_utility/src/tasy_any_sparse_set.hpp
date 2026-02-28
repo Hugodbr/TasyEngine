@@ -77,16 +77,24 @@ public:
         const_iterator begin() const;
         const_iterator end() const;
     };
+    /**
+     * Returns a view, with begin and end functions. this way this can be used in for loops to iterate over all elements in the sparse_set
+     * for(auto element : any_sparse_set::iter<element_type>()){}
+    */
     template<typename T>
     view<T> iter();
+    /**
+     * Returns a view, with begin and end functions. this way this can be used in for loops to iterate over all elements in the sparse_set
+     * for(const auto element : any_sparse_set::iter<element_type>()){}
+    */
     template<typename T>
     view<const T> iter() const;
     //CAPACITY---------------------------------------------------------------
-    /**X
+    /**
      * Returns true if the number of elements in this container equals zero
      */
     bool empty() const { return data.size() == 0;}
-    /**X
+    /**
      * Returns number of existing elements in this container
      */
     size_t size() const { return data.size(); }
@@ -96,51 +104,73 @@ public:
     //size_t max_size(){data.}
 
     //MODIFIERS---------------------------------------------------
-    /**X
+    /**
      * Erase all elements from the container
      * After this call, size() returns zero.
      **/
     template<typename T>
     void clear();
-    /**X
-     * Insert element if its not already contained, otherwise does nothing
-     * Returns a pair consisting of an iterator to the inserted element (or to the element that prevented the insertion) and a bool value set to true if and only if the insertion took place.
-     * 
+    /**
+     * Insert element if its not already contained, otherwise or if the key is not valid this function will throw
+     * Returns an iterator to the inserted element.
      * // FIXME: stronger insert guarantees
     **/
     template<typename T>
     typename view<T>::iterator insert(const any_sparse_set::key_t key, T&& value);
+    /**
+     * Insert element if its not already contained, otherwise or if the key is not valid this function will throw
+     * Returns an iterator to the inserted element.
+     * // FIXME: stronger insert guarantees
+    **/
     template<typename T>
     typename view<T>::iterator insert(const any_sparse_set::key_t key, const T& value);
+    /**
+     * Insert element if its not already contained, otherwise the second element of the pair will return false
+     * Returns a pair with an iterator to the inserted element (or the element that prevented insertion) and true if and only if the insertion took place.
+     * // FIXME: stronger insert guarantees
+    **/
     template<typename T>
     std::pair<typename view<T>::iterator, bool> insert_ok(const any_sparse_set::key_t key, T&& value);
+    /**
+     * Insert element if its not already contained, otherwise the second element of the pair will return false
+     * Returns a pair with an iterator to the inserted element (or the element that prevented insertion) and true if and only if the insertion took place.
+     * // FIXME: stronger insert guarantees
+    **/
     template<typename T>
     std::pair<typename view<T>::iterator, bool> insert_ok(const any_sparse_set::key_t key, const T& value);
-    /**X
+    /**
      * If there was already an element at position key assigns value to that element
      * Otherwise inserts the element as if by insert
      * Returns true if the insertion took place and false if the assignment took place. The iterator component is pointing at the element that was inserted or updated.
      */
     template<typename T>
     std::pair<typename view<T>::iterator,bool> insert_or_assign(const any_sparse_set::key_t key, T&& value);
+    /**
+     * If there was already an element at position key assigns value to that element
+     * Otherwise inserts the element as if by insert
+     * Returns true if the insertion took place and false if the assignment took place. The iterator component is pointing at the element that was inserted or updated.
+     */
     template<typename T>
     std::pair<typename view<T>::iterator,bool> insert_or_assign(const any_sparse_set::key_t, const T &value);
 
-    /**X
-     * Inserts a new element into the container constructed in place with the given args only if there is no element with the key in the container. Otherwise does nothing
+    /**
+     * Inserts a new element into the container constructed in place with the given args only if there is no element with the key in the container. 
      * The constructor of the element is called with the arguments given in args
      * Returns a pair consisting of an iterator to the inserted element (or to the element that prevented the insertion) and a bool value set to true if and only if the insertion took place.
      */
     template<class T, class... Args>
     std::pair<typename view<T>::iterator,bool>  emplace(const any_sparse_set::key_t key, Args&&... args);
 
-    /**X
+    /**
+     * Remove element with index key from container. This does not call its destructor.
+     * This will throw if it was not possible to erase an element at that key
+     */
+    template <class T>
+    void erase(const any_sparse_set::key_t key);
+    /**
      * Remove element with index key from container. This does not call its destructor.
      * Returns true if the element was erased, false if there was not an element to erase with that key
      */
-    template <class T>
-    bool erase(const any_sparse_set::key_t key);
-    
     template <class T>
     bool erase_ok(const any_sparse_set::key_t key);
 
@@ -151,8 +181,9 @@ public:
     template <class T>
     void swap(sparse_set& other);
     */
-    /**X
+    /**
      * Eliminates from the container element in position key and returns it
+     * This will throw if no such element exists
      */
     template <class T>
     T extract(const any_sparse_set::key_t key);
@@ -160,22 +191,22 @@ public:
     // Does it make sense to merge two sparseSets?
     //void merge(sparse_set& other);
 
-    /** X
+    /** 
      * Returns a reference to the value of the element with specified key. 
-     * If no such element exists, an exception of type std::out_of_range is thrown.
+     * If no such element exists, an exception is thrown.
     */
     template <class T>
     T& at(const any_sparse_set::key_t key);
-    /** X
+    /** 
      * Returns a reference to the value of the element with specified key. 
-     * If no such element exists, an exception of type std::out_of_range is thrown.
+     * If no such element exists, an exception of is thrown.
     */
     template <class T>
     const T& at(const any_sparse_set::key_t key) const;
 
-    /**X
+    /**
      * Returns a reference to the value stored in index key, performing an insertion if such key does not already exist
-       Sentaxis necesaria: set.operator[]<int>(2)
+       Sintaxis necesaria: set.operator[]<int>(2)
      */
     template <typename T>
     T& operator[](const any_sparse_set::key_t key);
@@ -188,14 +219,26 @@ public:
 
     /**
      * Finds an element with index equal to key and returns its iterator
-     * If the element in that key does not exist or the index is greater than the number of elements this function returns sparse_set.end()
+     * If the element in that key does not exist or the index is greater than the number of elements this function will throw
      */
     template <typename T>
     typename any_sparse_set::view<T>::iterator find(const key_t key);
+    /**
+     * Finds an element with index equal to key and returns its iterator
+     * If the element in that key does not exist or the index is greater than the number of elements this function returns sparse_set.end()
+     */
     template <typename T>
     typename any_sparse_set::view<T>::iterator find_ok(const key_t key);
+    /**
+     * Finds an element with index equal to key and returns its iterator
+     * If the element in that key does not exist or the index is greater than the number of elements this function will throw
+     */
     template <typename T>
     typename any_sparse_set::view<T>::const_iterator find(const key_t key) const;
+    /**
+     * Finds an element with index equal to key and returns its iterator
+     * If the element in that key does not exist or the index is greater than the number of elements this function returns sparse_set.end()
+     */
     template <typename T>
     typename any_sparse_set::view<T>::const_iterator find_ok(const key_t key) const;
 
