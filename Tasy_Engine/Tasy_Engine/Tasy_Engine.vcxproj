@@ -44,7 +44,12 @@
     <ClInclude Include="src\core\tasy_type_list.hpp" />
     <ClInclude Include="src\ecs\tasy_entity.hpp" />
     <ClInclude Include="src\input\tasy_input.hpp" />
+    <ClInclude Include="src\render\ogre\ogre_shader_generator_technique_resolver_listener.hpp" />
+    <ClInclude Include="src\render\ogre\tasy_node_storage.hpp" />
     <ClInclude Include="src\render\ogre\tasy_ogre_entity_bridge.hpp" />
+    <ClInclude Include="src\render\ogre\tasy_rendering_backend_ogre.hpp" />
+    <ClInclude Include="src\render\ogre\tasy_rendering_frontend.hpp" />
+    <ClInclude Include="src\render\ogre\tasy_rendering_types.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
@@ -55,8 +60,20 @@
     <ClCompile Include="src\core\tasy_error.cpp" />
     <ClCompile Include="src\core\tasy_registry.cpp" />
     <ClCompile Include="src\input\tasy_input.cpp" />
+    <ClCompile Include="src\render\ogre\ogre_shader_generator_technique_resolver_listener.cpp" />
+    <ClCompile Include="src\render\ogre\tasy_node_storage.cpp" />
     <ClCompile Include="src\render\ogre\tasy_ogre_entity_bridge.cpp" />
+    <ClCompile Include="src\render\ogre\tasy_rendering_backend_ogre.cpp" />
+    <ClCompile Include="src\render\ogre\tasy_rendering_frontend.cpp" />
   </ItemGroup>
+<<<<<<< Updated upstream
+=======
+  <ItemGroup>
+    <ProjectReference Include="..\dependencies\SDL-main\VisualC\SDL\SDL.vcxproj">
+      <Project>{81ce8daf-ebb2-4761-8e45-b71abcca8c68}</Project>
+    </ProjectReference>
+  </ItemGroup>
+>>>>>>> Stashed changes
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
@@ -116,12 +133,17 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)..\dependencies\sdl-main\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)dependencies\sdl-main\include;$(SolutionDir)dependencies\ogre_build\sdk\include;$(SolutionDir)dependencies\ogre_build\sdk\include\OGRE;$(SolutionDir)dependencies\ogre_build\sdk\include\OGRE\RTShaderSystem;$(SolutionDir)dependencies\ogre_build\sdk\include\OGRE\Overlay;$(SolutionDir)dependencies\ogre_build_debug\sdk\include;$(SolutionDir)dependencies\ogre_build_debug\sdk\include\OGRE;$(SolutionDir)dependencies\ogre_build_debug\sdk\include\OGRE\RTShaderSystem;$(SolutionDir)dependencies\ogre_build_debug\sdk\include\OGRE\Overlay;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>$(CoreLibraryDependencies);fmodL_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(CoreLibraryDependencies);OgreMain.lib;OgreOverlay.lib;
+OgreRTShaderSystem.lib;OgreMain_d.lib
+;
+OgreOverlay_d.lib
+;OgreRTShaderSystem_d.lib</AdditionalDependencies>
+      <AdditionalLibraryDirectories>;$(SolutionDir)dependencies\ogre_build\lib\Release</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -133,12 +155,17 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)..\dependencies\sdl-main\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)dependencies\sdl-main\include;$(SolutionDir)dependencies\ogre_build\sdk\include;$(SolutionDir)dependencies\ogre_build\sdk\include\OGRE;$(SolutionDir)dependencies\ogre_build\sdk\include\OGRE\RTShaderSystem;$(SolutionDir)dependencies\ogre_build\sdk\include\OGRE\Overlay;$(SolutionDir)dependencies\ogre_build_debug\sdk\include;$(SolutionDir)dependencies\ogre_build_debug\sdk\include\OGRE;$(SolutionDir)dependencies\ogre_build_debug\sdk\include\OGRE\RTShaderSystem;$(SolutionDir)dependencies\ogre_build_debug\sdk\include\OGRE\Overlay;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>$(CoreLibraryDependencies);fmod_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(CoreLibraryDependencies);OgreMain.lib;OgreOverlay.lib;
+OgreRTShaderSystem.lib;OgreMain_d.lib
+;
+OgreOverlay_d.lib
+;OgreRTShaderSystem_d.lib</AdditionalDependencies>
+      <AdditionalLibraryDirectories>;$(SolutionDir)dependencies\ogre_build\lib\Release</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -148,13 +175,22 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)..\dependencies\sdl-main\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)dependencies\sdl-main\include;$(SolutionDir)dependencies\ogre_build\sdk\include;$(SolutionDir)dependencies\ogre_build\sdk\include\OGRE;$(SolutionDir)dependencies\ogre_build\sdk\include\OGRE\RTShaderSystem;$(SolutionDir)dependencies\ogre_build\sdk\include\OGRE\Overlay;$(SolutionDir)dependencies\ogre_build_debug\sdk\include;$(SolutionDir)dependencies\ogre_build_debug\sdk\include\OGRE;$(SolutionDir)dependencies\ogre_build_debug\sdk\include\OGRE\RTShaderSystem;$(SolutionDir)dependencies\ogre_build_debug\sdk\include\OGRE\Overlay;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+<<<<<<< Updated upstream
       <AdditionalDependencies>$(CoreLibraryDependencies);fmodL_vc.lib;SDL3.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(SolutionDir)dependencies\SDL-main\build\Debug;$(SolutionDir)Tasy_Engine\src\audio\fmod\api\core\lib\$(Platform)</AdditionalLibraryDirectories>
+=======
+      <AdditionalDependencies>$(CoreLibraryDependencies);OgreMain.lib;OgreOverlay.lib;
+OgreRTShaderSystem.lib;OgreMain_d.lib
+;
+OgreOverlay_d.lib
+;OgreRTShaderSystem_d.lib</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)Tasy_Engine\src\audio\fmod\api\core\lib\$(Platform) ;$(SolutionDir)dependencies\ogre_build\lib\Release</AdditionalLibraryDirectories>
+>>>>>>> Stashed changes
     </Link>
     <PostBuildEvent>
       <Command>copy /Y "$(SolutionDir)dependencies\SDL-main\build\Debug\SDL3.dll" "$(OutDir)" &amp; copy /Y "$(SolutionDir)Tasy_Engine\src\audio\fmod\api\core\lib\x64\fmodL.dll" "$(OutDir)"</Command>
@@ -169,13 +205,17 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)..\dependencies\sdl-main\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)dependencies\sdl-main\include;$(SolutionDir)dependencies\ogre_build\sdk\include;$(SolutionDir)dependencies\ogre_build\sdk\include\OGRE;$(SolutionDir)dependencies\ogre_build\sdk\include\OGRE\RTShaderSystem;$(SolutionDir)dependencies\ogre_build\sdk\include\OGRE\Overlay;$(SolutionDir)dependencies\ogre_build_debug\sdk\include;$(SolutionDir)dependencies\ogre_build_debug\sdk\include\OGRE;$(SolutionDir)dependencies\ogre_build_debug\sdk\include\OGRE\RTShaderSystem;$(SolutionDir)dependencies\ogre_build_debug\sdk\include\OGRE\Overlay;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>$(CoreLibraryDependencies);fmod_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(SolutionDir)Tasy_Engine\src\audio\fmod\api\core\lib\$(Platform) </AdditionalLibraryDirectories>
+      <AdditionalDependencies>$(CoreLibraryDependencies);OgreMain.lib;OgreOverlay.lib;
+OgreRTShaderSystem.lib;OgreMain_d.lib
+;
+OgreOverlay_d.lib
+;OgreRTShaderSystem_d.lib</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)Tasy_Engine\src\audio\fmod\api\core\lib\$(Platform) ;$(SolutionDir)dependencies\ogre_build\lib\Release</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
       <Command>copy /Y "$(SolutionDir)Tasy_Engine\src\audio\fmod\api\core\lib\x64\fmod.dll" "$(OutDir)"</Command>

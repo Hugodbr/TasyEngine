@@ -120,6 +120,21 @@
     <ClInclude Include="src\input\tasy_input.hpp">
       <Filter>src\input</Filter>
     </ClInclude>
+    <ClInclude Include="src\render\ogre\ogre_shader_generator_technique_resolver_listener.hpp">
+      <Filter>src\render\ogre</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\ogre\tasy_node_storage.hpp">
+      <Filter>src\render\ogre</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\ogre\tasy_rendering_backend_ogre.hpp">
+      <Filter>src\render\ogre</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\ogre\tasy_rendering_frontend.hpp">
+      <Filter>src\render\ogre</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\ogre\tasy_rendering_types.hpp">
+      <Filter>src\render\ogre</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\render\ogre\tasy_ogre_entity_bridge.cpp">
@@ -144,8 +159,22 @@
     <ClCompile Include="samples\tasy_music\src\main.cpp">
       <Filter>samples\Tasy_music</Filter>
     </ClCompile>
+<<<<<<< Updated upstream
     <ClCompile Include="samples\sdl_main_loop\src\main.cpp">
       <Filter>samples\sdl_main_loop</Filter>
+=======
+    <ClCompile Include="src\render\ogre\tasy_node_storage.cpp">
+      <Filter>src\render\ogre</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\ogre\tasy_rendering_backend_ogre.cpp">
+      <Filter>src\render\ogre</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\ogre\tasy_rendering_frontend.cpp">
+      <Filter>src\render\ogre</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\ogre\ogre_shader_generator_technique_resolver_listener.cpp">
+      <Filter>src\render\ogre</Filter>
+>>>>>>> Stashed changes
     </ClCompile>
   </ItemGroup>
 </Project>
