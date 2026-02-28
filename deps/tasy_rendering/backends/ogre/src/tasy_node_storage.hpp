@@ -5,6 +5,19 @@
 #include <Ogre.h>
 #include "tasy_rendering_types.hpp"
 
+/**
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * IMPORTANTE: es muy posible que no necesites nada de esto, tasy_rendering_backend_ogre.hpp hace uso de estas funciones y aporta un mayor grado de abstracción
+ * Ver tasy_rendering_backend_ogre.hpp
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * Es un almacen especifico para objetos que residen en las escenas de ogre, de manera que la mayoría de ellos serán almacenados como punteros.
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * TODO: aunque se vea la palabra node por varios sitios esto es falso. En la practica guardan camaras, luces, nodos, escenas y posiblemente entidades (todo ello de ogre)
+ * Sería conveniente renombrarlo para clarificarlo y que no conlleve a confusión
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ */
+
 namespace tasy{
 template<typename T>
 struct scene_element_storage{
