@@ -1,8 +1,7 @@
 #pragma once
 //#include <tasy_rendering_backend_ogre.hpp>
 //#include <tasy_world.hpp>
-//#include <tasy_input.hpp>
-
+#include "../input/tasy_input.hpp"
 #include "../audio/tasy_audio.hpp"
 
 #include <windows.h>
