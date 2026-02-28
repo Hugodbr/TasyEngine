@@ -44,22 +44,37 @@ public:
     }
     /**
      * gives you a constant reference to the BACKLINK array
+     * In most cases you should NOT be calling this function. And instead should be using iter, find or get_key
      */
     const std::vector<key_t>& get_dense_to_index_vector() const{
         return keys;
     };
     /**
      * gives you a constant reference to the INDEX array
+     * In most cases you should NOT be calling this function. And instead should be using iter, find or get_key
      */
     const std::vector<index_t>& get_index_to_dense_vector() const{
         return indices;
     };
     
     any_sparse_set() = default;
+    /**
+     * Creates an sparse intialized with a list of key,value pairs.
+     * For example if this sparse_set stored letters:
+     * {
+     *  {0, 'a'},
+     *  {3, 'l'},
+     *  {22,'n'}
+     * }
+     */
     template <typename T>
     any_sparse_set(std::initializer_list<std::pair<key_t, T>> init_list);
 
     //ITERATORS---------------------------------------------------------------
+    /**
+     * There is no need to use this manually, 
+     * If you are reading this you should probably use any_sparse_set::iter<T> right below this view struct
+     */
     template <typename T>
     struct view {
         using sparse_set_ref = std::conditional_t<
