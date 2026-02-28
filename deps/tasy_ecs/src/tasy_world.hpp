@@ -14,6 +14,49 @@
 #include "world/tasy_view_leading.hpp"
 #include "world/tasy_view.hpp"
 
+/**
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * IMPORTANTE: tasy_engine tiene una capa de abstracción más sobre todo esto. Ver los comentarios en tasy_engine.hpp
+ * Es posible que no necesites acceder aquí
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * HOW TO USE:
+ * El ciclo normal de uso con entidades es:
+    * int id = allocate_entity();
+    * register_entity(id);
+    * id = get_registered_entity(id).raw();
+        * //usar la entidad para añadirle componentes
+    * unregister_entity(id); //esto la borra, no se puede usar a partir de aquí
+    * free_entity(id);
+ * 
+ * El ciclo normal de uso de componentes es:
+    * //Hacer estas dos solo una vez por tipo de componente.
+    * int velocity_id = allocate_component();
+    * register_component(velocity_id);
+    * velocity_id = get_registered_component(velocity_id).raw();
+        * //Añadir este tipo de componente a la entidad que sea y usarlo
+        * insert<velocity_type>(velocity_id, entity_id, velocity_type{0,0,1}); 
+            * //o emplace<velocity_type>(velocity_id, entity_id, 0, 0, 1)
+        * velocity_type& vel = find<velocity_type>(velocity_id, entity_id);
+        * erase<velocity_type>(velocity_id,entity_id);
+    * unregister_component(velocity_id);
+    * free_component(velocity_id);
+ * El ciclo normal de uso de resources:
+    * int resource_id = allocate_resource();
+    * register_resource(resource_id);
+    * resource_id = get_registered_resource(resource_id);
+        * //Hacer cosas con el recurso
+        * insert_resource<resource_type>(resource_id, resource_type{arg1,arg2});
+        * // o emplace_resource<resource_type>(resource_id,resource_type(arg1,arg2));
+        * resource_type& t = find_resource<resource_type>(resource_id)
+    * unregister_resource(resource_id);
+    * free_resource(resource_id);
+ * 
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ */
+
 namespace tasy {
     struct world {
         /**
