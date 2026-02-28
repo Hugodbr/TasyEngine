@@ -56,6 +56,14 @@
     <ClCompile Include="src\input\tasy_input.cpp" />
     <ClCompile Include="src\render\ogre\tasy_ogre_entity_bridge.cpp" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\dependencies\Ogre\Ogre.vcxproj">
+      <Project>{f7299eca-df0f-4e6e-bbd5-c01d31524897}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\dependencies\SDL-main\VisualC\SDL\SDL.vcxproj">
+      <Project>{81ce8daf-ebb2-4761-8e45-b71abcca8c68}</Project>
+    </ProjectReference>
+  </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>

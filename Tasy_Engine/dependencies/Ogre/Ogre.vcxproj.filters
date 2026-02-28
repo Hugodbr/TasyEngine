@@ -1,0 +1,726 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="OgreMain">
+      <UniqueIdentifier>{392d223c-2249-4915-a4e3-325c0293d0a6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="RenderSystems">
+      <UniqueIdentifier>{f8ea8338-f39f-4cc3-aeae-9d09073f1357}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="RenderSystems\GL3Plus">
+      <UniqueIdentifier>{a4fb1ea6-06c9-42f0-831e-b947275a6b4e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="RenderSystems\GL3Plus\src">
+      <UniqueIdentifier>{d2e5e682-748b-49cc-b32d-c985cabd807b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="RenderSystems\GL3Plus\src\GLSL">
+      <UniqueIdentifier>{1210c066-f1ad-4a2f-9485-9a4752b979c1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="RenderSystems\GL3Plus\src\GLSL\include">
+      <UniqueIdentifier>{6c02bc59-efc0-4b9d-bfe2-7b7721773393}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="RenderSystems\GL3Plus\src\GLSL\src">
+      <UniqueIdentifier>{3772b47b-7ea9-46d9-b8bf-2925212ba6bb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="RenderSystems\GL3Plus\include">
+      <UniqueIdentifier>{0c8478da-1861-453c-bb2f-722d79934168}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="RenderSystems\GL3Plus\include\GL">
+      <UniqueIdentifier>{c5628ee8-1695-48b0-8f14-8b5c6a6a0021}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreColourValue.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreCommon.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreCompositionPass.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreCompositionTargetPass.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreCompositionTechnique.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreCompositor.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreCompositorChain.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreCompositorInstance.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreCompositorManager.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreConfigFile.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreControllerManager.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreConvexBody.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreDataStream.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreDDSCodec.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreDefaultDebugDrawer.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreDefaultHardwareBufferManager.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreDefaultSceneQueries.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreDefaultWorkQueueStandard.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreDeflate.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreDepthBuffer.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreDistanceLodStrategy.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreDualQuaternion.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreDynLib.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreDynLibManager.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreEdgeListBuilder.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreEntity.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreETCCodec.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreException.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreExternalTextureSource.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreExternalTextureSourceManager.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreFileSystem.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreFileSystemLayerNoOp.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreFrustum.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreGpuProgram.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreGpuProgramManager.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreGpuProgramParams.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreGpuProgramUsage.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreHardwareBufferManager.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreHardwareIndexBuffer.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreHardwareOcclusionQuery.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreHardwarePixelBuffer.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreHardwareVertexBuffer.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreHighLevelGpuProgram.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreImage.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreInstanceBatch.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreInstanceBatchHW.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreInstanceBatchHW_VTF.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreInstanceBatchShader.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreInstanceBatchVTF.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreInstancedEntity.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreInstanceManager.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreKeyFrame.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreLight.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreLodStrategy.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreLodStrategyManager.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreLog.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreLogManager.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreManualObject.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreMaterial.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreMaterialManager.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreMaterialSerializer.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreMath.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreMatrix3.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreMatrix4.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreMesh.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreMeshManager.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreMeshSerializer.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreMeshSerializerImpl.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreMovableObject.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreMovablePlane.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreMurmurHash3.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreNode.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreNumerics.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreOptimisedUtil.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreOptimisedUtilGeneral.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreOptimisedUtilSSE.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreParticleEmitter.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreParticleEmitterCommands.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreParticleSystem.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreParticleSystemManager.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgrePass.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgrePatchMesh.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgrePatchSurface.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgrePixelCountLodStrategy.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgrePixelFormat.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgrePlatformInformation.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgrePolygon.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgrePose.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgrePredefinedControllers.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgrePrefabFactory.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreProfiler.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgrePVRTCCodec.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreQuaternion.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreRectangle2D.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreRenderable.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreRenderQueue.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreRenderQueueSortingGrouping.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreRenderSystem.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreRenderSystemCapabilities.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreRenderSystemCapabilitiesManager.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreRenderSystemCapabilitiesSerializer.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreRenderTarget.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreRenderTexture.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreRenderToVertexBuffer.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreRenderWindow.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreResource.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreResourceBackgroundQueue.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreResourceGroupManager.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreResourceManager.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreRibbonTrail.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreRoot.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreRotationSpline.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreSceneManager.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreSceneManagerEnumerator.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreSceneNode.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreSceneQuery.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreScriptCompiler.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreScriptLexer.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreScriptParser.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreScriptTranslator.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreSearchOps.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreSerializer.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreShadowCameraSetup.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreShadowCameraSetupFocused.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreShadowCameraSetupLiSPSM.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreShadowCameraSetupPlaneOptimal.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreShadowCameraSetupPSSM.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreShadowCaster.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreShadowTextureManager.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreShadowVolumeExtrudeProgram.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreSimpleRenderable.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreSimpleSpline.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreSkeleton.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreSkeletonInstance.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreSkeletonManager.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreSkeletonSerializer.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreSkyRenderer.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreStaticGeometry.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreStencilShadowRenderer.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreStreamSerialiser.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreString.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreStringConverter.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreStringInterface.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreSubEntity.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreSubMesh.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreTagPoint.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreTangentSpaceCalc.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreTechnique.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreTexture.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreTextureManager.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreTextureShadowRenderer.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreTextureUnitState.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreTimer.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreUnifiedHighLevelGpuProgram.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreUserObjectBindings.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreVector.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreVertexIndexData.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreViewport.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreWireBoundingBox.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreWorkQueue.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dependencies\ogre\OgreMain\src\OgreZip.cpp">
+      <Filter>OgreMain</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\gl3w.c">
+      <Filter>RenderSystems\GL3Plus\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\OgreGL3PlusEngineDll.cpp">
+      <Filter>RenderSystems\GL3Plus\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\OgreGL3PlusFBORenderTexture.cpp">
+      <Filter>RenderSystems\GL3Plus\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\OgreGL3PlusFrameBufferObject.cpp">
+      <Filter>RenderSystems\GL3Plus\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\OgreGL3PlusHardwareBuffer.cpp">
+      <Filter>RenderSystems\GL3Plus\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\OgreGL3PlusHardwareBufferManager.cpp">
+      <Filter>RenderSystems\GL3Plus\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\OgreGL3PlusHardwareOcclusionQuery.cpp">
+      <Filter>RenderSystems\GL3Plus\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\OgreGL3PlusHardwarePixelBuffer.cpp">
+      <Filter>RenderSystems\GL3Plus\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\OgreGL3PlusPixelFormat.cpp">
+      <Filter>RenderSystems\GL3Plus\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\OgreGL3PlusPlugin.cpp">
+      <Filter>RenderSystems\GL3Plus\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\OgreGL3PlusRenderSystem.cpp">
+      <Filter>RenderSystems\GL3Plus\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\OgreGL3PlusRenderToVertexBuffer.cpp">
+      <Filter>RenderSystems\GL3Plus\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\OgreGL3PlusStateCacheManager.cpp">
+      <Filter>RenderSystems\GL3Plus\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\OgreGL3PlusTexture.cpp">
+      <Filter>RenderSystems\GL3Plus\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\OgreGL3PlusTextureBuffer.cpp">
+      <Filter>RenderSystems\GL3Plus\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\OgreGL3PlusTextureManager.cpp">
+      <Filter>RenderSystems\GL3Plus\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\OgreSPIRVShaderFactory.cpp">
+      <Filter>RenderSystems\GL3Plus\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\GLSL\src\OgreGLSLExtSupport.cpp">
+      <Filter>RenderSystems\GL3Plus\src\GLSL\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\GLSL\src\OgreGLSLMonolithicProgram.cpp">
+      <Filter>RenderSystems\GL3Plus\src\GLSL\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\GLSL\src\OgreGLSLProgram.cpp">
+      <Filter>RenderSystems\GL3Plus\src\GLSL\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\GLSL\src\OgreGLSLProgramManager.cpp">
+      <Filter>RenderSystems\GL3Plus\src\GLSL\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\GLSL\src\OgreGLSLSeparableProgram.cpp">
+      <Filter>RenderSystems\GL3Plus\src\GLSL\src</Filter>
+    </ClCompile>
+    <ClCompile Include="RenderSystems\GL3Plus\src\GLSL\src\OgreGLSLShader.cpp">
+      <Filter>RenderSystems\GL3Plus\src\GLSL\src</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\OgreDDSCodec.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\OgreETCCodec.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\OgreImageResampler.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\OgreMeshFileFormat.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\OgreMeshSerializerImpl.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\OgreNumerics.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\OgreParticleEmitterCommands.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\OgrePixelConversions.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\OgrePixelFormatDescriptions.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\OgrePrefabFactory.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\OgrePVRTCCodec.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\OgreRadixSort.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\OgreSceneManagerEnumerator.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\OgreScriptLexer.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\OgreScriptParser.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\OgreSearchOps.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\OgreShadowTextureManager.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\OgreShadowVolumeExtrudeProgram.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\OgreSIMDHelper.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\OgreStableHeaders.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\OgreUnifiedHighLevelGpuProgram.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dependencies\ogre\OgreMain\src\SSE2NEON.h">
+      <Filter>OgreMain</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\src\GLSL\include\OgreGLSLExtSupport.h">
+      <Filter>RenderSystems\GL3Plus\src\GLSL\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\src\GLSL\include\OgreGLSLMonolithicProgram.h">
+      <Filter>RenderSystems\GL3Plus\src\GLSL\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\src\GLSL\include\OgreGLSLProgram.h">
+      <Filter>RenderSystems\GL3Plus\src\GLSL\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\src\GLSL\include\OgreGLSLProgramManager.h">
+      <Filter>RenderSystems\GL3Plus\src\GLSL\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\src\GLSL\include\OgreGLSLSeparableProgram.h">
+      <Filter>RenderSystems\GL3Plus\src\GLSL\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\src\GLSL\include\OgreGLSLShader.h">
+      <Filter>RenderSystems\GL3Plus\src\GLSL\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\include\OgreGL3PlusFBORenderTexture.h">
+      <Filter>RenderSystems\GL3Plus\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\include\OgreGL3PlusFrameBufferObject.h">
+      <Filter>RenderSystems\GL3Plus\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\include\OgreGL3PlusHardwareBuffer.h">
+      <Filter>RenderSystems\GL3Plus\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\include\OgreGL3PlusHardwareBufferManager.h">
+      <Filter>RenderSystems\GL3Plus\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\include\OgreGL3PlusHardwareOcclusionQuery.h">
+      <Filter>RenderSystems\GL3Plus\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\include\OgreGL3PlusHardwarePixelBuffer.h">
+      <Filter>RenderSystems\GL3Plus\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\include\OgreGL3PlusPixelFormat.h">
+      <Filter>RenderSystems\GL3Plus\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\include\OgreGL3PlusPlugin.h">
+      <Filter>RenderSystems\GL3Plus\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\include\OgreGL3PlusPrerequisites.h">
+      <Filter>RenderSystems\GL3Plus\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\include\OgreGL3PlusRenderSystem.h">
+      <Filter>RenderSystems\GL3Plus\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\include\OgreGL3PlusRenderToVertexBuffer.h">
+      <Filter>RenderSystems\GL3Plus\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\include\OgreGL3PlusStateCacheManager.h">
+      <Filter>RenderSystems\GL3Plus\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\include\OgreGL3PlusTexture.h">
+      <Filter>RenderSystems\GL3Plus\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\include\OgreGL3PlusTextureBuffer.h">
+      <Filter>RenderSystems\GL3Plus\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\include\OgreGL3PlusTextureManager.h">
+      <Filter>RenderSystems\GL3Plus\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\include\OgreSPIRVShaderFactory.h">
+      <Filter>RenderSystems\GL3Plus\include</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\include\GL\gl3w.h">
+      <Filter>RenderSystems\GL3Plus\include\GL</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderSystems\GL3Plus\include\GL\glcorearb.h">
+      <Filter>RenderSystems\GL3Plus\include\GL</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
