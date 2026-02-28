@@ -16,6 +16,43 @@
 #include <chrono>
 #include <windows.h>
 
+/**
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------
+ * IMPORTANTE: es posible que no os haga falta nada de esto. El tasy_engine.hpp va a dar soporte para manejar todo lo de ogre sin tener que acceder a estas funciones.
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------
+ * Esta clase crea una instancia de Ogre y una window (que será la ventana en la que se verán los graficos). Además maneja los objetos en sus escenas.
+ * 
+ * Flujo Normal:
+    * rendering_backend_ogre rbo;
+    * rbo.init_ogre();
+    * while(rbo.update()); //Devuelve true mientras no encuentre ningún problema
+    * rbo.end_ogre();
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------
+ * EXAMPLE OF USE: Crea una camara una luz y un sinbad, y hace que la cámara apunte al sinbad
+ * 
+ * init_ogre()
+ * 
+ * auto scene_id = push_back_scene(); //crear una o más escenas
+ * 
+ * auto node_id_camera = create_node(scene_id);
+ * auto camera_id = create_camera(node_id_canera);
+ * set_as_main_camera(camera_id);
+ * translate_node(vec3{0,10,0}, node_id_camera);
+ * node_look_at(vec3{100,100,100})
+ * 
+ * auto node_id_light = create_node(scene_id);
+ * create_light(node_id_light);
+ * 
+ * auto node_id_sinbad = create_node(scene_id);
+ * create_entity(node_id_sinbad, "sinbad.mesh");
+ * set_node_position(vec3{100,100,100}, node_id_sinbad)
+ * set_node_scale(vec3{20,20,20}, node_id_sinbad);
+ * 
+ * while(update_ogre());
+ * end_ogre();
+ * -----------------------------------------------------------------------------------------------------------------------
+ */
+
 namespace tasy{
     struct rendering_backend_ogre{
         /**
@@ -53,11 +90,11 @@ namespace tasy{
          */
         void erase_node(const node_id_t node_id);
         /** Creates an entity with given mesh and attach it to the given Ogre::SceneNode */
-        void createEntity(const node_id_t node_id, const std::string& mesh_name);
+        void create_entity(const node_id_t node_id, const std::string& mesh_name);
         /** destroy all objects attached to this node.
          * TODO: This should only destroy the entity, right now destroys all objects (not nodes) that are attached to this object, that includes, cameras and lights as well
         */
-        void destroyEntity(const node_id_t node_id);
+        void destroy_entity(const node_id_t node_id);
         /**
          * creates a camera in ogre and attaches it to the node given
          */

@@ -175,12 +175,12 @@ namespace tasy{
             scene_storage.at(scene_id)->destroySceneNode(node_storage.get_elem(node_id));
             node_storage.erase_elem(node_id);
         }
-        void rendering_backend_ogre::createEntity(const node_id_t node_id, const std::string& mesh_name){
+        void rendering_backend_ogre::create_entity(const node_id_t node_id, const std::string& mesh_name){
             scene_id_t scene_id = find_node_scene(node_id);
             Ogre::Entity* ogre_entity = scene_storage.at(scene_id)->createEntity(mesh_name);
             node_storage.get_elem(node_id)->attachObject(ogre_entity);
         }
-        void rendering_backend_ogre::destroyEntity(const node_id_t node_id){
+        void rendering_backend_ogre::destroy_entity(const node_id_t node_id){
             node_storage.get_elem(node_id)->destroyAllObjects();
         }
         camera_id_t rendering_backend_ogre::create_camera(const node_id_t node_id){
