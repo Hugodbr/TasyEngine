@@ -24,7 +24,9 @@
 
                 "CMAKE_ARCHIVE_OUTPUT_DIRECTORY": "${sourceDir}/lib/bin/${presetName}",
                 "CMAKE_ARCHIVE_OUTPUT_DIRECTORY_DEBUG": "${sourceDir}/lib/bin/${presetName}",
-                "CMAKE_ARCHIVE_OUTPUT_DIRECTORY_RELEASE": "${sourceDir}/lib/bin/${presetName}"
+                "CMAKE_ARCHIVE_OUTPUT_DIRECTORY_RELEASE": "${sourceDir}/lib/bin/${presetName}",
+
+                "CMAKE_VS_DEBUGGER_WORKING_DIRECTORY": "${sourceDir}/bin/${presetName}"
             }
         },
 

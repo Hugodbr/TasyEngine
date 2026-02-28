@@ -125,7 +125,7 @@ namespace tasy {
 
         deref_wrap_type result{
             std::cref(iterator::invalid_key),
-            std::ref(tasy::dangling<tasy::remove_cvref_t<Ts>>())...
+            std::ref(tasy::dangling_mut<tasy::remove_cvref_t<Ts>>())...
         };
         const bool gather_ok = gather(it, offset, result, std::index_sequence_for<Ts...>{});
         if (gather_ok) tasy_likely {
@@ -207,7 +207,7 @@ namespace tasy {
         current_index += offset;
         bool dereferenciable = false;
         if (offset > 0) {
-            const index_type end = view_iterator_storages<view, Ts...>(*this).at(leading_storage).get().size();
+            const index_type end = view_iterator_mut_storages<view, Ts...>(*this).at(leading_storage).get().size();
             while (current_index < end) {
                 dereferenciable = std::get<const typename iterator::key_type *>(
                     view_iterator_gather_dyn_ptr_ok<Ts...>(*this, 0)
@@ -238,7 +238,7 @@ namespace tasy {
         current_index -= offset;
         bool dereferenciable = false;
         if (offset < 0) {
-            const index_type end = view_iterator_storages<view, Ts...>(*this).at(leading_storage).get().size();
+            const index_type end = view_iterator_mut_storages<view, Ts...>(*this).at(leading_storage).get().size();
             while (current_index < end) {
                 dereferenciable = std::get<const typename iterator::key_type *>(
                     view_iterator_gather_dyn_ptr_ok<view, Ts...>(*this, 0)
@@ -288,7 +288,7 @@ namespace tasy {
     inline view<Ts...>::iterator view<Ts...>::begin() {
         iterator result{storages, typename iterator::index_type{0ll}, view_get_leading_storage<Ts...>(*this)};
         
-        const typename iterator::index_type end = view_iterator_storages<view, Ts...>(result).at(result.leading_storage).get().size();
+        const typename iterator::index_type end = view_iterator_mut_storages<view, Ts...>(result).at(result.leading_storage).get().size();
         if (result.current_index < end) {
             bool dereferenciable = std::get<const typename iterator::key_type *>(
                 view_iterator_gather_dyn_ptr_ok<Ts...>(result, 0)
@@ -309,7 +309,7 @@ namespace tasy {
             typename iterator::index_type{0ll},
             view_get_leading_storage<Ts...>(*this)
         };
-        end.current_index = view_iterator_storages<view, Ts...>(end).at(end.leading_storage).get().size();
+        end.current_index = view_iterator_mut_storages<view, Ts...>(end).at(end.leading_storage).get().size();
         return end;
     }
     
@@ -322,7 +322,7 @@ namespace tasy {
         // if constexpr (is_const_iterable_v) {
         // }
         const_iterator result{storages, typename const_iterator::index_type{0ll}, view_get_leading_storage<Ts...>(*this)};
-        const typename const_iterator::index_type end = view_iterator_storages<view, Ts...>(result).at(result.leading_storage).get().size();
+        const typename const_iterator::index_type end = view_iterator_storages<tasy::view, Ts...>(result).at(result.leading_storage).get().size();
         if (result.current_index < end) {
             bool dereferenciable = std::get<const typename const_iterator::key_type *>(
                 view_iterator_gather_dyn_ptr_ok<Ts...>(result, 0)
@@ -350,7 +350,7 @@ namespace tasy {
             typename const_iterator::index_type{0ll},
             view_get_leading_storage<Ts...>(*this)
         };
-        end.current_index = view_iterator_storages<view, Ts...>(end).at(end.leading_storage).get().size();
+        end.current_index = view_iterator_storages<tasy::view, Ts...>(end).at(end.leading_storage).get().size();
         return end;
     }
 }

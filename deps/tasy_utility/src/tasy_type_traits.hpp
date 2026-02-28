@@ -28,9 +28,14 @@ namespace tasy {
 
 
     template <typename T>
-    T &dangling() {
-        alignas(T) /*static*/ std::uint8_t buffer[sizeof(T)] = {0};
+    T &dangling_mut() {
+        alignas(T) /*static*/ unsigned char buffer[sizeof(T)] = {0};
         return *std::launder(reinterpret_cast<T *>(buffer));
+    }
+    template <typename T>
+    const T &dangling() {
+        alignas(T) /*static*/ const unsigned char buffer[sizeof(T)] = {0};
+        return *std::launder(reinterpret_cast<const T *>(buffer));
     }
 }
 #endif

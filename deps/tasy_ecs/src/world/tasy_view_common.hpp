@@ -175,7 +175,7 @@ namespace tasy {
         using deref_wrap_type = typename iterator::deref_wrap_type;
         deref_wrap_type wrapped_result{
             std::cref(iterator::invalid_key),
-            std::ref(tasy::dangling<tasy::remove_cvref_t<Ts>>())...
+            std::ref(tasy::dangling_mut<tasy::remove_cvref_t<Ts>>())...
         };
         view_iterator_gather_wrap_ok<View, Leading, Ts...>(wrapped_result, it, offset);
         return std::make_tuple(
@@ -192,17 +192,31 @@ namespace tasy {
     }
 
     template <template <typename ...Ts> typename View, typename ...Ts, std::size_t ...Is>
-    auto view_iterator_storages(
+    auto view_iterator_mut_storages_seq(
         const typename View<Ts...>::iterator &it,
         std::index_sequence<Is...>
     ) -> std::array<std::reference_wrapper<const typename View<Ts...>::storage_type>, sizeof...(Ts)>{
         return {std::cref(std::get<Is>(it.storages))...};
     }
     template <template <typename ...Ts> typename View, typename ...Ts>
-    auto view_iterator_storages(
+    auto view_iterator_mut_storages(
         const typename View<Ts...>::iterator &it
     ) -> std::array<std::reference_wrapper<const typename View<Ts...>::storage_type>, sizeof...(Ts)> {
-        return view_iterator_storages<View, Ts...>(it, std::index_sequence_for<Ts...>{});
+        return view_iterator_mut_storages_seq<View, Ts...>(it, std::index_sequence_for<Ts...>{});
+    }
+
+    template <template <typename ...Ts> typename View, typename ...Ts, std::size_t ...Is>
+    auto view_iterator_storages_seq(
+        const typename View<Ts...>::const_iterator &it,
+        std::index_sequence<Is...>
+    ) -> std::array<std::reference_wrapper<const typename View<Ts...>::storage_type>, sizeof...(Ts)>{
+        return {std::cref(std::get<Is>(it.storages))...};
+    }
+    template <template <typename ...Ts> typename View, typename ...Ts>
+    auto view_iterator_storages(
+        const typename View<Ts...>::const_iterator &it
+    ) -> std::array<std::reference_wrapper<const typename View<Ts...>::storage_type>, sizeof...(Ts)> {
+        return view_iterator_storages_seq<View, Ts...>(it, std::index_sequence_for<Ts...>{});
     }
 }
 
