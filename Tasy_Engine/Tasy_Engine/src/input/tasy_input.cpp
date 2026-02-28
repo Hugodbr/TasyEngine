@@ -3,7 +3,6 @@
 
 namespace tasy
 {
-    /*
 
     //SDL_Window* win = nullptr;
 
@@ -88,6 +87,7 @@ namespace tasy
                 //SDL_Quit();
                 //exit(0);
                 input_requested_close = true;
+                break;
             }
 
             default:
@@ -151,6 +151,6 @@ namespace tasy
     {
         return { mousePos.x - mouseLastPos.x, mousePos.y - mouseLastPos.y };
     }
-    */
+    
 
 }

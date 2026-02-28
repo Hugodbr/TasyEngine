@@ -48,6 +48,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="samples\sdl_main_loop\src\main.cpp" />
     <ClCompile Include="samples\tasy_music\src\main.cpp" />
     <ClCompile Include="src\audio\tasy_audio.cpp" />
     <ClCompile Include="src\core\tasy_engine.cpp" />
@@ -152,11 +153,11 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>$(CoreLibraryDependencies);fmodL_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(SolutionDir)Tasy_Engine\src\audio\fmod\api\core\lib\$(Platform) </AdditionalLibraryDirectories>
+      <AdditionalDependencies>$(CoreLibraryDependencies);fmodL_vc.lib;SDL3.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)dependencies\SDL-main\build\Debug;$(SolutionDir)Tasy_Engine\src\audio\fmod\api\core\lib\$(Platform)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>copy /Y "$(SolutionDir)Tasy_Engine\src\audio\fmod\api\core\lib\x64\fmodL.dll" "$(OutDir)"</Command>
+      <Command>copy /Y "$(SolutionDir)dependencies\SDL-main\build\Debug\SDL3.dll" "$(OutDir)" &amp; copy /Y "$(SolutionDir)Tasy_Engine\src\audio\fmod\api\core\lib\x64\fmodL.dll" "$(OutDir)"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
