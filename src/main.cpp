@@ -17,7 +17,7 @@ int main() {
     engine.find_component<int>(c_int, e) = 10;
     engine.find_component<float>(c_float, e) = 6.28f;
 
-    const auto view = engine.engine_world.iter<const int, const float>(c_int, c_float);
+    const auto view = engine.engine_world.iter<const int&, const float&>(c_int, c_float);
     // auto view = engine.engine_world.iter_leading<const int, const float>(c_int, c_float);
     for (const auto [entity, i, f] : view) {
         std::cout << "entity: " << entity << "\n";
