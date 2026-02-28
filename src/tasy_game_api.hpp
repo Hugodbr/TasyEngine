@@ -3,41 +3,46 @@
 #include <cstdint>
 #include "tasy_engine.hpp"
 
+/**
+ * Aqui residen todas las funciones del motor que el juego puede usar
+ */
+
 namespace tasy
 {
 
     // --- INPUT FUNCTIONS ---
 
     /**
-     * Keyboard key held pressed
+     * Returns true if the key is being pressed this frame
     */
     TASY_API::bool (*get_key)(tasy::input::Key key);
     /**
-     * Keyboard key pressed once in a frame
+     * Returns true if the key was first pressed this frame
     */
     TASY_API::bool (*get_key_down)(tasy::input::Key key);
     /**
-     * Keyboard key released once in a frame
+     * Returns true if the key was released this frame
     */
     TASY_API::bool (*get_key_up)(tasy::input::Key key);
     /**
-     * Mouse button held pressed
+     * Returns true if the button is being pressed this frame
     */
     TASY_API::bool (*get_mouse)(uint8_t button);
     /**
-     * Mouse button pressed once in a frame
+     * Returns true if if the button was first pressed this frame
     */
     TASY_API::bool (*get_mouse_down)(uint8_t button);
     /**
-     * Mouse button released once in a frame
+     * Returns true if the button was released this frame
     */
     TASY_API::bool (*get_mouse_up)(uint8_t button);
     /**
-     * Mouse position in this frame
+     * Return the screen position of the mouse this frame
     */
     TASY_API::tasy::input::screen_position (*get_mouse_position)();
     /**
-     * Mouse difference in position since last frame
+     * Returns the movement of the mouse since last frame
+     * get_mouse_delta = this_frame_get_mouse_position - last_frame_get_mouse_position
     */
     TASY_API::tasy::input::screen_position (*get_mouse_delta)();
 
@@ -74,43 +79,53 @@ namespace tasy
     // --- RENDERING FUNCTIONS ---
 
     /**
+     * TODO: encapsulate this as an overload of addComponent
      * Creates a node with an id
     */
     TASY_API::node_id_t (*create_node)(scene_id_t scene_id);
     /**
+     * TODO: encapsulate this as an overload of eraseComponent
      * Erases a node given its id
     */
     TASY_API::void (*erase_node)(node_id_t node_id);
     /**
+     * TODO: this should not be a function exposed to the game, instead changes to the position component should call this function at the end of the frame in tasy_engine
      * Setter and Getter for the node position with the given id
     */
     TASY_API::void (*set_node_position)(vec3 pos, node_id_t node_id);
     TASY_API::vec3 (*get_node_position)(node_id_t node_id);
     /**
+     * TODO: this should not be a function exposed to the game, instead changes to the position component should call this function at the end of the frame in tasy_engine
      * Translates the node position 
     */
     TASY_API::void (*translate_node)(vec3 delta_pos, node_id_t node_id);
     /**
+     * TODO: this should not be a function exposed to the game, instead changes to the scale component should call this function at the end of the frame in tasy_engine
      * Scales the node a certain scale_multiplier quantity 
     */
     TASY_API::void (*scale_node)(vec3 scale_multiplier, node_id_t node_id);
     /**
+     * TODO: this should not be a function exposed to the game, instead changes to the scale component should call this function at the end of the frame in tasy_engine
      * Setter for the node scale with the given id
     */
     TASY_API::void (*set_scale_node)(vec3 new_scale, node_id_t node_id);
     /**
+     * TODO: this function should be generalized, and instead return a quaternion to pass to the orientation component
      * Setter for the node orientation with the given id
     */
     TASY_API::void (*node_look_at)(vec3 look_at_point, node_id_t node_id);
     /**
+     * TODO: this function should not be exposed to the game, and instead be an overload of the addComponent function
      * Creates a mesh for a node
     */
     TASY_API::void (*create_entity_mesh)(node_id_t node_id, const char* mesh_name);
     /**
+     * TODO: this function should not be exposed to the game, and instead be an overload of the eraseComponent function
      * Destroys a mesh from a node
     */
     TASY_API::void (*destroy_entity_mesh)(node_id_t node_id);
     /**
+     * TODO: this function should not be exposed to the game, and instead be an overload of the addComponent function
      * Creates a camera 
     */
     TASY_API::camera_id_t (*create_camera)(node_id_t node_id);
@@ -119,6 +134,7 @@ namespace tasy
     */
     TASY_API::void (*set_main_camera)(camera_id_t cam_id);
     /**
+     * TODO: this function should not be exposed to the game, and instead be an overload of the addComponent function
      * Creates a light
     */
     TASY_API::light_id_t (*create_light)(node_id_t node_id);
@@ -131,16 +147,18 @@ namespace tasy
     */
     TASY_API::scene_id_t (*pop_scene)();
 
-
     /**
+     * TODO: This function must be declared in the game. And it does not recieve GameContext as a paremter
      * Called at the beginning of the game, before the first update
      */
     void initGame(GameContext& ctx);
     /**
+     * TODO: This function must be declared in the game. And it does not recieve GameContext as a paremter
      * Called in every frame
      */
     void updateGame(GameContext& ctx, float deltaTime);
     /**
+     * TODO: This function must be declared in the game. And it does not recieve GameContext as a paremter
      * Called at the end, to release all the game data
      */
     void exitGame(GameContext& ctx);
