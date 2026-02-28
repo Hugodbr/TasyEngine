@@ -3,6 +3,6 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="../../../../../Downloads/SDL-main/SDL-main/VisualC/SDL/SDL.vcxproj" Id="81ce8daf-ebb2-4761-8e45-b71abcca8c68" />
+  <Project Path="dependencies/SDL-main/VisualC/SDL/SDL.vcxproj" Id="81ce8daf-ebb2-4761-8e45-b71abcca8c68" />
   <Project Path="Tasy_Engine/Tasy_Engine.vcxproj" Id="9d8e9784-b5e3-4142-a56d-b50debbb628f" />
 </Solution>

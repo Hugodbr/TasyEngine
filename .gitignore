@@ -15,3 +15,8 @@
 *.lib
 *.dll
 *.exe
+Debug/
+Release/
+x64/
+x86/
+Win32/
