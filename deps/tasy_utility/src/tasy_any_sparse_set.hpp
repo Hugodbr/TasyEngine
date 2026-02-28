@@ -33,11 +33,8 @@ protected:
     /**
      * Extend the capacity of this structure to hold totalCapacity elements
      * Asserts that newTotalCapacity is greater than data.allocation_size
-     * 
-     * // FIXME: This function does not depend on T
      */
-    template <typename T>
-    void extendToFit(key_t totalCapacity);
+    void extend_to_fit(key_t totalCapacity);
 public:
     const any_vector &get_values() const {
         return data;
@@ -206,7 +203,7 @@ public:
      * returns key of given iterator
      */
     template <typename T>
-    key_t getKey(typename any_sparse_set::view<T>::iterator);
+    key_t get_key(typename any_sparse_set::view<T>::iterator);
 
     /**
      * Returns true if an element with the given key exists in the container
@@ -272,7 +269,7 @@ any_sparse_set::view<T>::iterator any_sparse_set::insert(const any_sparse_set::k
 template<typename T>
 std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::insert_ok(const any_sparse_set::key_t key, T&& value){
     if(key >= indices.size()){
-        extendToFit<T>(key+1);
+        extend_to_fit(key+1);
     }
     else if(indices[key]!=UNUSED){
         return std::make_pair(std::next(data.template iter<T>().begin(), indices[key]) ,false);
@@ -289,7 +286,7 @@ std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::inser
 template<typename T>
 std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::insert_or_assign(const any_sparse_set::key_t key, T&& value){
     if(key >= indices.size()){
-        extendToFit<T>(key+1);
+        extend_to_fit(key+1);
     }
     else if(indices[key]!=UNUSED){
         data.at<T>(indices[key]) = value;
@@ -307,7 +304,7 @@ std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::inser
 template<class T, class... Args>
 std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::emplace(const any_sparse_set::key_t key, Args&&... args){
     if(key >= indices.size()){
-        extendToFit<T>(key+1);
+        extend_to_fit(key+1);
     }
     else if(indices[key]!=UNUSED){
         return std::make_pair(std::next(data.template iter<T>().begin(), indices[key]) ,false);
@@ -424,9 +421,9 @@ inline typename any_sparse_set::view<T>::const_iterator any_sparse_set::find_ok(
 }
 
 template <typename T>
-any_sparse_set::key_t any_sparse_set::getKey(typename any_sparse_set::view<T>::iterator it){
+any_sparse_set::key_t any_sparse_set::get_key(typename any_sparse_set::view<T>::iterator it){
     if(it < data.iter<T>().begin() || it >= data.iter<T>().end()){
-        tasy::debugbreak_fail_message("error: iterator out of range in call to getKey<T>()");
+        tasy::debugbreak_fail_message("error: iterator out of range in call to get_key<T>()");
     }
     tasy::expect_never(it < data.iter<T>().begin() || it >= data.iter<T>().end());
     return keys[std::distance(data.iter<T>().begin(), it)];
@@ -436,20 +433,7 @@ template <typename T>
 bool any_sparse_set::contains(const any_sparse_set::key_t key){
     return indices[key]!=UNUSED;
 }
-template <typename T>
-void any_sparse_set::extendToFit(any_sparse_set::key_t new_size){
-    if(new_size < indices.size()){
-        tasy::debugbreak_fail_message("error: new size less than current reserved_size in call to extendToFit<T>()");
-    }
-    tasy::expect_never(new_size < indices.size());
-
-    size_t indices_size_anterior = indices.size();
-
-    indices.resize(new_size, UNUSED);
-    for(any_sparse_set::key_t i = indices_size_anterior; i < new_size; ++i){
-        indices[i] = UNUSED;
-    }
-}
+//template <typename T>
 
 
 template <typename T>
