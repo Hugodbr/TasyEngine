@@ -1,0 +1,10 @@
+
+**/bin/*
+**/lib/*
+**/tmp/*
+
+/dependencies/**/src/
+/dependencies/**/*build*/
+
+**/.vscode/*
+**/.vs/*

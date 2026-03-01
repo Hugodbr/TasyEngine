@@ -1,0 +1,8 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="projects/input/input.vcxproj" Id="16a2c696-d736-4b6a-89af-d33c65ce4df0" />
+  <Project Path="projects/samples/sdl_main_loop/sdl_main_loop.vcxproj" Id="1e631086-9273-4f5e-8dd3-234df09310c6" />
+</Solution>
