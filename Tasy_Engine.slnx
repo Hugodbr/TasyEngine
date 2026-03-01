@@ -5,4 +5,6 @@
   </Configurations>
   <Project Path="projects/input/input.vcxproj" Id="16a2c696-d736-4b6a-89af-d33c65ce4df0" />
   <Project Path="projects/samples/sdl_main_loop/sdl_main_loop.vcxproj" Id="1e631086-9273-4f5e-8dd3-234df09310c6" />
+  <Project Path="projects/samples/tasy_music/tasy_music.vcxproj" Id="81d86b74-8f59-4e36-901a-1f0f658bb373" />
+  <Project Path="projects/tasy_audio/tasy_audio.vcxproj" Id="6f61090f-f839-4030-ac8e-64da90db9be2" />
 </Solution>
