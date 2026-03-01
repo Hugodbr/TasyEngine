@@ -9,7 +9,7 @@ set "SRC_DIR=%ROOTDIR%src\SDL"
 set "BIN_DIR=%ROOTDIR%..\..\bin"
 
 :: Platforms to build
-set "PLATFORMS=x64 x86"
+set "PLATFORMS=x64"
 
 :: ==========================================
 :: Clone SDL3 if needed
