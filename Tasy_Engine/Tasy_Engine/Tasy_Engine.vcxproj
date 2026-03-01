@@ -66,14 +66,11 @@
     <ClCompile Include="src\render\ogre\tasy_rendering_backend_ogre.cpp" />
     <ClCompile Include="src\render\ogre\tasy_rendering_frontend.cpp" />
   </ItemGroup>
-<<<<<<< Updated upstream
-=======
   <ItemGroup>
     <ProjectReference Include="..\dependencies\SDL-main\VisualC\SDL\SDL.vcxproj">
       <Project>{81ce8daf-ebb2-4761-8e45-b71abcca8c68}</Project>
     </ProjectReference>
   </ItemGroup>
->>>>>>> Stashed changes
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
@@ -180,17 +177,24 @@ OgreOverlay_d.lib
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-<<<<<<< Updated upstream
-      <AdditionalDependencies>$(CoreLibraryDependencies);fmodL_vc.lib;SDL3.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(SolutionDir)dependencies\SDL-main\build\Debug;$(SolutionDir)Tasy_Engine\src\audio\fmod\api\core\lib\$(Platform)</AdditionalLibraryDirectories>
-=======
-      <AdditionalDependencies>$(CoreLibraryDependencies);OgreMain.lib;OgreOverlay.lib;
-OgreRTShaderSystem.lib;OgreMain_d.lib
-;
-OgreOverlay_d.lib
-;OgreRTShaderSystem_d.lib</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(SolutionDir)Tasy_Engine\src\audio\fmod\api\core\lib\$(Platform) ;$(SolutionDir)dependencies\ogre_build\lib\Release</AdditionalLibraryDirectories>
->>>>>>> Stashed changes
+      <AdditionalDependencies>
+      $(CoreLibraryDependencies);
+      fmodL_vc.lib;
+      SDL3.lib;
+      %(AdditionalDependencies);
+      $(CoreLibraryDependencies);
+      OgreMain.lib;
+      OgreOverlay.lib;
+      OgreRTShaderSystem.lib;
+      OgreMain_d.lib;
+      OgreOverlay_d.lib;
+      OgreRTShaderSystem_d.lib</AdditionalDependencies>
+      <AdditionalLibraryDirectories>
+      $(SolutionDir)dependencies\SDL-main\build\Debug;
+      $(SolutionDir)Tasy_Engine\src\audio\fmod\api\core\lib\$(Platform);
+      $(SolutionDir)Tasy_Engine\src\audio\fmod\api\core\lib\$(Platform);
+      $(SolutionDir)dependencies\ogre_build\lib\Release
+      </AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
       <Command>copy /Y "$(SolutionDir)dependencies\SDL-main\build\Debug\SDL3.dll" "$(OutDir)" &amp; copy /Y "$(SolutionDir)Tasy_Engine\src\audio\fmod\api\core\lib\x64\fmodL.dll" "$(OutDir)"</Command>
