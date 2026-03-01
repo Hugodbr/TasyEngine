@@ -22,6 +22,13 @@
         * //I is type of id, X is the number of bytes to reserve
         * struct new_trait : public identifier_traits_push_meta_t<identifier_traits<I>, X ull>{}
      * -------------------------------------------------------------------------------------------------------------------
+     * To read or write a trait use:
+        * id.read_meta<new_trait>()
+        * id.write_meta<new_trait>(new_trait_value)
+     * 
+     * To read the index (trait less value) of an identifier use:
+        * id.read_index()
+        * id.write_index(new_index_value)
      */
 
 namespace tasy {
