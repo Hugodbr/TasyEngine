@@ -9,9 +9,19 @@
 #include "tasy_type_list.hpp"
 #include "tasy_error.hpp"
 
-    /**
+    /**-------------------------------------------------------------------------------------------------------------------
      * Unique identifiers for tasy.
-     * Able to store information in some of its bits. For this see identifiers_traits on this same file
+     * Able to store special information in some of its bits. For this see identifiers_traits on this same file
+     * -------------------------------------------------------------------------------------------------------------------
+     * To create identifiers of types already defined is strongly encouraged to use tasy_identifier_allocator.hpp
+     * 
+     * To create a new type of identifiers:
+        * using new_id_t = identifier<std::size_t, identifier_traits, validity_traits, new_trait, ... (extra traits)>;
+     * 
+     * To create new type of traits:
+        * //I is type of id, X is the number of bytes to reserve
+        * struct new_trait : public identifier_traits_push_meta_t<identifier_traits<I>, X ull>{}
+     * -------------------------------------------------------------------------------------------------------------------
      */
 
 namespace tasy {
@@ -72,7 +82,8 @@ namespace tasy {
     /**
      * Class to create new types of identifier traits 
      * Recieves the number of bytes to reserve and the type the trait must return when read
-     * To create a new trait do: I is type of id, X is the number of bytes to reserve
+     * To create a new trait do: 
+        * //I is type of id, X is the number of bytes to reserve
         * struct new_trait : public identifier_traits_push_meta_t<identifier_traits<I>, X ull>{}
     */
     template <typename BaseTraits, std::size_t Bits>
@@ -115,7 +126,7 @@ namespace tasy {
     /**
      * Identifier type
      * Can store identifier_traits (bits reserved to store specific info)
-     * Create a new trait this way:
+     * Create a new identifier type this way:
         * using new_id_t = identifier<std::size_t, identifier_traits, validity_traits, ... (extra traits)>; 
      */
     template <typename T, template <typename S> typename ...Traits>
