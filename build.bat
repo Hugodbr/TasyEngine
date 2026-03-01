@@ -13,6 +13,7 @@ SETLOCAL ENABLEDELAYEDEXPANSION
 :: COMPILEDIR_SDL => Diredctory where SDL .bat is
 set "COMPILEDIR_SDL=%~dp0dependencies\SDL"
 set "COMPILEDIR_FMOD=%~dp0dependencies\FMOD"
+set "COMPILEDIR_OGRE=%~dp0dependencies\OGRE"
 
 :: -------------------------------------------
 :: BATCH EXECUTION
@@ -23,6 +24,9 @@ call "%COMPILEDIR_SDL%\build.bat"
 
 echo Executing FMOD...
 call "%COMPILEDIR_FMOD%\build.bat"
+
+echo Executing OGRE...
+call "%COMPILEDIR_OGRE%\build.bat"
 
 echo All process done
 ENDLOCAL
