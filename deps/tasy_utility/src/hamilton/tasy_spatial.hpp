@@ -4,29 +4,59 @@
 #include "tasy_quaternion.hpp"
 #include "tasy_vec.hpp"
 
+/**
+ * Helper functions for the usage of tasy:quaternion and tasy:vec
+ */
+
 namespace tasy {
+    /**
+     * Returns the versor (normlized quaternion) represented by rotation "angle" radians along the "axis".
+     */
     template <typename S>
     versor<S> versor_axis_angle(const vec3<S> axis, const S angle);
+    /**
+     * Returns the quaternion represented by rotation "angle" radians along the "axis".
+     */
     template <typename S>
     quaternion<S> quaternion_axis_cos(const vec3<S> axis, const S cos_angle);
-
+    /**
+     * 
+     */
     template <typename S>
     constexpr vec3<S> versor_rotate(const versor<S> uq, const vec3<S> v);
 
-    // source: adapted from https://stackoverflow.com/a/11741520
+    /** source: adapted from https://stackoverflow.com/a/11741520
+     * Returns the quaternion needed to rotate the vector "from" So that it points the same direction as vector "to"
+     */
     template <typename S>
     quaternion<S> quaternion_arc(const vec3<S> to, const vec3<S> from);
-
+    /** source: adapted from https://stackoverflow.com/a/11741520
+     * Returns the versor (normalized quaternion) needed to rotate the vector "from" So that it points the same direction as vector "to"
+     */
     template <typename S>
     versor<S> versor_arc(const vec3<S> to, const vec3<S> from);
 
-
+    /**
+     * Returns the versor (normalized quaternion) needed to rotate the vector forward, so that it points to the +Z axis
+     */
     template <typename S>
     versor<S> versor_look_z(const vec3<S> forward);
-
+    /**
+     * Returns the versor (normalized quaternion) needed to rotate the vector forward, so that it points to the +Z axis.
+     * With the extra condition that upwards will end up being as close as possible to the +Y axis.
+     * 
+     * This can be used to make objects look towards a point, respecting their normal orientation. For example:
+     * Enemies looking towards the player. But handling that they should be standing up.
+     */
     template <typename S>
     versor<S> versor_look_z_up(const vec3<S> forward, const vec3<S> upwards);
-
+    /**
+     * Returns the quaternion needed to rotate the vector forward, so that it points to the +Z axis.
+     * With the extra condition that upwards will end up being as close as possible to the +Y axis.
+     * 
+     * This can be used to make objects look towards a point, respecting their normal orientation. For example:
+     * Enemies looking towards the player. But handling that they should be standing up.
+     */
     template <typename S>
     quaternion<S> quaternion_look_z_up(const vec3<S> forward, const vec3<S> upwards);
 
