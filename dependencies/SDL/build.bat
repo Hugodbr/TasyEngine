@@ -22,6 +22,19 @@ if not exist "%SRC_DIR%" (
         echo Git clone failed!
         exit /b 1
     )
+
+    :: ==========================================
+    :: Checkout release
+    :: ==========================================
+    pushd "%SRC_DIR%"
+    git fetch --all
+    git checkout release-3.4.2
+    if %errorlevel% neq 0 (
+        echo Git checkout failed!
+        popd
+        exit /b 1
+    )
+    popd
 )
 
 :: ==========================================
