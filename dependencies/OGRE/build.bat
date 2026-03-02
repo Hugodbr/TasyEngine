@@ -7,6 +7,7 @@ SETLOCAL ENABLEDELAYEDEXPANSION
 set "ROOTDIR=%~dp0"
 set "SRC_DIR=%ROOTDIR%src\OGRE"
 set "BIN_DIR=%ROOTDIR%..\..\bin"
+set "LIB_DIR=%ROOTDIR%..\..\lib"
 
 :: Platforms to build
 set "PLATFORMS=x64"
@@ -130,6 +131,18 @@ for %%P in (%PLATFORMS%) do (
     xcopy /y /s "!BUILD_DIR!\bin\debug\*.dll" "%BIN_DIR%\%%P\Debug\"
     xcopy /y /s "!BUILD_DIR!\bin\release\*.dll" "%BIN_DIR%\%%P\Release\"
 
+    :: ==========================================
+    :: Copy LIBs
+    :: ==========================================
+    if not exist "%LIB_DIR%\%%P\Debug" mkdir "%LIB_DIR%\%%P\Debug"
+    if not exist "%LIB_DIR%\%%P\Release" mkdir "%LIB_DIR%\%%P\Release"
+
+    xcopy /y /s "!BUILD_DIR!\lib\Debug\*.lib" "%LIB_DIR%\%%P\Debug\"
+    xcopy /y /s "!BUILD_DIR!\lib\Release\*.lib" "%LIB_DIR%\%%P\Release\"
+
+    :: ==========================================
+    :: Copy cfgs
+    :: ==========================================
     :: plugins.cfg
     if exist "!BUILD_DIR!\bin\release\plugins.cfg" (
         xcopy /y /s "!BUILD_DIR!\bin\release\plugins.cfg" "%BIN_DIR%\%%P\Release\"
