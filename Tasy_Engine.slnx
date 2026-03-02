@@ -5,12 +5,14 @@
   </Configurations>
   <Project Path="projects/input/input.vcxproj" Id="16a2c696-d736-4b6a-89af-d33c65ce4df0" />
   <Project Path="projects/samples/ogre_main_loop/ogre_main_loop.vcxproj" Id="3bf861d0-ad32-4ecc-965f-9e19a2a8a934" />
+  <Project Path="projects/samples/ogre_ui/ogre_ui.vcxproj" Id="29054f95-abb3-45ee-9b21-c28e153cbf59" />
   <Project Path="projects/samples/sdl_main_loop/sdl_main_loop.vcxproj" Id="1e631086-9273-4f5e-8dd3-234df09310c6" />
   <Project Path="projects/samples/tasy_music/tasy_music.vcxproj" Id="81d86b74-8f59-4e36-901a-1f0f658bb373" />
   <Project Path="projects/tasy_audio/tasy_audio.vcxproj" Id="6f61090f-f839-4030-ac8e-64da90db9be2" />
   <Project Path="projects/tasy_ecs/tasy_ecs.vcxproj" Id="59327eac-7b39-4033-8686-8c5db8fcaf57" />
   <Project Path="projects/tasy_engine/tasy_engine.vcxproj" Id="ac19b20e-6dc8-44f6-9a60-51b5805fcc6a" />
   <Project Path="projects/tasy_rendering/tasy_rendering.vcxproj" Id="0131592f-f4bb-49f0-815c-c5504b227c13" />
+  <Project Path="projects/tasy_scripting/tasy_scripting.vcxproj" Id="b3e0105c-c0e8-4f5b-a4cd-b03a811cdfc4" />
   <Project Path="projects/tasy_ui/tasy_ui.vcxproj" Id="047befc2-b459-4650-ad83-4df1483c0595" />
   <Project Path="projects/tasy_utility/tasy_utility.vcxproj" Id="0d6f5f5c-0d59-494e-93dc-055ba3c61065" />
 </Solution>

@@ -145,9 +145,6 @@
     <ProjectReference Include="..\input\input.vcxproj">
       <Project>{16a2c696-d736-4b6a-89af-d33c65ce4df0}</Project>
     </ProjectReference>
-    <ProjectReference Include="..\samples\tasy_music\tasy_music.vcxproj">
-      <Project>{81d86b74-8f59-4e36-901a-1f0f658bb373}</Project>
-    </ProjectReference>
     <ProjectReference Include="..\tasy_audio\tasy_audio.vcxproj">
       <Project>{6f61090f-f839-4030-ac8e-64da90db9be2}</Project>
     </ProjectReference>
