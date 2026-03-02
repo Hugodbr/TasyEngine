@@ -24,10 +24,10 @@
     <ClCompile Include="..\..\src\tasy_utility\tasy_error.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\tasy_utility\tasy_sparse_set.cpp">
+    <ClCompile Include="..\..\src\tasy_utility\tasy_registry.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\tasy_utility\engine_utils\tasy_ogre_entity_bridge.cpp">
+    <ClCompile Include="..\..\src\tasy_utility\tasy_sparse_set.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -45,6 +45,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\tasy_utility\tasy_identifier_allocator.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\tasy_utility\tasy_registrable.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\tasy_utility\tasy_registry.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\tasy_utility\tasy_sparse_set.hpp">
@@ -66,9 +72,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\tasy_utility\hamilton\tasy_vec.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\tasy_utility\engine_utils\tasy_ogre_entity_bridge.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

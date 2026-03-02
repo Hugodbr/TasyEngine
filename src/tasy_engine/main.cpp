@@ -1,5 +1,6 @@
 #include "tasy_engine.hpp"
 #include "engine_utils/tasy_ogre_entity_bridge.hpp"
+#include "components/tasy_node.hpp"
 #include <string>
 #include <iostream>
 

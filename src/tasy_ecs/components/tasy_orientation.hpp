@@ -1,7 +1,7 @@
 #ifndef TASY_ORIENTATION
 #define TASY_ORIENTATION
 
-#include <tasy_quaternion.hpp>
+#include "hamilton/tasy_quaternion.hpp"
 
 namespace tasy{
     struct orientation{

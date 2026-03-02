@@ -1,7 +1,7 @@
 #ifndef TASY_IMAGE2D
 #define TASY_IMAGE2D
 
-#include <tasy_vec.hpp>
+#include "hamilton/tasy_vec.hpp"
 
 namespace tasy{
     struct image2d{

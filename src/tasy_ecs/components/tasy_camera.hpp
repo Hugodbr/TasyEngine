@@ -1,7 +1,7 @@
 #ifndef TASY_CAMERA 
 #define TASY_CAMERA
 
-#include <tasy_rendering_types.hpp>
+#include <backends/tasy_rendering_types.hpp>
 
 namespace tasy{
 struct camera{

@@ -15,12 +15,12 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\src\input\tasy_input.cpp">
+    <ClCompile Include="..\..\src\tasy_input\tasy_input.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\src\input\tasy_input.hpp">
+    <ClInclude Include="..\..\src\tasy_input\tasy_input.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

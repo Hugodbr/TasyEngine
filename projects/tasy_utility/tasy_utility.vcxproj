@@ -18,6 +18,29 @@
       <Platform>x64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\src\tasy_utility\tasy_any_sparse_set.cpp" />
+    <ClCompile Include="..\..\src\tasy_utility\tasy_any_vector.cpp" />
+    <ClCompile Include="..\..\src\tasy_utility\tasy_error.cpp" />
+    <ClCompile Include="..\..\src\tasy_utility\tasy_registry.cpp" />
+    <ClCompile Include="..\..\src\tasy_utility\tasy_sparse_set.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\src\tasy_utility\hamilton\tasy_quaternion.hpp" />
+    <ClInclude Include="..\..\src\tasy_utility\hamilton\tasy_spatial.hpp" />
+    <ClInclude Include="..\..\src\tasy_utility\hamilton\tasy_vec.hpp" />
+    <ClInclude Include="..\..\src\tasy_utility\tasy_any_sparse_set.hpp" />
+    <ClInclude Include="..\..\src\tasy_utility\tasy_any_vector.hpp" />
+    <ClInclude Include="..\..\src\tasy_utility\tasy_error.hpp" />
+    <ClInclude Include="..\..\src\tasy_utility\tasy_identifier.hpp" />
+    <ClInclude Include="..\..\src\tasy_utility\tasy_identifier_allocator.hpp" />
+    <ClInclude Include="..\..\src\tasy_utility\tasy_registrable.hpp" />
+    <ClInclude Include="..\..\src\tasy_utility\tasy_registry.hpp" />
+    <ClInclude Include="..\..\src\tasy_utility\tasy_sparse_set.hpp" />
+    <ClInclude Include="..\..\src\tasy_utility\tasy_tuple.hpp" />
+    <ClInclude Include="..\..\src\tasy_utility\tasy_type_list.hpp" />
+    <ClInclude Include="..\..\src\tasy_utility\tasy_type_traits.hpp" />
+  </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
@@ -89,6 +112,7 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(SolutionDir)dependencies\OGRE\build_x64\include;$(SolutionDir)src\tasy_engine;$(SolutionDir)src\tasy_ecs\components;$(SolutionDir)src\tasy_ecs;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -104,6 +128,7 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(SolutionDir)dependencies\OGRE\build_x64\include;$(SolutionDir)src\tasy_engine;$(SolutionDir)src\tasy_ecs\components;$(SolutionDir)src\tasy_ecs;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -117,6 +142,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(SolutionDir)dependencies\OGRE\build_x64\include;$(SolutionDir)src\tasy_engine;$(SolutionDir)src\tasy_ecs\components;$(SolutionDir)src\tasy_ecs;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -132,34 +158,13 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(SolutionDir)dependencies\OGRE\build_x64\include;$(SolutionDir)src\tasy_engine;$(SolutionDir)src\tasy_ecs\components;$(SolutionDir)src\tasy_ecs;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
   </ItemDefinitionGroup>
-  <ItemGroup>
-    <ClCompile Include="..\..\src\tasy_utility\engine_utils\tasy_ogre_entity_bridge.cpp" />
-    <ClCompile Include="..\..\src\tasy_utility\tasy_any_sparse_set.cpp" />
-    <ClCompile Include="..\..\src\tasy_utility\tasy_any_vector.cpp" />
-    <ClCompile Include="..\..\src\tasy_utility\tasy_error.cpp" />
-    <ClCompile Include="..\..\src\tasy_utility\tasy_sparse_set.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="..\..\src\tasy_utility\engine_utils\tasy_ogre_entity_bridge.hpp" />
-    <ClInclude Include="..\..\src\tasy_utility\hamilton\tasy_quaternion.hpp" />
-    <ClInclude Include="..\..\src\tasy_utility\hamilton\tasy_spatial.hpp" />
-    <ClInclude Include="..\..\src\tasy_utility\hamilton\tasy_vec.hpp" />
-    <ClInclude Include="..\..\src\tasy_utility\tasy_any_sparse_set.hpp" />
-    <ClInclude Include="..\..\src\tasy_utility\tasy_any_vector.hpp" />
-    <ClInclude Include="..\..\src\tasy_utility\tasy_error.hpp" />
-    <ClInclude Include="..\..\src\tasy_utility\tasy_identifier.hpp" />
-    <ClInclude Include="..\..\src\tasy_utility\tasy_identifier_allocator.hpp" />
-    <ClInclude Include="..\..\src\tasy_utility\tasy_sparse_set.hpp" />
-    <ClInclude Include="..\..\src\tasy_utility\tasy_tuple.hpp" />
-    <ClInclude Include="..\..\src\tasy_utility\tasy_type_list.hpp" />
-    <ClInclude Include="..\..\src\tasy_utility\tasy_type_traits.hpp" />
-  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

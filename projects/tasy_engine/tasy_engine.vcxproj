@@ -21,8 +21,8 @@
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
-    <ProjectGuid>{374d726c-b8a0-457e-8438-1a401c47f4db}</ProjectGuid>
-    <RootNamespace>tasycore</RootNamespace>
+    <ProjectGuid>{ac19b20e-6dc8-44f6-9a60-51b5805fcc6a}</ProjectGuid>
+    <RootNamespace>tasyengine</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -77,7 +77,7 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)src\tasy_audio;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)dependencies\SDL\src\SDL\include\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include;$(SolutionDir)dependencies\OGRE\build_x64\include;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include;$(SolutionDir)src\tasy_audio;$(SolutionDir)src\tasy_rendering;$(SolutionDir)src\tasy_utility;$(SolutionDir)src\tasy_input;$(SolutionDir)src\tasy_ecs;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -93,7 +93,7 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)src\tasy_audio;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)dependencies\SDL\src\SDL\include\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include;$(SolutionDir)dependencies\OGRE\build_x64\include;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include;$(SolutionDir)src\tasy_audio;$(SolutionDir)src\tasy_rendering;$(SolutionDir)src\tasy_utility;$(SolutionDir)src\tasy_input;$(SolutionDir)src\tasy_ecs;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -107,7 +107,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)src\tasy_audio;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)dependencies\SDL\src\SDL\include\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include;$(SolutionDir)dependencies\OGRE\build_x64\include;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include;$(SolutionDir)src\tasy_audio;$(SolutionDir)src\tasy_rendering;$(SolutionDir)src\tasy_utility;$(SolutionDir)src\tasy_input;$(SolutionDir)src\tasy_ecs;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -123,7 +123,7 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)src\tasy_audio;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)dependencies\SDL\src\SDL\include\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include;$(SolutionDir)dependencies\OGRE\build_x64\include;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include;$(SolutionDir)src\tasy_audio;$(SolutionDir)src\tasy_rendering;$(SolutionDir)src\tasy_utility;$(SolutionDir)src\tasy_input;$(SolutionDir)src\tasy_ecs;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -131,21 +131,35 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\src\tasy_core\tasy_api.hpp" />
-    <ClInclude Include="..\..\src\tasy_core\tasy_engine.hpp" />
-    <ClInclude Include="..\..\src\tasy_core\tasy_error.hpp" />
-    <ClInclude Include="..\..\src\tasy_core\tasy_game_api.hpp" />
-    <ClInclude Include="..\..\src\tasy_core\tasy_identifier.hpp" />
-    <ClInclude Include="..\..\src\tasy_core\tasy_identifier_allocator.hpp" />
-    <ClInclude Include="..\..\src\tasy_core\tasy_registrable.hpp" />
-    <ClInclude Include="..\..\src\tasy_core\tasy_registry.hpp" />
-    <ClInclude Include="..\..\src\tasy_core\tasy_type_list.hpp" />
+    <ClCompile Include="..\..\src\tasy_engine\engine_utils\tasy_ogre_entity_bridge.cpp" />
+    <ClCompile Include="..\..\src\tasy_engine\main.cpp" />
+    <ClCompile Include="..\..\src\tasy_engine\tasy_engine.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\src\tasy_core\main.cpp" />
-    <ClCompile Include="..\..\src\tasy_core\tasy_engine.cpp" />
-    <ClCompile Include="..\..\src\tasy_core\tasy_error.cpp" />
-    <ClCompile Include="..\..\src\tasy_core\tasy_registry.cpp" />
+    <ClInclude Include="..\..\src\tasy_engine\engine_utils\tasy_ogre_entity_bridge.hpp" />
+    <ClInclude Include="..\..\src\tasy_engine\tasy_api.hpp" />
+    <ClInclude Include="..\..\src\tasy_engine\tasy_engine.hpp" />
+    <ClInclude Include="..\..\src\tasy_engine\tasy_game_api.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\input\input.vcxproj">
+      <Project>{16a2c696-d736-4b6a-89af-d33c65ce4df0}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\samples\tasy_music\tasy_music.vcxproj">
+      <Project>{81d86b74-8f59-4e36-901a-1f0f658bb373}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\tasy_audio\tasy_audio.vcxproj">
+      <Project>{6f61090f-f839-4030-ac8e-64da90db9be2}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\tasy_ecs\tasy_ecs.vcxproj">
+      <Project>{59327eac-7b39-4033-8686-8c5db8fcaf57}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\tasy_rendering\tasy_rendering.vcxproj">
+      <Project>{0131592f-f4bb-49f0-815c-c5504b227c13}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\tasy_utility\tasy_utility.vcxproj">
+      <Project>{0d6f5f5c-0d59-494e-93dc-055ba3c61065}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

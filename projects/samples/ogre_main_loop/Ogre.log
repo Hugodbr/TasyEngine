@@ -1,0 +1,27 @@
+14:00:48: Creating resource group General
+14:00:48: Creating resource group OgreInternal
+14:00:48: Creating resource group OgreAutodetect
+14:00:48: SceneManagerFactory for type 'DefaultSceneManager' registered.
+14:00:48: Registering ResourceManager for type Material
+14:00:48: Registering ResourceManager for type Mesh
+14:00:48: Registering ResourceManager for type Skeleton
+14:00:48: MovableObjectFactory for type 'ParticleSystem' registered.
+14:00:48: ArchiveFactory for type 'FileSystem' registered
+14:00:48: ArchiveFactory for type 'Zip' registered
+14:00:48: ArchiveFactory for type 'EmbeddedZip' registered
+14:00:48: DDS codec registering
+14:00:48: ETC codec registering
+14:00:48: ASTC codec registering
+14:00:48: Registering ResourceManager for type GpuProgram
+14:00:48: Registering ResourceManager for type Compositor
+14:00:48: MovableObjectFactory for type 'Entity' registered.
+14:00:48: MovableObjectFactory for type 'Light' registered.
+14:00:48: MovableObjectFactory for type 'BillboardSet' registered.
+14:00:48: MovableObjectFactory for type 'ManualObject' registered.
+14:00:48: MovableObjectFactory for type 'BillboardChain' registered.
+14:00:48: MovableObjectFactory for type 'RibbonTrail' registered.
+14:00:48: MovableObjectFactory for type 'StaticGeometry' registered.
+14:00:48: MovableObjectFactory for type 'Rectangle2D' registered.
+14:00:48: Error: Cannot open file: plugins.cfg - skipping automatic plugin loading
+14:00:48: *-*-* OGRE Initialising
+14:00:48: *-*-* Version 14.5.2 (Tsathoggua)

@@ -134,9 +134,16 @@ for %%P in (%PLATFORMS%) do (
     if exist "!BUILD_DIR!\bin\release\plugins.cfg" (
         xcopy /y /s "!BUILD_DIR!\bin\release\plugins.cfg" "%BIN_DIR%\%%P\Release\"
     )
-    :: plugins.cfg
     if exist "!BUILD_DIR!\bin\debug\plugins.cfg" (
         xcopy /y /s "!BUILD_DIR!\bin\debug\plugins.cfg" "%BIN_DIR%\%%P\Debug\"
+    )
+
+    :: resources.cfg
+    if exist "!BUILD_DIR!\bin\release\resources.cfg" (
+        xcopy /y /s "!BUILD_DIR!\bin\release\resources.cfg" "%BIN_DIR%\%%P\Release\"
+    )
+    if exist "!BUILD_DIR!\bin\debug\resources.cfg" (
+        xcopy /y /s "!BUILD_DIR!\bin\debug\resources.cfg" "%BIN_DIR%\%%P\Debug\"
     )
 )
 

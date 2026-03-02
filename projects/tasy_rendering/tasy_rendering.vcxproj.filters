@@ -15,33 +15,33 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\src\tasy_rendering\backends\ogre\deps\ogre_shader_generator\src\OgreSGTechniqueResolverListener.cpp">
+    <ClCompile Include="..\..\src\tasy_rendering\backends\tasy_node_storage.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\tasy_rendering\backends\ogre\src\tasy_node_storage.cpp">
+    <ClCompile Include="..\..\src\tasy_rendering\backends\tasy_rendering_backend_ogre.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\tasy_rendering\backends\ogre\src\tasy_rendering_backend_ogre.cpp">
+    <ClCompile Include="..\..\src\tasy_rendering\backends\ogre\OgreSGTechniqueResolverListener.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\tasy_rendering\src\tasy_rendering_frontend.cpp">
+    <ClCompile Include="..\..\src\tasy_rendering\frontend\tasy_rendering_frontend.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\src\tasy_rendering\backends\ogre\deps\ogre_shader_generator\src\OgreSGTechniqueResolverListener.hpp">
+    <ClInclude Include="..\..\src\tasy_rendering\backends\tasy_node_storage.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\tasy_rendering\backends\ogre\src\tasy_node_storage.hpp">
+    <ClInclude Include="..\..\src\tasy_rendering\backends\tasy_rendering_backend_ogre.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\tasy_rendering\backends\ogre\src\tasy_rendering_backend_ogre.hpp">
+    <ClInclude Include="..\..\src\tasy_rendering\backends\tasy_rendering_types.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\tasy_rendering\backends\ogre\src\tasy_rendering_types.hpp">
+    <ClInclude Include="..\..\src\tasy_rendering\backends\ogre\OgreSGTechniqueResolverListener.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\tasy_rendering\src\tasy_rendering_frontend.hpp">
+    <ClInclude Include="..\..\src\tasy_rendering\frontend\tasy_rendering_frontend.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

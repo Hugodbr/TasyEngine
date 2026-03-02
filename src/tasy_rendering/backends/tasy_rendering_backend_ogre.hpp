@@ -8,7 +8,7 @@
 #include <OgreFileSystemLayer.h>
 #include <OgreConfigPaths.h>
 #include <OgreRTShaderSystem.h>
-#include <OgreSGTechniqueResolverListener.hpp>
+#include "ogre/OgreSGTechniqueResolverListener.hpp"
 
 #include <iostream>
 #include <memory>

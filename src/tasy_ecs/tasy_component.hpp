@@ -1,7 +1,7 @@
 #ifndef TASY_COMPONENT_HPP
 #define TASY_COMPONENT_HPP
 
-#include <tasy_identifier.hpp>
+#include "tasy_identifier.hpp"
 #include "tasy_registrable.hpp"
 
 namespace tasy {

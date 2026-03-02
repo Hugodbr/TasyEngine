@@ -1,7 +1,7 @@
 #ifndef TASY_POSITION
 #define TASY_POSITION
 
-#include <tasy_vec.hpp>
+#include "hamilton/tasy_vec.hpp"
 
 namespace tasy{
     struct position{
