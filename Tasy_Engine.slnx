@@ -11,5 +11,6 @@
   <Project Path="projects/tasy_ecs/tasy_ecs.vcxproj" Id="59327eac-7b39-4033-8686-8c5db8fcaf57" />
   <Project Path="projects/tasy_engine/tasy_engine.vcxproj" Id="ac19b20e-6dc8-44f6-9a60-51b5805fcc6a" />
   <Project Path="projects/tasy_rendering/tasy_rendering.vcxproj" Id="0131592f-f4bb-49f0-815c-c5504b227c13" />
+  <Project Path="projects/tasy_ui/tasy_ui.vcxproj" Id="047befc2-b459-4650-ad83-4df1483c0595" />
   <Project Path="projects/tasy_utility/tasy_utility.vcxproj" Id="0d6f5f5c-0d59-494e-93dc-055ba3c61065" />
 </Solution>
