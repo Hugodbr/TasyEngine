@@ -122,7 +122,9 @@ namespace tasy {
         template <std::size_t ...Is>
         constexpr vec_type &add(const vec_type &v, std::index_sequence<Is...>);
         /**
-         * ??
+         * Adds v to this vector (component-wise) and returns *this.
+         *
+         * Equivalent to calling add(v, make_index_sequence<Dim>{}).
          */
         constexpr vec_type &operator+=(const vec_type &v);
         /**
@@ -130,7 +132,9 @@ namespace tasy {
          */
         template <std::size_t ...Is>
         constexpr vec_type &sub(const vec_type &v, std::index_sequence<Is...>);
-        /** */
+        /**
+         * Subtracts v from this vector (component-wise) and returns *this.
+         */
         constexpr vec_type &operator-=(const vec_type &v);
 
         /**
@@ -138,7 +142,9 @@ namespace tasy {
          */
         template <std::size_t ...Is>
         constexpr vec_type &mul(const scalar_type s, std::index_sequence<Is...>);
-        /** */
+        /**
+         * Multiplies every component of this vector by s and returns *this.
+         */
         constexpr vec_type &operator*=(const scalar_type s);
 
         /**
@@ -146,11 +152,31 @@ namespace tasy {
          */
         template <std::size_t ...Is>
         constexpr vec_type &div(const scalar_type s, std::index_sequence<Is...>);
+        /**
+         * Divides every component of this vector by s and returns *this.
+         */
         constexpr vec_type &operator/=(const scalar_type s);
 
-
+        /**
+         * Implicit conversion to scalar reference.
+         *
+         * Only enabled for 1-dimensional vectors (Dim == 1). The returned reference
+         * refers to the first (and only) component.
+         */
         constexpr operator scalar_type &() &;
+        /**
+         * Implicit conversion to const scalar reference.
+         *
+         * Only enabled for 1-dimensional vectors (Dim == 1). The returned reference
+         * refers to the first (and only) component.
+         */
         constexpr operator const scalar_type &() const &;
+        /**
+         * Implicit conversion to scalar value from an rvalue vector.
+         *
+         * Only enabled for 1-dimensional vectors (Dim == 1). This returns the value
+         * of the first (and only) component.
+         */
         constexpr operator scalar_type() &&;
 
         //returns the first component of the vector
@@ -171,6 +197,16 @@ namespace tasy {
         constexpr vec<1ull, scalar_type> z() && { return get<2>(); } 
         constexpr vec<1ull, scalar_type> w() && { return get<3>(); }
 
+        /**
+         * Swizzle helpers.
+         *
+         * The following methods build new vectors by re-ordering and/or duplicating
+         * components of this vector (similar to GLSL swizzling). For example:
+         *  - xy() returns vec2 { x, y }
+         *  - zyx() returns vec3 { z, y, x }
+         *
+         * Note: These are only meaningful for vectors with enough dimensions.
+         */
         constexpr vec<2ull, scalar_type> xx() const { return {get<0>(), get<0>()}; } 
         constexpr vec<2ull, scalar_type> xy() const { return {get<0>(), get<1>()}; } 
         constexpr vec<2ull, scalar_type> xz() const { return {get<0>(), get<2>()}; } 
@@ -1025,23 +1061,37 @@ namespace tasy {
         constexpr vec<4ull, scalar_type> aaab() const { return {get<3>(), get<3>(), get<3>(), get<2>()}; }
         constexpr vec<4ull, scalar_type> aaaa() const { return {get<3>(), get<3>(), get<3>(), get<3>()}; }
 
-
+        /**
+         * Returns u + v (component-wise).
+         */
         friend constexpr vec_type operator+(vec_type u, const vec_type &v) {
             u += v;
             return u;
         }
+        /**
+         * Returns u - v (component-wise).
+         */
         friend constexpr vec_type operator-(vec_type u, const vec_type &v) {
             u -= v;
             return u;
         }
+        /**
+         * Returns u * s (scalar multiplication).
+         */
         friend constexpr vec_type operator*(vec_type u, const scalar_type s) {
             u *= s;
             return u;
         }
+        /**
+         * Returns s * u (scalar multiplication).
+         */
         friend constexpr vec_type operator*(const scalar_type s, vec_type u) {
             u *= s;
             return u;
         }
+        /**
+         * Returns u / s (scalar division).
+         */
         friend constexpr vec_type operator/(vec_type u, const scalar_type s) {
             u /= s;
             return u;
