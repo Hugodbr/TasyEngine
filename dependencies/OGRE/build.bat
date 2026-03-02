@@ -43,84 +43,88 @@ if not exist "%SRC_DIR%" (
 :: Loop over platforms
 :: ==========================================
 for %%P in (%PLATFORMS%) do (
-    echo ================================
-    echo Building OGRE for %%P...
-    echo ================================
+
 
     :: Build folder per platform
     set "BUILD_DIR=%ROOTDIR%build_%%P"
-    if not exist "!BUILD_DIR!" mkdir "!BUILD_DIR!"
-    pushd "!BUILD_DIR!"
+    if not exist "!BUILD_DIR!" (
+        mkdir "!BUILD_DIR!"
+        pushd "!BUILD_DIR!"
 
-    :: ==========================================
-    :: Configure CMake
-    :: ==========================================
-    cmake -S "%SRC_DIR%" -B "!BUILD_DIR!" -A %%P ^
-        -DOGRE_BITES_NATIVE_DIALOG=OFF ^
-        -DOGRE_BITES_STATIC_PLUGINS=OFF ^
-        -DOGRE_BUILD_COMPONENT_BITES=ON ^
-        -DOGRE_BUILD_COMPONENT_BULLET=OFF ^
-        -DOGRE_BUILD_COMPONENT_MESHLODGENERATOR=OFF ^
-        -DOGRE_BUILD_COMPONENT_OVERLAY_IMGUI=OFF ^
-        -DOGRE_BUILD_COMPONENT_PAGING=OFF ^
-        -DOGRE_BUILD_COMPONENT_PROPERTY=OFF ^
-        -DOGRE_BUILD_COMPONENT_TERRAIN=OFF ^
-        -DOGRE_BUILD_COMPONENT_VOLUME=ON ^
-        -DOGRE_BUILD_DEPENDENCIES=OFF ^
-        -DOGRE_BUILD_PLUGIN_ASSIMP=OFF ^
-        -DOGRE_BUILD_PLUGIN_BSP=OFF ^
-        -DOGRE_BUILD_PLUGIN_DOT_SCENE=OFF ^
-        -DOGRE_BUILD_PLUGIN_GLSLANG=OFF ^
-        -DOGRE_BUILD_PLUGIN_RSIMAGE=OFF ^
-        -DOGRE_BUILD_PLUGIN_STBI=ON ^
-        -DOGRE_BUILD_RENDERSYSTEM_D3D11=OFF ^
-        -DOGRE_BUILD_RENDERSYSTEM_GLES2=OFF ^
-        -DOGRE_BUILD_RENDERSYSTEM_D3D9=OFF ^
-        -DOGRE_BUILD_RENDERSYSTEM_TINY=OFF ^
-        -DOGRE_BUILD_RENDERSYSTEM_VULKAN=OFF ^
-        -DOGRE_BUILD_SAMPLES=ON ^
-        -DOGRE_BUILD_BUILD_TESTS=OFF ^
-        -DOGRE_BUILD_BUILD_TOOLS=OFF ^
-        -DOGRE_CONFIG_ENABLE_QUAD_BUFFER_STEREO=OFF ^
-        -DOGRE_INSTALL_DEPENDENCIES=OFF ^
-        -DOGRE_INSTALL_DOCS=OFF ^
-        -DOGRE_INSTALL_SAMPLES=ON ^
-        -DOGRE_INSTALL_TOOLS=OFF ^
-        -DOGRE_INSTALL_VSPROPS=OFF ^
-        -DOGRE_NODELESS_POSITIONING=OFF ^
-        -DOGRE_STATIC=OFF ^
-        -DOGRE_BUILD_COMPONENT_OVERLAY=ON ^
-        -DOGRE_BUILD_COMPONENT_RTSHADERSYSTEM=ON ^
-        -DOGRE_BUILD_PLUGIN_OCTREE=OFF ^
-        -DOGRE_BUILD_PLUGIN_PCZ=OFF ^
-        -DOGRE_BUILD_PLUGIN_PFX=OFF ^
-        -DOGRE_BUILD_RENDERSYSTEM_GL3PLUS=ON ^
-        -DOGRE_BUILD_RTSHADERSYSTEM_SHADERS=ON ^
-        -DOGRE_CONFIG_FILESYSTEM_UNICODE=ON ^
-        -DOGRE_COPY_DEPENDENCIES=ON ^
-        -DOGRE_ENABLE_PRECOMPILES_HEADERS=ON ^
-        -DOGRE_INSTALL_PDB=ON ^
-        -DOGRE_PROJECT_FOLDERS=ON ^
+        echo ================================
+        echo Building OGRE for %%P...
+        echo ================================
 
-    :: ==========================================
-    :: Build Debug/Release
-    :: Build Debug
-    :: ==========================================
-    cmake --build . --config Debug
-    if errorlevel 1 (
-        echo Debug build failed for %%P!
-        popd
-        exit /b 1
-    )
+        :: ==========================================
+        :: Configure CMake
+        :: ==========================================
+        cmake -S "%SRC_DIR%" -B "!BUILD_DIR!" -A %%P ^
+            -DOGRE_BITES_NATIVE_DIALOG=OFF ^
+            -DOGRE_BITES_STATIC_PLUGINS=OFF ^
+            -DOGRE_BUILD_COMPONENT_BITES=ON ^
+            -DOGRE_BUILD_COMPONENT_BULLET=OFF ^
+            -DOGRE_BUILD_COMPONENT_MESHLODGENERATOR=OFF ^
+            -DOGRE_BUILD_COMPONENT_OVERLAY_IMGUI=OFF ^
+            -DOGRE_BUILD_COMPONENT_PAGING=OFF ^
+            -DOGRE_BUILD_COMPONENT_PROPERTY=OFF ^
+            -DOGRE_BUILD_COMPONENT_TERRAIN=OFF ^
+            -DOGRE_BUILD_COMPONENT_VOLUME=ON ^
+            -DOGRE_BUILD_DEPENDENCIES=OFF ^
+            -DOGRE_BUILD_PLUGIN_ASSIMP=OFF ^
+            -DOGRE_BUILD_PLUGIN_BSP=OFF ^
+            -DOGRE_BUILD_PLUGIN_DOT_SCENE=OFF ^
+            -DOGRE_BUILD_PLUGIN_GLSLANG=OFF ^
+            -DOGRE_BUILD_PLUGIN_RSIMAGE=OFF ^
+            -DOGRE_BUILD_PLUGIN_STBI=ON ^
+            -DOGRE_BUILD_RENDERSYSTEM_D3D11=OFF ^
+            -DOGRE_BUILD_RENDERSYSTEM_GLES2=OFF ^
+            -DOGRE_BUILD_RENDERSYSTEM_D3D9=OFF ^
+            -DOGRE_BUILD_RENDERSYSTEM_TINY=OFF ^
+            -DOGRE_BUILD_RENDERSYSTEM_VULKAN=OFF ^
+            -DOGRE_BUILD_SAMPLES=ON ^
+            -DOGRE_BUILD_BUILD_TESTS=OFF ^
+            -DOGRE_BUILD_BUILD_TOOLS=OFF ^
+            -DOGRE_CONFIG_ENABLE_QUAD_BUFFER_STEREO=OFF ^
+            -DOGRE_INSTALL_DEPENDENCIES=OFF ^
+            -DOGRE_INSTALL_DOCS=OFF ^
+            -DOGRE_INSTALL_SAMPLES=ON ^
+            -DOGRE_INSTALL_TOOLS=OFF ^
+            -DOGRE_INSTALL_VSPROPS=OFF ^
+            -DOGRE_NODELESS_POSITIONING=OFF ^
+            -DOGRE_STATIC=OFF ^
+            -DOGRE_BUILD_COMPONENT_OVERLAY=ON ^
+            -DOGRE_BUILD_COMPONENT_RTSHADERSYSTEM=ON ^
+            -DOGRE_BUILD_PLUGIN_OCTREE=OFF ^
+            -DOGRE_BUILD_PLUGIN_PCZ=OFF ^
+            -DOGRE_BUILD_PLUGIN_PFX=OFF ^
+            -DOGRE_BUILD_RENDERSYSTEM_GL3PLUS=ON ^
+            -DOGRE_BUILD_RTSHADERSYSTEM_SHADERS=ON ^
+            -DOGRE_CONFIG_FILESYSTEM_UNICODE=ON ^
+            -DOGRE_COPY_DEPENDENCIES=ON ^
+            -DOGRE_ENABLE_PRECOMPILES_HEADERS=ON ^
+            -DOGRE_INSTALL_PDB=ON ^
+            -DOGRE_PROJECT_FOLDERS=ON ^
 
-    :: ==========================================
-    :: Build Release
-    :: ==========================================
-    cmake --build . --config Release
-    if errorlevel 1 (
-        echo Release build failed for %%P!
-        popd
-        exit /b 1
+        :: ==========================================
+        :: Build Debug/Release
+        :: Build Debug
+        :: ==========================================
+        cmake --build . --config Debug
+        if errorlevel 1 (
+            echo Debug build failed for %%P!
+            popd
+            exit /b 1
+        )
+
+        :: ==========================================
+        :: Build Release
+        :: ==========================================
+        cmake --build . --config Release
+        if errorlevel 1 (
+            echo Release build failed for %%P!
+            popd
+            exit /b 1
+        )
     )
 
     :: ==========================================

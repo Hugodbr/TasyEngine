@@ -7,6 +7,7 @@ SETLOCAL ENABLEDELAYEDEXPANSION
 set "ROOTDIR=%~dp0"
 set "SRC_DIR=%ROOTDIR%src\FMOD"
 set "BIN_DIR=%ROOTDIR%..\..\bin"
+set "LIB_DIR=%ROOTDIR%..\..\lib"
 
 :: Platform to build
 set "PLATFORM=x64"
@@ -30,14 +31,22 @@ if not exist "%SRC_DIR%" (
 if not exist "%BIN_DIR%\%PLATFORM%\Debug" mkdir "%BIN_DIR%\%PLATFORM%\Debug"
 if not exist "%BIN_DIR%\%PLATFORM%\Release" mkdir "%BIN_DIR%\%PLATFORM%\Release"
 copy /Y "%SRC_DIR%\api\core\lib\x64\fmodL.dll" "%BIN_DIR%\%PLATFORM%\Debug\"
-copy /Y "%SRC_DIR%\api\core\lib\x64\fmodL.dll" "%BIN_DIR%\%PLATFORM%\Release\"
-copy /Y "%SRC_DIR%\api\core\lib\x64\fmod.dll" "%BIN_DIR%\%PLATFORM%\Debug\"
 copy /Y "%SRC_DIR%\api\core\lib\x64\fmod.dll" "%BIN_DIR%\%PLATFORM%\Release\"
 
 echo Copied from "%SRC_DIR%\api\core\lib\x64\fmodL.dll" to "%BIN_DIR%\%PLATFORM%\Debug\"
-echo Copied from "%SRC_DIR%\api\core\lib\x64\fmod.dll" to "%BIN_DIR%\%PLATFORM%\Debug\"
-echo Copied from "%SRC_DIR%\api\core\lib\x64\fmodL.dll" to "%BIN_DIR%\%PLATFORM%\Release\"
 echo Copied from "%SRC_DIR%\api\core\lib\x64\fmod.dll" to "%BIN_DIR%\%PLATFORM%\Release\"
+
+:: ==========================================
+:: Copy LIBs
+:: ==========================================
+if not exist "%LIB_DIR%\%PLATFORM%\Debug" mkdir "%LIB_DIR%\%PLATFORM%\Debug"
+if not exist "%LIB_DIR%\%PLATFORM%\Release" mkdir "%LIB_DIR%\%PLATFORM%\Release"
+copy /Y "%SRC_DIR%\api\core\lib\x64\fmodL_vc.lib" "%LIB_DIR%\%PLATFORM%\Debug\"
+copy /Y "%SRC_DIR%\api\core\lib\x64\fmod_vc.lib" "%LIB_DIR%\%PLATFORM%\Release\"
+
+echo Copied from "%SRC_DIR%\api\core\lib\x64\fmodL_vc.lib" to "%LIB_DIR%\%PLATFORM%\Debug\"
+echo Copied from "%SRC_DIR%\api\core\lib\x64\fmod_vc.lib" to "%LIB_DIR%\%PLATFORM%\Release\"
+
 
 popd
 

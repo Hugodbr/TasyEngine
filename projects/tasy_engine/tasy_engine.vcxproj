@@ -82,6 +82,8 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration);$(SolutionDir)lib\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>tasy_input.lib;tasy_rendering.lib;tasy_audio.lib;tasy_ecs.lib;tasy_utility.lib;OgreMain_d.lib;OgreRTShaderSystem_d.lib;OgreGLSupport_d.lib;OgreOverlay_d.lib;OgreVolume_d.lib;fmodL_vc.lib;SDL3.lib;User32.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -98,6 +100,8 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration);$(SolutionDir)lib\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>tasy_input.lib;tasy_rendering.lib;tasy_audio.lib;tasy_ecs.lib;tasy_utility.lib;OgreMain.lib;OgreRTShaderSystem.lib;OgreGLSupport.lib;OgreOverlay.lib;OgreVolume.lib;fmod_vc.lib;SDL3.lib;User32.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -112,6 +116,8 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration);$(SolutionDir)lib\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>tasy_input.lib;tasy_rendering.lib;tasy_audio.lib;tasy_ecs.lib;tasy_utility.lib;OgreMain_d.lib;OgreRTShaderSystem_d.lib;OgreGLSupport_d.lib;OgreOverlay_d.lib;OgreVolume_d.lib;fmodL_vc.lib;SDL3.lib;User32.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -128,6 +134,8 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration);$(SolutionDir)lib\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>tasy_input.lib;tasy_rendering.lib;tasy_audio.lib;tasy_ecs.lib;tasy_utility.lib;OgreMain.lib;OgreRTShaderSystem.lib;OgreGLSupport.lib;OgreOverlay.lib;OgreVolume.lib;fmod_vc.lib;SDL3.lib;User32.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>

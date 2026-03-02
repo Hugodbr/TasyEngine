@@ -82,7 +82,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>tasy_audio.lib;fmod_vc.lib;fmodL_vc.lib</AdditionalDependencies>
+      <AdditionalDependencies>tasy_audio.lib;fmodL_vc.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(SolutionDir)dependencies\FMOD\src\FMOD\api\core\lib\x64;$(SolutionDir)lib\x64\Release;$(SolutionDir)lib\x64\Debug</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
@@ -100,8 +100,8 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>tasy_audio.lib;fmod_vc.lib;fmodL_vc.lib</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(SolutionDir)dependencies\FMOD\src\FMOD\api\core\lib\x64;$(SolutionDir)lib\x64\Release;$(SolutionDir)lib\x64\Debug</AdditionalLibraryDirectories>
+      <AdditionalDependencies>tasy_audio.lib;fmod_vc.lib</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)lib\x64\Release;$(SolutionDir)lib\x64\Debug</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -116,7 +116,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>tasy_audio.lib;fmod_vc.lib;fmodL_vc.lib</AdditionalDependencies>
+      <AdditionalDependencies>tasy_audio.lib;fmodL_vc.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(SolutionDir)dependencies\FMOD\src\FMOD\api\core\lib\x64;$(SolutionDir)lib\x64\Release;$(SolutionDir)lib\x64\Debug</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
@@ -134,8 +134,8 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>tasy_audio.lib;fmod_vc.lib;fmodL_vc.lib</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(SolutionDir)dependencies\FMOD\src\FMOD\api\core\lib\x64;$(SolutionDir)lib\x64\Release;$(SolutionDir)lib\x64\Debug</AdditionalLibraryDirectories>
+      <AdditionalDependencies>tasy_audio.lib;fmod_vc.lib</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)lib\x64\Release;$(SolutionDir)lib\x64\Debug</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
