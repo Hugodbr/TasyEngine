@@ -8,7 +8,20 @@
 
 #include "tasy_error.hpp"
 
+/**-------------------------------------------------------------------------------------------------------------------------------------------------
+ * This class allows to manage valid identifiers of <Identifier> type
+ * If you are using unique identifiers consider using this class to simplify your job.
+ * Will give optimized identifiers (continuous and compact) as long as is possible. And when one is free will try to reutilize it before creating other new unused identifiers
+ * -------------------------------------------------------------------------------------------------------------------------------------------------
+ * How to use.
+    * identifier_allocator<identifier_type> id_allocator;
+    * int id1 = id_allocator.allocate(). //Get a new valid identifier
+    * id_allocator.free(id1). //Free the identifier when is no longer useful
+ * -------------------------------------------------------------------------------------------------------------------------------------------------
+*/
+
 namespace tasy {
+    //open this file to read through explanation
     template <typename Identifier>
     struct identifier_allocator {
         using identifier_type = Identifier;
@@ -16,7 +29,19 @@ namespace tasy {
         std::size_t free_count{0ull};
         std::size_t free_next{(std::numeric_limits<std::size_t>::max)()};
         
+        /**
+         * Returns a new valid identifier of the <Identifier> type.
+         * Cannot return the same identifier twice while the first one has not been freed with a call to tasy::identifier_allocator::free() function.
+         * 
+         * Will throw if all possible identifiers are already in use  
+         */
         identifier_type allocate();
+        /**
+         * Marks as unused an identifier previously returned by tasy::identifier_allocator::allocate()
+         * After a call to this function allocate will be able to return that id again.
+         * 
+         * Will throw if id is not in use
+         */
         void free(const identifier_type id);
     };
     

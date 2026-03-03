@@ -1,24 +1,22 @@
 #include "tasy_input.hpp"
 #include <SDL3/SDL.h>
 
-#include <iostream>
-
 namespace tasy
 {
 
-    SDL_Window* win = nullptr;
+    //SDL_Window* win = nullptr;
 
     // Mapping for mouse buttons to int
     uint8_t input::map_mouse_button(uint8_t mouseButton)
     {
         switch (mouseButton)
         {
-        case SDL_BUTTON_LEFT: return 0;
-        case SDL_BUTTON_MIDDLE: return 1;
-        case SDL_BUTTON_RIGHT: return 2;
-        case SDL_BUTTON_X1: return 3;
-        case SDL_BUTTON_X2: return 4;
-        default: return 255;
+            case SDL_BUTTON_LEFT: return 0;
+            case SDL_BUTTON_MIDDLE: return 1;
+            case SDL_BUTTON_RIGHT: return 2;
+            case SDL_BUTTON_X1: return 3;
+            case SDL_BUTTON_X2: return 4;
+            default: return 255;
         }
     }
 
@@ -33,8 +31,8 @@ namespace tasy
         SDL_Init(SDL_INIT_EVENTS);
 
         //Create window
-        win = SDL_CreateWindow("Input Test", 500, 500, SDL_WINDOW_RESIZABLE);
-
+        //win = SDL_CreateWindow("Input Test", 500, 500, SDL_WINDOW_RESIZABLE);
+        
         //Reset and empty inputs
         current_frame.reset();
         previous_frame.reset();
@@ -56,15 +54,15 @@ namespace tasy
             case SDL_EVENT_KEY_DOWN:
             {
                 Key key = map_keyboard(event.key.scancode);
-                if (key != Key::Invalid) current_frame.set((uint16_t)key, true);
-
+                if (key != Key::Invalid ) current_frame.set((uint16_t)key, true);
+                    
                 break;
             }
             case SDL_EVENT_KEY_UP:
             {
                 Key key = map_keyboard(event.key.scancode);
-                if (key != Key::Invalid) current_frame.set((uint16_t)key, false);
-
+                if (key != Key::Invalid ) current_frame.set((uint16_t)key, false);
+                    
                 break;
             }
 
@@ -72,14 +70,14 @@ namespace tasy
             {
                 uint16_t button = map_mouse_button(event.button.button);
                 if (button < 5) mouseButtons[button] = 1;
-
+                    
                 break;
             }
             case SDL_EVENT_MOUSE_BUTTON_UP:
             {
                 uint16_t button = map_mouse_button(event.button.button);
                 if (button < 5) mouseButtons[button] = 0;
-
+                    
                 break;
             }
 
@@ -89,7 +87,6 @@ namespace tasy
                 //SDL_Quit();
                 //exit(0);
                 input_requested_close = true;
-                break;
             }
 
             default:
@@ -101,8 +98,8 @@ namespace tasy
         float x, y;
         SDL_GetMouseState(&x, &y);
 
-        mousePos.x = (int)x;
-        mousePos.y = (int)y;
+        mousePos.x = (int) x;
+        mousePos.y = (int) y;
 
     }
 
@@ -113,7 +110,6 @@ namespace tasy
 
     bool input::get_key_down(Key key)
     {
-        //std::cout << "Keydwon: " << key << std::endl;
         return current_frame[(uint16_t)key]
             && !previous_frame[(uint16_t)key];
     }
@@ -152,8 +148,7 @@ namespace tasy
 
     input::screen_position input::get_mouse_delta(void)
     {
-        return { mousePos.x - mouseLastPos.x, mousePos.y - mouseLastPos.y };
+        return {mousePos.x - mouseLastPos.x, mousePos.y - mouseLastPos.y};
     }
-    
 
 }

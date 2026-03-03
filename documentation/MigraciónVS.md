@@ -12,6 +12,9 @@
 3. Estructura de las carpetas
 4. Project: cómo crear un nuevo proyecto
 5. Properties de un proyecto
+6. *References*
+7. Problemas comunes
+8. Recomendo mucho
 
 
 ## 0. Visual Studio: Solution & Projects
@@ -77,7 +80,7 @@ Las otras 3 carpetas, es donde tenemos:
 - projects/ <- proyectos de Visual Studio
 - src/ <- Código fuente de cada proyecto
 
-[!] Fijaos que ```projects/``` y ```src/``` tienen la misma estructura. Por qué? Porque projects contiene los archivos de Visual Studio característicos de un proyecto con sus informaciones. Echad un ojo en estos archivos para ver qué pinta tienen.
+[!] Fijaos que ```projects/``` y ```src/``` tienen la misma estructura. Por qué? Porque projects contiene los archivos de Visual Studio característicos de un proyecto con sus informaciones y src el código fuente de estos proyectos. Echad un ojo en estos archivos para ver qué pinta tienen.
 
 Además de las carpetas, tenemos, al final de estructura abajo, ficheros sueltos como ```Tasy_Engine.slnx```.
 
@@ -172,7 +175,18 @@ Habéis creado un proyecto, pero todavía no hay nada en ello, le faltan los có
 [!] Importante: si creáis con *New Item* Visual Studio te va a meter el .h/.cpp en la carpeta de projects. Mejor crear los ficheros directamente en la carpeta ```src/tu_proyecto``` y añadirlos por *Add* -> *Existing Item*. Otra opción es investigar cómo cambiar el destino de los archivos creados con *New Item*.
 
 ## 5. *Properties* de un proyecto
-Llegamos al jefe de Visual Studio. Al darle click derecho en un proyecto, abajo de todo de la lista hay un *Properties*. Cada proyecto tiene lo suyo.
+Llegamos al jefe de Visual Studio. Al darle click derecho en un proyecto, abajo de todo de la lista hay un *Properties*. Ahí es donde configuramos todo (ya os explicaré con más detalle):
+- Configuración *Release* y *Debug*
+- Plataformas: x64 etc
+- Si el proyecto genera un .lib, .dll o .exe
+- El directorio de salida de sus ficheros generados
+- Las rutas de sus includes de otros códigos fuente
+- Las rutas de las dependencias .lib de librerías
+- Las librerías .lib de las que depende este proyecto
+- *Working Directory*
+
+
+Cada proyecto tiene lo suyo.
 Os va abrir una ventana como esta:
 
 
@@ -192,8 +206,117 @@ Os va abrir una ventana como esta:
 [!] Importante: los .exe son los que tienen main(). Si intentéis compilar un proyecto sin una función main() te va a dar error de linker por no encontrarla.
 
 ### 5.1 Macros
-Las macros son cadenas que son sustituidas por Visual Studio. Por ejemplo, $(SolutionDir) en mi ordenador es la ruta del directorio donde está ```Tasy_Engine.slnx``` específica de mi máquina. Se puede verificar que te retornan las macro. Dependiendo de *Configuration* y *Platform*, algunas macros retornan valor distintos.
+Las macros son cadenas que son sustituidas por Visual Studio y se usan en toda parte. No pongáis ruta absolutas! Por ejemplo, $(SolutionDir) en mi ordenador es la ruta del directorio donde está ```Tasy_Engine.slnx``` específica de mi máquina. Se puede verificar qué te retornan las macro. Dependiendo de *Configuration* y *Platform*, algunas macros retornan valor distintos.
 
 <img width="1162" height="656" alt="Snipaste_2026-03-03_01-02-40" src="https://github.com/user-attachments/assets/bde86b2f-1ac9-446e-be47-ff316c54e525" />
+
+### 5.2 Configuration Properties -> General
+Todos los proyectos tienen este apartado de propiedades como en la imagen anterior.
+Cuando creéis un nuevo proyecto tenéis que cambiar cosas ahí. El fichero Directoy.build.props que hay en la raíz del repo os hace algunas cosas por defecto, porque todo proyecto hereda de ello. Echad un ojo.
+
+#### 5.2.1 Configuration Type
+Tipo de configuración: este proyecto es un .exe, un .lib, un .dll? Si tiene main() es un .exe, si es un módulo será un .lib. Por ejemplo, el motor es un .exe, pero tasy_rendering es una .lib, o sea, que no se ejecuta. Claro, el .exe del motor usa sua módulos como este y entonces hay decirle dónde está. Luego veremos cómo.
+
+#### 5.2.2 Platform
+De momento solo x64.
+
+#### 5.2.3 Output Directory
+Abajo tenéis dos ejemplos, uno de un .exe y otro de .lib. Fijaos solamente en el *Output Directory*, donde están siendo generados los ficheros finales de la build. Un montón de macros que se resuelven a rutas específicas de tu ordenador. Mirad lo que cambia en cada imagen. Los .lib están siendo generados en lib/ y los .exe (también .dll estarán ahí) en bin/. Cuando creéis un nuevo proyecto tenéis que configurar esto para que los archivos salgan en la carpeta correta como lo dicho.
+
+<img width="1443" height="348" alt="Snipaste_2026-03-03_09-01-54" src="https://github.com/user-attachments/assets/bff343c4-69a1-4412-9ec1-ad41512107ce" />
+
+<img width="1470" height="362" alt="Snipaste_2026-03-03_09-02-37" src="https://github.com/user-attachments/assets/d7906be0-d09f-4cff-b771-8fc40aefb2a0" />
+
+#### 5.2.3 Intermediate Directory
+No debería ser necesario tocar esto. Mirad lo que hay en esta carpeta por curiosidad.
+
+#### 5.2.4 Working Directory
+El *Working Directory* es donde un proyecto busca rutas. Por ejemplo, en la prueba de música, su código busca un sonido:
+
+``` cpp
+    audio.createSound("./assets/","sound");
+```
+
+El "./assets" es la ruta WorkingDirectory/assets. Cómo se define esto? Mirad la captura abajo:
+
+<img width="1462" height="692" alt="Snipaste_2026-03-03_11-12-33" src="https://github.com/user-attachments/assets/8be52a49-d493-48b8-b107-b1e2fc438643" />
+
+#### 5.2.5 En resumen
+Qué tenéis que hacer en esta ventana: definir si es .exe, .lib y también si va a la lib/ o bin/ (las carpetas que están en la raíz del repo. Si algún .cpp carga alguna cosa desde una ruta, entonces tenéis que definir el *Working Directory*.
+
+### 5.3 C/C++ -> General
+Lo que importa en este apartado de *Properties* es *Additional Include Directories*. Para que sirve esto? Ahí es donde se define las rutas que este proyecto busca sus includes. Si en un fichero tienes #include y te sale rojo es porque visual studio no lo encuentra y tienes que añadirle la ruta.
+
+<img width="1339" height="696" alt="Snipaste_2026-03-03_11-19-56" src="https://github.com/user-attachments/assets/c890d817-53ab-4fea-adcb-5090c2870ba4" />
+
+### 5.4 Linker (Enlazado en español?)
+Fijaos que **quando el proyecto es una .lib** NO os aparece este apartado, porque esto es justamente para hacer el enlazado de un .exe con una .lib, por ejemplo.
+
+### 5.4.1 Linker -> General
+En General, lo que importa es **Additional Library Directories**. Es donde ponemos las rutas que este proyecto va a buscar las .lib que necesita. Cuáles son estas rutas? Las .lib generadas por proyectos estarán en la carpeta temporal lib/. Se supone que los build.bat de cada dependencia copia las .lib de FMOD, OGRE, SDL etc a esta carpeta, así que todas los proyectos que dependen de .libs tendrán en este campo ```$(SolutionDir)lib\$(Platform)\$(Configuration)\```.
+Detalle importante, hay lib de debug y release que esta ruta, por los macros, debería buscar la que corresponde a la configuración y plataform de una build.
+
+<img width="1440" height="691" alt="Snipaste_2026-03-03_11-26-17" src="https://github.com/user-attachments/assets/04075d6c-3922-495d-9628-13870a98a0db" />
+
+### 5.4.2 Linker -> Input
+Ahora que ya hemos definidas las rutas donde buscar por libs, tenemos que decirle al proyecto cuales. Literalmente el nombre de las libs:
+
+<img width="1450" height="683" alt="Snipaste_2026-03-03_11-35-38" src="https://github.com/user-attachments/assets/7729915b-6d2f-44f7-8cff-f25061e12441" />
+
+<img width="980" height="213" alt="Snipaste_2026-03-03_11-37-01" src="https://github.com/user-attachments/assets/6bacb7c2-2a1c-4b51-9825-277e67ddac3b" />
+
+## 6. *References*
+Lo que hacen las referencias es decirle a Visual Studio que cuando haga la build de un proyecto haga también la build de todas sus referencias. Por ejemplo, ogre_main_loop cuando se hace su build va a hacer las de tasy_rendering y tasy_utility. Eso garantiza que las libs que necesita ogre_main_loop esten generadas y en la carpeta lib/ para que las encuentre. Lo malo es que demora más a compilar porque compila las referencias antes. Lo bueno es que no se olvida nada. Recomendo usarlas.
+
+<img width="1199" height="999" alt="Snipaste_2026-03-03_11-40-30" src="https://github.com/user-attachments/assets/343c822b-89e2-4cb7-8920-2f65e2c317e6" />
+
+<img width="1000" height="701" alt="Snipaste_2026-03-03_11-41-08" src="https://github.com/user-attachments/assets/bcc625af-7e98-4d66-af22-68dbd995c755" />
+
+
+## 7. Problemas comunes
+
+### Leed los errores de Visual Studio que saltan
+Sí, son incomprensíbles, pero la experiencia os va dando soltura. Empecé no entendiendo nada, pero luego empecé a jugar con ello y hoy sé más o menos entenderlos.
+Por ejemplo, si hay errores de linker significa que compila, porque el linkado es siempre después de la compilación exitosa. 
+Errores de linker pueden ser:
+- no encuntra las lib en las rutas definidas
+- tiene la ruta bien, pero no habéis definido el nomebre de las lib necesarias en linker input
+- es una lib pero configurada a .exe y no Visual Studio no encuentre main() porque no tiene
+- hay un módulo del que depende este proyecto que queréis buildear y hay cabeceras que necesitan libs (está mal, haced foward declaration)
+
+### NO METÁIS DLL EN LINKER -> INPUT
+Las dll son linkadas en runtime, Visual Studio no necesita esta inforación definida en Properties del proyecto, solo de las lib. Lo único de las dll es que tienen que estar en la misma carpeta del .exe.
+
+### Configuration y Platform
+Mirad si estáis cambiando cosas de *Properties* para una configuración y plaforma específica o para todas.
+
+<img width="1100" height="677" alt="Snipaste_2026-03-02_15-22-04" src="https://github.com/user-attachments/assets/590bda0b-3444-432a-93bf-18e74e4bddd7" />
+
+### Los includes en rojo
+1) Tenéis que definir la ruta que busca VS los includes
+2) Si un archivo que necesitais incluir está dentro de una carpeta, tienes que: o añadir la ruta de la carpeta interior o, lo que recomendo, hacer #include "mi_carpeta/Codigo.h", es decir poner la ruta relativa a la ruta que habéis puesto en *Properties*
+
+[!] Usad <> para dependencias externeas y "" para nuestro código
+
+<img width="1906" height="972" alt="Snipaste_2026-03-01_14-50-55" src="https://github.com/user-attachments/assets/d0ca24ad-dea4-426e-8e5b-821b55409634" />
+
+### Linker Input sin las lib listadas
+Son los nombre de las libs, no sus rutas.
+
+<img width="1448" height="748" alt="Snipaste_2026-03-01_15-23-16" src="https://github.com/user-attachments/assets/3af69e6e-50a5-4d21-8056-70bd1a697742" />
+
+### Linker
+Los errores de linker se os muestra si se ha pasado de la compilación. Si hay errores de compilación los errores de linker no llegan a saltar.
+
+<img width="1707" height="984" alt="Snipaste_2026-03-01_15-00-40" src="https://github.com/user-attachments/assets/1ad28de5-a61d-43e4-a1b1-d398085bb45c" />
+
+
+## 8. Recomendo mucho
+Borrad un proyecto cualquier y intentad hacerlo desde cero. Cómo? 
+1) En Solution Explorer borrad con click derecho alguno;
+2) Cread otra vez el proyecto *Empty Project*, poned en la carpeta projects/ del repo.
+3) En Solution Explorer añadid los ficheros hpp cpp que están en src/ correpondiente de este proyecto
+4) Paso a paso, id configurando la properties. A cada paso intentad hacer la build y mirad los errores que os sale.
+5) No subáis esto a remoto, es solo para entender.
 
 

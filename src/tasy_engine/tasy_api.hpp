@@ -1,6 +1,12 @@
 #ifndef TASY_API_HPP
 #define TASY_API_HPP
 
+/**
+ * Solo una de las dos siguientes puede estar definida /y se definen desde fuera, no en este fichero:
+     * TASY_EXPORT: Define si tasy se comporta como una libreria a importar (para que la pueda incluir el juego y llamar a sus funciones)
+     * TASY_IMPORT: Define si tasy se comporta como un ejecutable. Si es así, intentará leer la .dll del juego para ejecutarlo
+ */
+
 #ifndef TASY_API
 
 #if _WIN32
