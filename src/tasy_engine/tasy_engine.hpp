@@ -8,9 +8,21 @@
 
 namespace tasy {
     struct engine {
+        /**
+         * Called once at the the start of the engine main
+         */
         void init();
+        /**
+         * Called once each frame until the game is ordered to stop
+         */
         bool update();
+        /**
+         * Called once at the end of the main, right before closing.
+         */
         void cleanup();
+        /**
+         * Returns the index of the current active scene (the one in the top of the scene stack)
+         */
         scene get_active_scene();
 
         /**
@@ -58,13 +70,30 @@ namespace tasy {
          */
         template <typename T>
         void add_component(tasy::component cmp_id, tasy::entity ent_id, const T& component_value);
-
+        /**
+         * returns a reference to the component of cmp_id type of the entity ent_id.
+         * If neither of those is registered, or the entity has not such component, this function will throw an error.
+         */
         template <typename T>
         T &find_component(tasy::component cmp_id, tasy::entity ent_id);
+        /**
+         * returns a const reference to the component of cmp_id type of the entity ent_id.
+         * If neither of those is registered, or the entity has not such component, this function will throw an error.
+         */
         template <typename T>
         const T &find_component(tasy::component cmp_id, tasy::entity ent_id) const;
+        /**
+         * returns a reference to the component of cmp_id type of the entity ent_id.
+         * If neither of those is registered, or the entity has not such component, this function will return std::nullptr 
+         * (find info in std::optional https://en.cppreference.com/w/cpp/utility/optional.html).
+         */
         template <typename T>
         auto find_component_ok(tasy::component cmp_id, tasy::entity ent_id) -> std::optional<std::reference_wrapper<T>>;
+        /**
+         * returns a constant reference to the component of cmp_id type of the entity ent_id.
+         * If neither of those is registered, or the entity has not such component, this function will return std::nullptr 
+         * (find info in std::optional https://en.cppreference.com/w/cpp/utility/optional.html).
+         */
         template <typename T>
         auto find_component_ok(tasy::component cmp_id, tasy::entity ent_id) const -> std::optional<std::reference_wrapper<const T>>;
 
@@ -98,6 +127,9 @@ namespace tasy {
          */
         scene pop_scene();
 
+        /**
+         * After this function is called the game loop will cease and cleanup() will be called. Calling end_game() in the process
+         */
         void demand_exit();
 
         // FIXME: default initialization!
@@ -113,6 +145,7 @@ namespace tasy {
         /**If this variable is false tasy::engine::update will return false, and in doing so the main loop will break, exiting the application*/
         bool game_should_continue = true;
         HMODULE game_plugin;
+        //Type definition of all the functions the engine will call from the game
         typedef void game_function(void);
         game_function* init_game=nullptr;
         game_function* update_game=nullptr;

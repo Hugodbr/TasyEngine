@@ -1,8 +1,15 @@
 #include "tasy_engine.hpp"
 #include "engine_utils/tasy_ogre_entity_bridge.hpp"
-#include "components/tasy_node.hpp"
 #include <string>
 #include <iostream>
+
+/**
+ * Este main es solo un ejemplo. El real debería contener solo:
+    * tasy::engine engine{};
+    * engine.init();
+    * while(engine.update());
+    * engine.cleanup();
+ */
 
 int main() {
     tasy::engine engine{};
@@ -18,7 +25,7 @@ int main() {
     engine.find_component<int>(c_int, e) = 10;
     engine.find_component<float>(c_float, e) = 6.28f;
 
-    const auto view = engine.engine_world.iter<const int, const float>(c_int, c_float);
+    const auto view = engine.engine_world.iter<const int&, const float&>(c_int, c_float);
     // auto view = engine.engine_world.iter_leading<const int, const float>(c_int, c_float);
     for (const auto [entity, i, f] : view) {
         std::cout << "entity: " << entity << "\n";
