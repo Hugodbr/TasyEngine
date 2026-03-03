@@ -7,6 +7,19 @@
 #include "tasy_registrable.hpp"
 
 
+/**
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * IMPORTANTE:
+ * Ver tasy_world.hpp. Tiene una capa de abstracción sobre todo esto, es posible que no necesites acceder aquí.
+ * Pues la mayoría de estas cosas se hacen de manera automatica para componentes, entidades y recursos
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * Lleva la cuenta de cuales de sus integrantes estan registrados y cuales no. Aparte de poder asignar espacio a los nuevos integrantes 
+ * intentandolo hacer de forma contigua para mejorar el rendimiento.
+ * Esto nos permite saber que entidades, componentes o recursos son validos y optimizar el crear nuevos
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ */
+
 namespace tasy {
 
     template <typename I>
