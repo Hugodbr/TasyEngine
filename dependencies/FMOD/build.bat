@@ -13,7 +13,7 @@ set "LIB_DIR=%ROOTDIR%..\..\lib"
 set "PLATFORM=x64"
 
 :: ==========================================
-:: Clone SDL3 if needed
+:: Clone FMOD if needed
 :: ==========================================
 if not exist "%SRC_DIR%" (
     echo Cloning FMOD repository...
