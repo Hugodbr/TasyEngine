@@ -7,6 +7,15 @@
 #include <tasy_error.hpp>
 #include <tasy_type_traits.hpp>
 
+/**
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * IMPORTANTE:
+ * Ver tasy_world.hpp. Tiene una capa de abstracción sobre todo esto, es posible que no necesites acceder aquí.
+ * Ver tasy_world::iter_leading y tasy_world::iter
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ */
+
+
 namespace tasy {
     template <template <typename ...Ts> typename View, std::size_t I, typename ...Ts>
     bool view_iterator_nonlading_single_ptr_ok(

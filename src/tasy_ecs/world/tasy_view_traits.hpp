@@ -8,6 +8,16 @@
 #include <tasy_tuple.hpp>
 #include <tasy_type_traits.hpp>
 
+/**
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * IMPORTANTE:
+ * Esto es código a muy bajo nivel es muy posible que no lo necesites, para hacer operaciones con los iteradores de tasy
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * Este código permite guardar información adiccional que necesitan los iteradores dentro del mismo "iterador", reservando ciertos bits de este para flags internas
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ */
+
 namespace tasy {
     template <typename Storage, typename ...View>
     struct view_traits;
