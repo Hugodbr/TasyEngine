@@ -110,103 +110,83 @@ Usaremos SDL2 para manejar el input de teclado y ratón.
 ### Fmod
 Usaremos Fmod para efectos de sonido y música.
 <!-- TOC --><a name="lua-sol3"></a>
-### Lua + SWIG
-Usaremos Lua para crear la escena y describir los objetos y componentes en su interior. Los scripts de LUA serán capaces de llamar a entidades de cpp.
+### Lua + Sol2
+Usaremos Lua junto con la librería Sol2 para la creación de la escena y la definición de entidades y componentes. Sol2 aprovecha C++17 y nos permite enlazar ambos lenguajes de forma más rápida y segura que SWIG.
 
-- **Iteración rápida:** Modificar la disposición del nivel sin recompilar C++.
-- **Generación procedural:** Uso de bucles y condicionales simples en la carga (ej: crear 100 árboles en fila con un bucle `for` en lugar de definir 100 líneas de texto).
-- **Binding sencillo:** SWIG expondrá factorías de entidades de C++ a Lua, y permitirá definir estructuras de datos de componentes en LUA para recibirlos en cpp sin mayor problema.
+- Iteración rápida: Modificamos el nivel sin recompilar C++.
+- Generación procedural: Uso de bucles para instanciar elementos.
+- Data-Driven: Lua no ejecuta comandos directos, genera tablas de datos. C++ las interpreta y las vuelca al ECS.
 
-#### SWIG
-https://www.swig.org/Doc1.3/Lua.html#Lua_nn1
-SWIG nos permite copiar y pegar bits. Y que cpp y LUA tengan la misma estructura de cada componente o clase que necesitemos poder compartir entre ambos 
+#### Binding de Componentes (LuaBinder)
+Para que Lua sepa qué componentes de C++ existen, usamos un registro centralizado. Solo exponemos lo que hace falta:
 
-<!-- TOC --><a name="creación-de-entidades-y-componentes-desde-lua"></a>
-#### Creación de Entidades y Componentes desde LUA
-Primero necesitaremos incluir las dependencias para trabajar con lua
 ```cpp
-extern "C"
-{
-#include "lua/lua.h" //https://www.lua.org/source/5.3/lua.h.html
-#include "lua/lualib.h" //https://www.lua.org/source/5.3/lualib.h.html
-#include "lua/lauxlib.h" //https://www.lua.org/source/5.4/lauxlib.h.html
+// LuaBinder.hpp
+class LuaBinder {
+public:
+    static void bind_components(sol::state& lua) {
+        // Enseñamos a Lua cómo se construye y qué variables tiene 'Transform'
+        lua.new_usertype<Transform>("Transform",
+            sol::constructors<Transform(), Transform(float, float, float)>(),
+            "x", &Transform::x,
+            "y", &Transform::y,
+            "rot", &Transform::rot
+        );
+        // ... registro del resto de componentes
+    }
+};
+```
+
+#### Parseo Automático (ComponentParser)
+Para evitar sentencias `if-else` o `switch` gigantescas al leer los datos de Lua, usamos **Templates Variádicos** de C++17. Esta clase recibe los objetos genéricos de Lua (`sol::object`), detecta automáticamente su tipo real y los inyecta en el ECS.
+
+```cpp
+// ComponentParser.hpp (Fragmento)
+template<typename T>
+void register_parser() {
+    parsers.push_back([](sol::object comp) -> bool {
+        if (comp.is<T>()) { // Si el objeto de Lua es de este tipo...
+            T& data = comp.as<T>(); // Lo casteamos a C++
+            // entity.add_component<T>(data); <-- Integración con el ECS
+            return true; 
+        }
+        return false;
+    });
+}
+
+// Magia C++17: Registra todos los componentes del motor en una sola línea
+template<typename... Components>
+void register_all() {
+    (register_parser<Components>(), ...); 
 }
 ```
 
-Después querremos las funciones con las que comunicarnos con LUA, una idea de como podrían lucir estas es:
-```cpp
-int addEntity(lua_State* L){
-	//createNewEntity devuelve el id de la nueva entidad creada
-	//Le pasamos el id de la entidad a lua
-	lua_pushnumber(L, EntityManager->createNewEntity());
-	//devuelve el número de valores devueltos
-	return 1;
-}
+#### Creación de Entidades desde LUA
+Gracias al `LuaBinder` y al `ComponentParser`, los scripts de nivel quedan extremadamente limpios. No hace falta llamar a funciones como `addComponent` una por una; simplemente definimos tablas:
 
-//recibe como argumento el ID de una entidad, el string con el nombre del componente, y el resto de argumentos son los parametros del constructor del componente
-int addComponent(lua_State* L){
-	//Cogemos el segundo argumento que LUA le haya pasado a esta función
-	string componentName = lua_tostring(L,2);
-	auto componentID = EntityManager->componentMap.find(componentName);
-	if(componentID==EntityManager->componentMap.end()){
-		throw "Component " +componentName+" Not found";
-	}
-	//Cogemos el primer argumento que LUA le haya pasado a esta función
-	string entityId = lua_tointeger(L,1);
-	//lua_gettop() da el número de parametros q tiene esta función
-	int number_of_parameters = (lua_gettop(L)-2);
-	//componentParameters es una lista de punteros a void pero con los argumentos con el tipo correspondiente
-	void** componentParameters = malloc(sizeof(void*)*number_of_parameters);
-	
-	for(int i = 2; i < 2+number_of_parameters; ++i){
-		switch(lua_type(L,i)){
-			case LUA_TBOOLEAN:
-				componentParameters[i-2] = new bool(lua_tobool(L,i));
-			break;
-			case LUA_TNUMBER:
-				componentParameters[i-2] = new double(lua_tointeger(L,i));
-			break;
-			case LUA_TSTRING:
-				componentParameters[i-2] = new double(lua_tostring(L,i));
-				break;
-		}
-	}
-	createAndAttachNewComponent(entityId, componentId, componentParameters);
-	for(int i = 0; i < number_of_parameters; ++i){
-		delete componentParameters[i];
-	}
-	free(componentParameters);
-	return 0;
-}
-```
-
-Después en el main:
-```cpp
-int main(){
-	const char file[]="script.txt";
-	lua_State *L=lua_open();
-    luaL_openlibs(L);
-	lua_register(L,"addEntity", addEntity);
-	lua_register(L,"addComponent", addComponent);
-	int s=loaL_loadfile(L,file);
-	if(s==0)
-   	{
-      //Ejecución del archivo
-      s=lua_pcall(L, 0, LUA_MULTRET, 0);
-   	}
-    lua_close(L);
-   	cin.get();
-   	return 0;
-}
-```
-
-De forma que luego en el archivo de LUA podríamos usarlo así:
 ```lua
-for i=0,10,1 do 
-	ent = addEntity();
-	addComponent(ent, "tasy_node", 0,0,0);
-	addComponent(ent, "tasy_node_name", "cube_mesh", true);
-end
+-- script.lua
+local entities = {}
+
+table.insert(entities, {
+    name = "Player",
+    components = {
+        Transform.new(0, 5, 0),
+        Mesh.new("hero.mesh")
+    }
+})
+
+return entities
+```
+
+Finalmente, el motor (en su fase de inicialización) solo necesita configurar el parser con los componentes existentes y procesar la tabla devuelta por el script:
+
+```cpp
+ComponentParser parser;
+parser.register_all<Transform, Mesh>(); // Se añaden aquí los componentes del juego
+
+sol::table entities = script(); // Ejecutamos el script
+// Iteramos la tabla y le pasamos los componentes al parser.parse(comp)
 ```
 
 <!-- TOC --><a name="blueprints"></a>
