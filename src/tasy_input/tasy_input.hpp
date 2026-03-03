@@ -7,11 +7,10 @@
 #include <array>
 
 namespace tasy {
-
-    struct input {
+    struct input{
         enum Key : uint16_t {
             Invalid = SDL_SCANCODE_UNKNOWN,
-
+        
             // Leters
             A = SDL_SCANCODE_A,
             B = SDL_SCANCODE_B,
@@ -39,7 +38,7 @@ namespace tasy {
             X = SDL_SCANCODE_X,
             Y = SDL_SCANCODE_Y,
             Z = SDL_SCANCODE_Z,
-
+        
             // Numbers
             Num0 = SDL_SCANCODE_0,
             Num1 = SDL_SCANCODE_1,
@@ -51,13 +50,13 @@ namespace tasy {
             Num7 = SDL_SCANCODE_7,
             Num8 = SDL_SCANCODE_8,
             Num9 = SDL_SCANCODE_9,
-
+        
             // Arrows
             Up = SDL_SCANCODE_UP,
             Down = SDL_SCANCODE_DOWN,
             Left = SDL_SCANCODE_LEFT,
             Right = SDL_SCANCODE_RIGHT,
-
+        
             // Functions
             F1 = SDL_SCANCODE_F1,
             F2 = SDL_SCANCODE_F2,
@@ -71,14 +70,14 @@ namespace tasy {
             F10 = SDL_SCANCODE_F10,
             F11 = SDL_SCANCODE_F11,
             F12 = SDL_SCANCODE_F12,
-
+        
             // Special
             Esc = SDL_SCANCODE_ESCAPE,
             Space = SDL_SCANCODE_SPACE,
             Enter = SDL_SCANCODE_RETURN,
             LControl = SDL_SCANCODE_LCTRL,
             RControl = SDL_SCANCODE_RCTRL,
-
+        
             // Iteration and size
             // Count
         };
@@ -90,7 +89,7 @@ namespace tasy {
             int x;
             int y;
         };
-
+        
         /**
          * Initializes input
         */
@@ -106,14 +105,12 @@ namespace tasy {
          * Gets key while pressed.
          * True if key found, false if not
         */
-        bool get_key(Key key);
-
+        bool get_key(Key key);    
         /**
          * Gets key when pressed. Once per frame
          * True if key found, false if not
         */
-        bool get_key_down(Key key);
-
+        bool get_key_down(Key key);    
         /**
          * Gets key when released. Once per frame
          * True if key found, false if not
@@ -126,40 +123,34 @@ namespace tasy {
          * Gets button while pressed
          * True if button found, false if not
         */
-        bool get_mouse(uint8_t button);
-
+        bool get_mouse(uint8_t button);    
         /**
          * Gets button when pressed. Once per frame
          * True if button found, false if not
         */
-        bool get_mouse_down(uint8_t button);
-
+        bool get_mouse_down(uint8_t button); 
         /**
          * Gets button when released. Once per frame
          * True if button found, false if not
         */
-        bool get_mouse_up(uint8_t button);
-
+        bool get_mouse_up(uint8_t button); 
         /**
          * Gets current mouse position
         */
-        screen_position get_mouse_position(void);
-
+        screen_position get_mouse_position(void);     
         /**
          * Gets difference between current mouse position and previous mouse position
         */
-        screen_position get_mouse_delta(void);
-
+        screen_position get_mouse_delta(void); 
     private:
-
         std::bitset<256> current_frame;
         std::bitset<256> previous_frame;
 
-        std::array<uint8_t, 5> mouseButtons = { 0 };
-        std::array<uint8_t, 5> mouseLastButtons = { 0 };
+        std::array<uint8_t, 5> mouseButtons = {0};
+        std::array<uint8_t, 5> mouseLastButtons = {0};
 
-        screen_position mousePos = { 0,0 };
-        screen_position mouseLastPos = { 0,0 };
+        screen_position mousePos = {0,0};
+        screen_position mouseLastPos = {0,0};
         uint8_t map_mouse_button(uint8_t mouseButton);
         Key map_keyboard(SDL_Scancode scancode);
     };
