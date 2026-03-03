@@ -1,6 +1,6 @@
 # Visual Studio: from Zero to Hero
 
->Versión 1 - 03/03/26
+>Versión 1.1 - 03/03/26 - Qué hace rebuild (clear + build) en apartado Problemas comunes
 
 >[IMPORTANTE] **Por favor, leedlo todo, porque absolutamente todo que está aquí es relevante para el proyecto, el grupo y a ti como desarrollador@. No hay links a apartados porque no sé cómo ponerlos y porque es para leer todo, de todas las formas.**
 
@@ -289,6 +289,13 @@ Lo que hacen las referencias es decirle a Visual Studio que cuando haga la build
 
 
 ## 7. Problemas comunes
+
+### Qué hace rebuild
+*Rebuild* = *Clear* seguido de *Build*
+Lo que hace *Clear* (botón derecho en un proyecto para mostrar esta opción) es borrar todos los ficheros generados por la build anterior de este project. Rebuild llama a Clear y luego Build. 
+[!] Cuando habéis hecho cambios en el proyecto tenéis que hacer rebuild para garantizar que los archivos generados estén actualizados.
+Build = incremental
+Rebuild = borra y rehace todo
 
 ### Leed los errores de Visual Studio que saltan
 Sí, son incomprensíbles, pero la experiencia os va dando soltura. Empecé no entendiendo nada, pero luego empecé a jugar con ello y hoy sé más o menos entenderlos.
