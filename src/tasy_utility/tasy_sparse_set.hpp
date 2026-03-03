@@ -1,4 +1,4 @@
-```cpp
+
 #ifndef SPARSE_SET_HPP
 #define SPARSE_SET_HPP
 
@@ -482,4 +482,3 @@ inline sparse_set<T>::sparse_set(
 } // namespace tasy
 
 #endif
-```

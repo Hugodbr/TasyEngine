@@ -373,7 +373,7 @@ std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::empla
     return std::make_pair(std::next(data.template iter<T>().begin(), indices[key]) ,true);
 }
 template <class T>
-bool any_sparse_set::erase(const any_sparse_set::key_t key){
+void any_sparse_set::erase(const any_sparse_set::key_t key){
     if(!erase_ok<T>(key)) tasy_unlikely{
         tasy::debugbreak_fail_message("error: there is no valid element to erase with this key in call to erase<T>()");
     }
