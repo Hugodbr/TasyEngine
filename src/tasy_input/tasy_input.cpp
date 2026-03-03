@@ -87,6 +87,7 @@ namespace tasy
                 //SDL_Quit();
                 //exit(0);
                 input_requested_close = true;
+                break;
             }
 
             default:
