@@ -6,16 +6,31 @@
 
 **Apartados**:
 
-0. Introducción - Visual Studio: Solution & Projects
-1. Los build.bat
-2. Build: cómo poner en marcha lo ya está
-3. Estructura de las carpetas
-4. Project: cómo crear un nuevo proyecto
-5. Properties de un proyecto
-6. *References*
-7. Problemas comunes
-8. Recomendo mucho
-
+0. [Introducción - Visual Studio: Solution & Projects](#0-visual-studio-solution--projects)
+1. [Los build.bat](#1-los-buildbat)
+2. [Build: cómo poner en marcha lo ya está](#2-build-cómo-poner-en-marcha-lo-ya-está)
+    1. [Antes de todo, haced lo que pongo en las carpetas abajo](#21-antes-de-todo-haced-lo-que-pongo-en-las-capturas-abajo)
+    2. [Solution Explorer: Solución y sus proyectos](#22-solution-explorer-solución-y-sus-proyectos)
+3. [Estructura de las carpetas](#3-estructura-de-las-carpetas)
+4. [Project: cómo crear un nuevo proyecto](#4-project-cómo-crear-un-nuevo-proyecto)
+    1. [Creando un *project*](#41-creando-un-project)
+    2. [Añadiendo código fuente](#42-añadiendo-código-fuente)
+5. [Properties de un proyecto](#5-properties-de-un-proyecto)
+    1. [Macros](#52-configuration-properties---general)
+    2. [Configuration properties - general](#52-configuration-properties---general)
+        1. [Configuration Type](#521-configuration-type)
+        2. [Platform](#522-platform)
+        3. [Output Directory](#523-output-directory)
+        4. [Intermediate Directory](#524-intermediate-directory)
+        5. [Working Directory](#525-working-directory)
+        6. [Resument](#526-en-resumen)
+    3. [CC-general](#53-cc---general)
+    4. [Linker (enlazado)](#54-linker-enlazado-en-español)
+        1. [Linker-general](#541-linker---general)
+        2. [Linker-input](#542-linker---input)
+6. [*References*](#6-references)
+7. [Problemas comunes](#7-problemas-comunes)
+8. [Recomendo mucho](#8-recomendo-mucho)
 
 ## 0. Visual Studio: Solution & Projects
 Si os acordáis de la clase de Pedro Pablo cuando nos enseñó Visual Studio:
@@ -227,10 +242,10 @@ Abajo tenéis dos ejemplos, uno de un .exe y otro de .lib. Fijaos solamente en e
 
 <img width="1470" height="362" alt="Snipaste_2026-03-03_09-02-37" src="https://github.com/user-attachments/assets/d7906be0-d09f-4cff-b771-8fc40aefb2a0" />
 
-#### 5.2.3 Intermediate Directory
+#### 5.2.4 Intermediate Directory
 No debería ser necesario tocar esto. Mirad lo que hay en esta carpeta por curiosidad.
 
-#### 5.2.4 Working Directory
+#### 5.2.5 Working Directory
 El *Working Directory* es donde un proyecto busca rutas. Por ejemplo, en la prueba de música, su código busca un sonido:
 
 ``` cpp
@@ -241,7 +256,7 @@ El "./assets" es la ruta WorkingDirectory/assets. Cómo se define esto? Mirad la
 
 <img width="1462" height="692" alt="Snipaste_2026-03-03_11-12-33" src="https://github.com/user-attachments/assets/8be52a49-d493-48b8-b107-b1e2fc438643" />
 
-#### 5.2.5 En resumen
+#### 5.2.6 En resumen
 Qué tenéis que hacer en esta ventana: definir si es .exe, .lib y también si va a la lib/ o bin/ (las carpetas que están en la raíz del repo. Si algún .cpp carga alguna cosa desde una ruta, entonces tenéis que definir el *Working Directory*.
 
 ### 5.3 C/C++ -> General
