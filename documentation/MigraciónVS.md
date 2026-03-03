@@ -11,6 +11,7 @@
 2. Build: cómo poner en marcha lo ya está
 3. Estructura de las carpetas
 4. Project: cómo crear un nuevo proyecto
+5. Properties de un proyecto
 
 
 ## 0. Visual Studio: Solution & Projects
@@ -154,8 +155,45 @@ Además de las carpetas, tenemos, al final de estructura abajo, ficheros sueltos
 
 ---
 ## 4. Project: cómo crear un nuevo proyecto
+### 4.1. Creando un *project*
+Como la solución es una colección de proyectos, estos deben ser creados en ella: 
+> Click derecho en *Solution* -> *Add* -> *New Project*
+
+[!] Ojo: *Empty Project C++* -> elige el nombre del proyecto e id a la carpeta PROJECTS del repositorio. Los proyectos deben ser creados ahí!
 
 
-<img width="837" height="925" alt="Snipaste_2026-03-02_15-09-20" src="https://github.com/user-attachments/assets/2e1e8715-5519-4d4d-9457-22a10e9229c7" />
+<img width="415" height="460" alt="Snipaste_2026-03-02_15-09-20" src="https://github.com/user-attachments/assets/2e1e8715-5519-4d4d-9457-22a10e9229c7" />
+
+### 4.2. Añadiendo código fuente
+Habéis creado un proyecto, pero todavía no hay nada en ello, le faltan los códigos.
+
+>Click derecho en el proyecto -> *Add* -> *Existing Item*
+
+[!] Importante: si creáis con *New Item* Visual Studio te va a meter el .h/.cpp en la carpeta de projects. Mejor crear los ficheros directamente en la carpeta ```src/tu_proyecto``` y añadirlos por *Add* -> *Existing Item*. Otra opción es investigar cómo cambiar el destino de los archivos creados con *New Item*.
+
+## 5. *Properties* de un proyecto
+Llegamos al jefe de Visual Studio. Al darle click derecho en un proyecto, abajo de todo de la lista hay un *Properties*. Cada proyecto tiene lo suyo.
+Os va abrir una ventana como esta:
+
+
+<img width="853" height="529" alt="Snipaste_2026-03-03_00-44-33" src="https://github.com/user-attachments/assets/7c326bfa-0244-45f8-904e-43d9ebf731b7" />
+
+1) Configuration: Debug/Release. Esto define qué configuración será la salida
+2) Platform: x64
+
+[!] OJO, todo lo que cambieis de properties está asociado a la combinación *Configuration* y *Platform* que tenéis arriba. Es decir, los cambios de propiedades son específicos de la configuración y la plataforma escogida. Si queréis una propiedad aplicada a todas, seleccionad All para *Configuration* y *Platform*.
+
+3) Configuration Properties -> General
+
+4) Output Directory: directorio donde se va a generar el .exe, o .lib, o .dll del proyeto
+5) Intermediate Directory: directorio de archivos temporales .obj etc
+6) Configuration Type: si es un .exe, .lib, .dll
+
+[!] Importante: los .exe son los que tienen main(). Si intentéis compilar un proyecto sin una función main() te va a dar error de linker por no encontrarla.
+
+### 5.1 Macros
+Las macros son cadenas que son sustituidas por Visual Studio. Por ejemplo, $(SolutionDir) en mi ordenador es la ruta del directorio donde está ```Tasy_Engine.slnx``` específica de mi máquina. Se puede verificar que te retornan las macro. Dependiendo de *Configuration* y *Platform*, algunas macros retornan valor distintos.
+
+<img width="1162" height="656" alt="Snipaste_2026-03-03_01-02-40" src="https://github.com/user-attachments/assets/bde86b2f-1ac9-446e-be47-ff316c54e525" />
 
 
