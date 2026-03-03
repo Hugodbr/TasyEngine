@@ -18,7 +18,7 @@
 Carga de mapas.
 Receta para crear entidades con componentes con atributos determinados
 
-Con interprete SWIG --> permite conservar el alineamiento de los componentes entre LUA y cpp
+Con interprete Sol2 --> permite conservar el alineamiento de los componentes entre LUA y cpp
 
 ## Arquitectura
 ECS
