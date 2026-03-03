@@ -21,65 +21,173 @@ namespace tasy {
 
         tuple_type components;
 
-        
+        /**
+         * Creates a vector with as many dimensions as parameters passed in the constructor
+         */
         template <typename ...Ts>
         constexpr vec(Ts &&...ts);
 
-
+        /**
+         * Returns a reference to the value of a dimension of the vector by index.
+         * This way in a vector with 3 dimensions (x,y,z)
+         * We can get each value with:
+         * get<0>() //x
+         * get<1>() //y
+         * get<2>() //z
+         * 
+         * Its recommended to not use this function directly, and instead rely on x(), y(), z() functions while your vector has 4 or less dimensions
+         */
         template <std::size_t I>
         constexpr scalar_type &get();
+        /**
+         * Returns a reference to the value of a dimension of the vector by index.
+         * This way in a vector with 3 dimensions (x,y,z)
+         * We can get each value with:
+         * get<0>() //x
+         * get<1>() //y
+         * get<2>() //z
+         * 
+         * Its recommended to not use this function directly, and instead rely on x(), y(), z() functions while your vector has 4 or less dimensions
+         */
         template <std::size_t I>
         constexpr const scalar_type &get() const;
 
-
+        /**
+         * In most cases you should probably look at the other overload of this method.
+         */
         template <std::size_t ...Is>
         constexpr scalar_type dot(const vec_type &v, std::index_sequence<Is...>) const;
+        /**
+         * Returns an scalar, result of the dot_product between this vector and v
+         * Remember the dot product can be used to get angles between two vectors if they are both normalized like this:
+            * angle_between_v1_n_v2 = arcos(v1.dot(v2))
+         */
         constexpr scalar_type dot(const vec_type &v) const;
+        /**
+         * Returns a vec3, result of the cross_product.
+         * Remember cross product returns a perpendicular vector to both given.
+         */
         constexpr vec<3ull, scalar_type> cross(const vec_type &v) const;
         
-
+        /**
+         * Returns an scalar, result of the dot_product between this vector and v
+         * Remember the dot product can be used to get angles between two vectors if they are both normalized like this:
+            * angle_between_v1_n_v2 = arcos(v1.dot(v2))
+         */
         static constexpr scalar_type dot(const vec_type &u, const vec_type &v);
+        /**
+         * Returns a vec3, result of the cross_product.
+         * Remember cross product returns a perpendicular vector to both given.
+         */
         static constexpr vec<3ull, scalar_type> cross(const vec_type &u, const vec_type &v);
 
-
+        /**
+         * Returns the magnitude of the vector, square elevated.
+         * norm_sqr = |v|^2
+         */
         constexpr scalar_type norm_sqr() const;
+        /**
+         * Returns the magnitude of the vector
+         */
         scalar_type norm() const;
 
-
+        /**
+         * Returns the vector after dividing all its componentes by norm.
+         * 
+         * You should probably be using the other overload of this method:
+            * normalized_from(const scalar_type norm)
+         */
         template <std::size_t ...Is>
         constexpr vec_type normalized_from(const scalar_type norm, std::index_sequence<Is...>) const;
+        /**
+         * Returns the vector after dividing all its componentes by norm.
+        */
         constexpr vec_type normalized_from(const scalar_type norm) const;
+        /**
+         * Returns the vector after being normalized. This way the vector returned norm function will return 1
+         */
         vec_type normalized() const;
-
+        /**
+         * Returns a vector. Result of dividing all its components by norm
+         */
         static constexpr vec_type normalized_from(const vec_type &v, const scalar_type norm);
+        /**
+         * Returns the vector v, normalized.
+         */
         static vec_type normalized(const vec_type &v);
         
-
+        /**
+         * Returns the sum of all the components of the vector
+         */
         template <std::size_t ...Is>
         constexpr vec_type &add(const vec_type &v, std::index_sequence<Is...>);
+        /**
+         * Adds v to this vector (component-wise) and returns *this.
+         *
+         * Equivalent to calling add(v, make_index_sequence<Dim>{}).
+         */
         constexpr vec_type &operator+=(const vec_type &v);
-
+        /**
+         * Returns the rest of all the components of the vector
+         */
         template <std::size_t ...Is>
         constexpr vec_type &sub(const vec_type &v, std::index_sequence<Is...>);
+        /**
+         * Subtracts v from this vector (component-wise) and returns *this.
+         */
         constexpr vec_type &operator-=(const vec_type &v);
 
+        /**
+         * Returns the multiplication of all the component of the vector
+         */
         template <std::size_t ...Is>
         constexpr vec_type &mul(const scalar_type s, std::index_sequence<Is...>);
+        /**
+         * Multiplies every component of this vector by s and returns *this.
+         */
         constexpr vec_type &operator*=(const scalar_type s);
 
+        /**
+         * Returns the division of all component of the vector
+         */
         template <std::size_t ...Is>
         constexpr vec_type &div(const scalar_type s, std::index_sequence<Is...>);
+        /**
+         * Divides every component of this vector by s and returns *this.
+         */
         constexpr vec_type &operator/=(const scalar_type s);
 
-
+        /**
+         * Implicit conversion to scalar reference.
+         *
+         * Only enabled for 1-dimensional vectors (Dim == 1). The returned reference
+         * refers to the first (and only) component.
+         */
         constexpr operator scalar_type &() &;
+        /**
+         * Implicit conversion to const scalar reference.
+         *
+         * Only enabled for 1-dimensional vectors (Dim == 1). The returned reference
+         * refers to the first (and only) component.
+         */
         constexpr operator const scalar_type &() const &;
+        /**
+         * Implicit conversion to scalar value from an rvalue vector.
+         *
+         * Only enabled for 1-dimensional vectors (Dim == 1). This returns the value
+         * of the first (and only) component.
+         */
         constexpr operator scalar_type() &&;
 
-        constexpr scalar_type &x() & { return get<0>(); } 
+        //returns the first component of the vector
+        constexpr scalar_type &x() & { return get<0>(); }
+        //returns the second component of the vector 
         constexpr scalar_type &y() & { return get<1>(); } 
+        //returns the third component of the vector
         constexpr scalar_type &z() & { return get<2>(); } 
+        //returns the fourth component of the vector
         constexpr scalar_type &w() & { return get<3>(); }
+        //returns a vector of 1 dimension with the value of the first dimension
         constexpr vec<1ull, scalar_type> x() const & { return {get<0>()}; } 
         constexpr vec<1ull, scalar_type> y() const & { return {get<1>()}; } 
         constexpr vec<1ull, scalar_type> z() const & { return {get<2>()}; } 
@@ -89,6 +197,16 @@ namespace tasy {
         constexpr vec<1ull, scalar_type> z() && { return get<2>(); } 
         constexpr vec<1ull, scalar_type> w() && { return get<3>(); }
 
+        /**
+         * Swizzle helpers.
+         *
+         * The following methods build new vectors by re-ordering and/or duplicating
+         * components of this vector (similar to GLSL swizzling). For example:
+         *  - xy() returns vec2 { x, y }
+         *  - zyx() returns vec3 { z, y, x }
+         *
+         * Note: These are only meaningful for vectors with enough dimensions.
+         */
         constexpr vec<2ull, scalar_type> xx() const { return {get<0>(), get<0>()}; } 
         constexpr vec<2ull, scalar_type> xy() const { return {get<0>(), get<1>()}; } 
         constexpr vec<2ull, scalar_type> xz() const { return {get<0>(), get<2>()}; } 
@@ -943,23 +1061,37 @@ namespace tasy {
         constexpr vec<4ull, scalar_type> aaab() const { return {get<3>(), get<3>(), get<3>(), get<2>()}; }
         constexpr vec<4ull, scalar_type> aaaa() const { return {get<3>(), get<3>(), get<3>(), get<3>()}; }
 
-
+        /**
+         * Returns u + v (component-wise).
+         */
         friend constexpr vec_type operator+(vec_type u, const vec_type &v) {
             u += v;
             return u;
         }
+        /**
+         * Returns u - v (component-wise).
+         */
         friend constexpr vec_type operator-(vec_type u, const vec_type &v) {
             u -= v;
             return u;
         }
+        /**
+         * Returns u * s (scalar multiplication).
+         */
         friend constexpr vec_type operator*(vec_type u, const scalar_type s) {
             u *= s;
             return u;
         }
+        /**
+         * Returns s * u (scalar multiplication).
+         */
         friend constexpr vec_type operator*(const scalar_type s, vec_type u) {
             u *= s;
             return u;
         }
+        /**
+         * Returns u / s (scalar division).
+         */
         friend constexpr vec_type operator/(vec_type u, const scalar_type s) {
             u /= s;
             return u;

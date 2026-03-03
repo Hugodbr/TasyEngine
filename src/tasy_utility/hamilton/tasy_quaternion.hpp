@@ -14,52 +14,151 @@ namespace tasy {
         S r;
 
         constexpr quaternion(const S i, const S j, const S k, const S r);
-
-        constexpr quaternion conjugate() const;
-
-        constexpr S norm_sqr() const;
-        S norm() const;
-
-        constexpr quaternion reciprocal_from(const S norm_sqr) const;
-        quaternion reciprocal() const;
-        static constexpr quaternion reciprocal_from(const quaternion &q, const S norm_sqr);
-        static quaternion reciprocal(const quaternion &q);
         
+        /**Returns the queaternion {-i,-j,-k, r}
+         * Effectively inversing the rotation this quaternion would apply, only if the quaternion has length==1
+         * Otherwise use reciprocal()
+        */
+        constexpr quaternion conjugate() const;
+        /** Returns the sum of all its components squared
+         *  i*i + j*j + k*k + r*r
+        */
+        constexpr S norm_sqr() const;
+        /** Returns square root of norm_sqr() function.
+         * Effectively getting the module of the quaternion
+        */
+        S norm() const;
+        /** Returns the inverse of this quaternion "q":
+         *  q^-1 = q.conjugate / norm_sqr
+         * norm_sqr should be equal to the value returned by norm_sqr() in most cases
+        */
+        constexpr quaternion reciprocal_from(const S norm_sqr) const;
+        /** Returns the inverse of this quaternion "q":
+         *  q^-1 = q.conjugate / |q|^2
+        */
+        quaternion reciprocal() const;
+        /** Returns the inverse of the quaternion "q":
+         *  q^-1 = q.conjugate / norm_sqr
+         * norm_sqr should be equal to the value returned by norm_sqr() in most cases
+        */
+        static constexpr quaternion reciprocal_from(const quaternion &q, const S norm_sqr);
+        /** Returns the inverse of the quaternion "q":
+         *  q^-1 = q.conjugate / norm_sqr
+         * norm_sqr should be equal to the value returned by norm_sqr() in most cases
+        */
+        static quaternion reciprocal(const quaternion &q);
+        /**
+         * Return a quaternion with the sum of the components of both quaternions.
+         * i = q1.i + q2.i
+         * j = q1.j + q2.j
+         * k = q1.k + q2.k
+         * r = q1.r + q2.r
+         */
         constexpr quaternion &operator+=(const quaternion &h);
+        /**
+         * Return a quaternion with the difference of the components of both quaternions.
+         * i = q1.i - q2.i
+         * j = q1.j - q2.j
+         * k = q1.k - q2.k
+         * r = q1.r - q2.r
+         */
         constexpr quaternion &operator-=(const quaternion &h);
+        /**
+         * Return a quaternion with the multiplication of its components by a scalar.
+         * i = q1.i * s
+         * j = q1.j * s
+         * k = q1.k * s
+         * r = q1.r * s
+         */
         constexpr quaternion &operator*=(const S s);
+        /**
+         * Return a quaternion with the division of the components by a scalar.
+         * i = q1.i /s
+         * j = q1.j /s
+         * k = q1.k /s
+         * r = q1.r /s
+         */
         constexpr quaternion &operator/=(const S s);
-
+        /**
+         * Return the multiplication of both quaternions, 
+         * on doing so the result will be the combination of the rotations of both quaternions
+         */
         constexpr quaternion &operator*=(const quaternion &h);
-
+                /**
+         * Return a quaternion with the sum of the components of both quaternions.
+         * i = q1.i + q2.i
+         * j = q1.j + q2.j
+         * k = q1.k + q2.k
+         * r = q1.r + q2.r
+         */
         friend quaternion operator+(quaternion p, const quaternion &q) {
             p += q;
             return p;
         }
+                /**
+         * Return a quaternion with the difference of the components of both quaternions.
+         * i = q1.i - q2.i
+         * j = q1.j - q2.j
+         * k = q1.k - q2.k
+         * r = q1.r - q2.r
+         */
         friend quaternion operator-(quaternion p, const quaternion &q) {
             p -= q;
             return p;
         }
+                /**
+         * Return a quaternion with the multiplication of its components by a scalar.
+         * i = q1.i * s
+         * j = q1.j * s
+         * k = q1.k * s
+         * r = q1.r * s
+         */
         friend quaternion operator*(quaternion p, const S s) {
             p *= s;
             return p;
         }
+                        /**
+         * Return a quaternion with the multiplication of its components by a scalar.
+         * i = q1.i * s
+         * j = q1.j * s
+         * k = q1.k * s
+         * r = q1.r * s
+         */
         friend quaternion operator*(const S s, quaternion p) {
             p *= s;
             return p;
         }
+                /**
+         * Return a quaternion with the division of the components by a scalar.
+         * i = q1.i /s
+         * j = q1.j /s
+         * k = q1.k /s
+         * r = q1.r /s
+         */
         friend quaternion operator/(quaternion p, const S s) {
             p /= s;
             return p;
         }
-
+                /**
+         * Return a quaternion with the sum of the components of both quaternions.
+         * i = q1.i + q2.i
+         * j = q1.j + q2.j
+         * k = q1.k + q2.k
+         * r = q1.r + q2.r
+         */
         friend quaternion operator*(quaternion p, const quaternion &q) {
             p *= q;
             return p;
         }
     };
 
-
+    /**
+     * A versor is a quaternion of module 1.
+     * So building a quaternion from a versor will result in its norm()==1
+     * 
+     * In most cases this class will be used to build a normalized quaternion. That can be done like this:
+        * quaternion normalized_quat = versor::from(quat).into();
+     */
     template <typename S>
     struct versor {
         static_assert(std::is_arithmetic_v<S>, "static error: S in versor<S> must be an arithmetic type");
@@ -69,9 +168,18 @@ namespace tasy {
         S r;
 
         constexpr versor(const S i, const S j, const S k, const S r);
+        /**
+         * norm should be equal to q.norm()
+         * In most cases you'd want to use function versor::from() instead
+         */
         static constexpr versor from_norm(const quaternion<S> &q, const S norm);
+        /**
+         * Builds a versor from a quaternion
+         */
         static versor from(const quaternion<S> &q);
-
+        /**
+         * Returns a quaternion from this versor
+         */
         constexpr quaternion<S> into() const;
     };
 
@@ -97,7 +205,6 @@ namespace tasy {
     inline S quaternion<S>::norm() const {
         return std::sqrt(norm_sqr());
     }
-
     template <typename S>
     inline constexpr quaternion<S> quaternion<S>::reciprocal_from(const S norm_sqr) const {
         return conjugate() / norm_sqr;
