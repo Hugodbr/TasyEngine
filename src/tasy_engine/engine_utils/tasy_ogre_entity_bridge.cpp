@@ -6,7 +6,7 @@ void create_and_attach_entity(engine& eng, entity entity_id, scene scene_id, con
     node_id_t node_id = eng.engine_rendering.create_node(scene_id);
 
     // OGRE entity creation
-    eng.engine_rendering.createEntity(node_id,mesh_name);
+    eng.engine_rendering.create_entity(node_id,mesh_name);
 
     // tasy::node creation
     node new_node{node_id};
