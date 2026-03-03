@@ -8,7 +8,7 @@ namespace tasy{
         engine_input.init_input();
         node_component_id = register_component();
         //LOAD GAME
-        game_plugin = LoadLibraryA("game_plugin");
+        game_plugin = LoadLibraryA("game_plugin.dll");
         if(game_plugin==NULL){
             //TODO: ensure game plugin is loaded
             //debugbreak_fail_message("A game plugin could not be loaded");

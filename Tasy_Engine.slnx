@@ -3,6 +3,7 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Project Path="projects/game_example/game_example.vcxproj" Id="df5df1be-a7b8-404a-ae8f-f2337da9af67" />
   <Project Path="projects/input/input.vcxproj" Id="16a2c696-d736-4b6a-89af-d33c65ce4df0" />
   <Project Path="projects/samples/ogre_main_loop/ogre_main_loop.vcxproj" Id="3bf861d0-ad32-4ecc-965f-9e19a2a8a934" />
   <Project Path="projects/samples/ogre_ui/ogre_ui.vcxproj" Id="29054f95-abb3-45ee-9b21-c28e153cbf59" />
