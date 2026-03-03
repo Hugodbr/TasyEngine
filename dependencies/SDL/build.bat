@@ -1,5 +1,5 @@
-@echo off
-SETLOCAL ENABLEDELAYEDEXPANSION
+@REM @echo off
+@REM SETLOCAL ENABLEDELAYEDEXPANSION
 
 :: ==========================================
 :: Directories
@@ -56,7 +56,17 @@ for %%P in (%PLATFORMS%) do (
         :: ==========================================
         :: Configure CMake
         :: ==========================================
+        @REM cmake -S "%SRC_DIR%" -B "!BUILD_DIR!" -G "Ninja"
         cmake -S "%SRC_DIR%" -B "!BUILD_DIR!" -A %%P
+        @REM -G "Visual Studio 17 2022"
+        --preset sdl
+        @REM -A %%P
+
+        if errorlevel 1(
+            echo Visual Studio failed Trying ninja
+            cmake -S "%SRC_DIR%" -B "!BUILD_DIR!" -G "Ninja"
+        )
+
         if errorlevel 1 (
             echo CMake configuration failed for %%P!
             popd
