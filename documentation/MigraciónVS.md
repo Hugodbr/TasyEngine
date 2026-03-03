@@ -77,7 +77,7 @@ Las otras 3 carpetas, es donde tenemos:
 - projects/ <- proyectos de Visual Studio
 - src/ <- Código fuente de cada proyecto
 
-[!] Fijaos que ```projects/``` y ```src/``` tienen la misma estructura. Por qué? Porque projects contiene los archivos de Visual Studio característicos de un proyecto con sus informaciones. Echad un ojo en estos archivos para ver qué pinta tienen.
+[!] Fijaos que ```projects/``` y ```src/``` tienen la misma estructura. Por qué? Porque projects contiene los archivos de Visual Studio característicos de un proyecto con sus informaciones y src el código fuente de estos proyectos. Echad un ojo en estos archivos para ver qué pinta tienen.
 
 Además de las carpetas, tenemos, al final de estructura abajo, ficheros sueltos como ```Tasy_Engine.slnx```.
 
@@ -172,7 +172,18 @@ Habéis creado un proyecto, pero todavía no hay nada en ello, le faltan los có
 [!] Importante: si creáis con *New Item* Visual Studio te va a meter el .h/.cpp en la carpeta de projects. Mejor crear los ficheros directamente en la carpeta ```src/tu_proyecto``` y añadirlos por *Add* -> *Existing Item*. Otra opción es investigar cómo cambiar el destino de los archivos creados con *New Item*.
 
 ## 5. *Properties* de un proyecto
-Llegamos al jefe de Visual Studio. Al darle click derecho en un proyecto, abajo de todo de la lista hay un *Properties*. Cada proyecto tiene lo suyo.
+Llegamos al jefe de Visual Studio. Al darle click derecho en un proyecto, abajo de todo de la lista hay un *Properties*. Ahí es donde configuramos todo (ya os explicaré con más detalle):
+- Configuración *Release* y *Debug*
+- Plataformas: x64 etc
+- Si el proyecto genera un .lib, .dll o .exe
+- El directorio de salida de sus ficheros generados
+- Las rutas de sus includes de otros códigos fuente
+- Las rutas de las dependencias .lib de librerías
+- Las librerías .lib de las que depende este proyecto
+- *Working Directory*
+
+
+Cada proyecto tiene lo suyo.
 Os va abrir una ventana como esta:
 
 
@@ -192,8 +203,34 @@ Os va abrir una ventana como esta:
 [!] Importante: los .exe son los que tienen main(). Si intentéis compilar un proyecto sin una función main() te va a dar error de linker por no encontrarla.
 
 ### 5.1 Macros
-Las macros son cadenas que son sustituidas por Visual Studio. Por ejemplo, $(SolutionDir) en mi ordenador es la ruta del directorio donde está ```Tasy_Engine.slnx``` específica de mi máquina. Se puede verificar que te retornan las macro. Dependiendo de *Configuration* y *Platform*, algunas macros retornan valor distintos.
+Las macros son cadenas que son sustituidas por Visual Studio. Por ejemplo, $(SolutionDir) en mi ordenador es la ruta del directorio donde está ```Tasy_Engine.slnx``` específica de mi máquina. Se puede verificar qué te retornan las macro. Dependiendo de *Configuration* y *Platform*, algunas macros retornan valor distintos.
 
 <img width="1162" height="656" alt="Snipaste_2026-03-03_01-02-40" src="https://github.com/user-attachments/assets/bde86b2f-1ac9-446e-be47-ff316c54e525" />
 
+### 5.2 Configuration Properties -> General
+Todos los proyectos tienen este apartado de propiedades como en la imagen anterior.
+Cuando creéis un nuevo proyecto tenéis que cambiar cosas ahí. El fichero Directoy.build.props que hay en la raíz del repo os hace algunas cosas por defecto, porque todo proyecto hereda de ello. Echad un ojo.
 
+#### 5.2.1 Configuration Type
+Tipo de configuración: este proyecto es un .exe, un .lib, un .dll? Si tiene main() es un .exe, si es un módulo será un .lib. Por ejemplo, el motor es un .exe, pero tasy_rendering es una .lib, o sea, que no se ejecuta. Claro, el .exe del motor usa sua módulos como este y entonces hay decirle dónde está. Luego veremos cómo.
+
+#### 5.2.2 Platform
+De momento solo x64.
+
+#### 5.2.3 Output Directory
+Abajo tenéis dos ejemplos, uno de un .exe y otro de .lib. Fijaos solamente en el *Output Directory*, donde están siendo generados los ficheros finales de la build. Un montón de macros que se resuelven a rutas específicas de tu ordenador. Mirad lo que cambia en cada imagen. Los .lib están siendo generados en lib/ y los .exe (también .dll estarán ahí) en bin/. Cuando creéis un nuevo proyecto tenéis que configurar esto para que los archivos salgan en la carpeta correta como lo dicho.
+
+<img width="1443" height="348" alt="Snipaste_2026-03-03_09-01-54" src="https://github.com/user-attachments/assets/bff343c4-69a1-4412-9ec1-ad41512107ce" />
+
+<img width="1470" height="362" alt="Snipaste_2026-03-03_09-02-37" src="https://github.com/user-attachments/assets/d7906be0-d09f-4cff-b771-8fc40aefb2a0" />
+
+#### 5.2.3 Intermediate Directory
+No debería ser necesario tocar esto. Mirad lo que hay en esta carpeta por curiosidad.
+
+#### 5.2.4 Working Directory
+
+
+#### 5.2.5 En resumen
+Qué tenéis que hacer en esta ventana: definir si es .exe, .lib y también si va a la lib/ o bin/ (las carpetas que están en la raíz del repo.
+
+### 5.3
