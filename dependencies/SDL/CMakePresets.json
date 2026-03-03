@@ -1,9 +1,0 @@
-{
-    "version": 9,
-    "configurePresets": [
-        {
-            "name": "sdl",
-            "generator": "Visual Studio 17 2022"
-        }
-    ]
-}
