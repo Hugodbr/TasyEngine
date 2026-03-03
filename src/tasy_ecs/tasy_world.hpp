@@ -14,6 +14,49 @@
 #include "world/tasy_view_leading.hpp"
 #include "world/tasy_view.hpp"
 
+/**
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * IMPORTANTE: tasy_engine tiene una capa de abstracción más sobre todo esto. Ver los comentarios en tasy_engine.hpp
+ * Es posible que no necesites acceder aquí
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * HOW TO USE:
+ * El ciclo normal de uso con entidades es:
+    * int id = allocate_entity();
+    * register_entity(id);
+    * id = get_registered_entity(id).raw();
+        * //usar la entidad para añadirle componentes
+    * unregister_entity(id); //esto la borra, no se puede usar a partir de aquí
+    * free_entity(id);
+ * 
+ * El ciclo normal de uso de componentes es:
+    * //Hacer estas dos solo una vez por tipo de componente.
+    * int velocity_id = allocate_component();
+    * register_component(velocity_id);
+    * velocity_id = get_registered_component(velocity_id).raw();
+        * //Añadir este tipo de componente a la entidad que sea y usarlo
+        * insert<velocity_type>(velocity_id, entity_id, velocity_type{0,0,1}); 
+            * //o emplace<velocity_type>(velocity_id, entity_id, 0, 0, 1)
+        * velocity_type& vel = find<velocity_type>(velocity_id, entity_id);
+        * erase<velocity_type>(velocity_id,entity_id);
+    * unregister_component(velocity_id);
+    * free_component(velocity_id);
+ * El ciclo normal de uso de resources:
+    * int resource_id = allocate_resource();
+    * register_resource(resource_id);
+    * resource_id = get_registered_resource(resource_id);
+        * //Hacer cosas con el recurso
+        * insert_resource<resource_type>(resource_id, resource_type{arg1,arg2});
+        * // o emplace_resource<resource_type>(resource_id,resource_type(arg1,arg2));
+        * resource_type& t = find_resource<resource_type>(resource_id)
+    * unregister_resource(resource_id);
+    * free_resource(resource_id);
+ * 
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ */
+
 namespace tasy {
     struct world {
         /**
@@ -102,72 +145,249 @@ namespace tasy {
         void free_component(const component id);
 
         /**
-         * Obtiene un identificador único libre para un nuevo recurso
+         * Obtiene un identificador único libre para un nuevo recurso. Esta llamado no crea un recurso, ni reserva memoria ni absolutamente nada que modifique el estado de este struct
+         * Tan solo devuelve un identificador que este libre, ni siquiera lo marca como ocupado. Eso es cosa de la función register_resource
          */
         resource allocate_resource();
         /**
          * recibe como argumento un identificador de recurso único y lo convierte en un recurso valido. A partir de la llamada a esta función se puede almacenar, ver y modificar
-         * un recurso con dicho id
+         * un recurso con el id aportado
          */
         void register_resource(const resource id);
+        /**
+         * A partir de esta llamada el resource_id pasado como argumento deja de ser valido, se elimina el recurso con dicho id. Y hacer llamadas con dicho resource_di resultará en un error
+         */
         void unregister_resource(const resource id);
+        /**
+         * A partir de esta llamada el recource id previamente deregistrado con unregister_resource puede ser asignado de nuevo a otro recurso distinto a partir de allocate_resource
+         */
         void free_resource(const resource id);
 
 
+        /**
+         * Esta función devuelve una referncia al componente del tipo component_id que esta attachado a la entidad entity_id.
+         * Es necesario especificar con una plantilla el tipo del componente que queremos obtener. 
+         * En caso de especificar un tipo distinto al real que guarda el componente el comportamiento de esta función es indefinido
+         * Ejemplo:
+             * find<tasy::position>(position_id, player_entity_id)
+         * Esta función lanzará excepción si el id de la entidad o el componente no está registrado o si dicha entidad no tiene ese componente
+         */
         template <typename T>
         T &find(const component component_id, const entity entity_id);
+        /**
+         * Esta función devuelve una referencia constante al componente del tipo component_id que esta attachado a la entidad entity_id.
+         * Es necesario especificar con una plantilla el tipo del componente que queremos obtener. 
+         * En caso de especificar un tipo distinto al real que guarda el componente el comportamiento de esta función es indefinido
+         * Ejemplo:
+            * find<tasy::position>(position_id, player_entity_id)
+         * Esta función lanzará excepción si el id de la entidad o el componente no está registrado o si dicha entidad no tiene ese componente
+         */
         template <typename T>
         const T &find(const component component_id, const entity entity_id) const;
 
+        /**
+         * Esta función devuelve una referencia al componente del tipo component_id que esta attachado a la entidad entity_id.
+         * Es necesario especificar con una plantilla el tipo del componente que queremos obtener. 
+         * En caso de especificar un tipo distinto al real que guarda el componente el comportamiento de esta función es indefinido
+         * Ejemplo:
+            * auto find_result = find_ok<tasy::position>(position_id, player_entity_id)
+            * if(find_result){ Do things with component}
+            * else { component could no be found}
+         * Esta función devolvera std::nullopt_t si el id de la entidad o el componente no está registrado o si dicha entidad no tiene ese componente
+         */
         template <typename T>
         auto find_ok(const component component_id, const entity entity_id) -> std::optional<std::reference_wrapper<T>>;
+        /**
+         * Esta función devuelve una referencia constante al componente del tipo component_id que esta attachado a la entidad entity_id.
+         * Es necesario especificar con una plantilla el tipo del componente que queremos obtener. 
+         * En caso de especificar un tipo distinto al real que guarda el componente el comportamiento de esta función es indefinido
+         * Ejemplo:
+            * auto find_result = find_ok<tasy::position>(position_id, player_entity_id)
+            * if(find_result){ Do things with component}
+            * else { component could no be found}
+         * Esta función devolvera std::nullopt_t si el id de la entidad o el componente no está registrado o si dicha entidad no tiene ese componente
+         */
         template <typename T>
         auto find_ok(const component component_id, const entity entity_id) const -> std::optional<std::reference_wrapper<const T>>;
 
+        /**
+         * Esta función recibe un struct componente, y se lo attacha a la entidad "entity_id", en el tipo de componente component_id
+         * En el caso de insertar un componente de un tipo distinto al real de ese component_id, el comporamiento de esta función es indefinido
+         * Ej:
+            * insert(position_id, entidad_player_id, position{ vec3{x,y,z}});
+         * Lanza excepción si el id de la entidad o el componente no están registrados o si ya tiene un componente de ese tippo
+         */
         template <typename T>
         void insert(const component component_id, const entity entity_id, T &&component);
+        /**
+         * Esta función recibe un struct componente constante, hace una copia de este y le attacha esta última a la entidad "entity_id", en el tipo de componente component_id
+         * En el caso de insertar un componente de un tipo distinto al real de ese component_id, el comporamiento de esta función es indefinido
+         * Ej:
+            * const position pos = position{ vec3{x,y,z}}
+            * insert(position_id, entidad_player_id, pos);
+         * Lanza excepción si el id de la entidad o el componente no están registrados o si ya tiene un componente de ese tippo
+         */
         template <typename T>
         void insert(const component component_id, const entity entity_id, const T &component);
+        /**
+         * Esta función recibe los parametros del constructor del tipo T a crear, la crea con esos parametros y la attacha esta última a la entidad "entity_id", en el tipo de componente component_id
+         * En el caso de insertar un componente de un tipo distinto al real de ese component_id, el comporamiento de esta función es indefinido
+         * Ej:
+            * emplace<position>(position_id, entidad_player_id, x_pos,y_pos,z_pos)
+         * Lanza excepción si el id de la entidad o el componente no están registrados, o si los parametros no se corresponden con un constructor valido del tipo T
+         */
         template <typename T, typename... Args>
         T &emplace(const component component_id, const entity entity_id, Args &&...args);
 
+        /**
+         * Borra de la entidad entity_id el componente con id component_id.
+         * Lanza excepción si el id del componente o la entidad no existen, o si dicha entidad no tiene un componente de ese tipo
+         */
         template <typename T>
         void erase(const component component_id, const entity entity_id);
+        /**
+         * Borra de la entidad entity_id el componente con id component_id.
+         * Devuelve false si el id del componente o la entidad no existen, o si dicha entidad no tiene un componente de ese tipo
+         * Devuelve true si el componente pudo borrarse exitosamente
+         */
         template <typename T>
         bool erase_ok(const component component_id, const entity entity_id);
         
 
-        // TODO: verification of runtime size of type and alignement. OR even RTTI check.
+        /** TODO: verification of runtime size of type and alignement. OR even RTTI check.
+         * Devuelve lo que es efectivamente un sparse set con todos los componentes del tipo component_id attachados a entidades
+         * El sparse_set propiamente dicho se accede con: returned_storage.components
+         */
         template <typename T>
         storage &find_storage(const component component_id);
-        // TODO: verification of runtime size of type and alignement. OR even RTTI check.
+        /** TODO: verification of runtime size of type and alignement. OR even RTTI check.
+         * Devuelve lo que es efectivamente un sparse set con todos los componentes del tipo component_id attachados a entidades
+         * El sparse_set propiamente dicho se accede con: returned_storage.components
+         */
         template <typename T>
         const storage &find_storage(const component component_id) const;
 
 
+        /**
+         * Esta función recibe un struct recurso, y lo crea, en el tipo de recurso resource_id
+         * En el caso de insertar un recurso de un tipo distinto al real de ese resource_id, el comporamiento de esta función es indefinido
+         * Ej:
+            * insert_resource(resoruce_points_id, points{10});
+         * Lanza excepción si el recurso ya existe o si no esta registrado
+         */
         template <typename T>
         void insert_resource(const resource resource_id, T &&res);
+        /**
+         * Esta función recibe un struct recurso, y lo crea, en el tipo de recurso resource_id
+         * En el caso de insertar un recurso de un tipo distinto al real de ese resource_id, el comporamiento de esta función es indefinido
+         * Ej:
+            * consy points points_resource = points{10};
+            * insert_resource(resoruce_points_id, points_resource);
+         * Lanza excepción si el recurso ya existe o si no esta registrado
+         */
         template <typename T>
         void insert_resource(const resource resource_id, const T &res);
+        /**
+         * Esta función recibe los parametros del constructor del tipo T a crear, crea un recurso con esos parametros, en el tipo de resoruce resoruce_id
+         * En el caso de insertar un recurso de un tipo distinto al real de ese resource_id, el comportamiento de esta función es indefinido
+         * Ej:
+            * emplace<points>(points_resource_id, 10);
+         * Lanza excepción si el id de la recurso no está registrado, si ya hay un recurso de este tipo o si los parametros no se corresponden con un constructor valido del tipo T
+         */
         template <typename T, typename... Args>
         T &emplace_resource(const resource resource_id, Args &&...args);
         
+        /**
+         * Devuelve una referencia al recurso identificado por resource_id. 
+         * Si el tipo de la plantilla (T) no coincide con el tipo original del recurso el comportamiento de esta función es indefinido
+         * Lanza un error si ese resource_id no está registrado o si no existe un componente de ese tipo
+         * Ej:
+            * find_resource<points>(points_resoruce_id)
+        */
         template <typename T>
         T &find_resource(const resource resource_id);
+        /**
+         * Devuelve una referencia al recurso identificado por resource_id. 
+         * Si el tipo de la plantilla (T) no coincide con el tipo original del recurso el comportamiento de esta función es indefinido
+         * Lanza un error si ese resource_id no está registrado o si no existe un componente de ese tipo
+         * Ej:
+            * find_resource_points(points_resource_id)
+        */
         template <typename T>
         const T &find_resource(const resource resource_id) const;
+        /**
+         * Devuelve una referencia al recurso identificado por resource_id. 
+         * Si el tipo de la plantilla (T) no coincide con el tipo original del recurso el comportamiento de esta función es indefinido
+         * Devuelve std::nullopt_t si ese resource_id no está registrado o si no existe un componente de ese tipo
+         * Ej:
+            * auto find_return_value = find_resource_ok<points>(points_resource_id);
+            * if(find_return_value) { do things with resource}
+            * else { resource could not be found}
+        */
         template <typename T>
         auto find_resource_ok(const resource resource_id) -> std::optional<std::reference_wrapper<T>>;
+        /**
+         * Devuelve una referencia al recurso identificado por resource_id. 
+         * Si el tipo de la plantilla (T) no coincide con el tipo original del recurso el comportamiento de esta función es indefinido
+         * Devuelve std::nullopt_t si ese resource_id no está registrado o si no existe un componente de ese tipo
+         * Ej:
+            * auto find_return_value = find_resource_ok<points>(points_resource_id);
+            * if(find_return_value) { do things with resource}
+            * else { resource could not be found}
+        */
         template <typename T>
         auto find_resource_ok(const resource resource_id) const -> std::optional<std::reference_wrapper<const T>>;
 
-        
+        /**
+         * Devuelve el identificador actualizado de una entidad. Es importante llamar a esta función después de registrar o modificar a una entidad
+         * Al hacerlo actualizamos el id que nos pudiese haber dado el allocate.
+         * Esto es así, porque después de registrarlos o modificarlos varios flags contenidos en tasy::entity_id pueden haber cambiado, 
+         * y el id dejaría de corresponderse con el real
+         */
         tasy::entity_id get_registered_entity(const entity id) const;
+        /**
+         * Devuelve el identificador actualizado de un componente. Es importante llamar a esta función después de registrar o modifcar un componente
+         * Al hacerlo actualizamos el id que nos pudiese haber dado el allocate.
+         * Esto es así, porque después de registrarlos o modificarlos varios flags contenidos en tasy::component_id pueden haber cambiado, 
+         * y el id dejaría de corresponderse con el real
+         */
         tasy::component_id get_registered_component(const component id) const;
+        /**
+         * Devuelve el identificador actualizado de un resource. Es importante llamar a esta función después de registrar o modificar un resource
+         * Al hacerlo actualizamos el id que nos pudiese haber dado el allocate.
+         * Esto es así, porque después de registrarlos o modificarlos varios flags contenidos en tasy::resource_id pueden haber cambiado, 
+         * y el id dejaría de corresponderse con el real
+         */
         tasy::resource_id get_registered_resource(const resource id) const;
 
+        /**
+         * Permite iterar todas las entidades que contengan todos los componentes especificados en la plantilla.
+         * Esta función comprueba cual es el componente de los aportados que menos entidades contienen.
+         * Se recomienda encarecidamente usar iter_leading si se conoce lo anterior, pues mejorará el rendimiento considerablemente
+         * Ej:
+            * //sabemos que hay más entidades con componente posición que velocidad
+            * auto view_leading = world.iter_leading<position &, const velocity>(component_position, component_velocity);
+            * for (auto [entity, pos, vel] : view_leading) {
+            *   //entity contiene el id de la entidad siendo iterada
+            *   // vel contiene una referencia al componente velocidad siendo iterado
+            *   // pos contiene una referencia al componente posición siendo iterado
+            * }
+    
+         */
         template <typename ...Ts, typename ...Components>
         view_leading<Ts...> iter_leading(Components ...pools);
+        /**
+         * Permite iterar todas las entidades que contengan todos los componentes especificados en la plantilla.
+         * Es importante escribir primero el componente que menos entidades tienen para mejorar el rendimiento.
+         * Si no estamos seguros de cual es el componente más infrecuente de los que necesitamos se puede usar tasy::worls::iter
+         * Ej:
+            * auto view = world.iter<const velocity &, const position &>(component_velocity_id, component_position_id);
+            * for (auto [entity, vel, pos] : view) {
+            *   //entity contiene el id de la entidad siendo iterada
+            *   // vel contiene una referencia al componente velocidad siendo iterado
+            *   // pos contiene una referencia al componente posición siendo iterado
+            * }
+         */
         template <typename ...Ts, typename ...Components>
         view<Ts...> iter(Components ...pools);
     };
