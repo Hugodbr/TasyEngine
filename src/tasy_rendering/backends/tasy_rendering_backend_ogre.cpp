@@ -75,14 +75,14 @@ namespace tasy{
     #endif
 
 
-        HWND window_handle = nullptr;
-        window->getCustomAttribute("WINDOW", &window_handle);
+        window_handler = nullptr;
+        window->getCustomAttribute("WINDOW", &window_handler);
         data = window_procedure_userdata{
-            reinterpret_cast<WNDPROC>(GetWindowLongPtr(window_handle, GWLP_WNDPROC)),
+            reinterpret_cast<WNDPROC>(GetWindowLongPtr(window_handler, GWLP_WNDPROC)),
             false
         };
-        SetWindowLongPtr(window_handle, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&data));
-        SetWindowLongPtr(window_handle, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(window_procedure));
+        SetWindowLongPtr(window_handler, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&data));
+        SetWindowLongPtr(window_handler, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(window_procedure));
         Ogre::ResourceGroupManager::getSingleton().initialiseAllResourceGroups();
 
         return true;

@@ -5,13 +5,13 @@ namespace tasy{
     void engine::init(){
         engine_rendering.init_ogre();
         engine_audio.init();
-        engine_input.init_input();
+        engine_input.init_input(engine_rendering.window_handler);
         node_component_id = register_component();
         //LOAD GAME
         game_plugin = LoadLibraryA("game_plugin.dll");
         if(game_plugin==NULL){
             //TODO: ensure game plugin is loaded
-            //debugbreak_fail_message("A game plugin could not be loaded");
+            debugbreak_fail_message("A game plugin could not be loaded");
         }else{
             init_game = (game_function*)GetProcAddress(game_plugin, "init_game");
             update_game = (game_function*)GetProcAddress(game_plugin, "update_game");
@@ -20,8 +20,6 @@ namespace tasy{
         }
         if(init_game) 
         {   
-            //TODO: I think we must initialize here the game context and bind all the functions. 
-
             init_game();
         }
     }
@@ -45,9 +43,9 @@ namespace tasy{
         const BOOL freed = FreeLibrary(game_plugin);
         if(!freed){
             //TODO: ensure game plugin is unloaded
-            //debugbreak_fail_message("Failed to free game_plugin.dll\n");
+            debugbreak_fail_message("Failed to free game_plugin.dll\n");
         }
-        SDL_Quit();
+		engine_input.cleanup();
         engine_rendering.end_ogre();
         engine_audio.close();
     }

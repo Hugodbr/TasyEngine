@@ -1,5 +1,7 @@
 #include "tasy_input.hpp"
 #include <SDL3/SDL.h>
+#include <tasy_error.hpp>
+#include <sstream>
 
 namespace tasy
 {
@@ -25,17 +27,36 @@ namespace tasy
         return static_cast<Key>(scancode);
     }
 
-    void input::init_input(void) {
+    void input::init_input(HWND hwnd) {
 
         //Initialize SDL
         SDL_Init(SDL_INIT_EVENTS);
 
-        //Create window
-        win = SDL_CreateWindow("Input Test", 500, 500, SDL_WINDOW_RESIZABLE);
-        
+		//Creates window
+        configure_external_window(hwnd);
+
         //Reset and empty inputs
         current_frame.reset();
         previous_frame.reset();
+    }
+
+    void input::configure_external_window(HWND hwnd)
+    {
+        SDL_PropertiesID props = SDL_CreateProperties();
+
+        // Tell SDL this is an existing external window handle:
+        SDL_SetPointerProperty(props, SDL_PROP_WINDOW_CREATE_WIN32_HWND_POINTER, hwnd);
+
+        // External src owns the window, SDL must not try to manage it:
+        SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_EXTERNAL_GRAPHICS_CONTEXT_BOOLEAN, true);
+
+        win = SDL_CreateWindowWithProperties(props);
+        SDL_DestroyProperties(props);
+
+        if (!win) {
+            //SDL_Log("SDL_CreateWindowWithProperties failed: %s", SDL_GetError());
+            tasy::debugbreak_fail_message("Window could not be initilized in SDL"+ std::string(SDL_GetError()));
+        }
     }
 
     void input::update_input(void) {
@@ -102,6 +123,14 @@ namespace tasy
         mousePos.x = (int) x;
         mousePos.y = (int) y;
 
+    }
+
+    void input::cleanup()
+    {
+        if (win) {
+            SDL_DestroyWindow(win);
+        }
+        SDL_Quit();
     }
 
     bool input::get_key(Key key)

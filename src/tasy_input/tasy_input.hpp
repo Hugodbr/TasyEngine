@@ -5,6 +5,7 @@
 #include <SDL3/SDL.h>
 #include <bitset>
 #include <array>
+#include <windows.h>
 
 namespace tasy {
     struct input{
@@ -93,11 +94,19 @@ namespace tasy {
         /**
          * Initializes input
         */
-        void init_input(void);
+        void init_input(HWND hwnd);
+        /**
+        * Takes a window created externally and sets it for use of tasy_input
+        */
+        void configure_external_window(HWND hwnd);
         /**
          * Updates input once per frame
         */
         void update_input(void);
+        /**
+        * Destroys the window
+        */
+        void cleanup();
 
         // KEYBOARD RELATED METHODS
 

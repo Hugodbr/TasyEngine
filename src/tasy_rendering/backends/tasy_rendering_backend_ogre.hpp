@@ -55,6 +55,7 @@
 
 namespace tasy{
     struct rendering_backend_ogre{
+        HWND window_handler{ nullptr };
         /**
          * Constructor vacio, crea el nodo root de ogre
          */
