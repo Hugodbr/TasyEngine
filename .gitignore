@@ -1,17 +1,10 @@
-**/build/*
-**/out/*
 
 **/bin/*
 **/lib/*
+**/tmp/*
+
+/dependencies/**/src/
+/dependencies/**/*build*/
 
 **/.vscode/*
 **/.vs/*
-
-**/CMakeUserPresets.json
-
-*.log
-
-*.obj
-*.lib
-*.dll
-*.exe

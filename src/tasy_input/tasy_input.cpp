@@ -1,0 +1,194 @@
+#include "tasy_input.hpp"
+#include <SDL3/SDL.h>
+#include <tasy_error.hpp>
+#include <sstream>
+
+namespace tasy
+{
+
+    // Mapping for mouse buttons to int
+    uint8_t input::map_mouse_button(uint8_t mouseButton)
+    {
+        switch (mouseButton)
+        {
+            case SDL_BUTTON_LEFT: return 0;
+            case SDL_BUTTON_MIDDLE: return 1;
+            case SDL_BUTTON_RIGHT: return 2;
+            case SDL_BUTTON_X1: return 3;
+            case SDL_BUTTON_X2: return 4;
+            default: return 255;
+        }
+    }
+
+    // Mapping for keyboard from SDL to tasy::Key
+    input::Key input::map_keyboard(SDL_Scancode scancode) {
+        return static_cast<Key>(scancode);
+    }
+
+    void input::init_input(HWND hwnd) {
+
+        //Initialize SDL
+        SDL_Init(SDL_INIT_EVENTS);
+
+		//Creates window
+        configure_external_window(hwnd);
+
+        //Reset and empty inputs
+        current_frame.reset();
+        previous_frame.reset();
+    }
+
+    void input::init_input()
+    {
+        //Initialize SDL
+        SDL_Init(SDL_INIT_EVENTS);
+        
+        win = SDL_CreateWindow("Input Test", 500, 500, SDL_WINDOW_RESIZABLE);
+    
+        //Reset and empty inputs
+        current_frame.reset();
+        previous_frame.reset();
+    }
+
+    void input::configure_external_window(HWND hwnd)
+    {
+        SDL_PropertiesID props = SDL_CreateProperties();
+
+        // Tell SDL this is an existing external window handle:
+        SDL_SetPointerProperty(props, SDL_PROP_WINDOW_CREATE_WIN32_HWND_POINTER, hwnd);
+
+        // External src owns the window, SDL must not try to manage it:
+        SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_EXTERNAL_GRAPHICS_CONTEXT_BOOLEAN, true);
+
+        win = SDL_CreateWindowWithProperties(props);
+        SDL_DestroyProperties(props);
+
+        if (!win) {
+            //SDL_Log("SDL_CreateWindowWithProperties failed: %s", SDL_GetError());
+            tasy::debugbreak_fail_message("Window could not be initilized in SDL"+ std::string(SDL_GetError()));
+        }
+    }
+
+    void input::update_input(void) {
+        //Update previous frame with current one
+        previous_frame = current_frame;
+        mouseLastButtons = mouseButtons;
+        mouseLastPos = mousePos;
+
+        //Process input events
+        SDL_Event event;
+
+        while (SDL_PollEvent(&event))
+        {
+            switch (event.type)
+            {
+            case SDL_EVENT_KEY_DOWN:
+            {
+                Key key = map_keyboard(event.key.scancode);
+                if (key != Key::Invalid ) current_frame.set((uint16_t)key, true);
+                    
+                break;
+            }
+            case SDL_EVENT_KEY_UP:
+            {
+                Key key = map_keyboard(event.key.scancode);
+                if (key != Key::Invalid ) current_frame.set((uint16_t)key, false);
+                    
+                break;
+            }
+
+            case SDL_EVENT_MOUSE_BUTTON_DOWN:
+            {
+                uint16_t button = map_mouse_button(event.button.button);
+                if (button < 5) mouseButtons[button] = 1;
+                    
+                break;
+            }
+            case SDL_EVENT_MOUSE_BUTTON_UP:
+            {
+                uint16_t button = map_mouse_button(event.button.button);
+                if (button < 5) mouseButtons[button] = 0;
+                    
+                break;
+            }
+
+            case SDL_EVENT_QUIT:
+            {
+                //SDL_DestroyWindow(win);
+                //SDL_Quit();
+                //exit(0);
+                input_requested_close = true;
+                break;
+            }
+
+            default:
+                break;
+            }
+        }
+
+        //Update mouse position
+        float x, y;
+        SDL_GetMouseState(&x, &y);
+
+        mousePos.x = (int) x;
+        mousePos.y = (int) y;
+
+    }
+
+    void input::cleanup()
+    {
+        if (win) {
+            SDL_DestroyWindow(win);
+        }
+        SDL_Quit();
+    }
+
+    bool input::get_key(Key key)
+    {
+        return current_frame[(uint16_t)key];
+    }
+
+    bool input::get_key_down(Key key)
+    {
+        return current_frame[(uint16_t)key]
+            && !previous_frame[(uint16_t)key];
+    }
+
+    bool input::get_key_up(Key key)
+    {
+        return !current_frame[(uint16_t)key]
+            && previous_frame[(uint16_t)key];
+    }
+
+    bool input::get_mouse(uint8_t button)
+    {
+        if (button >= 5) return false;
+
+        return mouseButtons[button];
+    }
+
+    bool input::get_mouse_down(uint8_t button)
+    {
+        if (button >= 5) return false;
+
+        return mouseButtons[button] && !mouseLastButtons[button];
+    }
+
+    bool input::get_mouse_up(uint8_t button)
+    {
+        if (button >= 5) return false;
+
+        return !mouseButtons[button] && mouseLastButtons[button];
+    }
+
+    input::screen_position input::get_mouse_position(void)
+    {
+        return mousePos;
+    }
+
+    input::screen_position input::get_mouse_delta(void)
+    {
+        return {mousePos.x - mouseLastPos.x, mousePos.y - mouseLastPos.y};
+    }
+
+}
