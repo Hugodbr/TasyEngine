@@ -8,7 +8,11 @@
 ///**
 // * Aqui residen todas las funciones del motor que el juego puede usar
 // */
+#include "tasy_api.hpp"
 
+namespace tasy {
+	TASY_API void log(const char* c);
+}
 
 //namespace tasy
 //{
