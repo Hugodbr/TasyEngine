@@ -1,6 +1,8 @@
 # Visual Studio: from Zero to Hero
 
->Versión 1.1 - 03/03/26 - Qué hace rebuild (clear + build) en apartado Problemas comunes
+>Versión 1.1 - 03/03/26
+>- Qué hace rebuild (clear + build) en apartado Problemas comunes
+>- Más detaller de batch
 
 >[IMPORTANTE] **Por favor, leedlo todo, porque absolutamente todo que está aquí es relevante para el proyecto, el grupo y a ti como desarrollador@. No hay links a apartados porque no sé cómo ponerlos y porque es para leer todo, de todas las formas.**
 
@@ -52,6 +54,11 @@ Para OGRE, los ficheros .cfg también son copiados a bin.
 >```rebuild.bat``` borra todo que es temporal y llama a ```build.bat```.
 >
 >Futuramente, también hará la build automática de los proyectos de la solución.
+
+### Más detalles sobre Batch (.bat)
+Los ficheros batch (mi_batch.bat) son una forma de automatizar comandos de terminal. Son ejecutables que en su código tienen estos comandos que se van leyendo línea a línea como si fueras tú realizado ellos en la terminal. De esta forma, podemos clonar repositorios git como haríamos en terminal a mano (git clone <repo>), crear directorios, llamar a comandos de build de visual studio etc. Para crear uno basta crear un archivo mi_batch con la extensión .bat y el SO sabrá que hacer al darle doble click. Tienen una sintaxis un poco rara, la comentaré en código.
+En el contexto de Proyectos3, estos ejecutables automatizan todo. Para las dependencias hacen lo dicho antes; para la solución .slnx de Visual Studio lo llama para que haga la build de forma automática.
+
 
 [!] Hacedlo ahora, si ya no tenéis: doble click en ```build.bat``` de 2526-Grupo04-ECStasy. Mientras está haciendo sus cosas podéis seguir leyendo.
 ---
