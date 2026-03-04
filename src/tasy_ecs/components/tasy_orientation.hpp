@@ -5,7 +5,8 @@
 
 namespace tasy{
     // TODO: maybe `using orientation = quaternion_f32;`
-    struct [[deprecated("Move to tasy_physics or tasy_component")]] orientation {
+    // FIXME: Move to tasy_physics, tasy_component or tasy_rendering
+    struct orientation {
         quaternion_f32 orientation;
     };
 }

@@ -5,7 +5,8 @@
 
 namespace tasy{
     // TODO: maybe `using scale = vec3_f32;`
-    struct [[deprecated("Move to tasy_physics or tasy_component")]] scale{
+    // FIXME: Move to tasy_physics, tasy_component or tasy_rendering
+    struct scale{
         vec3_f32 scale;
     };
 }
