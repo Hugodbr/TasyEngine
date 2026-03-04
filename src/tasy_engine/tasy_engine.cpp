@@ -20,7 +20,7 @@ namespace tasy{
         }
         if(init_game) 
         {   
-            init_game();
+            init_game(this);
         }
     }
     bool engine::update(){
@@ -28,7 +28,7 @@ namespace tasy{
         engine_input.update_input();
 
         //GAME
-        if(update_game) update_game();
+        if(update_game) update_game(this);
         //TODO: Call fixed update the amount of times needed each frame
 
         //If either ogre or the game demands the close, or the number of scenes on the stack is zero end the game
@@ -37,7 +37,7 @@ namespace tasy{
     }
     void engine::cleanup(){
         //GAME
-        if(end_game) end_game();
+        if(end_game) end_game(this);
         
         //ENGINE
         const BOOL freed = FreeLibrary(game_plugin);
