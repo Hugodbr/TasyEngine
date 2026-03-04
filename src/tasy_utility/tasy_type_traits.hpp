@@ -58,9 +58,14 @@ namespace tasy {
      *      - Creating a “poison” reference to test whether code accidentally uses a reference
      */
     template <typename T>
-    T &dangling() {
-        alignas(T) /*static*/ std::uint8_t buffer[sizeof(T)] = {0};
-        return *std::launder(reinterpret_cast<T *>(buffer));
+    const T &dangling() {
+        alignas(T) /*static*/ const char buffer[sizeof(T)] = {0};
+        return *std::launder(reinterpret_cast<const T *>(buffer));
+    }
+    template <typename T>
+    T& dangling_mut() {
+        alignas(T) /*static*/ char buffer[sizeof(T)] = { 0 };
+        return *std::launder(reinterpret_cast<T*>(buffer));
     }
 }
 #endif
