@@ -13,6 +13,7 @@
 - Ogre3D -> render 2D y 3D, uso de AABB para colisiones
 - SDL -> input
 - FMOD -> sonido
+- Bullet -> Físicas
 
 ## Uso de LUA
 Carga de mapas.

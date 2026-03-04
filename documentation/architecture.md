@@ -101,7 +101,7 @@ La compilación y generación de ejecutables de este proyecto estará controlada
 ## Librerías a usar
 <!-- TOC --><a name="ogre3d"></a>
 ### Ogre3D
-Usaremos ogre 3D para representar objetos 2D y 3D en el viewport. Y usaremos las AABBs que nos facilita para comprobar colisiones.
+Usaremos ogre 3D para representar objetos 2D y 3D en el viewport.
 
 <!-- TOC --><a name="sdl2"></a>
 ### SDL2
@@ -109,9 +109,12 @@ Usaremos SDL2 para manejar el input de teclado y ratón.
 <!-- TOC --><a name="fmod"></a>
 ### Fmod
 Usaremos Fmod para efectos de sonido y música.
-<!-- TOC --><a name="lua-sol3"></a>
+<!-- TOC --><a name="lua-sol2"></a>
 ### Lua + Sol2
 Usaremos Lua junto con la librería Sol2 para la creación de la escena y la definición de entidades y componentes. Sol2 aprovecha C++17 y nos permite enlazar ambos lenguajes de forma más rápida y segura que SWIG.
+<!-- TOC --><a name="bullet"></a>
+### Bullet
+Usaremos Bullet para implementar físicas en nuestro proyecto, incluyendo la detección y resolución de colisiones.
 
 - Iteración rápida: Modificamos el nivel sin recompilar C++.
 - Generación procedural: Uso de bucles para instanciar elementos.
@@ -642,8 +645,8 @@ Hace la llamada a Ogre para que renderice los objetos 3D en la escena actual
 Usaremos nuestra arquitectura de ECS para unir Ogre con ECStasy.
 
 Necesitaremos dos nuevos componentes:
-- **tasyNode:** que contiene un vector3 de posición y un entero que apunta a la posición en la pila del nodo de ogre que contiene.
-- **tasyMesh:** que contiene un string con el nombre de la malla que usará el nodo.
+- **`tasy::node`:** que contiene un vector3 de posición y un entero que apunta a la posición en la pila del nodo de ogre que contiene.
+- **`tasy::mesh`:** que contiene un string con el nombre de la malla que usará el nodo.
 
 Los objetos de Ogre se manejan por escenas. Por lo que nosotros usaremos una parte de memoria separada por cada escena.
 
@@ -689,49 +692,9 @@ Cada componente es creado y almacenado en el ComponentManager utilizando estruct
 D. Incorporación a la escena y ejecución
 Una vez completada la carga, las entidades pasan a formar parte de la escena activa y pueden ser procesadas por los distintos sistemas del motor durante el bucle principal.
 
-1. Resumen de Recursos
-	```mermaid
-	flowchart TD
-	
-	    %% Fila 1 - Modelos 3D
-	    A1["Render (OGRE)"] --> B1["Modelos 3D"]
-	    B1 --> C1["Blender"]
-	    C1 --> D1[".fbx"]
-	    D1 --> E1[".mesh"]
-	
-	    %% Fila 2 - Texturas
-	    A2["Render (OGRE)"] --> B2["Texturas"]
-	    B2 --> C2["Editor de imagen"]
-	    C2 --> D2[".png"]
-	    D2 --> E2[".dds"]
-	
-	    %% Fila 3 - Materiales
-	    A3["Render (OGRE)"] --> B3["Materiales"]
-	    B3 --> C3["Editor de texto"]
-	    C3 --> D3[".material"]
-	    D3 --> E3[".material"]
-	
-	    %% Fila 4 - Colliders
-	    A4["Físicas (LUA)"] --> B4["Colliders"]
-	    B4 --> C4["Editor de texto (LUA)"]
-	    C4 --> D4[".lua"]
-	    D4 --> E4[".collider"]
-	
-	    %% Fila 5 - Carga de Datos (Scripts)
-	    A5["Scripting (LUA)"] --> B5["Carga de Datos"]
-	    B5 --> C5["Editor de texto (LUA)"]
-	    C5 --> D5[".lua"]
-	    D5 --> E5[".luac"]
-	
-	    %% Fila 6 - Audio
-	    A6["Audio (FMOD)"] --> B6["Sonido / Música"]
-	    B6 --> C6["Audacity / LMMS"]
-	    C6 --> D6[".wav"]
-	    D6 --> E6[".ogg"]
-	```
+1. Pipeline por Tipo de Recurso
 
-3. Pipeline por Tipo de Recurso
-	2.1 Modelos 3D (Render - OGRE)
+	1.1 Modelos 3D (Render - OGRE)
    
 		Herramienta: Blender
 			--> AssetsRaw: .fbx
@@ -745,7 +708,7 @@ Una vez completada la carga, las entidades pasan a formar parte de la escena act
 		
 			--> AssetsBuilt: .mesh
 
-	2.2 Texturas (Render - OGRE)
+	1.2 Texturas (Render - OGRE)
 	
 		Herramienta: 
 			--> AssetsRaw: .png
@@ -758,7 +721,7 @@ Una vez completada la carga, las entidades pasan a formar parte de la escena act
 		OGRE carga la textura a través del sistema de materiales
 			--> AssetsBuilt: .dds
 	
-	2.3 Materiales (Render - OGRE)
+	1.3 Materiales (Render - OGRE)
 	
 		Herramienta: Editor de texto
 			--> AssetsRaw: .material
@@ -769,29 +732,8 @@ Una vez completada la carga, las entidades pasan a formar parte de la escena act
 		Validación por el AssetBuilder
 		Copia al directorio de AssetsBuilt
 			--> AssetsBuilt: .material
-
-   	2.4 Colliders (Sistema de Físicas)
-
-		Herramienta: Editor de texto (LUA)
-			--> AssetsRaw: .lua
-
-			Ejemplo:
-				return {
-				  type = "box",
-				  width = 1.0,
-				  height = 2.0,
-				  depth = 1.0
-				}
-   
-		Proceso
-		
-		Definición de datos de colisión en LUA
-		Validación del script por el AssetBuilder
-		Conversión a formato binario .collider
-		Carga por el sistema de físicas
-			--> AssetsBuilt: .collider
 	
-	2.4 Carga de Datos (LUA)
+	1.4 Carga de Datos (LUA)
 	
 		Herramienta: Editor de texto (LUA)
 		AssetsRaw: .lua
@@ -805,7 +747,7 @@ Una vez completada la carga, las entidades pasan a formar parte de la escena act
 		
 			--> AssetsBuilt: .luac
 	
-	2.5 Audio (FMOD)
+	1.6 Audio (FMOD)
 	
 		Herramienta: Audacity / LMMS
 		AssetsRaw: .wav
@@ -822,7 +764,7 @@ Una vez completada la carga, las entidades pasan a formar parte de la escena act
 		
 		AssetsBuilt: .ogg
 
-5. AssetBuilder
+2. AssetBuilder
 
 		El AssetBuilder es una herramienta propia desarrollada como parte del proyecto. Su función es automatizar el procesamiento de recursos.
 	
