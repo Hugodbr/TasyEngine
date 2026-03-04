@@ -9,9 +9,11 @@
 // * Aqui residen todas las funciones del motor que el juego puede usar
 // */
 #include "tasy_api.hpp"
+#include <string>
 
 namespace tasy {
 	TASY_API void log(const char* c);
+	TASY_API void log(const std::string& s);
 }
 
 //namespace tasy

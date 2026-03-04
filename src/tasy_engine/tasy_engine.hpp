@@ -1,6 +1,8 @@
 #pragma once
 #include <tasy_audio.hpp>
 #include <backend/tasy_rendering_backend_ogre.hpp>
+#include <backend/component/tasy_node.hpp>
+#include <backend/component/tasy_light.hpp>
 #include <tasy_world.hpp>
 #include <tasy_input.hpp>
 #include "tasy_api.hpp"
@@ -9,6 +11,11 @@
 
 namespace tasy {
     struct engine {
+        enum engine_cmp_ids {
+            NODE_CMP_ID,
+            ENGINE_CMP_COUNT
+        };
+
         /**
          * Called once at the the start of the engine main
          */
@@ -71,6 +78,10 @@ namespace tasy {
          */
         template <typename T>
         TASY_API void add_component(tasy::component cmp_id, tasy::entity ent_id, const T& component_value);
+		
+        //template <typename T>
+        //TASY_API void add_component(tasy::component cmp_id, tasy::entity ent_id, tasy::scene);
+        TASY_API void add_component(engine_cmp_ids cmp_id, tasy::entity ent_id, tasy::scene scene_id);
         /**
          * returns a reference to the component of cmp_id type of the entity ent_id.
          * If neither of those is registered, or the entity has not such component, this function will throw an error.
@@ -139,10 +150,12 @@ namespace tasy {
         tasy::world engine_world;
         tasy::input engine_input;
 
-        // Identifier for the `tasy::node` component.
-        tasy::component node_component_id;
+        TASY_API tasy::component get_engine_cmp_id(engine_cmp_ids);
         
     private:
+        // Identifier for the `tasy::node` component.
+		tasy::component engine_component_ids[ENGINE_CMP_COUNT];
+
         /**If this variable is false tasy::engine::update will return false, and in doing so the main loop will break, exiting the application*/
         bool game_should_continue = true;
         HMODULE game_plugin;
@@ -158,6 +171,9 @@ namespace tasy {
          * (Pass all the positions and orientations back to ogre)
          */
         void ecs_to_rendering_data_pass();
+
+        tasy::node create_node(scene scene_id);
+        //tasy::light create_light(scene scene_id);
     };
 
     template <typename T>

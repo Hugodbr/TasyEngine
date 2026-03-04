@@ -6,7 +6,11 @@ namespace tasy{
         engine_rendering.init_ogre();
         engine_audio.init();
         engine_input.init_input(engine_rendering.window_handler);
-        node_component_id = register_component();
+
+		for (int i = 0; i < ENGINE_CMP_COUNT; i++) {
+            engine_component_ids[i] = register_component();
+        }
+
         //LOAD GAME
         game_plugin = LoadLibraryA("game_plugin.dll");
         if(game_plugin==NULL){
@@ -83,7 +87,28 @@ namespace tasy{
         scene new_scene_id = engine_rendering.pop_back_scene();
         return new_scene_id;
     }
+    tasy::component engine::get_engine_cmp_id(engine::engine_cmp_ids cmp_enum_value) {
+		return engine_component_ids[cmp_enum_value];
+    }
     void engine::demand_exit(){
         game_should_continue = false;
+    }
+
+    tasy::node engine::create_node(tasy::scene scene_id)
+    {
+        node_id_t node_id = engine_rendering.create_node(scene_id);
+        tasy::node new_node{ node_id };
+        return new_node;
+    }
+
+    void engine::add_component(engine_cmp_ids cmp_id, tasy::entity ent_id, tasy::scene scene_id) {
+        switch (cmp_id)
+        {
+        case NODE_CMP_ID:
+            add_component<tasy::node>(engine_component_ids[cmp_id], ent_id, create_node(scene_id));
+            break;
+        default:
+            tasy::debugbreak_fail_message("non valid cmp_id in call to add_component");
+        }
     }
 }
