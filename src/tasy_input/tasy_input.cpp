@@ -6,8 +6,6 @@
 namespace tasy
 {
 
-    SDL_Window* win = nullptr;
-
     // Mapping for mouse buttons to int
     uint8_t input::map_mouse_button(uint8_t mouseButton)
     {
@@ -35,6 +33,18 @@ namespace tasy
 		//Creates window
         configure_external_window(hwnd);
 
+        //Reset and empty inputs
+        current_frame.reset();
+        previous_frame.reset();
+    }
+
+    void input::init_input()
+    {
+        //Initialize SDL
+        SDL_Init(SDL_INIT_EVENTS);
+        
+        win = SDL_CreateWindow("Input Test", 500, 500, SDL_WINDOW_RESIZABLE);
+    
         //Reset and empty inputs
         current_frame.reset();
         previous_frame.reset();

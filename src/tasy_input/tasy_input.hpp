@@ -9,6 +9,8 @@
 
 namespace tasy {
     struct input{
+        SDL_Window* win = nullptr;
+
         enum Key : uint16_t {
             Invalid = SDL_SCANCODE_UNKNOWN,
         
@@ -92,9 +94,14 @@ namespace tasy {
         };
         
         /**
-         * Initializes input
+         * Initializes input with external window
         */
         void init_input(HWND hwnd);
+        /**
+        * Initializes input with a window created internally by SDL
+        */
+        void init_input();
+
         /**
         * Takes a window created externally and sets it for use of tasy_input
         */
