@@ -134,7 +134,7 @@ namespace tasy {
 
         // FIXME: default initialization!
         tasy::rendering_backend_ogre engine_rendering;
-        tasy::TasyAudio engine_audio;
+        tasy::audio engine_audio;
         tasy::world engine_world;
         tasy::input engine_input;
 

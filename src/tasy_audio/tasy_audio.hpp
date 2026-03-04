@@ -4,7 +4,7 @@
 #include <unordered_map>
 
 namespace tasy{
-class TasyAudio
+class audio
 {
 
 private:
@@ -16,8 +16,8 @@ private:
 
 public:
 
-    TasyAudio();
-    ~TasyAudio();
+    audio();
+    ~audio();
 
     bool init();
     void close();

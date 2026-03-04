@@ -1,5 +1,4 @@
 #include <iostream>
-#include <tasy_api.hpp>
 #include <tasy_game_api.hpp>
 
 namespace game {
@@ -8,6 +7,7 @@ namespace game {
 			std::cout << "Hello from the game!" << std::endl;
 		}
 		__declspec(dllexport) void update_game() {
+			//tasy::log("Hello from the game update!");
 		}
 		__declspec(dllexport) void end_game() {
 			std::cout << "Goodbye from the game!" << std::endl;

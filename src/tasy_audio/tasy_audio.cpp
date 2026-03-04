@@ -2,20 +2,20 @@
 #include <iostream>
 
 namespace tasy{
-    TasyAudio::TasyAudio(){
+    audio::audio(){
         root = "";
         back = ".wav";
         init();
     }
 
-    TasyAudio::~TasyAudio(){
+    audio::~audio(){
         close();
     }
 
         /*
         Create and init the system
         */
-    bool TasyAudio::init(){
+    bool audio::init(){
         if (FMOD::System_Create(&system) != FMOD_OK)
                 return false;
     
@@ -25,7 +25,7 @@ namespace tasy{
         return true;
     }
 
-    void TasyAudio::close(){
+    void audio::close(){
 
         if (system){
             system->close();
@@ -34,7 +34,7 @@ namespace tasy{
         }
     }
 
-    bool TasyAudio::playSound(const std::string& path){
+    bool audio::playSound(const std::string& path){
 
         if (!system) return false;
 
@@ -54,7 +54,7 @@ namespace tasy{
         return true;
     }
 
-    void TasyAudio::createSound(const std::string& r, const std::string& key){
+    void audio::createSound(const std::string& r, const std::string& key){
 
         if (!system) return;
 
