@@ -15,6 +15,7 @@
 #include <thread>
 #include <chrono>
 #include <windows.h>
+#include <hamilton/tasy_vec.hpp>
 
 /**
  * ------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -111,29 +112,35 @@ namespace tasy{
         /**
          * This function returns the vector3 position of the node we asked for
          */
-        vec3 get_node_position(const node_id_t node_id);
+        vec3_f32 get_node_position(const node_id_t node_id);
         /**
          * This functions sets to new_pos the vector3 position of the ogre node given.
          */
-        void set_node_position(const vec3 new_pos, const node_id_t node_id);
+        void set_node_position(const vec3_f32 new_pos, const node_id_t node_id);
         /**
          * This function adds the vec3 delta_pos to the current position of the ogre node
          */
-        void translate_node(const vec3 delta_pos, const node_id_t node_id);
+        void translate_node(const vec3_f32 delta_pos, const node_id_t node_id);
         /**
          * This function multiplies the current scale of the node by scale_multiplier on each axis
          */
-        void scale_node(const vec3 scale_multiplier, const node_id_t node_id);
+        void scale_node(const vec3_f32 scale_multiplier, const node_id_t node_id);
         /**
          * This function sets the current scale of the node to new_scale
          */
-        void set_scale_node(const vec3 new_scale, const node_id_t node_id);
+        void set_scale_node(const vec3_f32 new_scale, const node_id_t node_id);
         /**
          * This function sets the quaternion orientation of the ogre node, so that it looks towards the point given in look_at_point. 
          * Specially useful in nodes with cameras.
          */
-        void node_look_at(const vec3 look_at_point, const node_id_t node_id);
+        void node_look_at(const vec3_f32 look_at_point, const node_id_t node_id);
     private:
+        inline Ogre::Vector3 tasy_to_ogre_vector(tasy::vec3_f32 v) {
+            return Ogre::Vector3(v.x(), v.y(), v.z());
+        }
+        inline tasy::vec3_f32 ogre_to_tasy_vector(Ogre::Vector3 v) {
+            return tasy::vec3_f32(float(v.x), float(v.y), float(v.z));
+		}
         long long unsigned int number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping = 0;
         //--------------------------------------------------------------------------------------------------------------------------------------------
         // This functions are needed to initialize ogre, but are no useful to the user
