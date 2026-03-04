@@ -96,7 +96,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration);$(SolutionDir)lib\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration)\;$(SolutionDir)lib\$(Platform)\$(Configuration)\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>tasy_input.lib;tasy_rendering.lib;tasy_audio.lib;tasy_ecs.lib;tasy_utility.lib;OgreMain_d.lib;OgreRTShaderSystem_d.lib;OgreGLSupport_d.lib;OgreOverlay_d.lib;OgreVolume_d.lib;fmodL_vc.lib;SDL3.lib;User32.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -116,7 +116,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration);$(SolutionDir)lib\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration)\;$(SolutionDir)lib\$(Platform)\$(Configuration)\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>tasy_input.lib;tasy_rendering.lib;tasy_audio.lib;tasy_ecs.lib;tasy_utility.lib;OgreMain.lib;OgreRTShaderSystem.lib;OgreGLSupport.lib;OgreOverlay.lib;OgreVolume.lib;fmod_vc.lib;SDL3.lib;User32.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -134,7 +134,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration);$(SolutionDir)lib\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration)\;$(SolutionDir)lib\$(Platform)\$(Configuration)\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>tasy_input.lib;tasy_rendering.lib;tasy_audio.lib;tasy_ecs.lib;tasy_utility.lib;OgreMain_d.lib;OgreRTShaderSystem_d.lib;OgreGLSupport_d.lib;OgreOverlay_d.lib;OgreVolume_d.lib;fmodL_vc.lib;SDL3.lib;User32.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -154,7 +154,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration);$(SolutionDir)lib\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration)\;$(SolutionDir)lib\$(Platform)\$(Configuration)\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>tasy_input.lib;tasy_rendering.lib;tasy_audio.lib;tasy_ecs.lib;tasy_utility.lib;OgreMain.lib;OgreRTShaderSystem.lib;OgreGLSupport.lib;OgreOverlay.lib;OgreVolume.lib;fmod_vc.lib;SDL3.lib;User32.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -162,6 +162,7 @@
     <ClCompile Include="..\..\src\tasy_engine\engine_utils\tasy_ogre_entity_bridge.cpp" />
     <ClCompile Include="..\..\src\tasy_engine\main.cpp" />
     <ClCompile Include="..\..\src\tasy_engine\tasy_engine.cpp" />
+    <ClCompile Include="..\..\src\tasy_engine\tasy_game_api.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\src\tasy_engine\engine_utils\tasy_ogre_entity_bridge.hpp" />

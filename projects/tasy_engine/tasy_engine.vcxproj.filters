@@ -24,6 +24,9 @@
     <ClCompile Include="..\..\src\tasy_engine\engine_utils\tasy_ogre_entity_bridge.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\tasy_engine\tasy_game_api.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\src\tasy_engine\tasy_api.hpp">
