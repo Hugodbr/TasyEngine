@@ -70,6 +70,18 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <AllProjectIncludesArePublic>true</AllProjectIncludesArePublic>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <AllProjectIncludesArePublic>true</AllProjectIncludesArePublic>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <AllProjectIncludesArePublic>true</AllProjectIncludesArePublic>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <AllProjectIncludesArePublic>true</AllProjectIncludesArePublic>
+  </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
@@ -77,7 +89,9 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)dependencies\SDL\src\SDL\include\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include;$(SolutionDir)dependencies\OGRE\build_x64\include;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include;$(SolutionDir)src\tasy_audio;$(SolutionDir)src\tasy_rendering;$(SolutionDir)src\tasy_utility;$(SolutionDir)src\tasy_input;$(SolutionDir)src\tasy_ecs;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ShowIncludes>
+      </ShowIncludes>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -95,7 +109,9 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)dependencies\SDL\src\SDL\include\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include;$(SolutionDir)dependencies\OGRE\build_x64\include;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include;$(SolutionDir)src\tasy_audio;$(SolutionDir)src\tasy_rendering;$(SolutionDir)src\tasy_utility;$(SolutionDir)src\tasy_input;$(SolutionDir)src\tasy_ecs;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ShowIncludes>
+      </ShowIncludes>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -111,7 +127,9 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)dependencies\SDL\src\SDL\include\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include;$(SolutionDir)dependencies\OGRE\build_x64\include;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include;$(SolutionDir)src\tasy_audio;$(SolutionDir)src\tasy_rendering;$(SolutionDir)src\tasy_utility;$(SolutionDir)src\tasy_input;$(SolutionDir)src\tasy_ecs;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ShowIncludes>
+      </ShowIncludes>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -129,7 +147,9 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)dependencies\SDL\src\SDL\include\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include;$(SolutionDir)dependencies\OGRE\build_x64\include;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include;$(SolutionDir)src\tasy_audio;$(SolutionDir)src\tasy_rendering;$(SolutionDir)src\tasy_utility;$(SolutionDir)src\tasy_input;$(SolutionDir)src\tasy_ecs;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ShowIncludes>
+      </ShowIncludes>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>

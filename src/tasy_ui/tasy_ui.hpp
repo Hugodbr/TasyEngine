@@ -19,8 +19,6 @@
 
 #include <string>
 
-struct tasy::image2d;
-
 namespace tasy {
 
     /**

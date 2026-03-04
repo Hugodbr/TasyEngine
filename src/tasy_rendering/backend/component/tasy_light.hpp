@@ -1,11 +1,11 @@
 #ifndef TASY_LIGHT 
 #define TASY_LIGHT
 
-#include "backends/tasy_rendering_types.hpp"
+#include "../tasy_rendering_types.hpp"
 
 namespace tasy{
 
-struct light{
+struct [[deprecated("Define light_id_t here, instead of grabbing the definition from the parent directory")]] light{
     enum types : uint8_t{
         LT_POINT, //Point light sources give off light equally in all directions, so require only position not direction.
         LT_DIRECTIONAL, //Directional lights simulate parallel light beams from a distant source, hence have direction but no position.

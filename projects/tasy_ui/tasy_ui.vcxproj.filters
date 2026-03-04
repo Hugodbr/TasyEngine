@@ -23,5 +23,8 @@
     <ClInclude Include="..\..\src\tasy_ui\tasy_ui.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\tasy_ui\tasy_image2d.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

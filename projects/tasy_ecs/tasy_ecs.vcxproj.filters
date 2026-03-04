@@ -27,18 +27,6 @@
     <ClInclude Include="..\..\src\tasy_ecs\tasy_world.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\tasy_ecs\components\tasy_camera.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\tasy_ecs\components\tasy_image2d.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\tasy_ecs\components\tasy_light.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\tasy_ecs\components\tasy_node.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\src\tasy_ecs\components\tasy_orientation.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>

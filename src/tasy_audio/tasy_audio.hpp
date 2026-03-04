@@ -1,5 +1,5 @@
 #pragma once
-#include <core/inc/fmod.hpp>
+#include <fmod.hpp>
 #include <string>
 #include <unordered_map>
 

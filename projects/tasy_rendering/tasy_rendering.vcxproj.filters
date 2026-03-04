@@ -13,36 +13,66 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="Header Files\backend">
+      <UniqueIdentifier>{6d204190-669e-48ad-8542-3f61039dbb44}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\backend\ogre">
+      <UniqueIdentifier>{f4c03300-d912-4da6-8926-f8149c1c1d0e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\backend\component">
+      <UniqueIdentifier>{18a4e7f3-6091-48c9-b396-45b7fe649f2f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\frontend">
+      <UniqueIdentifier>{82660a0d-771a-46ad-9386-091a0b43d38a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\backend">
+      <UniqueIdentifier>{6aea7181-0328-4e66-8df7-9162ce6649ee}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\backend\ogre">
+      <UniqueIdentifier>{d7981c42-3166-4f78-aa7d-d3039e866858}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\frontend">
+      <UniqueIdentifier>{b0fe5e87-dea8-465e-ae01-a469e0b31ff7}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\src\tasy_rendering\backends\tasy_node_storage.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\tasy_rendering\backends\tasy_rendering_backend_ogre.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\tasy_rendering\backends\ogre\OgreSGTechniqueResolverListener.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\tasy_rendering\frontend\tasy_rendering_frontend.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="..\..\src\tasy_rendering\backends\tasy_node_storage.hpp">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="..\..\src\tasy_rendering\backend\component\tasy_camera.hpp">
+      <Filter>Header Files\backend\component</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\tasy_rendering\backends\tasy_rendering_backend_ogre.hpp">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="..\..\src\tasy_rendering\backend\component\tasy_light.hpp">
+      <Filter>Header Files\backend\component</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\tasy_rendering\backends\tasy_rendering_types.hpp">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="..\..\src\tasy_rendering\backend\component\tasy_node.hpp">
+      <Filter>Header Files\backend\component</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\tasy_rendering\backends\ogre\OgreSGTechniqueResolverListener.hpp">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="..\..\src\tasy_rendering\backend\ogre\OgreSGTechniqueResolverListener.hpp">
+      <Filter>Header Files\backend\ogre</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\tasy_rendering\frontend\tasy_rendering_frontend.hpp">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\frontend</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\tasy_rendering\backend\tasy_node_storage.hpp">
+      <Filter>Header Files\backend</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\tasy_rendering\backend\tasy_rendering_backend_ogre.hpp">
+      <Filter>Header Files\backend</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\tasy_rendering\backend\tasy_rendering_types.hpp">
+      <Filter>Header Files\backend</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\src\tasy_rendering\frontend\tasy_rendering_frontend.cpp">
+      <Filter>Source Files\frontend</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\tasy_rendering\backend\ogre\OgreSGTechniqueResolverListener.cpp">
+      <Filter>Source Files\backend\ogre</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\tasy_rendering\backend\tasy_node_storage.cpp">
+      <Filter>Source Files\backend</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\tasy_rendering\backend\tasy_rendering_backend_ogre.cpp">
+      <Filter>Source Files\backend</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

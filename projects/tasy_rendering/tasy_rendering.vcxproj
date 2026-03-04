@@ -19,17 +19,25 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\src\tasy_rendering\backends\ogre\OgreSGTechniqueResolverListener.cpp" />
-    <ClCompile Include="..\..\src\tasy_rendering\backends\tasy_node_storage.cpp" />
-    <ClCompile Include="..\..\src\tasy_rendering\backends\tasy_rendering_backend_ogre.cpp" />
-    <ClCompile Include="..\..\src\tasy_rendering\frontend\tasy_rendering_frontend.cpp" />
+    <ProjectReference Include="..\tasy_utility\tasy_utility.vcxproj">
+      <Project>{0d6f5f5c-0d59-494e-93dc-055ba3c61065}</Project>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\src\tasy_rendering\backends\ogre\OgreSGTechniqueResolverListener.hpp" />
-    <ClInclude Include="..\..\src\tasy_rendering\backends\tasy_node_storage.hpp" />
-    <ClInclude Include="..\..\src\tasy_rendering\backends\tasy_rendering_backend_ogre.hpp" />
-    <ClInclude Include="..\..\src\tasy_rendering\backends\tasy_rendering_types.hpp" />
+    <ClInclude Include="..\..\src\tasy_rendering\backend\component\tasy_camera.hpp" />
+    <ClInclude Include="..\..\src\tasy_rendering\backend\component\tasy_light.hpp" />
+    <ClInclude Include="..\..\src\tasy_rendering\backend\component\tasy_node.hpp" />
+    <ClInclude Include="..\..\src\tasy_rendering\backend\ogre\OgreSGTechniqueResolverListener.hpp" />
+    <ClInclude Include="..\..\src\tasy_rendering\backend\tasy_node_storage.hpp" />
+    <ClInclude Include="..\..\src\tasy_rendering\backend\tasy_rendering_backend_ogre.hpp" />
+    <ClInclude Include="..\..\src\tasy_rendering\backend\tasy_rendering_types.hpp" />
     <ClInclude Include="..\..\src\tasy_rendering\frontend\tasy_rendering_frontend.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\src\tasy_rendering\backend\ogre\OgreSGTechniqueResolverListener.cpp" />
+    <ClCompile Include="..\..\src\tasy_rendering\backend\tasy_node_storage.cpp" />
+    <ClCompile Include="..\..\src\tasy_rendering\backend\tasy_rendering_backend_ogre.cpp" />
+    <ClCompile Include="..\..\src\tasy_rendering\frontend\tasy_rendering_frontend.cpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
@@ -85,15 +93,27 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <OutDir>$(SolutionDir)lib\$(Platform)\$(Configuration)\</OutDir>
+    <ExternalIncludePath>$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(VC_IncludePath);$(WindowsSDK_IncludePath)</ExternalIncludePath>
+    <AllProjectIncludesArePublic>true</AllProjectIncludesArePublic>
+    <PublicIncludeDirectories>$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(SolutionDir)src\tasy_rendering\</PublicIncludeDirectories>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <OutDir>$(SolutionDir)lib\$(Platform)\$(Configuration)\</OutDir>
+    <ExternalIncludePath>$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(VC_IncludePath);$(WindowsSDK_IncludePath)</ExternalIncludePath>
+    <AllProjectIncludesArePublic>true</AllProjectIncludesArePublic>
+    <PublicIncludeDirectories>$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(SolutionDir)src\tasy_rendering\</PublicIncludeDirectories>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <OutDir>$(SolutionDir)lib\$(Platform)\$(Configuration)\</OutDir>
+    <ExternalIncludePath>$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(VC_IncludePath);$(WindowsSDK_IncludePath)</ExternalIncludePath>
+    <AllProjectIncludesArePublic>true</AllProjectIncludesArePublic>
+    <PublicIncludeDirectories>$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(SolutionDir)src\tasy_rendering\</PublicIncludeDirectories>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(SolutionDir)lib\$(Platform)\$(Configuration)\</OutDir>
+    <ExternalIncludePath>$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(VC_IncludePath);$(WindowsSDK_IncludePath)</ExternalIncludePath>
+    <AllProjectIncludesArePublic>true</AllProjectIncludesArePublic>
+    <PublicIncludeDirectories>$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(SolutionDir)src\tasy_rendering\</PublicIncludeDirectories>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -102,7 +122,7 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)src\tasy_utility;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include;$(SolutionDir)dependencies\OGRE\build_x64\include;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -118,7 +138,7 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)src\tasy_utility;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include;$(SolutionDir)dependencies\OGRE\build_x64\include;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -132,7 +152,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)src\tasy_utility;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include;$(SolutionDir)dependencies\OGRE\build_x64\include;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -148,7 +168,7 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)src\tasy_utility;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include;$(SolutionDir)dependencies\OGRE\build_x64\include;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>

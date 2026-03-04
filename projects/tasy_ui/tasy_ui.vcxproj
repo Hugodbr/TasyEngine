@@ -72,6 +72,7 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <OutDir>$(SolutionDir)lib\$(Platform)\$(Configuration)\</OutDir>
+    <ExternalIncludePath>$(SolutionDir)dependencies\OGRE\src\OGRE\Components\Overlay\include;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(VC_IncludePath);$(WindowsSDK_IncludePath);</ExternalIncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <OutDir>$(SolutionDir)lib\$(Platform)\$(Configuration)\</OutDir>
@@ -119,7 +120,8 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)dependencies\OGRE\src\OGRE\Components\Overlay\include;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include;$(SolutionDir)dependencies\OGRE\build_x64\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>
+      </AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -146,7 +148,13 @@
     <ClCompile Include="..\..\src\tasy_ui\tasy_ui.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\..\src\tasy_ui\tasy_image2d.hpp" />
     <ClInclude Include="..\..\src\tasy_ui\tasy_ui.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\tasy_utility\tasy_utility.vcxproj">
+      <Project>{0d6f5f5c-0d59-494e-93dc-055ba3c61065}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
