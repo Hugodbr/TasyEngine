@@ -270,7 +270,7 @@ Casos en los que se considera válido pushear un rama a remoto:
 
 <!-- TOC --><a name="compilación-y-ejecución-del-proyecto"></a>
 # Compilación y Ejecución del proyecto
-Usaremos Cmake. Esto nos permitirá desarrollar en distintos IDEs, conseguir la estructura de carpetas que buscamos y ejecutar el proyecto cargando las librerías o ficheros necesarios (entre los que se encuentran los juegos). Todo esto de forma lightweight.
+Usaremos Visual Studio Community para la compilación y ejecución de los proyectos, al ser una herramienta popular en la industria con la que todos tenemos familiaridad.
 
 <!-- TOC --><a name="documentación-del-código"></a>
 # Documentación del código
