@@ -24,6 +24,8 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\..\src\tasy_rendering\2d_rendering\tasy_image2d.hpp" />
+    <ClInclude Include="..\..\src\tasy_rendering\2d_rendering\tasy_ui.hpp" />
     <ClInclude Include="..\..\src\tasy_rendering\backend\component\tasy_camera.hpp" />
     <ClInclude Include="..\..\src\tasy_rendering\backend\component\tasy_light.hpp" />
     <ClInclude Include="..\..\src\tasy_rendering\backend\component\tasy_node.hpp" />
@@ -34,6 +36,7 @@
     <ClInclude Include="..\..\src\tasy_rendering\frontend\tasy_rendering_frontend.hpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\..\src\tasy_rendering\2d_rendering\tasy_ui.cpp" />
     <ClCompile Include="..\..\src\tasy_rendering\backend\ogre\OgreSGTechniqueResolverListener.cpp" />
     <ClCompile Include="..\..\src\tasy_rendering\backend\tasy_node_storage.cpp" />
     <ClCompile Include="..\..\src\tasy_rendering\backend\tasy_rendering_backend_ogre.cpp" />

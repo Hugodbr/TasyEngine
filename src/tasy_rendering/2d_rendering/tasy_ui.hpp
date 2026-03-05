@@ -7,6 +7,7 @@ namespace tasy {
 
     // Declaración anticipada
     struct image2d;
+    class Ogre;
     class OverlayManager;
     class Overlay;
 
