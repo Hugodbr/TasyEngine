@@ -1,10 +1,6 @@
-#include "tasy_game_api.hpp"
 #include <iostream>
-namespace tasy {
-	void log(const char* c){
-		std::cout << c << '\n';
-	}
-	void log(const std::string& s) {
-		std::cout << s << '\n';
-	}
+#include "tasy_game_api.hpp"
+
+void tasy::log(const std::string_view message) {
+	std::cout << message << std::endl;
 }

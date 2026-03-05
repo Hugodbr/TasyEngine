@@ -34,6 +34,12 @@
     <Filter Include="Source Files\frontend">
       <UniqueIdentifier>{b0fe5e87-dea8-465e-ae01-a469e0b31ff7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\2d_rendering">
+      <UniqueIdentifier>{30428f08-7ba0-4d77-8ec1-bff0053f49b8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\2d_rendering">
+      <UniqueIdentifier>{5a4b7e22-3a23-43a3-934b-d29b62a63f45}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\src\tasy_rendering\backend\component\tasy_camera.hpp">
@@ -60,6 +66,12 @@
     <ClInclude Include="..\..\src\tasy_rendering\backend\tasy_rendering_types.hpp">
       <Filter>Header Files\backend</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\tasy_rendering\2d_rendering\tasy_image2d.hpp">
+      <Filter>Header Files\2d_rendering</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\tasy_rendering\2d_rendering\tasy_ui.hpp">
+      <Filter>Header Files\2d_rendering</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\src\tasy_rendering\frontend\tasy_rendering_frontend.cpp">
@@ -73,6 +85,9 @@
     </ClCompile>
     <ClCompile Include="..\..\src\tasy_rendering\backend\tasy_rendering_backend_ogre.cpp">
       <Filter>Source Files\backend</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\tasy_rendering\2d_rendering\tasy_ui.cpp">
+      <Filter>Source Files\2d_rendering</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

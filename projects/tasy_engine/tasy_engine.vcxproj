@@ -59,28 +59,36 @@
   </ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="PropertySheet.props" />
   </ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="PropertySheet.props" />
   </ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="PropertySheet.props" />
   </ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="PropertySheet.props" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <AllProjectIncludesArePublic>true</AllProjectIncludesArePublic>
+    <!-- <PublicIncludeDirectories>$(SolutionDir)src\tasy_audio\;$(SolutionDir)src\tasy_ecs\;$(SolutionDir)src\tasy_input\;$(SolutionDir)src\tasy_music\;$(SolutionDir)src\tasy_rendering\;$(SolutionDir)src\tasy_utility\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\core\inc\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\studio\inc\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\SDL\src\SDL\include\;$(PublicIncludeDirectories)</PublicIncludeDirectories> -->
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <AllProjectIncludesArePublic>true</AllProjectIncludesArePublic>
+    <!-- <PublicIncludeDirectories>$(SolutionDir)src\tasy_audio\;$(SolutionDir)src\tasy_ecs\;$(SolutionDir)src\tasy_input\;$(SolutionDir)src\tasy_music\;$(SolutionDir)src\tasy_rendering\;$(SolutionDir)src\tasy_utility\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\core\inc\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\studio\inc\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\SDL\src\SDL\include\;$(PublicIncludeDirectories)</PublicIncludeDirectories> -->
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <AllProjectIncludesArePublic>true</AllProjectIncludesArePublic>
+    <!-- <PublicIncludeDirectories>$(SolutionDir)src\tasy_audio\;$(SolutionDir)src\tasy_ecs\;$(SolutionDir)src\tasy_input\;$(SolutionDir)src\tasy_music\;$(SolutionDir)src\tasy_rendering\;$(SolutionDir)src\tasy_utility\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\core\inc\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\studio\inc\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\SDL\src\SDL\include\;$(PublicIncludeDirectories)</PublicIncludeDirectories> -->
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <AllProjectIncludesArePublic>true</AllProjectIncludesArePublic>
+    <!-- <PublicIncludeDirectories>$(SolutionDir)src\tasy_audio\;$(SolutionDir)src\tasy_ecs\;$(SolutionDir)src\tasy_input\;$(SolutionDir)src\tasy_music\;$(SolutionDir)src\tasy_rendering\;$(SolutionDir)src\tasy_utility\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\core\inc\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\studio\inc\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\SDL\src\SDL\include\;$(PublicIncludeDirectories)</PublicIncludeDirectories> -->
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -89,14 +97,14 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <ShowIncludes>
       </ShowIncludes>
+      <ScanSourceForModuleDependencies>true</ScanSourceForModuleDependencies>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration);$(SolutionDir)lib\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration)\;$(SolutionDir)lib\$(Platform)\$(Configuration)\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>tasy_input.lib;tasy_rendering.lib;tasy_audio.lib;tasy_ecs.lib;tasy_utility.lib;OgreMain_d.lib;OgreRTShaderSystem_d.lib;OgreGLSupport_d.lib;OgreOverlay_d.lib;OgreVolume_d.lib;fmodL_vc.lib;SDL3.lib;User32.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -109,14 +117,14 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <ShowIncludes>
       </ShowIncludes>
+      <ScanSourceForModuleDependencies>true</ScanSourceForModuleDependencies>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration);$(SolutionDir)lib\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration)\;$(SolutionDir)lib\$(Platform)\$(Configuration)\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>tasy_input.lib;tasy_rendering.lib;tasy_audio.lib;tasy_ecs.lib;tasy_utility.lib;OgreMain.lib;OgreRTShaderSystem.lib;OgreGLSupport.lib;OgreOverlay.lib;OgreVolume.lib;fmod_vc.lib;SDL3.lib;User32.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -127,14 +135,14 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <ShowIncludes>
       </ShowIncludes>
+      <ScanSourceForModuleDependencies>true</ScanSourceForModuleDependencies>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration);$(SolutionDir)lib\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration)\;$(SolutionDir)lib\$(Platform)\$(Configuration)\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>tasy_input.lib;tasy_rendering.lib;tasy_audio.lib;tasy_ecs.lib;tasy_utility.lib;OgreMain_d.lib;OgreRTShaderSystem_d.lib;OgreGLSupport_d.lib;OgreOverlay_d.lib;OgreVolume_d.lib;fmodL_vc.lib;SDL3.lib;User32.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -147,14 +155,14 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <ShowIncludes>
       </ShowIncludes>
+      <ScanSourceForModuleDependencies>true</ScanSourceForModuleDependencies>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration);$(SolutionDir)lib\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)bin\$(Platform)\$(Configuration)\;$(SolutionDir)lib\$(Platform)\$(Configuration)\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>tasy_input.lib;tasy_rendering.lib;tasy_audio.lib;tasy_ecs.lib;tasy_utility.lib;OgreMain.lib;OgreRTShaderSystem.lib;OgreGLSupport.lib;OgreOverlay.lib;OgreVolume.lib;fmod_vc.lib;SDL3.lib;User32.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>

@@ -144,6 +144,14 @@ namespace tasy {
          */
         TASY_API void demand_exit();
 
+        /**
+        * Creates a new OGRE entity, and applies its corresponding `tasy::node` to an entity.
+        * @param entity_id The identifier of the entity to attach the newly created OGRE entity to.
+        * @param scene_id The identifier of the scene to create the OGRE entity in.
+        * @param mesh_name The key to load the OGRE entity's mesh from.
+        */
+        void create_and_attach_entity(entity entity_id, scene scene_id, const std::string& mesh_name);
+
         // FIXME: default initialization!
         tasy::rendering_backend_ogre engine_rendering;
         tasy::audio engine_audio;
