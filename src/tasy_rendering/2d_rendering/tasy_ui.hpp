@@ -1,25 +1,14 @@
 #ifndef TASY_UI_HPP
 #define TASY_UI_HPP
 
-// Ogre OverlaySystem
-#include <OgreOverlaySystem.h>
-#include <OgreOverlayManager.h>
-#include <OgreOverlay.h>
-#include <OgreOverlayContainer.h>
-#include <OgreOverlayElement.h>
-#include <OgreTextAreaOverlayElement.h> // Si se usa texto
-#include <OgrePanelOverlayElement.h> // Si se usan paneles
-
-// Materials
-#include <OgreMaterial.h>
-#include <OgreTechnique.h>
-#include <OgrePass.h>
-#include <OgreTextureUnitState.h>
-#include <OgreMaterialManager.h>
-
 #include <string>
 
 namespace tasy {
+
+    // Declaración anticipada
+    struct image2d;
+    class OverlayManager;
+    class Overlay;
 
     /**
     * @class TasyUI

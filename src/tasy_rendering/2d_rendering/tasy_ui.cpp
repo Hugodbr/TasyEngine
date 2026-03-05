@@ -1,5 +1,23 @@
 #include "tasy_ui.hpp"
+
 #include <iostream>
+
+// Ogre OverlaySystem
+#include <OgreOverlaySystem.h>
+#include <OgreOverlayManager.h>
+#include <OgreOverlay.h>
+#include <OgreOverlayContainer.h>
+#include <OgreOverlayElement.h>
+#include <OgreTextAreaOverlayElement.h> // Si se usa texto
+#include <OgrePanelOverlayElement.h> // Si se usan paneles
+
+// Materials
+#include <OgreMaterial.h>
+#include <OgreTechnique.h>
+#include <OgrePass.h>
+#include <OgreTextureUnitState.h>
+#include <OgreMaterialManager.h>
+
 #include "tasy_image2d.hpp"
 
 namespace tasy

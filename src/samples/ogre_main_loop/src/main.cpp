@@ -7,6 +7,7 @@
 #include <OgreSGTechniqueResolverListener.hpp>
 
 #include <tasy_rendering_backend_ogre.hpp>
+#include <tasy_ui.hpp>
 
 #include <iostream>
 #include <memory>
@@ -148,7 +149,19 @@ int main(void) {
 
     scene_manager->setAmbientLight(Ogre::ColourValue{0.35f, 0.35f, 0.55f});
 
-    
+    // TASY_UI
+    // UI (OverlaySystem)
+    tasy::TasyUI ui = tasy::TasyUI();
+    ui.initUI("MenuPrincipal");
+
+    // Opcion 1, añadir componente image2d
+    //tasy::image2d img1{ "pantalla.png", {0, 0}, {1920 / 2, 1080 / 2} };
+    //ui.addImage(img1);
+
+    // Opcion 2, añadir por parametros
+    //ui.addImage("pantalla.png", {0, 0}, {1920 / 2, 1080 / 2} );
+
+
     // TODO: @Eric11195 Here add sample logic to allocate a couple of render objects back in `tasy_rendering` storage
     // tasy::rendering_backend_ogre rendering_backend{};
     // auto scene_id = rendering_backend.push_back_scene();
