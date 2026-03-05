@@ -15,7 +15,7 @@ Este documento tiene el objetivo de aclarar el vocabulario usado a lo largo del 
 
 ## *ECS* implícito
 
-Un paradigma de programación derivado del modelo **E**ntity **C**omponent **S**ystem, según el cual no existe ninguna declaración explícita de qué es un componente o un sistema, pues todo se halla a modo de datos y funciones. De este modo, el usuario es libre de adoptar cualquier tipo de arquitectura que desee, pues *ECStasy* fomenta un desarrollo de software personalizable. No obstante, el motor en sí sigue los principios de *ECS*, por lo que este también será preferido a la hora de desarrollar los juegos.
+Un paradigma de programación derivado del modelo **E**ntity **C**omponent **S**ystem según el cual no existe ninguna declaración explícita de qué es un componente o un sistema, pues todo se halla a modo de datos y funciones. De este modo, el usuario es libre de adoptar cualquier tipo de arquitectura que desee, pues *ECStasy* fomenta un desarrollo de software personalizable. No obstante, el motor en sí sigue los principios de *ECS*, por lo que este también será preferido a la hora de desarrollar los juegos.
 Todas las definiciones halladas en este documento seguirán este paradigma.
 
 ## Entidad
