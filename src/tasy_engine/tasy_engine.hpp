@@ -1,13 +1,21 @@
 #pragma once
 #include <tasy_audio.hpp>
 #include <backend/tasy_rendering_backend_ogre.hpp>
+#include <backend/component/tasy_node.hpp>
+#include <backend/component/tasy_light.hpp>
 #include <tasy_world.hpp>
 #include <tasy_input.hpp>
+#include "tasy_api.hpp"
 
 #include <windows.h>
 
 namespace tasy {
     struct engine {
+        enum engine_cmp_ids {
+            NODE_CMP_ID,
+            ENGINE_CMP_COUNT
+        };
+
         /**
          * Called once at the the start of the engine main
          */
@@ -23,32 +31,32 @@ namespace tasy {
         /**
          * Returns the index of the current active scene (the one in the top of the scene stack)
          */
-        scene get_active_scene();
+        TASY_API scene get_active_scene();
 
         /**
          * Creates an entity and returns its id. 
          * The id is needed to add components, or erase it.
          * Return value: id of the new entity
          */
-        tasy::entity create_entity();
+        TASY_API tasy::entity create_entity();
         /**
          * Erases the entity with the given id
          * In doing so, all its components will be erased or invalidated
          */
-        void erase_entity(tasy::entity);
+        TASY_API void erase_entity(tasy::entity);
         /**
          * Before being able to attach any component to an entity its nedeed to register that type of component
          * Several componentes may have the same underlying type. Different components are only differenced by its id
          * Return value: id of the new component type
          */
-        tasy::component register_component();
+        TASY_API tasy::component register_component();
         /**
          * Adds a component of cmp_id type to ent_id entity.
          * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
          * Otherwise, the application will abort with a failure.
          */
         template <typename T>
-        void add_component(tasy::component cmp_id, tasy::entity ent_id, T&& component_value);
+        TASY_API void add_component(tasy::component cmp_id, tasy::entity ent_id, T&& component_value);
         /**
          * Adds a component of cmp_id type to ent_id entity.
          * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
@@ -69,84 +77,90 @@ namespace tasy {
          * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
          */
         template <typename T>
-        void add_component(tasy::component cmp_id, tasy::entity ent_id, const T& component_value);
+        TASY_API void add_component(tasy::component cmp_id, tasy::entity ent_id, const T& component_value);
+		
+        //template <typename T>
+        //TASY_API void add_component(tasy::component cmp_id, tasy::entity ent_id, tasy::scene);
+        TASY_API void add_component(engine_cmp_ids cmp_id, tasy::entity ent_id, tasy::scene scene_id);
         /**
          * returns a reference to the component of cmp_id type of the entity ent_id.
          * If neither of those is registered, or the entity has not such component, this function will throw an error.
          */
         template <typename T>
-        T &find_component(tasy::component cmp_id, tasy::entity ent_id);
+        TASY_API T &find_component(tasy::component cmp_id, tasy::entity ent_id);
         /**
          * returns a const reference to the component of cmp_id type of the entity ent_id.
          * If neither of those is registered, or the entity has not such component, this function will throw an error.
          */
         template <typename T>
-        const T &find_component(tasy::component cmp_id, tasy::entity ent_id) const;
+        TASY_API const T &find_component(tasy::component cmp_id, tasy::entity ent_id) const;
         /**
          * returns a reference to the component of cmp_id type of the entity ent_id.
          * If neither of those is registered, or the entity has not such component, this function will return std::nullptr 
          * (find info in std::optional https://en.cppreference.com/w/cpp/utility/optional.html).
          */
         template <typename T>
-        auto find_component_ok(tasy::component cmp_id, tasy::entity ent_id) -> std::optional<std::reference_wrapper<T>>;
+        TASY_API auto find_component_ok(tasy::component cmp_id, tasy::entity ent_id) -> std::optional<std::reference_wrapper<T>>;
         /**
          * returns a constant reference to the component of cmp_id type of the entity ent_id.
          * If neither of those is registered, or the entity has not such component, this function will return std::nullptr 
          * (find info in std::optional https://en.cppreference.com/w/cpp/utility/optional.html).
          */
         template <typename T>
-        auto find_component_ok(tasy::component cmp_id, tasy::entity ent_id) const -> std::optional<std::reference_wrapper<const T>>;
+        TASY_API auto find_component_ok(tasy::component cmp_id, tasy::entity ent_id) const -> std::optional<std::reference_wrapper<const T>>;
 
         /**
          * Erases the component of cmp_id type of the ent_id entity
          * This will abort the application with a failure if the entity did not have a component of that type
          */
         template <typename T>
-        void erase_component(tasy::component cmp_id, tasy::entity ent_id);
+        TASY_API void erase_component(tasy::component cmp_id, tasy::entity ent_id);
         /**
          * Erases the component of cmp_id type of the ent_id entity
          * Return value: returns true if the component was present and erased
          */
         template <typename T>
-        bool erase_component_ok(tasy::component cmp_id, tasy::entity ent_id);
+        TASY_API bool erase_component_ok(tasy::component cmp_id, tasy::entity ent_id);
         /**
          * Use this function when cmp_id component type is no longer needed.
          * This method will throw an exception if there is still any entity with a component of this type attached
          * Trying to create a component of that cmp_id after this function will result in an error
          */
-        void unregister_component(tasy::component cmp_id);
+        TASY_API void unregister_component(tasy::component cmp_id);
         /**
          * Creates a new scene on the engine, only visible objects are assigned to a scene.
          * Scenes are treated like a stack. The one active is the upper one, and the only operations possible are push or pop to the top of the scene stack
          * Return value: the scene identifier
          */
-        scene create_and_push_scene();
+        TASY_API scene create_and_push_scene();
         /**
          * Pops the current scene from the scene stack, the scene directly under this scene on the stack will become the active scene
          * If at the end of a frame the number of scenes on the stack is zero the game will close
          */
-        scene pop_scene();
+        TASY_API scene pop_scene();
 
         /**
          * After this function is called the game loop will cease and cleanup() will be called. Calling end_game() in the process
          */
-        void demand_exit();
+        TASY_API void demand_exit();
 
         // FIXME: default initialization!
         tasy::rendering_backend_ogre engine_rendering;
-        tasy::TasyAudio engine_audio;
+        tasy::audio engine_audio;
         tasy::world engine_world;
         tasy::input engine_input;
 
-        // Identifier for the `tasy::node` component.
-        tasy::component node_component_id;
+        TASY_API tasy::component get_engine_cmp_id(engine_cmp_ids);
         
     private:
+        // Identifier for the `tasy::node` component.
+		tasy::component engine_component_ids[ENGINE_CMP_COUNT];
+
         /**If this variable is false tasy::engine::update will return false, and in doing so the main loop will break, exiting the application*/
         bool game_should_continue = true;
         HMODULE game_plugin;
         //Type definition of all the functions the engine will call from the game
-        typedef void game_function(void);
+        typedef void game_function(tasy::engine*);
         game_function* init_game=nullptr;
         game_function* update_game=nullptr;
         game_function* end_game=nullptr;
@@ -157,6 +171,9 @@ namespace tasy {
          * (Pass all the positions and orientations back to ogre)
          */
         void ecs_to_rendering_data_pass();
+
+        tasy::node create_node(scene scene_id);
+        //tasy::light create_light(scene scene_id);
     };
 
     template <typename T>

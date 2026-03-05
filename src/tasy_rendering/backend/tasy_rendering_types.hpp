@@ -47,5 +47,5 @@ namespace tasy{
     /**
      * TODO: habría que remplazar este vector 3 por el propio del motor. En tasy_utility/src/hamilton/tasy_vec.hpp
      */
-    typedef Ogre::Vector3 vec3;
+    //typedef Ogre::Vector3 vec3;
 }

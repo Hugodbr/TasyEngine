@@ -208,30 +208,30 @@ namespace tasy{
             window->removeAllViewports();
             window->addViewport(camera_storage.get_elem(cam_id))->setMaterialScheme(Ogre::RTShader::ShaderGenerator::DEFAULT_SCHEME_NAME);
         }
-        vec3 rendering_backend_ogre::get_node_position(const node_id_t node_id){
+        vec3_f32 rendering_backend_ogre::get_node_position(const node_id_t node_id){
             Ogre::Node* on = node_storage.get_elem(node_id);
-            return on->getPosition();
+            return ogre_to_tasy_vector(on->getPosition());
         }
-        void rendering_backend_ogre::set_node_position(const vec3 new_pos, const node_id_t node_id){
+        void rendering_backend_ogre::set_node_position(const vec3_f32 new_pos, const node_id_t node_id){
             Ogre::Node* on = node_storage.get_elem(node_id);
-            on->setPosition(new_pos);
+            on->setPosition(tasy_to_ogre_vector(new_pos));
         }
-        void rendering_backend_ogre::translate_node(const vec3 delta_pos, const node_id_t node_id){
+        void rendering_backend_ogre::translate_node(const vec3_f32 delta_pos, const node_id_t node_id){
             Ogre::Node* on = node_storage.get_elem(node_id);
-            on->setPosition(on->getPosition()+delta_pos);
+            on->setPosition(on->getPosition()+tasy_to_ogre_vector(delta_pos));
         }
         
-        void rendering_backend_ogre::node_look_at(const vec3 look_at_point, const node_id_t node_id){
+        void rendering_backend_ogre::node_look_at(const vec3_f32 look_at_point, const node_id_t node_id){
             Ogre::SceneNode* oc = node_storage.get_elem(node_id);
-            oc->lookAt(look_at_point, Ogre::Node::TransformSpace::TS_LOCAL);
+            oc->lookAt(tasy_to_ogre_vector(look_at_point), Ogre::Node::TransformSpace::TS_LOCAL);
         }
-        void rendering_backend_ogre::scale_node(const vec3 scale_multiplier, const node_id_t node_id){
+        void rendering_backend_ogre::scale_node(const vec3_f32 scale_multiplier, const node_id_t node_id){
             Ogre::SceneNode* oc = node_storage.get_elem(node_id);
-            oc->scale(scale_multiplier);
+            oc->scale(tasy_to_ogre_vector(scale_multiplier));
         }
-        void rendering_backend_ogre::set_scale_node(const vec3 new_scale, const node_id_t node_id){
+        void rendering_backend_ogre::set_scale_node(const vec3_f32 new_scale, const node_id_t node_id){
             Ogre::SceneNode* oc = node_storage.get_elem(node_id);
-            oc->setScale(new_scale);
+            oc->setScale(tasy_to_ogre_vector(new_scale));
         }
         scene_id_t rendering_backend_ogre::find_node_scene(node_id_t node){
             return (scene_id_t) node.read_meta<scene_id_trait>();

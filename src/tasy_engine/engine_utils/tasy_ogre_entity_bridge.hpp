@@ -15,7 +15,8 @@ namespace tasy{
      * @param scene_id The identifier of the scene to create the OGRE entity in.
      * @param mesh_name The key to load the OGRE entity's mesh from.
      */
-    void create_and_attach_entity(engine& eng, entity entity_id, scene scene_id, const std::string& mesh_name);
+    //void create_and_attach_entity(engine& eng, entity entity_id, scene scene_id, const std::string& mesh_name);
+
 };
 
 #endif

@@ -165,6 +165,7 @@
   <ItemGroup>
     <ClCompile Include="..\..\src\tasy_engine\engine_utils\tasy_ogre_entity_bridge.cpp" />
     <ClCompile Include="..\..\src\tasy_engine\main.cpp" />
+    <ClCompile Include="..\..\src\tasy_engine\tasy_game_api.cpp" />
     <ClCompile Include="..\..\src\tasy_engine\tasy_engine.cpp" />
     <ClCompile Include="..\..\src\tasy_engine\tasy_game_api.cpp" />
   </ItemGroup>
