@@ -4,13 +4,13 @@
 	  <Import Project="$(SolutionDir)projects\tasy_utility\PropertySheet.props" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
-  <PropertyGroup />
+  <PropertyGroup>
+	<PublicIncludeDirectories>
+		$(SolutionDir)src\tasy_input\;
+		$(SolutionDir)dependencies\SDL\src\SDL\include\;
+		$(PublicIncludeDirectories)
+	</PublicIncludeDirectories>
+  </PropertyGroup>
   <ItemDefinitionGroup />
-    <ClCompile>
-		<PublicIncludeDirectories>
-			$(SolutionDir)src\tasy_input\;
-			$(PublicIncludeDirectories)
-		</PublicIncludeDirectories>
-    </ClCompile>
   <ItemGroup />
 </Project>

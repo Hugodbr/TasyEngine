@@ -4,15 +4,14 @@
 	  <Import Project="$(SolutionDir)projects\tasy_utility\PropertySheet.props" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
-  <PropertyGroup />
+  <PropertyGroup>
+	<PublicIncludeDirectories>
+		$(SolutionDir)src\tasy_audio\;
+		$(SolutionDir)dependencies\FMOD\src\FMOD\api\core\inc\;
+		$(SolutionDir)dependencies\FMOD\src\FMOD\api\studio\inc\;
+		$(PublicIncludeDirectories)
+	</PublicIncludeDirectories>
+  </PropertyGroup>
   <ItemDefinitionGroup />
-    <ClCompile>
-		<PublicIncludeDirectories>
-			$(SolutionDir)src\tasy_audio\;
-			$(SolutionDir)dependencies\FMOD\src\FMOD\api\core\inc\;
-			$(SolutionDir)dependencies\FMOD\src\FMOD\api\studio\inc\;
-			$(PublicIncludeDirectories)
-		</PublicIncludeDirectories>
-    </ClCompile>
   <ItemGroup />
 </Project>

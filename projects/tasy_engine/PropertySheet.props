@@ -3,19 +3,18 @@
   <ImportGroup Label="PropertySheets">
 	  <Import Project="$(SolutionDir)projects\tasy_audio\PropertySheet.props" />
 	  <Import Project="$(SolutionDir)projects\tasy_ecs\PropertySheet.props" />
-	  <Import Project="$(SolutionDir)projects\tasy_input\PropertySheet.props" />
-	  <Import Project="$(SolutionDir)projects\tasy_music\PropertySheet.props" />
+	  <Import Project="$(SolutionDir)projects\input\PropertySheet.props" />
+	  <!-- <Import Project="$(SolutionDir)projects\tasy_music\PropertySheet.props" /> -->
 	  <Import Project="$(SolutionDir)projects\tasy_rendering\PropertySheet.props" />
 	  <Import Project="$(SolutionDir)projects\tasy_utility\PropertySheet.props" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
-  <PropertyGroup />
+  <PropertyGroup>
+    <PublicIncludeDirectories>
+      $(SolutionDir)src\tasy_engine\;
+      $(PublicIncludeDirectories)
+    </PublicIncludeDirectories>
+  </PropertyGroup>
   <ItemDefinitionGroup />
-    <ClCompile>
-		<PublicIncludeDirectories>
-			$(SolutionDir)src\tasy_engine;
-			$(PublicIncludeDirectories)
-		</PublicIncludeDirectories>
-    </ClCompile>
   <ItemGroup />
 </Project>
