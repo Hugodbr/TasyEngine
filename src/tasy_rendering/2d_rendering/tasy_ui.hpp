@@ -29,7 +29,7 @@ public:
     TasyUI(int screen_width, int screen_height);
     ~TasyUI();
     void initUI(std::string UI_name);
-    void addImage(char texture_name[8], int x, int y, int width, int height);
+    void addImage(const char texture_name[32], float x, float y, float width, float height);
     void addImage(tasy::image2d image);
 
     void clearUI();
