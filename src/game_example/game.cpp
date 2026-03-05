@@ -1,5 +1,6 @@
 #include <iostream>
 #include <tasy_game_api.hpp>
+#include <tasy_engine.hpp>
 
 namespace game {
 	extern "C" {

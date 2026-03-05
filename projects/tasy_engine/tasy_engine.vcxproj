@@ -72,15 +72,19 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <AllProjectIncludesArePublic>true</AllProjectIncludesArePublic>
+    <PublicIncludeDirectories>$(SolutionDir)src\tasy_audio\;$(SolutionDir)src\tasy_ecs\;$(SolutionDir)src\tasy_input\;$(SolutionDir)src\tasy_music\;$(SolutionDir)src\tasy_rendering\;$(SolutionDir)src\tasy_utility\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\core\inc\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\studio\inc\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\SDL\src\SDL\include\;$(PublicIncludeDirectories)</PublicIncludeDirectories>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <AllProjectIncludesArePublic>true</AllProjectIncludesArePublic>
+    <PublicIncludeDirectories>$(SolutionDir)src\tasy_audio\;$(SolutionDir)src\tasy_ecs\;$(SolutionDir)src\tasy_input\;$(SolutionDir)src\tasy_music\;$(SolutionDir)src\tasy_rendering\;$(SolutionDir)src\tasy_utility\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\core\inc\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\studio\inc\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\SDL\src\SDL\include\;$(PublicIncludeDirectories)</PublicIncludeDirectories>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <AllProjectIncludesArePublic>true</AllProjectIncludesArePublic>
+    <PublicIncludeDirectories>$(SolutionDir)src\tasy_audio\;$(SolutionDir)src\tasy_ecs\;$(SolutionDir)src\tasy_input\;$(SolutionDir)src\tasy_music\;$(SolutionDir)src\tasy_rendering\;$(SolutionDir)src\tasy_utility\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\core\inc\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\studio\inc\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\SDL\src\SDL\include\;$(PublicIncludeDirectories)</PublicIncludeDirectories>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <AllProjectIncludesArePublic>true</AllProjectIncludesArePublic>
+    <PublicIncludeDirectories>$(SolutionDir)src\tasy_audio\;$(SolutionDir)src\tasy_ecs\;$(SolutionDir)src\tasy_input\;$(SolutionDir)src\tasy_music\;$(SolutionDir)src\tasy_rendering\;$(SolutionDir)src\tasy_utility\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\core\inc\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\studio\inc\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\SDL\src\SDL\include\;$(PublicIncludeDirectories)</PublicIncludeDirectories>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -89,9 +93,9 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <ShowIncludes>
       </ShowIncludes>
+      <ScanSourceForModuleDependencies>true</ScanSourceForModuleDependencies>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -109,9 +113,9 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <ShowIncludes>
       </ShowIncludes>
+      <ScanSourceForModuleDependencies>true</ScanSourceForModuleDependencies>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -127,9 +131,9 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <ShowIncludes>
       </ShowIncludes>
+      <ScanSourceForModuleDependencies>true</ScanSourceForModuleDependencies>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -147,9 +151,9 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <ShowIncludes>
       </ShowIncludes>
+      <ScanSourceForModuleDependencies>true</ScanSourceForModuleDependencies>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
