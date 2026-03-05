@@ -596,7 +596,7 @@ Ver el apartado [Input](#input).
 Guarda el input y permite al juego obtener información de que teclas han sido pulsadas este frame, cuales estan pulsadas y cuales se han dejado de pulsar este frame.
 
 <!-- TOC --><a name="render2dsystem"></a>
-### Render2DSystem
+### Renderizado 2D
 Itera sobre la lista de objetos con representación 2D y los plasma en pantalla.
 
 Tiene 2 metodos:
@@ -615,7 +615,7 @@ Aquí hay un ejemplo de código que implementa sprites 2d en Ogre: https://wiki.
 Para poder decidir cuales se pintan antes que los objetos 3D y cuales después que los objetos 2D asignandoles distintos render queues IDs. Se renderiza del más bajo al más alto. Fuente: https://forums.ogre3d.org/viewtopic.php?p=265546
 
 <!-- TOC --><a name="render3dsystem"></a>
-### Renderizado
+### Renderizado 3D
 Hace la llamada a Ogre para que renderice los objetos 3D en la escena actual
 
 <!-- TOC --><a name="render-de-objetos-3d"></a>
