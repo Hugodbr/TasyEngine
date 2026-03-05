@@ -1,4 +1,5 @@
 #include "tasy_ui.hpp"
+#include "tasy_image2d.hpp"
 
 #include <iostream>
 
@@ -20,8 +21,7 @@
 
 #include "tasy_image2d.hpp"
 
-namespace tasy
-{
+//namespace tasy {
     TasyUI::TasyUI(int screen_width, int screen_height) : overlay_manager(&Ogre::OverlayManager::getSingleton()), screen_width(screen_width), screen_height(screen_height) { }
 
     TasyUI::~TasyUI() {
@@ -32,34 +32,34 @@ namespace tasy
     }
 
     void TasyUI::initUI(std::string UI_name) {
-        overlay = overlay_manager->create(UI_name);
-        overlay->show();
+        //overlay = overlay_manager->create(UI_name);
+        //overlay->show();
+    }
+
+    void TasyUI::addImage(char texture_name[8], int x, int y, int width, int height)
+    {
+        //// Panel es contenedor visual que se añade después a un overlay
+        //// createOverlayElement devuelve un OverlayElement*, y Ogre recomienda
+        //// hacer un static_cast a PanelOverlayElement* para acceder a sus propiedades 2D
+        //Ogre::PanelOverlayElement* panel = static_cast<Ogre::PanelOverlayElement*>
+        //    (overlay_manager->createOverlayElement("Panel", "img" + std::to_string(element_counter)));
+        //element_counter++;
+
+        //// Configurar el panel
+        //panel->setMetricsMode(Ogre::GMM_PIXELS);
+        //panel->setPosition(x * screen_width, y * screen_height);
+        //panel->setDimensions(width * screen_width, height * screen_height);
+
+        //// Asignar imagen al panel
+        //crearMaterial(texture_name);
+        //panel->setMaterialName(texture_name);
+
+        //// Añadir panel al overlay
+        //overlay->add2D(panel);
     }
 
     void TasyUI::addImage(tasy::image2d image) {
-        addImage(image.name, image.position.x, image.position.y, image.scale.x, image.scale.y);
-    }
-
-    void TasyUI::addImage(std::string texture_name, Ogre::Real x, Ogre::Real y, Ogre::Real width, Ogre::Real height)
-    {
-        // Panel es contenedor visual que se añade después a un overlay
-        // createOverlayElement devuelve un OverlayElement*, y Ogre recomienda
-        // hacer un static_cast a PanelOverlayElement* para acceder a sus propiedades 2D
-        Ogre::PanelOverlayElement* panel = static_cast<Ogre::PanelOverlayElement*>
-            (overlay_manager->createOverlayElement("Panel", "img" + std::to_string(element_counter)));
-        element_counter++;
-
-        // Configurar el panel
-        panel->setMetricsMode(Ogre::GMM_PIXELS);
-        panel->setPosition(x * screen_width, y * screen_height);
-        panel->setDimensions(width * screen_width, height * screen_height);
-
-        // Asignar imagen al panel
-        crearMaterial(texture_name);
-        panel->setMaterialName(texture_name);
-
-        // Añadir panel al overlay
-        overlay->add2D(panel);
+        //addImage(image.name, image.position.x, image.position.y, image.scale.x, image.scale.y);
     }
 
     void TasyUI::crearMaterial(std::string materialName) {
@@ -82,4 +82,16 @@ namespace tasy
         tu->setTextureName(materialName);
         mat->load();
     }
-}
+
+    void TasyUI::clearUI() {
+        if (overlay) overlay->clear();
+    }
+
+    void TasyUI::showUI() {
+        if (overlay) overlay->show();
+    }
+
+    void TasyUI::hideUI() {
+        if (overlay) overlay->hide();
+    }
+//}

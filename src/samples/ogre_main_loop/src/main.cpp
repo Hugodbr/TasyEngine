@@ -151,7 +151,7 @@ int main(void) {
 
     // TASY_UI
     // UI (OverlaySystem)
-    tasy::TasyUI ui = tasy::TasyUI();
+    TasyUI ui = TasyUI(window->getWidth(), window->getHeight());
     ui.initUI("MenuPrincipal");
 
     // Opcion 1, añadir componente image2d
