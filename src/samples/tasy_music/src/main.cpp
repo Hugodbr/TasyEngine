@@ -8,8 +8,7 @@
 
 int main()
 {
-    
-    tasy::TasyAudio audio = tasy::TasyAudio();
+    tasy::audio audio = tasy::audio();
 
     std::cout << std::filesystem::current_path() << std::endl;
 
