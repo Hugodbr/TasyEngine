@@ -1,11 +1,11 @@
 #ifndef OGRE_ENTITY_BRIDGE
 #define OGRE_ENTITY_BRIDGE
-#include <tasy_rendering_backend_ogre.hpp>
-#include <component/tasy_node.hpp>
-#include <tasy_entity.hpp>
-#include "../tasy_engine.hpp"
-#include <tasy_node_storage.hpp>
-#include <string>
+//#include <tasy_rendering_backend_ogre.hpp>
+//#include <component/tasy_node.hpp>
+//#include <tasy_entity.hpp>
+//#include "../tasy_engine.hpp"
+//#include <tasy_node_storage.hpp>
+//#include <string>
 
 namespace tasy{
     /**
