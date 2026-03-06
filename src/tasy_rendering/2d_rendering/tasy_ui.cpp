@@ -1,5 +1,4 @@
 #include "tasy_ui.hpp"
-#include "tasy_image2d.hpp"
 
 #include <iostream>
 
@@ -59,8 +58,8 @@ void TasyUI::addImage(const char texture_name[8], float x, float y, float width,
     overlay->add2D(panel);
 }
 
-void TasyUI::addImage(tasy::image2d image) {
-    //addImage(image.name, image.position.x, image.position.y, image.scale.x, image.scale.y);
+void TasyUI::addImage(tasy::image2d image, bool center) {
+    addImage(image.name, image.position.x(), image.position.y(), image.scale.x(), image.scale.y(), center);
 }
 
 void TasyUI::addImage(const char texture_name[8], float x, float y, float width, float height) {
