@@ -36,7 +36,7 @@ void TasyUI::initUI(std::string UI_name) {
     overlay->show();
 }
 
-void TasyUI::addImage(const char texture_name[8], float x, float y, float width, float height)
+void TasyUI::addImage(const char texture_name[8], float x, float y, float width, float height, bool center)
 {
     // Panel es contenedor visual que se añade después a un overlay
     // createOverlayElement devuelve un OverlayElement*, y Ogre recomienda
@@ -47,8 +47,9 @@ void TasyUI::addImage(const char texture_name[8], float x, float y, float width,
 
     // Configurar el panel
     panel->setMetricsMode(Ogre::GMM_PIXELS);
-    panel->setPosition(x * screen_width, y * screen_height);
     panel->setDimensions(width * screen_width, height * screen_height);
+    if (center) panel->setPosition(x * screen_width - width*screen_width/2, y * screen_height - height*screen_height/2);
+    else panel->setPosition(x * screen_width, y * screen_height);
 
     // Asignar imagen al panel
     crearMaterial(texture_name);
@@ -60,6 +61,10 @@ void TasyUI::addImage(const char texture_name[8], float x, float y, float width,
 
 void TasyUI::addImage(tasy::image2d image) {
     //addImage(image.name, image.position.x, image.position.y, image.scale.x, image.scale.y);
+}
+
+void TasyUI::addImage(const char texture_name[8], float x, float y, float width, float height) {
+    addImage(texture_name, x, y, width, height, false);
 }
 
 void TasyUI::crearMaterial(std::string materialName) {

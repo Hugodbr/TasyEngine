@@ -170,7 +170,7 @@ int main(void) {
     // Opcion 2, añadir por parametros
     // ui.addImage("../../../src/samples/ogre_main_loop/assets/pantalla.png", 0, 0, 1920 / 2, 1080 / 2);
     // ui.addImage("../assets/pantalla.png", 0, 0, 1920 / 2, 1080 / 2);
-    ui.addImage("1d_debug.png", 0, 0, 0.5, 0.5);
+    ui.addImage("1d_debug.png", 0.5, 0.5, 0.3, 0.3, true);
 
 
     // TODO: @Eric11195 Here add sample logic to allocate a couple of render objects back in `tasy_rendering` storage
