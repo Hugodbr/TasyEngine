@@ -4,9 +4,11 @@
 #include <OgreFileSystemLayer.h>
 #include <OgreConfigPaths.h>
 #include <OgreRTShaderSystem.h>
+#include <OgreOverlaySystem.h>
 #include <OgreSGTechniqueResolverListener.hpp>
 
 #include <tasy_rendering_backend_ogre.hpp>
+#include <tasy_ui.hpp>
 
 #include <iostream>
 #include <memory>
@@ -148,7 +150,26 @@ int main(void) {
 
     scene_manager->setAmbientLight(Ogre::ColourValue{0.35f, 0.35f, 0.55f});
 
+    // TASY_UI
     
+    // Inicializamos el OverlaySystem
+    auto overlay_system = std::make_unique<Ogre::OverlaySystem>();
+    scene_manager->addRenderQueueListener(overlay_system.get());
+
+    // Creamos una UI
+    TasyUI ui = TasyUI(window->getWidth(), window->getHeight());
+    ui.initUI("MenuPrincipal");
+
+    // Le añadimos una imagen
+    
+    // Opcion 1, añadir componente image2d
+    tasy::image2d img1 = { "1d_debug.png", {0.5, 0.5}, {0.3, 0.3} };
+    ui.addImage(img1, true);
+
+    // Opcion 2, añadir por parametros
+    //ui.addImage("1d_debug.png", 0.5, 0.5, 0.3, 0.3, true);
+
+
     // TODO: @Eric11195 Here add sample logic to allocate a couple of render objects back in `tasy_rendering` storage
     // tasy::rendering_backend_ogre rendering_backend{};
     // auto scene_id = rendering_backend.push_back_scene();

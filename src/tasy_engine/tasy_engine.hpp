@@ -56,7 +56,7 @@ namespace tasy {
          * Otherwise, the application will abort with a failure.
          */
         template <typename T>
-        TASY_API void add_component(tasy::component cmp_id, tasy::entity ent_id, T&& component_value);
+        void add_component(tasy::component cmp_id, tasy::entity ent_id, T&& component_value);
         /**
          * Adds a component of cmp_id type to ent_id entity.
          * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
@@ -77,7 +77,7 @@ namespace tasy {
          * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
          */
         template <typename T>
-        TASY_API void add_component(tasy::component cmp_id, tasy::entity ent_id, const T& component_value);
+        void add_component(tasy::component cmp_id, tasy::entity ent_id, const T& component_value);
 		
         //template <typename T>
         //TASY_API void add_component(tasy::component cmp_id, tasy::entity ent_id, tasy::scene);
@@ -87,40 +87,40 @@ namespace tasy {
          * If neither of those is registered, or the entity has not such component, this function will throw an error.
          */
         template <typename T>
-        TASY_API T &find_component(tasy::component cmp_id, tasy::entity ent_id);
+        T &find_component(tasy::component cmp_id, tasy::entity ent_id);
         /**
          * returns a const reference to the component of cmp_id type of the entity ent_id.
          * If neither of those is registered, or the entity has not such component, this function will throw an error.
          */
         template <typename T>
-        TASY_API const T &find_component(tasy::component cmp_id, tasy::entity ent_id) const;
+        const T &find_component(tasy::component cmp_id, tasy::entity ent_id) const;
         /**
          * returns a reference to the component of cmp_id type of the entity ent_id.
          * If neither of those is registered, or the entity has not such component, this function will return std::nullptr 
          * (find info in std::optional https://en.cppreference.com/w/cpp/utility/optional.html).
          */
         template <typename T>
-        TASY_API auto find_component_ok(tasy::component cmp_id, tasy::entity ent_id) -> std::optional<std::reference_wrapper<T>>;
+        auto find_component_ok(tasy::component cmp_id, tasy::entity ent_id) -> std::optional<std::reference_wrapper<T>>;
         /**
          * returns a constant reference to the component of cmp_id type of the entity ent_id.
          * If neither of those is registered, or the entity has not such component, this function will return std::nullptr 
          * (find info in std::optional https://en.cppreference.com/w/cpp/utility/optional.html).
          */
         template <typename T>
-        TASY_API auto find_component_ok(tasy::component cmp_id, tasy::entity ent_id) const -> std::optional<std::reference_wrapper<const T>>;
+        auto find_component_ok(tasy::component cmp_id, tasy::entity ent_id) const -> std::optional<std::reference_wrapper<const T>>;
 
         /**
          * Erases the component of cmp_id type of the ent_id entity
          * This will abort the application with a failure if the entity did not have a component of that type
          */
         template <typename T>
-        TASY_API void erase_component(tasy::component cmp_id, tasy::entity ent_id);
+        void erase_component(tasy::component cmp_id, tasy::entity ent_id);
         /**
          * Erases the component of cmp_id type of the ent_id entity
          * Return value: returns true if the component was present and erased
          */
         template <typename T>
-        TASY_API bool erase_component_ok(tasy::component cmp_id, tasy::entity ent_id);
+        bool erase_component_ok(tasy::component cmp_id, tasy::entity ent_id);
         /**
          * Use this function when cmp_id component type is no longer needed.
          * This method will throw an exception if there is still any entity with a component of this type attached

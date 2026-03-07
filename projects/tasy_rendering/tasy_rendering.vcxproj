@@ -24,6 +24,8 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\..\src\tasy_rendering\2d_rendering\tasy_image2d.hpp" />
+    <ClInclude Include="..\..\src\tasy_rendering\2d_rendering\tasy_ui.hpp" />
     <ClInclude Include="..\..\src\tasy_rendering\backend\component\tasy_camera.hpp" />
     <ClInclude Include="..\..\src\tasy_rendering\backend\component\tasy_light.hpp" />
     <ClInclude Include="..\..\src\tasy_rendering\backend\component\tasy_node.hpp" />
@@ -34,6 +36,7 @@
     <ClInclude Include="..\..\src\tasy_rendering\frontend\tasy_rendering_frontend.hpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\..\src\tasy_rendering\2d_rendering\tasy_ui.cpp" />
     <ClCompile Include="..\..\src\tasy_rendering\backend\ogre\OgreSGTechniqueResolverListener.cpp" />
     <ClCompile Include="..\..\src\tasy_rendering\backend\tasy_node_storage.cpp" />
     <ClCompile Include="..\..\src\tasy_rendering\backend\tasy_rendering_backend_ogre.cpp" />
@@ -97,25 +100,25 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <OutDir>$(SolutionDir)lib\$(Platform)\$(Configuration)\</OutDir>
-    <ExternalIncludePath>$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(VC_IncludePath);$(WindowsSDK_IncludePath)</ExternalIncludePath>
+    <ExternalIncludePath>$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\Overlay\include\;$(VC_IncludePath);$(WindowsSDK_IncludePath)</ExternalIncludePath>
     <AllProjectIncludesArePublic>true</AllProjectIncludesArePublic>
     <PublicIncludeDirectories>$(SolutionDir)src\$(ProjectName)\;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(PublicIncludeDirectories)</PublicIncludeDirectories>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <OutDir>$(SolutionDir)lib\$(Platform)\$(Configuration)\</OutDir>
-    <ExternalIncludePath>$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(VC_IncludePath);$(WindowsSDK_IncludePath)</ExternalIncludePath>
+    <ExternalIncludePath>$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\Overlay\include\;$(VC_IncludePath);$(WindowsSDK_IncludePath)</ExternalIncludePath>
     <AllProjectIncludesArePublic>true</AllProjectIncludesArePublic>
     <PublicIncludeDirectories>$(SolutionDir)src\$(ProjectName)\;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(PublicIncludeDirectories)</PublicIncludeDirectories>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <OutDir>$(SolutionDir)lib\$(Platform)\$(Configuration)\</OutDir>
-    <ExternalIncludePath>$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(VC_IncludePath);$(WindowsSDK_IncludePath)</ExternalIncludePath>
+    <ExternalIncludePath>$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(VC_IncludePath);$(SolutionDir)dependencies\OGRE\src\OGRE\Components\Overlay\include\;$(WindowsSDK_IncludePath)</ExternalIncludePath>
     <AllProjectIncludesArePublic>true</AllProjectIncludesArePublic>
     <PublicIncludeDirectories>$(SolutionDir)src\$(ProjectName)\;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(PublicIncludeDirectories)</PublicIncludeDirectories>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(SolutionDir)lib\$(Platform)\$(Configuration)\</OutDir>
-    <ExternalIncludePath>$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(VC_IncludePath);$(WindowsSDK_IncludePath)</ExternalIncludePath>
+    <ExternalIncludePath>$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\Overlay\include\;$(VC_IncludePath);$(WindowsSDK_IncludePath)</ExternalIncludePath>
     <AllProjectIncludesArePublic>true</AllProjectIncludesArePublic>
     <PublicIncludeDirectories>$(SolutionDir)src\$(ProjectName)\;$(SolutionDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;$(SolutionDir)dependencies\OGRE\build_x64\include\;$(SolutionDir)dependencies\OGRE\src\OGRE\OgreMain\include\;$(PublicIncludeDirectories)</PublicIncludeDirectories>
   </PropertyGroup>

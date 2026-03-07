@@ -5,10 +5,10 @@
    * [Estructura de la solución por repositorios:](#estructura-de-la-solución-por-repositorios)
    * [Librerías a usar](#librerías-a-usar)
       + [Ogre3D](#ogre3d)
-      + [SDL2](#sdl2)
+      + [SDL3](#sdl3)
       + [Fmod](#fmod)
       + [Lua + Sol3](#lua-sol3)
-         - [Creación de Entidades y Componentes desde LUA](#creación-de-entidades-y-componentes-desde-lua)
+      + [Bullet](#bullet)
    * [Blueprints](#blueprints)
       + [Creación de Blueprints](#creación-de-blueprints)
          - [En LUA](#en-lua)
@@ -22,7 +22,6 @@
       + [Implementación interna](#implementación-interna)
          - [Teclado](#teclado)
          - [Ratón](#ratón)
-      + [Estructura de Datos](#estructura-de-datos)
 - [Estructura de las clases ](#estructura-de-las-clases)
    * [Leyenda de los diagramas](#leyenda-de-los-diagramas)
       + [Sintáxis](#sintáxis)
@@ -46,10 +45,7 @@
       + [Orientation](#orientation)
       + [Scale](#scale)
       + [tasy_node](#tasy_node)
-      + [tasy_nodeName](#tasy_nodename)
-      + [Graphics2D](#graphics2d)
-      + [Graphics3D](#graphics3d)
-      + [BoxCollider](#boxcollider)
+      + [Collider](#collider)
       + [CollisionData](#collisiondata)
    * [Sistemas Base del Motor](#sistemas-base-del-motor)
       + [CollisionSystem](#collisionsystem)
@@ -103,15 +99,15 @@ La compilación y generación de ejecutables de este proyecto estará controlada
 ### Ogre3D
 Usaremos ogre 3D para representar objetos 2D y 3D en el viewport.
 
-<!-- TOC --><a name="sdl2"></a>
-### SDL2
-Usaremos SDL2 para manejar el input de teclado y ratón.
+<!-- TOC --><a name="sdl3"></a>
+### SDL3
+Usaremos SDL3 para manejar el input de teclado y ratón.
 <!-- TOC --><a name="fmod"></a>
 ### Fmod
 Usaremos Fmod para efectos de sonido y música.
-<!-- TOC --><a name="lua-sol2"></a>
-### Lua + Sol2
-Usaremos Lua junto con la librería Sol2 para la creación de la escena y la definición de entidades y componentes. Sol2 aprovecha C++17 y nos permite enlazar ambos lenguajes de forma más rápida y segura que SWIG.
+<!-- TOC --><a name="lua-sol3"></a>
+### Lua + Sol3
+Usaremos Lua junto con la librería Sol3 para la creación de la escena y la definición de entidades y componentes. Sol3 aprovecha C++17 y nos permite enlazar ambos lenguajes de forma más rápida y segura que SWIG.
 <!-- TOC --><a name="bullet"></a>
 ### Bullet
 Usaremos Bullet para implementar físicas en nuestro proyecto, incluyendo la detección y resolución de colisiones.
@@ -322,7 +318,7 @@ Se recomienda que al hacer el juego el usuario defina sus propios sistemas indep
 
 <!-- TOC --><a name="input"></a>
 ## Input
-La gestión de entrada se realizará mediante un wrapper sobre **SDL2**. El sistema almacenará el estado de los dispositivos (teclado y ratón) del frame actual y del frame anterior para poder detectar transiciones (pulsaciones nuevas "down", liberaciones "up" y movimiento en caso del ratón).
+La gestión de entrada se realizará mediante un wrapper sobre **SDL3**. El sistema almacenará el estado de los dispositivos (teclado y ratón) del frame actual y del frame anterior para poder detectar transiciones (pulsaciones nuevas "down", liberaciones "up" y movimiento en caso del ratón).
 
 ### Implementación interna
 El `InputManager` mantendrá dos copias de los estados: `CurrentState` y `LastState`. Al inicio de cada frame (antes de procesar la lógica del juego), se copiará el estado actual al estado anterior.
@@ -524,7 +520,7 @@ Todos los sistemas tanto del motor como de los juegos heredan de esta clase base
 
 <!-- TOC --><a name="colisiones"></a>
 ## Colisiones
-- Cuando hay colisión entre dos entidades se añade un componente (CollisionComponent) a cada una (si no lo tienen ya). En este componente hay un buffer de tamaño fijo que almacena los indices de los otros objetos contra los que se ha chocado en este frame. Al final de cada frame este componente se eliminará de todos los objetos que lo tengan
+- Cuando hay colisión entre dos entidades se añade un componente (`tasy::collision_data) a cada una (si no lo tienen ya). En este componente hay un buffer de tamaño fijo que almacena los indices de los otros objetos contra los que se ha chocado en este frame. Al final de cada frame este componente se eliminará de todos los objetos que lo tengan
 - A la hora de crear el juego se podrán consultar las colisiones de una entidad con getEntityCollisions(int entityId), que devolverá una lista de indices.
   
 <!-- TOC --><a name="estructura-de-componentes-del-motor-y-juegos"></a>
@@ -542,10 +538,7 @@ No podrán tener lógica, ni requerir información de otras instancias del mismo
 Su tamaño debería ser el menor posible.
 Cada entidad solo puede tener asociado un componente de cada tipo
 - **Sistemas**: contenedores de toda la lógica del juego. No podrán hacer llamadas a otros sistemas, pero si podrán obtener información así como modificarla de los componentes de cualquier entidad existente.
-Todos los sistemas llaman a su método initSystem() al crearse, después una vez por bucle de juego llamaran a updateSystem() y por último al finalizar la ejecución del problema llamaran a destroySystem(). 
-Los sistemas tienen una flag active. El método update hará return en la primera linea sin hacer nada si esa flag no está activa, es decir si el sistema no está activo.
-Una única instancia de cada sistema es creada y gestionada por el system manager. La memoría para todos los sistemas se reserva al comienzo de la ejecución y no se liberará hasta que no se cierre el juego.
-El juego no podrá interactuar con los sistemas del motor de manera directa ni crear los suyos propios.
+El juego no podrá interactuar con los sistemas del motor de manera directa.
 
 <!-- TOC --><a name="implementación"></a>
 ## Implementación
@@ -556,42 +549,28 @@ Se puede ver una explicación detallada de SparseSet [aquí](anexos/SparseSet.md
 ## Componentes Base del Motor
 
 <!-- TOC --><a name="transform2d"></a>
-### Transform2D
-Almacena la posición y escala de la entidad como un `Vector2<float>`, y la rotación como un `float` representando el ángulo en radianes a partir del `Vector2(1,0)`, en sentido antihorario.
+### tasy::position
+Almacena la posición de la entidad como un `Vector2<float>`.
 
 <!-- TOC --><a name="orientation"></a>
-### Orientation
+### tasy::orientation
 Quaternion que almacena la orientación de un objeto.
 
 <!-- TOC --><a name="scale"></a>
-### Scale
+### tasy::scale
 Vector 3 que almacena la escala en los ejes "xyz" del objeto
 
 <!-- TOC --><a name="tasy_node"></a>
-### tasy_node
+### tasy::node
 Almacena en un vector3 de floats (4 bytes) la posición del objeto y en un un entero de 4 bytes el índice del nodo de ogre que tiene asignado.
 Por lo tanto al añadir el componente tasy_node a un elemento de la escena se genera también un nodo de ogre vinculado a él. Y al quitarselo se elimina consigo el nodo de ogre.
 
-<!-- TOC --><a name="tasy_nodename"></a>
-### tasy_nodeName
-Almacena en como mucho 8 caracteres el nombre de la malla asignada.
-
-<!-- TOC --><a name="graphics2d"></a>
-### Graphics2D
-Almacena un textureId. Un textureId será un entero asignado en tiempo de ejecución.
-
-Tiene un flag de un bit que indica si se dibuja en el viewport antes o después de los objetos 3D.
-
-<!-- TOC --><a name="graphics3d"></a>
-### Graphics3D
-Almacena un meshId como `string`. El componente actúa como interfaz para realizar la representación de un mesh mediante OGRE, cuyo nodo será almacenado en un `SparseSet` aparte.
-
 <!-- TOC --><a name="boxcollider"></a>
-### BoxCollider
-Proporciona un ortoedro sobre el cual podrán darse colisiones con otros elementos que también posean un `BoxCollider`. Este será equivalente a una BoundingBox de OGRE. Una colisión entre dos elementos dados será registrada al principio del bucle del juego, y almacenada en sus partícipes durante esa misma iteración mediante un componente `CollisionData`.
+### tasy::collider
+Actúa como interfaz entre el motor y Bullet, creando formas sobre las que podrán darse y resolverse las colisiones entre entidades.
 
 <!-- TOC --><a name="collisiondata"></a>
-### CollisionData
+### tasy::collision_data
 Almacena la información de una colisión que haya ocurrido en la misma iteración del bucle del juego. Este componente será añadido automáticamente por el motor a medida que sucedan los contactos entre colliders, y no deberá ser añadido manualmente. Una vez acaba la iteración del bucle, este componente es eliminado.
 
 <!-- TOC --><a name="sistemas-base-del-motor"></a>
@@ -617,7 +596,7 @@ Ver el apartado [Input](#input).
 Guarda el input y permite al juego obtener información de que teclas han sido pulsadas este frame, cuales estan pulsadas y cuales se han dejado de pulsar este frame.
 
 <!-- TOC --><a name="render2dsystem"></a>
-### Render2DSystem
+### Renderizado 2D
 Itera sobre la lista de objetos con representación 2D y los plasma en pantalla.
 
 Tiene 2 metodos:
@@ -636,7 +615,7 @@ Aquí hay un ejemplo de código que implementa sprites 2d en Ogre: https://wiki.
 Para poder decidir cuales se pintan antes que los objetos 3D y cuales después que los objetos 2D asignandoles distintos render queues IDs. Se renderiza del más bajo al más alto. Fuente: https://forums.ogre3d.org/viewtopic.php?p=265546
 
 <!-- TOC --><a name="render3dsystem"></a>
-### Render3DSystem
+### Renderizado 3D
 Hace la llamada a Ogre para que renderice los objetos 3D en la escena actual
 
 <!-- TOC --><a name="render-de-objetos-3d"></a>
@@ -646,6 +625,7 @@ Usaremos nuestra arquitectura de ECS para unir Ogre con ECStasy.
 
 Necesitaremos dos nuevos componentes:
 - **`tasy::node`:** que contiene un vector3 de posición y un entero que apunta a la posición en la pila del nodo de ogre que contiene.
+
 - **`tasy::mesh`:** que contiene un string con el nombre de la malla que usará el nodo.
 
 Los objetos de Ogre se manejan por escenas. Por lo que nosotros usaremos una parte de memoria separada por cada escena.
