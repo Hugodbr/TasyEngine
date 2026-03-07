@@ -2,14 +2,12 @@
 
 namespace tasy {
     any_vector::~any_vector() {
-        if (used_size > 0) {
-            assert(
-                false
-                && "error: destroying any_vector with non-zero size. "
+        if (used_size > 0) tasy_unlikely {
+            tasy::debugbreak_fail_message(
+                "error: destroying any_vector with non-zero size. "
                 "any_vector needs to ensure there are no elements contained before destruction. "
                 "Try calling destroy<T>(), clear<T>() or truncate<T>(0) before the destructor is run."
             );
-            std::exit(EXIT_FAILURE);
         }
         destroy_unchecked();
     }
@@ -22,14 +20,12 @@ namespace tasy {
     }
 
     any_vector &any_vector::operator=(any_vector &&other) {
-        if (used_size > 0) {
-            assert(
-                false
-                && "error: move-assigning to any_vector with non-zero size. "
+        if (used_size > 0) tasy_unlikely {
+            tasy::debugbreak_fail_message(
+                "error: move-assigning to any_vector with non-zero size. "
                 "any_vector needs to ensure there are no elements contained before move-assignment. "
                 "Try calling destroy<T>(), clear<T>() or truncate<T>(0) before the move-assignment is run."
             );
-            std::exit(EXIT_FAILURE);
         }
         if (this != &other) {
             std::free(values);
