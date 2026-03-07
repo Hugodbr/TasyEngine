@@ -127,6 +127,12 @@ namespace tasy {
          * Trying to create a component of that cmp_id after this function will result in an error
          */
         TASY_API void unregister_component(tasy::component cmp_id);
+
+        template <typename ...Ts, typename ...Components>
+        view<Ts...> iter(Components ...pools);
+        template <typename ...Ts, typename ...Components>
+        view_leading<Ts...> iter_leading(Components ...pools);
+        
         /**
          * Creates a new scene on the engine, only visible objects are assigned to a scene.
          * Scenes are treated like a stack. The one active is the upper one, and the only operations possible are push or pop to the top of the scene stack
@@ -200,6 +206,14 @@ namespace tasy {
     template <typename T>
     inline const T &engine::find_component(tasy::component cmp_id, tasy::entity ent_id) const {
         return engine_world.find<T>(cmp_id, ent_id);
+    }
+    template <typename... Ts, typename... Components>
+    inline view<Ts...> engine::iter(Components... pools) {
+        return engine_world.iter<Ts...>(pools...);
+    }
+    template <typename... Ts, typename... Components>
+    inline view_leading<Ts...> engine::iter_leading(Components... pools) {
+        return engine_world.iter_leading<Ts...>(pools...);
     }
     template <typename T>
     inline auto engine::find_component_ok(tasy::component cmp_id, tasy::entity ent_id) -> std::optional<std::reference_wrapper<T>> {
