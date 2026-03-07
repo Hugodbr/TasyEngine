@@ -153,7 +153,12 @@ namespace tasy {
          * recibe como argumento un identificador de recurso único y lo convierte en un recurso valido. A partir de la llamada a esta función se puede almacenar, ver y modificar
          * un recurso con el id aportado
          */
-        void register_resource(const resource id);
+        template <typename T>
+        void register_resource(const resource id, T &&res);
+        template <typename T>
+        void register_resource(const resource id, const T &res);
+        template <typename T, typename... Args>
+        T &register_resource(const resource id, Args &&...args);
         /**
          * A partir de esta llamada el resource_id pasado como argumento deja de ser valido, se elimina el recurso con dicho id. Y hacer llamadas con dicho resource_di resultará en un error
          */
@@ -267,35 +272,6 @@ namespace tasy {
         template <typename T>
         const storage &find_storage(const component component_id) const;
 
-
-        /**
-         * Esta función recibe un struct recurso, y lo crea, en el tipo de recurso resource_id
-         * En el caso de insertar un recurso de un tipo distinto al real de ese resource_id, el comporamiento de esta función es indefinido
-         * Ej:
-            * insert_resource(resoruce_points_id, points{10});
-         * Lanza excepción si el recurso ya existe o si no esta registrado
-         */
-        template <typename T>
-        void insert_resource(const resource resource_id, T &&res);
-        /**
-         * Esta función recibe un struct recurso, y lo crea, en el tipo de recurso resource_id
-         * En el caso de insertar un recurso de un tipo distinto al real de ese resource_id, el comporamiento de esta función es indefinido
-         * Ej:
-            * consy points points_resource = points{10};
-            * insert_resource(resoruce_points_id, points_resource);
-         * Lanza excepción si el recurso ya existe o si no esta registrado
-         */
-        template <typename T>
-        void insert_resource(const resource resource_id, const T &res);
-        /**
-         * Esta función recibe los parametros del constructor del tipo T a crear, crea un recurso con esos parametros, en el tipo de resoruce resoruce_id
-         * En el caso de insertar un recurso de un tipo distinto al real de ese resource_id, el comportamiento de esta función es indefinido
-         * Ej:
-            * emplace<points>(points_resource_id, 10);
-         * Lanza excepción si el id de la recurso no está registrado, si ya hay un recurso de este tipo o si los parametros no se corresponden con un constructor valido del tipo T
-         */
-        template <typename T, typename... Args>
-        T &emplace_resource(const resource resource_id, Args &&...args);
         
         /**
          * Devuelve una referencia al recurso identificado por resource_id. 
@@ -463,19 +439,22 @@ namespace tasy {
     }
 
     template <typename T>
-    inline void world::insert_resource(const resource resource_id, T &&res) {
-        const auto stored_resource = get_registered_resource(resource_id);
-        resource_store.insert<T>(stored_resource.read_index(), std::move(res));
+    inline void world::register_resource(const resource id, T &&res) {
+        resources.register_identifier(id);
+        const auto stored = get_registered_resource(id);
+        resource_store.insert<T>(stored.read_index(), std::move(res));
     }
     template <typename T>
-    inline void world::insert_resource(const resource resource_id, const T &res) {
-        const auto stored_resource = get_registered_resource(resource_id);
-        resource_store.insert<T>(stored_resource.read_index(), res);
+    inline void world::register_resource(const resource id, const T &res) {
+        resources.register_identifier(id);
+        const auto stored = get_registered_resource(id);
+        resource_store.insert<T>(stored.read_index(), res);
     }
     template <typename T, typename... Args>
-    inline T &world::emplace_resource(const resource resource_id, Args &&...args) {
-        const auto stored_resource = get_registered_resource(resource_id);
-        return resource_store.emplace<T>(stored_resource.read_index(), std::forward<Args>(args)...);
+    inline T &world::register_resource(const resource id, Args &&...args) {
+        resources.register_identifier(id);
+        const auto stored = get_registered_resource(id);
+        return resource_store.emplace<T>(stored.read_index(), std::forward<Args>(args)...);
     }
 
     template <typename T>
