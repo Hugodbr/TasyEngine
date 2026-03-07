@@ -13,6 +13,8 @@
 		$(MySolDir)\dependencies\OGRE\build_x64\include\;
 		$(MySolDir)\dependencies\OGRE\src\OGRE\OgreMain\include\;
 		$(MySolDir)\dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;
+    $(MySolDir)\dependencies\OGRE\src\OGRE\OgreMain\include\OgreConfig.h"
+    <!-- "C:\Users\izand\Documents\uni\P3_PP\2526-Grupo04-ECStasy\dependencies\OGRE\src\OGRE\CMake\Templates\OgreBuildSettings.h.in" -->
 		$(PublicIncludeDirectories)
 	</PublicIncludeDirectories>
   </PropertyGroup>
