@@ -4,7 +4,6 @@
 >
 >- Qué hace rebuild (clear + build) en apartado Problemas comunes
 >- Más detaller de batch
-
 >[IMPORTANTE] **Por favor, leedlo todo, porque absolutamente todo que está aquí es relevante para el proyecto, el grupo y a ti como desarrollador@. No hay links a apartados porque no sé cómo ponerlos y porque es para leer todo, de todas las formas.**
 
 **Apartados**:
@@ -14,7 +13,7 @@
 2. [Build: cómo poner en marcha lo ya está](#2-build-cómo-poner-en-marcha-lo-ya-está)
     1. [Antes de todo, haced lo que pongo en las carpetas abajo](#21-antes-de-todo-haced-lo-que-pongo-en-las-capturas-abajo)
     2. [Solution Explorer: Solución y sus proyectos](#22-solution-explorer-solución-y-sus-proyectos)
-3. [Estructura de las carpetas](#3-estructura-de-las-carpetas)
+3. [Estructura de las carpetas ✨NEW!✨](#3-estructura-de-las-carpetas-new)
 4. [Project: cómo crear un nuevo proyecto](#4-project-cómo-crear-un-nuevo-proyecto)
     1. [Creando un *project*](#41-creando-un-project)
     2. [Añadiendo código fuente](#42-añadiendo-código-fuente)
@@ -28,12 +27,17 @@
         5. [Working Directory](#525-working-directory)
         6. [Resument](#526-en-resumen)
     3. [CC-general](#53-cc---general)
-    4. [Linker (enlazado)](#54-linker-enlazado-en-español)
+    4. [Linker (enlazado)](#54-linker-vinculador-en-español)
         1. [Linker-general](#541-linker---general)
         2. [Linker-input](#542-linker---input)
-6. [*References*](#6-references)
-7. [Problemas comunes](#7-problemas-comunes)
-8. [Recomendo mucho](#8-recomendo-mucho)
+6. [Archivos `.props` y `.vcxproj` ✨NEW!✨](#6-archivos-props-y-vcxproj-new)
+    1. [Herencia de configuraciones](#61-herencia-de-configuraciones)
+    2. [Uso de `<PublicIncludeDirectories>` para propagar rutas de inclusión](#62-uso-de-publicincludedirectories-para-propagar-rutas-de-inclusión)
+        1. [Resto de propiedades configurables](#621-resto-de-propiedades-configurables)
+    3. [Property Manager](#63-property-manager)
+7. [*References*](#7-references)
+8. [Problemas comunes](#8-problemas-comunes)
+9. [Recomendo mucho](#9-recomendo-mucho)
 
 ## 0. Visual Studio: Solution & Projects
 
@@ -94,7 +98,7 @@ Se puede hacer la *build* de cada proyecto por separado (*references* las explic
 
 ---
 
-## 3. Estructura de las carpetas
+## 3. Estructura de las carpetas ✨NEW!✨
 
 Hay 3 carpetas en la raíz que cuando descargáis el repositorio no vais a verlas hasta que habéis hecho alguna build:
 
@@ -172,7 +176,13 @@ Además de las carpetas, tenemos, al final de estructura abajo, ficheros sueltos
 │
 ├── tmp/
 │   ├── samples/
-│   ├── tasy_audio
+│   ├── tasy_audio/ # ✨NEW!✨
+    │   ├── tasy_audio.vcxproj
+    │   ├── tasy_audio.vcxproj.filters
+    │   ├── tasy_audio.vcxproj.user
+    │   └── tasy_audio.props
+    │   
+    │   # mismo esquema para todos los proyectos ✨NEW!✨
 │   ├── tasy_ecs
 │   ├── tasy_engine
 │   ├── tasy_input
@@ -184,7 +194,7 @@ Además de las carpetas, tenemos, al final de estructura abajo, ficheros sueltos
 ├── Tasy_Engine.slnx
 ├── build.bat
 ├── rebuild.bat
-├── Directory.Build.props
+├── Directory.Build.props # configuración global ✨NEW!✨
 ├── README.md
 └── .gitignore
 ```
@@ -294,7 +304,7 @@ Lo que importa en este apartado de *Properties* es *Additional Include Directori
 
 ![Snipaste_2026-03-03_11-19-56](https://github.com/user-attachments/assets/c890d817-53ab-4fea-adcb-5090c2870ba4)
 
-### 5.4 Linker (Enlazado en español?)
+### 5.4 Linker (Vinculador en español?)
 
 Fijaos que **quando el proyecto es una .lib** NO os aparece este apartado, porque esto es justamente para hacer el enlazado de un .exe con una .lib, por ejemplo.
 
@@ -313,7 +323,89 @@ Ahora que ya hemos definidas las rutas donde buscar por libs, tenemos que decirl
 
 ![Snipaste_2026-03-03_11-37-01](https://github.com/user-attachments/assets/6bacb7c2-2a1c-4b51-9825-277e67ddac3b)
 
-## 6. *References*
+## 6. Archivos `.props` y `.vcxproj` ✨NEW!✨
+
+Enhorabuena, si has llegado hasta aquí, es que derrotaste al [jefe final de Visual Studio](#5-properties-de-un-proyecto). Ahora te encuentras en el *New Game Plus* camino del 100% del *post-game*. Pero entonces aparece el jefe secreto, más dificil que nada hasta ahora.
+
+Los archivos `.props` y `.vcxproj` son los archivos de texto que contienen toda la información para configurar un projecto de Visual Studio.
+
+Cuando Visual Studio resuelve las propiedades de configuración de un proyecto, lo que hace es primero leer los archivos `.props` asociados a ese proyecto y luego el `.vcxproj` de este proyecto.
+
+Esto nos permite interpretar los archivos `.props` como configuraciones generales, o por defecto, que nos gustaría propagar a distintos proyectos. Y los archivos `.vcxproj` como configuraciones específicas de cada proyecto que pueden sobreescribir para su proyecto en concreto lo que han **heredado** de los `.props`.
+
+Además, los archivos `.props` pueden **incluir otros archivos `.props`**, lo que nos permite crear una **jerarquía de configuraciones**. Por ejemplo, podríamos tener un archivo `Directory.Build.props` en la raíz del repositorio que contenga configuraciones comunes a todos los proyectos, y luego cada proyecto podría tener su propio archivo `.props` para configuraciones específicas.
+
+### 6.1. Herencia de configuraciones
+
+Dentro de un archivo `.props`, la etiqueta `<Import>` es la que permite incluir otro archivo `.props`. Por ejemplo, si queremos que todos los proyectos hereden las configuraciones definidas en `Directory.Build.props`, podríamos tener algo así:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?> 
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <ImportGroup Label="PropertySheets">
+        <!-- Esta etiqueta `Import` dentro de `ImportGroup` es la que permite heredar otras configuraciones -->
+        <Import Project="$(MSBuildThisFileDirectory)\..\..\Directory.Build.props" />
+
+        <!-- Dentro de `ImportGroup` se puede hacer herencia de multiples configuraciones -->
+        <!-- <Import Project="Path\To\Other.props" /> -->
+    </ImportGroup>
+    <!-- Resto de etiquetas de configuración [...] -->
+</Project>
+```
+
+### 6.2. Uso de `<PublicIncludeDirectories>` para propagar rutas de inclusión
+
+En el contexto de Visual Studio, la etiqueta `<PublicIncludeDirectories>` dentro de un archivo `.props` se utiliza para definir rutas de inclusión que serán heredadas por los proyectos que incluyan ese archivo `.props`. Esto es especialmente útil para proyectos que dependen de otros, ya que permite propagar automáticamente las rutas de inclusión necesarias sin tener que configurarlas manualmente en cada proyecto.
+
+Por ejemplo, si tienes un proyecto `tasy_rendering` que depende de `tasy_utility`, podrías definir en el archivo `.props` de `tasy_utility` lo siguiente:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <!-- Otras etiquetas [...] -->
+    <PropertyGroup>
+        <!-- Definimos rutas de inclusión públicas que serán heredadas por proyectos que incluyan este .props -->
+        <!-- Es importante ver que se concatena el directorio con los otros que ya hubiera en la variable `$(PublicIncludeDirectories)` -->
+        <PublicIncludeDirectories>
+            $(MSBuildThisFileDirectory)\..\..\src\tasy_utility\;
+            $(PublicIncludeDirectories)
+        </PublicIncludeDirectories>
+    </PropertyGroup>
+</Project>
+```
+
+#### 6.2.1 Resto de propiedades configurables
+
+Además de `<PublicIncludeDirectories>`, todas las propiedades de configuración que se pueden definir en las *Properties* de un proyecto también se pueden definir en un archivo `.props` para ser heredadas por los proyectos que lo incluyan. Por ejemplo, podrías definir `<AdditionalLibraryDirectories>`, `<AdditionalDependencies>`, `<OutputDirectory>`, etc., en un archivo `.props` para que todos los proyectos que lo incluyan hereden estas configuraciones.
+
+Para hacer esto hay que tener en cuenta que cada propiedad tiene su propia etiqueta dentro del archivo `.props`. Estas etiquetas suelen corresponder con el nombre que se ve en su apartado de *Properties* en Visual Studio, pero en *CamelCase*. Por ejemplo, `<AdditionalLibraryDirectories>` corresponde con *Additional Library Directories* en Visual Studio, y `<OutputDirectory>` corresponde con *Output Directory*.
+
+Además, se debe consultar la [documentación de MSBuild](https://learn.microsoft.com/en-us/visualstudio/msbuild) para conocer el nombre exacto de cada propiedad y su sintaxis correcta dentro del archivo `.props`. Porque distintas propiedades se deben definir dentro de un par de etiquetas específicas, como `<PropertyGroup>`, `<ItemGroup>`, `<ClCompile>`, etc.
+
+### 6.3 *Property Manager*
+
+Ahora que hemos configurado nuestro archivos `.props` falta especificar en los archivos `.vcxproj` de cada proyecto que queremos que hereden estas configuraciones. Para esto, Visual Studio tiene una herramienta llamada *Property Manager* que nos permite gestionar las propiedades de los proyectos y sus relaciones con los archivos `.props`.
+
+Para acceder al *Property Manager*, puedes ir a `View > Other Windows > Property Manager`. Una vez allí, puedes seleccionar el proyecto que deseas configurar y agregar el archivo `.props` que contiene las configuraciones que quieres heredar. Haciendo `click-derecho > Add Existing Property Sheet` y seleccionando el archivo `.props` correspondiente. Esto hará que el proyecto herede todas las configuraciones definidas en ese archivo `.props`, incluyendo las rutas de inclusión definidas en `<PublicIncludeDirectories>`.
+
+Al hacer esto, puede que necesites darle al icono de guardado en la ventana del *Property Manager* para que se guarden los cambios en el archivo `.vcxproj` del proyecto, y así Visual Studio pueda resolver correctamente las propiedades heredadas.
+
+Si lo has hecho correctamente puedes inspeccionar los archivos `.vcxproj` de los proyectos para ver cómo se ha añadido la referencia al archivo `.props` y cómo se han heredado las configuraciones, como las rutas de inclusión. La referencia al archivo `.props` dentro del archivo `.vcxproj` tras realizar este paso tiene esta pinta:
+
+```xml
+<!-- my_project.vcxproj -->
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <!-- Es posible que esté dividido en las 4 configuraciones debug<->release y x64<->x86 -->
+    <!-- <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'"> -->
+    <ImportGroup Label="PropertySheets">
+        <!-- Aquí se añade la referencia al archivo .props para que este proyecto herede sus configuraciones -->
+        <Import Project="tasy_utility.props" />
+    </ImportGroup>
+    <!-- Resto de etiquetas de configuración [...] -->
+```
+
+## 7. *References*
 
 Lo que hacen las referencias es decirle a Visual Studio que cuando haga la build de un proyecto haga también la build de todas sus referencias. Por ejemplo, ogre_main_loop cuando se hace su build va a hacer las de tasy_rendering y tasy_utility. Eso garantiza que las libs que necesita ogre_main_loop esten generadas y en la carpeta lib/ para que las encuentre. Lo malo es que demora más a compilar porque compila las referencias antes. Lo bueno es que no se olvida nada. Recomendo usarlas.
 
@@ -321,7 +413,7 @@ Lo que hacen las referencias es decirle a Visual Studio que cuando haga la build
 
 ![Snipaste_2026-03-03_11-41-08](https://github.com/user-attachments/assets/bcc625af-7e98-4d66-af22-68dbd995c755)
 
-## 7. Problemas comunes
+## 8. Problemas comunes
 
 ### Qué hace rebuild
 
@@ -373,7 +465,7 @@ Los errores de linker se os muestra si se ha pasado de la compilación. Si hay e
 
 ![Snipaste_2026-03-01_15-00-40](https://github.com/user-attachments/assets/1ad28de5-a61d-43e4-a1b1-d398085bb45c)
 
-## 8. Recomendo mucho
+## 9. Recomendo mucho
 
 Borrad un proyecto cualquier y intentad hacerlo desde cero. Cómo?
 
