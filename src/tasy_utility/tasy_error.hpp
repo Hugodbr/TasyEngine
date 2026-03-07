@@ -17,12 +17,21 @@
 #include <iostream>
 #include <type_traits>
 #endif
+
 namespace tasy {
 
+#ifndef TASY_COMPILER_NONE
 #define TASY_COMPILER_NONE 0
+#endif
+#ifndef TASY_COMPILER_CLANG
 #define TASY_COMPILER_CLANG 1
+#endif
+#ifndef TASY_COMPILER_GCC
 #define TASY_COMPILER_GCC 2
+#endif
+#ifndef TASY_COMPILER_MSVC
 #define TASY_COMPILER_MSVC 3
+#endif
 
 
 #ifdef __clang__
@@ -44,20 +53,23 @@ namespace tasy {
 #error "unsupported compiler"
 #endif
 
-
+#ifndef tasy_noreturn
 #if defined(__cplusplus) && (__cplusplus  >= 201103L)
 #define tasy_noreturn [[noreturn]]
 #else
 #define tasy_noreturn
 #endif
+#endif
 
 
+#if !defined(tasy_likely) && !defined(tasy_unlikely)
 #if defined(__cplusplus) && (__cplusplus >= 202002L)
 #define tasy_likely [[likely]]
 #define tasy_unlikely [[unlikely]]
 #else
 #define tasy_likely
 #define tasy_unlikely
+#endif
 #endif
 
 

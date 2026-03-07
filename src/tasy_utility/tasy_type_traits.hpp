@@ -3,6 +3,20 @@
 
 #include <type_traits>
 
+#ifndef tasy_no_unique_address
+#if defined(__cplusplus) && (__cplusplus >= 202002L)
+
+#ifdef _MSC_VER
+#define tasy_no_unique_address [[msvc::no_unique_address]]
+#else 
+#define tasy_no_unique_address [[no_unique_address]]
+#endif
+
+#endif
+#define tasy_no_unique_address 
+
+#endif 
+
 namespace tasy {
     /**
      * Removes modifiers "const" or "volatile" of the type T, so that its simply T.
