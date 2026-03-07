@@ -63,6 +63,7 @@ namespace game {
             */
 		}
 		__declspec(dllexport) void update_game(tasy::engine* engine) {
+            (void)engine;
             //engine->find_component();
 			//tasy::log("Hello from the game update!");
 
@@ -73,6 +74,7 @@ namespace game {
             //engine->erase_component<tasy::node>(engine->node_component_id, sinbad_entity);
 		}
 		__declspec(dllexport) void fixed_update_game(tasy::engine* engine) {
+            (void)engine;
 		}
 	}
 }
