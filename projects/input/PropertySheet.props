@@ -1,16 +1,17 @@
 ﻿<?xml version="1.0" encoding="utf-8"?> 
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <PropertyGroup>
-    <MySolDir>$(MSBuildThisFileDirectory)..\..</MySolDir>
+  <PropertyGroup Label="UserMacros">
+    <!-- TODO: define this in global.props aka Directory.Build.props -->
+    <MySolDir>$(MSBuildThisFileDirectory)..\..\</MySolDir>
   </PropertyGroup>
   <ImportGroup Label="PropertySheets">
-	  <Import Project="$(MySolDir)\projects\tasy_utility\PropertySheet.props" />
+	  <Import Project="$(MySolDir)projects\tasy_utility\PropertySheet.props" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
 	<PublicIncludeDirectories>
-		$(SolutionDir)\src\tasy_input\;
-		$(SolutionDir)\dependencies\SDL\src\SDL\include\;
+		$(MySolDir)src\tasy_input\;
+		$(MySolDir)dependencies\SDL\src\SDL\include\;
 		$(PublicIncludeDirectories)
 	</PublicIncludeDirectories>
   </PropertyGroup>
