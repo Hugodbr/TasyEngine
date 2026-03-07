@@ -7,7 +7,7 @@ SETLOCAL ENABLEDELAYEDEXPANSION
 :: ===========================================
 :: Visual Studio Community environment
 :: ===========================================
-call "%ProgramFiles%\Microsoft Visual Studio\2026\Community\Common7\Tools\VsDevCmd.bat"
+call "%ProgramFiles%\Microsoft Visual Studio\18\Community\Common7\Tools\VsDevCmd.bat"
 
 if errorlevel 1 (
     echo ERROR: Could not load Visual Studio environment.
