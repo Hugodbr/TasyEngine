@@ -35,8 +35,8 @@
   <ItemDefinitionGroup>
     <Link>
       <AdditionalLibraryDirectories>
-        $(MySolDir)bin\$(Platform)\$(Configuration)\;
-        $(MySolDir)lib\$(Platform)\$(Configuration)\;
+        $(BaseBuildDir)bin\$(Platform)\$(Configuration)\;
+        $(BaseBuildDir)lib\$(Platform)\$(Configuration)\;
         %(AdditionalLibraryDirectories)
       </AdditionalLibraryDirectories>
       <AdditionalDependencies>
@@ -45,14 +45,15 @@
         tasy_audio.lib;
         tasy_ecs.lib;
         tasy_utility.lib;
-        OgreMain_d.lib;
+        <!-- OgreMain_d.lib;
         OgreRTShaderSystem_d.lib;
         OgreGLSupport_d.lib;
         OgreOverlay_d.lib;
         OgreVolume_d.lib;
         fmodL_vc.lib;
-        SDL3.lib;
-        User32.lib
+        SDL3.lib;-->
+        User32.lib;
+        %(AdditionalDependencies)
       </AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
