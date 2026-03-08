@@ -2,6 +2,7 @@
 #define TASY_TYPE_TRAITS_HPP
 
 #include <type_traits>
+#include <cstddef>
 
 #ifndef tasy_no_unique_address
 #if defined(__cplusplus) && (__cplusplus >= 202002L)
@@ -77,43 +78,48 @@ namespace tasy {
 
     template <typename T>
     struct uninit {
-        alignas(T) unsigned char buffer[sizeof(T)] = {0};
-
-        inline const T* ptr() const;
-        inline T* ptr_mut();
-
-        inline const T &ref() const;
-        inline T &ref_mut();
+        struct type {
+            alignas(T) std::byte buffer[sizeof(T)] = {std::byte{0}};
+    
+            inline const T* ptr() const;
+            inline T* ptr_mut();
+    
+            inline const T &ref() const;
+            inline T &ref_mut();
+        };
     };
     template <typename T>
-    inline const T *uninit<T>::ptr() const {
+    using uninit_t = typename uninit<T>::type;
+
+    template <typename T>
+    inline const T *uninit<T>::type::ptr() const {
         return std::launder(reinterpret_cast<const T*>(buffer));
     }
     template <typename T>
-    inline T *uninit<T>::ptr_mut() {
+    inline T *uninit<T>::type::ptr_mut() {
         return std::launder(reinterpret_cast<T*>(buffer));
     }
     template <typename T>
-    inline const T &uninit<T>::ref() const {
+    inline const T &uninit<T>::type::ref() const {
         return *ptr();
     }
     template <typename T>
-    inline T &uninit<T>::ref_mut() {
+    inline T &uninit<T>::type::ref_mut() {
         return *ptr_mut();
     }
 
     template <typename T>
-    inline constexpr uninit<T> make_uninit() {
-        return uninit<T>{};
+    inline constexpr uninit_t<T> make_uninit() {
+        return uninit_t<T>{};
     }
     template <typename T>
     inline const T &make_uninit_static() {
-        static const uninit<T> buffer{};
+        static const uninit_t<T> buffer{};
         return buffer.ref();
     }
     template <typename T>
     inline T &make_uninit_static_mut() {
-        static uninit<T> buffer{};
+        static uninit_t<T> buffer{};
         return buffer.ref_mut();
     }
 
