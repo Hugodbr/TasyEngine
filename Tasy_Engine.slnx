@@ -4,7 +4,7 @@
     <Platform Name="x86" />
   </Configurations>
   <Project Path="projects/game_example/game_example.vcxproj" Id="df5df1be-a7b8-404a-ae8f-f2337da9af67" />
-  <Project Path="projects/input/input.vcxproj" Id="16a2c696-d736-4b6a-89af-d33c65ce4df0" />
+  <Project Path="projects/tasy_input/tasy_input.vcxproj" Id="16a2c696-d736-4b6a-89af-d33c65ce4df0" />
   <Project Path="projects/samples/ogre_main_loop/ogre_main_loop.vcxproj" Id="3bf861d0-ad32-4ecc-965f-9e19a2a8a934" />
   <Project Path="projects/samples/sdl_main_loop/sdl_main_loop.vcxproj" Id="1e631086-9273-4f5e-8dd3-234df09310c6" />
   <Project Path="projects/samples/tasy_music/tasy_music.vcxproj" Id="81d86b74-8f59-4e36-901a-1f0f658bb373" />

@@ -88,9 +88,7 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <OutDir>$(SolutionDir)lib\$(Platform)\$(Configuration)\</OutDir>
-    <ExternalIncludePath>$(SolutionDir)dependencies\FMOD\src\FMOD\api\studio\inc\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\core\inc\;$(ExternalIncludePath)</ExternalIncludePath>
     <AllProjectIncludesArePublic>true</AllProjectIncludesArePublic>
-    <PublicIncludeDirectories>$(SolutionDir)dependencies\FMOD\src\FMOD\api\studio\inc\;$(SolutionDir)dependencies\FMOD\src\FMOD\api\core\inc\</PublicIncludeDirectories>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(SolutionDir)lib\$(Platform)\$(Configuration)\</OutDir>

@@ -179,14 +179,14 @@
     <ClInclude Include="..\..\src\tasy_engine\tasy_game_api.hpp" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\input\input.vcxproj">
-      <Project>{16a2c696-d736-4b6a-89af-d33c65ce4df0}</Project>
-    </ProjectReference>
     <ProjectReference Include="..\tasy_audio\tasy_audio.vcxproj">
       <Project>{6f61090f-f839-4030-ac8e-64da90db9be2}</Project>
     </ProjectReference>
     <ProjectReference Include="..\tasy_ecs\tasy_ecs.vcxproj">
       <Project>{59327eac-7b39-4033-8686-8c5db8fcaf57}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\tasy_input\tasy_input.vcxproj">
+      <Project>{16a2c696-d736-4b6a-89af-d33c65ce4df0}</Project>
     </ProjectReference>
     <ProjectReference Include="..\tasy_rendering\tasy_rendering.vcxproj">
       <Project>{0131592f-f4bb-49f0-815c-c5504b227c13}</Project>

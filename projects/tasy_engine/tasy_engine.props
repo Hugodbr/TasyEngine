@@ -7,7 +7,7 @@
   <ImportGroup Label="PropertySheets">
 	  <Import Project="$(MySolDir)projects\tasy_audio\tasy_audio.props" />
 	  <Import Project="$(MySolDir)projects\tasy_ecs\tasy_ecs.props" />
-	  <Import Project="$(MySolDir)projects\input\tasy_input.props" />
+	  <Import Project="$(MySolDir)projects\tasy_input\tasy_input.props" />
 	  <!-- <Import Project="$(MySolDir)projects\tasy_music\tasy_music.props" /> -->
 	  <Import Project="$(MySolDir)projects\tasy_rendering\tasy_rendering.props" />
 	  <Import Project="$(MySolDir)projects\tasy_utility\tasy_utility.props" />
