@@ -513,7 +513,7 @@ namespace tasy {
                 "static fatal error: invariant violation in reserve_exact<T>() for empty type T - values == nullptr should be equivalent to size() == 0"
             );
             if (value_null) {
-                inline static T singleton{};
+                static T singleton{};
                 values = &singleton;
             }
         }
