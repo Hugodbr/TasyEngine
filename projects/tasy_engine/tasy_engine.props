@@ -18,6 +18,29 @@
       $(PublicIncludeDirectories)
     </PublicIncludeDirectories>
   </PropertyGroup>
-  <ItemDefinitionGroup />
+  <ItemDefinitionGroup>
+    <Link>
+      <AdditionalLibraryDirectories>
+        $(SolutionDir)bin\$(Platform)\$(Configuration)\;
+        $(SolutionDir)lib\$(Platform)\$(Configuration)\;
+        %(AdditionalLibraryDirectories)
+      </AdditionalLibraryDirectories>
+      <AdditionalDependencies>
+        tasy_input.lib;
+        tasy_rendering.lib;
+        tasy_audio.lib;
+        tasy_ecs.lib;
+        tasy_utility.lib;
+        OgreMain_d.lib;
+        OgreRTShaderSystem_d.lib;
+        OgreGLSupport_d.lib;
+        OgreOverlay_d.lib;
+        OgreVolume_d.lib;
+        fmodL_vc.lib;
+        SDL3.lib;
+        User32.lib
+      </AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
   <ItemGroup />
 </Project>
