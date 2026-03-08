@@ -8,13 +8,29 @@
 
 namespace game {
     static tasy::entity entity_id;
-	extern "C" {
+	struct tag_player {
+        ~tag_player() {
+            tasy::log("Player destroyed!");
+        }
+    };
+    extern "C" {
 		__declspec(dllexport) void init_game(tasy::engine* engine) {
 			tasy::log("Hello from the game!");
 			auto scene_id = engine->create_and_push_scene();
             entity_id = engine->create_entity();
 			engine->add_component(tasy::engine::NODE_CMP_ID, entity_id, scene_id);
 
+            tasy::any_vector v{};
+            v.push<tag_player>({});
+            v.push<tag_player>({});
+            v.push<tag_player>({});
+            
+            tasy::log("Iterating over players...");
+            for (const auto& player : v.iter<tag_player>()) {
+                (void)player;
+                tasy::log("Found a player!");
+            }
+            v.destroy<tag_player>();
             //auto cmp = engine->find_component<tasy::node>(engine->get_engine_cmp_id(tasy::engine::NODE_CMP_ID), entity_id);
             //
             //const std::string cmp_str = std::to_string(reinterpret_cast<size_t>(cmp.node_id));

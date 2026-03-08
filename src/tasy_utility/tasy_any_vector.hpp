@@ -435,6 +435,9 @@ namespace tasy {
         inline std::size_t capacity() const;
     };
 
+    // template <typename T>
+    // inline any_vector make_any_vector();
+
     // ----------------------------- ITERATION ---------------------------------------------
 
     template <typename T>
@@ -573,7 +576,7 @@ namespace tasy {
 
     template <typename T>
     inline void any_vector::push(const T &value) {
-        if (size() >= capacity<T>()) {
+        if (std::is_empty_v<T> || size() >= capacity<T>()) {
             reserve<T>(1ull);
         }
         std::construct_at<T>(&this->operator[]<T>(size()), value);
@@ -582,7 +585,7 @@ namespace tasy {
 
     template <typename T>
     inline void any_vector::push(T &&value) {
-        if (size() >= capacity<T>()) {
+        if (std::is_empty_v<T> || size() >= capacity<T>()) {
             reserve<T>(1ull);
         }
         std::construct_at<T>(&this->operator[]<T>(size()), std::move(value));
@@ -591,7 +594,7 @@ namespace tasy {
 
     template <typename T, typename... Args>
     inline T &any_vector::emplace(Args &&...args) {
-        if (size() >= capacity<T>()) {
+        if (std::is_empty_v<T> || size() >= capacity<T>()) {
             reserve<T>(1ull);
         }
         T *const ptr = std::construct_at<T>(&this->operator[]<T>(size()), std::forward<Args>(args)...);
@@ -608,7 +611,7 @@ namespace tasy {
         }
         tasy::expect_never(index > size());
 
-        if (size() >= capacity<T>()) {
+        if (std::is_empty_v<T> || size() >= capacity<T>()) {
             reserve<T>(1ull);
         }
 
@@ -631,7 +634,7 @@ namespace tasy {
         }
         tasy::expect_never(index > size());
 
-        if (size() >= capacity<T>()) {
+        if (std::is_empty_v<T> || size() >= capacity<T>()) {
             reserve<T>(1ull);
         }
 
@@ -654,7 +657,7 @@ namespace tasy {
         }
         tasy::expect_never(index > size());
 
-        if (size() >= capacity<T>()) {
+        if (std::is_empty_v<T> || size() >= capacity<T>()) {
             reserve<T>(1ull);
         }
 
@@ -848,6 +851,12 @@ namespace tasy {
     inline any_vector::view<T>::const_iterator any_vector::view<T>::end() const {
         return static_cast<const T*>(vec.values) + vec.size();
     }
+
+    // template <typename T>
+    // inline any_vector make_any_vector() {
+    //     any_vector vec{};
+    //     return vec;
+    // }
 
 } // namespace tasy
 
