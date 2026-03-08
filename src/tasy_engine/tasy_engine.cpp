@@ -1,5 +1,6 @@
 #include "tasy_engine.hpp"
 #include "tasy_error.hpp"
+#include <tasy_position.hpp>
 
 namespace tasy{
     void engine::init(){
@@ -63,6 +64,11 @@ namespace tasy{
         return scene(engine_rendering.get_scene_stack_size()-1); 
     }
     void engine::ecs_to_rendering_data_pass(){
+         auto transforms = engine_world.iter<const tasy::node &, const tasy::position &>();
+         for (auto [entity, comp_node, comp_position] : transforms) {
+             engine_rendering.set_node_position(comp_position.pos,comp_node.node_id);
+             std::cout << "entity: " << entity << " - updated\n";
+         }
     }
     tasy::entity engine::create_entity(){
         tasy::entity new_entity = engine_world.allocate_entity();
