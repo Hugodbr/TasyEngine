@@ -3,7 +3,8 @@
 
   <!-- Common base folders -->
   <PropertyGroup>
-    <BaseBuildDir>$(SolutionDir)</BaseBuildDir>
+    <!-- IF BaseBuildDir is already defined dont redefine it-->
+    <BaseBuildDir Condition="'$(BaseBuildDir)' == ''">$(SolutionDir)</BaseBuildDir>
     <BinDir>$(BaseBuildDir)bin\$(Platform)\$(Configuration)\</BinDir>
     <LibDir>$(BaseBuildDir)lib\$(Platform)\$(Configuration)\</LibDir>
     <TmpDir>$(BaseBuildDir)tmp\$(ProjectName)\$(Platform)\$(Configuration)\</TmpDir>
