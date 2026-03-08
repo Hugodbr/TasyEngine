@@ -90,6 +90,7 @@ for %%C in (%CONFIGS%) do (
     msbuild "%SOLUTION%" ^
         /p:Configuration=%%C ^
         /p:Platform=%PLATFORM% ^
+	/p:BaseBuildDir=%OUTDIR% ^
         /m ^
         /t:Build
 
