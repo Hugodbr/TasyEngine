@@ -15,7 +15,9 @@ namespace tasy {
     }
     /// @brief Destroys all elements and frees the allocated buffer without checking size. Leaves the vector in an empty state.
     void any_vector::destroy_unchecked() {
-        std::free(values);
+        if (allocation_size > 0) {
+            std::free(values);
+        }
         values = nullptr;
         used_size = 0;
         allocation_size = 0;
@@ -33,7 +35,9 @@ namespace tasy {
         }
         tasy::expect_never(used_size > 0);
         if (this != &other) {
-            std::free(values);
+            if (allocation_size > 0) {
+                std::free(values);
+            }
             values = std::exchange(other.values, nullptr);
             used_size = std::exchange(other.used_size, 0);
             allocation_size = std::exchange(other.allocation_size, 0);
