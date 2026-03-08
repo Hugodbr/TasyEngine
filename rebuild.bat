@@ -39,6 +39,7 @@ IF NOT "%~1" == "" (
 echo Deleting all temporary...
 
 set "COMPILEDIR_SDL=%~dp0dependencies\SDL\src"
+set "COMPILEDDIR_SDL=%~dp0dependencies\SDL\src"
 set "COMPILEDIR_FMOD=%~dp0dependencies\FMOD\src"
 set "COMPILEDIR_BIN=%~dp0bin"
 set "COMPILEDIR_LIB=%~dp0lib"
@@ -46,6 +47,7 @@ set "COMPILEDIR_TMP=%~dp0tmp"
 
 :: Delete folders if they exist
 if exist "%COMPILEDIR_SDL%" rmdir /s /q "%COMPILEDIR_SDL%"
+if exist "%COMPILEDDIR_SDL%" rmdir /s /q "%COMPILEDDIR_SDL%"
 if exist "%COMPILEDIR_FMOD%" rmdir /s /q "%COMPILEDIR_FMOD%"
 if exist "%COMPILEDIR_BIN%" rmdir /s /q "%COMPILEDIR_BIN%"
 if exist "%COMPILEDIR_LIB%" rmdir /s /q "%COMPILEDIR_LIB%"
