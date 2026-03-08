@@ -47,7 +47,7 @@ echo Executing OGRE...
 call "%COMPILEDIR_OGRE%\build.bat" %OUTDIR%
 
 echo Executing Tasy_Engine Solution
-call "%~dp0ProjectsSolution.bat"
+call "%~dp0ProjectsSolution.bat" %OUTDIR%
 
 echo All process done
 ENDLOCAL

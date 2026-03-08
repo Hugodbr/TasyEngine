@@ -4,6 +4,26 @@
 :: ===========================================
 SETLOCAL ENABLEDELAYEDEXPANSION
 
+IF NOT "%~1" == "" (
+    IF EXIST "%~1" (
+        IF EXIST "%~1\" (
+            set "OUTDIR=%~1"
+        ) ELSE (
+            ECHO Error: Parameter path is incorrect . . .
+		PAUSE
+	    exit /b
+        )
+    ) ELSE (
+        ECHO Error: Given path does not exist ...
+    		PAUSE
+	exit /b
+    )
+) ELSE (
+    ECHO Error: No parameters are given . . .
+    	PAUSE
+	exit /b
+)
+
 :: ===========================================
 :: Visual Studio Community environment
 :: ===========================================
@@ -31,8 +51,14 @@ if not exist "%SOLUTION%" (
 :: Platform to build
 set "PLATFORM=x64"
 
+set
+
 :: Configurations to build
 set CONFIGS=Debug Release
+
+echo BaseBuildDir for tasy_engine will be set to %OUTDIR%
+echo This decides where to put the lib, tmp and bin folders
+PAUSE
 
 :: ========================================
 :: CLEAN AND BUILD
@@ -47,6 +73,7 @@ for %%C in (%CONFIGS%) do (
     msbuild "%SOLUTION%" ^
         /p:Configuration=%%C ^
         /p:Platform=%PLATFORM% ^
+	/p:BaseBuildDir=%OUTDIR% ^
         /m ^
         /t:Clean
 
