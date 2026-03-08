@@ -74,24 +74,67 @@ namespace tasy {
     using make_index_sequence_offset =
         decltype(make_index_sequence_offset_impl.template operator()<Offset>(std::make_index_sequence<N>{}));
 
+
+    template <typename T>
+    struct uninit {
+        alignas(T) unsigned char buffer[sizeof(T)] = {0};
+
+        inline const T* ptr() const;
+        inline T* ptr_mut();
+
+        inline const T &ref() const;
+        inline T &ref_mut();
+    };
+    template <typename T>
+    inline const T *uninit<T>::ptr() const {
+        return std::launder(reinterpret_cast<const T*>(buffer));
+    }
+    template <typename T>
+    inline T *uninit<T>::ptr_mut() {
+        return std::launder(reinterpret_cast<T*>(buffer));
+    }
+    template <typename T>
+    inline const T &uninit<T>::ref() const {
+        return *ptr();
+    }
+    template <typename T>
+    inline T &uninit<T>::ref_mut() {
+        return *ptr_mut();
+    }
+
+    template <typename T>
+    inline constexpr uninit<T> make_uninit() {
+        return uninit<T>{};
+    }
+    template <typename T>
+    inline const T &make_uninit_static() {
+        static const uninit<T> buffer{};
+        return buffer.ref();
+    }
+    template <typename T>
+    inline T &make_uninit_static_mut() {
+        static uninit<T> buffer{};
+        return buffer.ref_mut();
+    }
+
     /**
      * Returns a reference to an object that does not exist.
      * Can be used for:
      *      - Creating a “poison” reference to test whether code accidentally uses a reference
      */
     template <typename T>
-    const T &dangling() {
-        alignas(T) /*static*/ const char buffer[sizeof(T)] = {0};
-        return *std::launder(reinterpret_cast<const T *>(buffer));
+    inline const T &dangling() {
+        const auto buffer = make_uninit<T>();
+        return buffer.ref();
     }
     /// @brief Returns a mutable reference to an object that does not exist.
     /// @tparam T The type of the object for which to create a dangling mutable reference.
     /// @return A mutable reference to an object of type T that does not exist.
     /// This can be used for testing purposes, such as creating a "poison" reference to check if code accidentally uses it.
     template <typename T>
-    T& dangling_mut() {
-        alignas(T) /*static*/ char buffer[sizeof(T)] = { 0 };
-        return *std::launder(reinterpret_cast<T*>(buffer));
+    inline T& dangling_mut() {
+        auto buffer = make_uninit<T>();
+        return buffer.ref_mut();
     }
 }
 #endif

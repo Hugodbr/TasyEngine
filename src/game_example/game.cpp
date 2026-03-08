@@ -31,6 +31,9 @@ namespace game {
                 tasy::log("Found a player!");
             }
             v.destroy<tag_player>();
+
+            // engine->engine_world.allocate_resource();
+            // engine->engine_world.register_resource<>();
             //auto cmp = engine->find_component<tasy::node>(engine->get_engine_cmp_id(tasy::engine::NODE_CMP_ID), entity_id);
             //
             //const std::string cmp_str = std::to_string(reinterpret_cast<size_t>(cmp.node_id));
