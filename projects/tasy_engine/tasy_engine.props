@@ -21,8 +21,8 @@
   <ItemDefinitionGroup>
     <Link>
       <AdditionalLibraryDirectories>
-        $(SolutionDir)bin\$(Platform)\$(Configuration)\;
-        $(SolutionDir)lib\$(Platform)\$(Configuration)\;
+        $(MySolDir)bin\$(Platform)\$(Configuration)\;
+        $(MySolDir)lib\$(Platform)\$(Configuration)\;
         %(AdditionalLibraryDirectories)
       </AdditionalLibraryDirectories>
       <AdditionalDependencies>
