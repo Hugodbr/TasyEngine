@@ -5,18 +5,17 @@
     <MySolDir>$(MSBuildThisFileDirectory)..\..\</MySolDir>
   </PropertyGroup>
   <ImportGroup Label="PropertySheets">
-	  <Import Project="$(MySolDir)projects\tasy_utility\PropertySheet.props" />
+	  <Import Project="$(MySolDir)projects\tasy_utility\tasy_utility.props" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
+  <ExternalIncludePath>
+    $(MySolDir)dependencies\SDL\src\SDL\include\;
+    $(ExternalIncludePath)
+  </ExternalIncludePath>
 	<PublicIncludeDirectories>
-		$(MySolDir)src\tasy_rendering\;
-		$(MySolDir)dependencies\OGRE\build_x64\include\;
-		$(MySolDir)dependencies\OGRE\src\OGRE\OgreMain\include\;
-		$(MySolDir)dependencies\OGRE\src\OGRE\Components\RTShaderSystem\include\;
-    $(MySolDir)dependencies\OGRE\src\OGRE\Components\Overlay\include;
-    $(MySolDir)dependencies\OGRE\src\OGRE\Overlay;
-    $(PublicIncludeDirectories)
+		$(MySolDir)src\tasy_input\;
+		$(PublicIncludeDirectories)
 	</PublicIncludeDirectories>
   </PropertyGroup>
   <ItemDefinitionGroup />

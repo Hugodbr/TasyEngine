@@ -5,13 +5,17 @@
     <MySolDir>$(MSBuildThisFileDirectory)..\..\</MySolDir>
   </PropertyGroup>
   <ImportGroup Label="PropertySheets">
-	  <Import Project="$(MySolDir)projects\tasy_utility\PropertySheet.props" />
+	  <Import Project="$(MySolDir)projects\tasy_utility\tasy_utility.props" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
+  <ExternalIncludePath>
+    $(MySolDir)dependencies\FMOD\src\FMOD\api\studio\inc\;
+    $(MySolDir)dependencies\FMOD\src\FMOD\api\core\inc\;
+    $(ExternalIncludePath)
+  </ExternalIncludePath>
 	<PublicIncludeDirectories>
-		$(MySolDir)src\tasy_input\;
-		$(MySolDir)dependencies\SDL\src\SDL\include\;
+		$(MySolDir)src\tasy_audio\;
 		$(PublicIncludeDirectories)
 	</PublicIncludeDirectories>
   </PropertyGroup>
