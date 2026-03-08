@@ -1,6 +1,6 @@
 #include "tasy_engine.hpp"
 #include "tasy_error.hpp"
-#include <tasy_position.hpp>
+#include <components/tasy_position.hpp>
 
 namespace tasy{
     void engine::init(){
