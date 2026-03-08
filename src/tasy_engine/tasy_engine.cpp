@@ -64,7 +64,7 @@ namespace tasy{
         return scene(engine_rendering.get_scene_stack_size()-1); 
     }
     void engine::ecs_to_rendering_data_pass(){
-         auto transforms = engine_world.iter<const tasy::node &, const tasy::position &>();
+         auto transforms = engine_world.iter<const tasy::node &, const tasy::position &>(get_engine_cmp_id(NODE_CMP_ID),get_engine_cmp_id(POSITION_CMP_ID));
          for (auto [entity, comp_node, comp_position] : transforms) {
              engine_rendering.set_node_position(comp_position.pos,comp_node.node_id);
              std::cout << "entity: " << entity << " - updated\n";
