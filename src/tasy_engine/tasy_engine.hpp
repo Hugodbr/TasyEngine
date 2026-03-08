@@ -13,6 +13,7 @@ namespace tasy {
     struct engine {
         enum engine_cmp_ids {
             NODE_CMP_ID,
+            POSITION_CMP_ID,
             ENGINE_CMP_COUNT
         };
 

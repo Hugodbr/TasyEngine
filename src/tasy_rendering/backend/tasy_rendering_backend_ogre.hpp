@@ -6,7 +6,7 @@
 #include <OgreRoot.h>
 #include <OgreResource.h>
 #include <OgreFileSystemLayer.h>
-#include <OgreConfigPaths.h>
+//#include <OgreConfigPaths.h>
 #include <OgreRTShaderSystem.h>
 #include "ogre/OgreSGTechniqueResolverListener.hpp"
 

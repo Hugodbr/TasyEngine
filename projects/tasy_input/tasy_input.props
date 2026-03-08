@@ -6,8 +6,15 @@
   </PropertyGroup>
   <ImportGroup Label="PropertySheets">
 	  <Import Project="$(MySolDir)projects\tasy_utility\tasy_utility.props" />
+    <Import Project="$(MySolDir)general_paths_properties.props" Condition="'$(GeneralPathsPropsImported)' != 'true'"/>
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+
+  <PropertyGroup>
+    <IntDir>$(TmpDir)</IntDir>
+    <OutDir>$(LibDir)</OutDir>
+  </PropertyGroup>
+
   <PropertyGroup>
   <ExternalIncludePath>
     $(MySolDir)dependencies\SDL\src\SDL\include\;
@@ -18,6 +25,19 @@
 		$(PublicIncludeDirectories)
 	</PublicIncludeDirectories>
   </PropertyGroup>
-  <ItemDefinitionGroup />
+  
+  <ItemDefinitionGroup>
+    <Link>
+      <AdditionalLibraryDirectories>
+        $(BaseBuildDir)lib\$(Platform)\$(Configuration);
+        %(AdditionalLibraryDirectories)
+      </AdditionalLibraryDirectories>
+      <AdditionalDependencies>
+        SDL3.lib;
+        %(AdditionalDependencies)
+      </AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+
   <ItemGroup />
 </Project>

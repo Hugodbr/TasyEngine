@@ -6,8 +6,15 @@
   </PropertyGroup>
   <ImportGroup Label="PropertySheets">
 	  <Import Project="$(MySolDir)projects\tasy_utility\tasy_utility.props" />
+    <Import Project="$(MySolDir)general_paths_properties.props" Condition="'$(GeneralPathsPropsImported)' != 'true'"/>
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+
+  <PropertyGroup>
+    <IntDir>$(TmpDir)</IntDir>
+    <OutDir>$(LibDir)</OutDir>
+  </PropertyGroup>
+
   <PropertyGroup>
     <ExternalIncludePath>
       $(MySolDir)dependencies\OGRE\build_x64\include\;
@@ -22,6 +29,23 @@
     $(PublicIncludeDirectories)
 	</PublicIncludeDirectories>
   </PropertyGroup>
-  <ItemDefinitionGroup />
+
+  <ItemDefinitionGroup>
+    <Link>
+      <AdditionalLibraryDirectories>
+        $(BaseBuildDir)lib\$(Platform)\$(Configuration);
+        %(AdditionalLibraryDirectories)
+      </AdditionalLibraryDirectories>
+      <AdditionalDependencies>
+        OgreMain_d.lib;
+        OgreRTShaderSystem_d.lib;
+        OgreGLSupport_d.lib;
+        OgreOverlay_d.lib;
+        OgreVolume_d.lib;
+        %(AdditionalDependencies)
+      </AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  
   <ItemGroup />
 </Project>

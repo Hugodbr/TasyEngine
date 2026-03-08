@@ -4,8 +4,16 @@
     <!-- TODO: define this in global.props aka Directory.Build.props -->
     <MySolDir>$(MSBuildThisFileDirectory)..\..\</MySolDir>
   </PropertyGroup>
-  <ImportGroup Label="PropertySheets" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(MySolDir)general_paths_properties.props" Condition="'$(GeneralPathsPropsImported)' != 'true'"/>
+  </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+
+  <PropertyGroup>
+    <IntDir>$(TmpDir)</IntDir>
+    <OutDir>$(LibDir)</OutDir>
+  </PropertyGroup>
+
   <PropertyGroup>
 	<PublicIncludeDirectories>
 		$(MySolDir)src\tasy_utility\;

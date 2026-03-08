@@ -8,3 +8,7 @@
 
 **/.vscode/*
 **/.vs/*
+
+**.obj
+**.tlog
+**.recipe

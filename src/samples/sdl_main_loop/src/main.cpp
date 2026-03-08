@@ -4,7 +4,7 @@
 #include <chrono>
 #include <windows.h>
 
-#include "tasy_input.hpp"
+#include <tasy_input.hpp>
 
 int main(void) {
 

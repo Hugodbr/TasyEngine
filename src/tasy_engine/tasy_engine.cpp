@@ -1,5 +1,6 @@
 #include "tasy_engine.hpp"
 #include "tasy_error.hpp"
+#include <components/tasy_position.hpp>
 
 namespace tasy{
     void engine::init(){
@@ -13,11 +14,11 @@ namespace tasy{
 
         //LOAD GAME
         game_plugin = LoadLibraryA(
-#ifdef NDEBUG
+//#ifdef NDEBUG
             "game_plugin.dll"
-#else
-            "game_plugin_d.dll"
-#endif
+//#else
+            //"game_plugin_d.dll"
+//#endif
         );
         if(game_plugin==NULL){
             //TODO: ensure game plugin is loaded
@@ -63,6 +64,11 @@ namespace tasy{
         return scene(engine_rendering.get_scene_stack_size()-1); 
     }
     void engine::ecs_to_rendering_data_pass(){
+         auto transforms = engine_world.iter<const tasy::node &, const tasy::position &>(get_engine_cmp_id(NODE_CMP_ID),get_engine_cmp_id(POSITION_CMP_ID));
+         for (auto [entity, comp_node, comp_position] : transforms) {
+             engine_rendering.set_node_position(comp_position.pos,comp_node.node_id);
+             std::cout << "entity: " << entity << " - updated\n";
+         }
     }
     tasy::entity engine::create_entity(){
         tasy::entity new_entity = engine_world.allocate_entity();

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <!-- Common base folders -->
+  <PropertyGroup>
+    <!-- IF BaseBuildDir is already defined dont redefine it-->
+    <BaseBuildDir Condition="'$(BaseBuildDir)' == ''">$(SolutionDir)</BaseBuildDir>
+    <BinDir>$(BaseBuildDir)bin\$(Platform)\$(Configuration)\</BinDir>
+    <LibDir>$(BaseBuildDir)lib\$(Platform)\$(Configuration)\</LibDir>
+    <TmpDir>$(BaseBuildDir)tmp\$(ProjectName)\$(Platform)\$(Configuration)\</TmpDir>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <GeneralPathsPropsImported>true</GeneralPathsPropsImported>
+  </PropertyGroup>
+
+  <!-- Use release by default -->
+  <PropertyGroup>
+    <DBG_SUFFIX></DBG_SUFFIX>
+  </PropertyGroup>
+  <!-- Use debug if debug config is chosen-->
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'">
+    <DBG_SUFFIX>_d</DBG_SUFFIX>
+  </PropertyGroup>
+
+</Project>
