@@ -7,15 +7,23 @@
 #if defined(__cplusplus) && (__cplusplus >= 202002L)
 
 #ifdef _MSC_VER
+/// @brief Allows marking a non-static data member with [[msvc::no_unique_address]] to indicate that it does not require a unique address, 
+/// enabling empty base optimization for that member. This is a Microsoft-specific extension and is only available when compiling with MSVC in C++20 mode or later.
 #define tasy_no_unique_address [[msvc::no_unique_address]]
 #else 
+/// @brief Allows marking a non-static data member with [[no_unique_address]] to indicate that it does not require a unique address,
+/// enabling empty base optimization for that member. This is a standard C++20 attribute and is available in compliant compilers when compiling in C++20 mode or later.
 #define tasy_no_unique_address [[no_unique_address]]
 #endif
 
-#endif
+#else
+/// @brief If the compiler does not support [[no_unique_address]], defines tasy_no_unique_address as empty, effectively disabling the optimization.
+/// This allows code to compile without errors on older compilers while sacrificing the potential memory savings from empty base optimization.
 #define tasy_no_unique_address 
+#endif
 
 #endif 
+
 
 namespace tasy {
     /**
@@ -76,6 +84,10 @@ namespace tasy {
         alignas(T) /*static*/ const char buffer[sizeof(T)] = {0};
         return *std::launder(reinterpret_cast<const T *>(buffer));
     }
+    /// @brief Returns a mutable reference to an object that does not exist.
+    /// @tparam T The type of the object for which to create a dangling mutable reference.
+    /// @return A mutable reference to an object of type T that does not exist.
+    /// This can be used for testing purposes, such as creating a "poison" reference to check if code accidentally uses it.
     template <typename T>
     T& dangling_mut() {
         alignas(T) /*static*/ char buffer[sizeof(T)] = { 0 };
