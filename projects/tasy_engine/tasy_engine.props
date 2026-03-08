@@ -5,6 +5,7 @@
     <MySolDir>$(MSBuildThisFileDirectory)..\..\</MySolDir>
   </PropertyGroup>
   <ImportGroup Label="PropertySheets">
+    <Import Project="$(MySolDir)general_paths_properties.props" Condition="'$(GeneralPathsPropsImported)' != 'true'"/>
 	  <Import Project="$(MySolDir)projects\tasy_audio\tasy_audio.props" />
 	  <Import Project="$(MySolDir)projects\tasy_ecs\tasy_ecs.props" />
 	  <Import Project="$(MySolDir)projects\tasy_input\tasy_input.props" />
@@ -17,7 +18,20 @@
       $(MySolDir)src\tasy_engine\;
       $(PublicIncludeDirectories)
     </PublicIncludeDirectories>
+    <IntDir>$(TmpDir)</IntDir>
   </PropertyGroup>
+
+
+  <!-- Send .exe and .dll projects to bin -->
+  <PropertyGroup Condition="'$(ConfigurationType)'=='Application' or '$(ConfigurationType)'=='DynamicLibrary'">
+    <OutDir>$(BinDir)</OutDir>
+  </PropertyGroup>
+  <!-- Send static library projects to lib -->
+  <PropertyGroup Condition="'$(ConfigurationType)'=='StaticLibrary'">
+    <OutDir>$(LibDir)</OutDir>
+  </PropertyGroup>
+
+
   <ItemDefinitionGroup>
     <Link>
       <AdditionalLibraryDirectories>

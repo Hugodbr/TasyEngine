@@ -6,7 +6,14 @@
   </PropertyGroup>
   <ImportGroup Label="PropertySheets">
 	  <Import Project="$(MySolDir)projects\tasy_utility\tasy_utility.props" />
+    <Import Project="$(MySolDir)general_paths_properties.props" Condition="'$(GeneralPathsPropsImported)' != 'true'"/>
   </ImportGroup>
+
+  <PropertyGroup>
+    <IntDir>$(TmpDir)</IntDir>
+    <OutDir>$(LibDir)</OutDir>
+  </PropertyGroup>
+
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
 	<PublicIncludeDirectories>

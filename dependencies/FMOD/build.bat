@@ -5,9 +5,32 @@ SETLOCAL ENABLEDELAYEDEXPANSION
 :: Directories
 :: ==========================================
 set "ROOTDIR=%~dp0"
+
+IF NOT "%~1" == "" (
+    IF EXIST "%~1" (
+        IF EXIST "%~1\" (
+            set "OUTDIR=%~1"
+        ) ELSE (
+            ECHO Error: Parameter path is incorrect . . .
+		PAUSE
+	    exit /b
+        )
+    ) ELSE (
+        ECHO Error: Given path does not exist ...
+    		PAUSE
+	exit /b
+    )
+) ELSE (
+    ECHO Error: No parameters are given . . .
+    	PAUSE
+	exit /b
+)
+
+echo FMOD using %OUTDIR% as base directory
+
 set "SRC_DIR=%ROOTDIR%src\FMOD"
-set "BIN_DIR=%ROOTDIR%..\..\bin"
-set "LIB_DIR=%ROOTDIR%..\..\lib"
+set "BIN_DIR=%OUTDIR%\bin"
+set "LIB_DIR=%OUTDIR%\lib"
 
 :: Platform to build
 set "PLATFORM=x64"

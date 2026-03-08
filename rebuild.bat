@@ -16,6 +16,23 @@ SETLOCAL ENABLEDELAYEDEXPANSION
 :: -------------------------------------------
 set "ROOT_DIR=%~dp0"
 
+IF NOT "%~1" == "" (
+    IF EXIST "%~1" (
+        IF EXIST "%~1\" (
+            set "OUTDIR=%~1"
+        ) ELSE (
+            ECHO Error: Parameter path is incorrect . . . Using current dir as OUTDIR
+            set "OUTDIR=%~dp0"
+        )
+    ) ELSE (
+        ECHO Error: Given path does not exist ... Using current dir as OUTDIR
+        set "OUTDIR=%~dp0"
+    )
+) ELSE (
+    ECHO Error: No parameters are given . . . Using current dir as OUTDIR
+    set "OUTDIR=%~dp0"
+)
+
 :: -------------------------------------------
 :: DELETE ALL TEMPORARY FILES
 :: -------------------------------------------
@@ -41,7 +58,7 @@ echo Temporary files deleted.
 :: -------------------------------------------
 
 echo Executing BUILD...
- "%ROOT_DIR%\build.bat"
+call "%ROOT_DIR%\build.bat" %OUTDIR%
 
 echo Rebuild done
 ENDLOCAL
