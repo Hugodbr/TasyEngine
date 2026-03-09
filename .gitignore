@@ -13,4 +13,10 @@
 **.tlog
 **.recipe
 
+
+**/fmod/**/examples/*
+
 **/CMakeUserPresets.json
+# FIXME: ignoring cbuild/ instead of build/ because 
+# **/build/*
+**/cbuild/*
