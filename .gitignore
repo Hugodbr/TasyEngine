@@ -12,3 +12,5 @@
 **.obj
 **.tlog
 **.recipe
+
+**/CMakeUserPresets.json

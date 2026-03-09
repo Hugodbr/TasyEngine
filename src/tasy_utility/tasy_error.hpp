@@ -235,12 +235,13 @@ namespace tasy {
         debugbreak_fail();
     }
 
-    /// @brief Exits the program with a failure status code if the condition evaluates to true, and forces an interrupt for debuggers in debug builds. If called in a constant evaluated context, it will throw an exception instead to abort compilation.
-    /// This can be used for runtime assertions, where the program should terminate with an error if a certain condition is met that indicates a failure. In debug builds, it will also trigger an interrupt for debuggers, allowing developers to inspect the state of the program at the point of failure.
+    /// @brief Exits the program with a failure status code and prints an error message to stderr if the condition evaluates to true, and forces an interrupt for debuggers in debug builds. If called in a constant evaluated context, it will throw an exception instead to abort compilation.
+    /// This can be used for runtime assertions, where the program should terminate with an error if a certain condition is met that indicates a failure. The error message can provide more context about the error and help with debugging. In debug builds, it will also trigger an interrupt for debuggers, allowing developers to inspect the state of the program at the point of failure.
     /// @param condition The condition to check. If this condition evaluates to true, the program will exit with a failure status code and trigger an interrupt in debug builds.
-    inline constexpr void debugbreak_fail_if(const bool condition) {
+    /// @param message The error message to print to stderr if the program is exiting due to a failure. This can provide more context about the error and help with debugging.
+    inline constexpr void debugbreak_fail_if(const bool condition, const std::string_view message) {
         if (expect_not(condition)) tasy_unlikely {
-            debugbreak_fail();
+            debugbreak_fail_message(message);
         }
         expect_never(condition);
     }

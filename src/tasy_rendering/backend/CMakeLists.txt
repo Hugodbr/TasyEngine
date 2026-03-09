@@ -57,13 +57,21 @@ project(tasy_rendering_ogre)
                 tasy_rendering_types.hpp
     )
 
-    install(
-        DIRECTORY ${OGRE_MEDIA_DIR}
-        DESTINATION "Media"
-        # PATTERN ".git" EXCLUDE
+    
+    set(ogre_binary_dir "")
+    FetchContent_GetProperties(
+        ogre
+        BINARY_DIR ogre_binary_dir
     )
-    add_custom_target(
-        tasy_rendering_ogre_install_all ALL DEPENDS ${PROJECT_NAME}
-        COMMAND ${CMAKE_COMMAND} --install "${CMAKE_BINARY_DIR}" --config $<CONFIG>
+    if (NOT ogre_binary_dir)
+        message(FATAL_ERROR "Ogre binary directory not set")
+    # else()
+    #     message(STATUS "Ogre binary directory: ${ogre_binary_dir}")
+    endif()
+    add_custom_command(
+        TARGET ${PROJECT_NAME}
+        POST_BUILD
+        COMMAND ${CMAKE_COMMAND} --install ${ogre_binary_dir} --config $<CONFIG>
+        COMMENT "Installing Ogre targets (DLLs, media, etc.)"
         USES_TERMINAL
     )

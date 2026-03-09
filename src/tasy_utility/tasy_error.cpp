@@ -57,7 +57,7 @@ namespace tasy {
      * If condition is true, the program will halt. Use this to throw errors.
      * Consider using debugbreak_fail_message or debugbreak_fail_unless to be able to print a message
      */
-    extern inline constexpr void debugbreak_fail_if(const bool condition);
+    extern inline constexpr void debugbreak_fail_if(const bool condition, const std::string_view message);
     /**
      * If contidition if false, the program will halt. Use this to throw errors.
      * Consider adding an explicative message to be able to understand and fix what caused this function to be called.

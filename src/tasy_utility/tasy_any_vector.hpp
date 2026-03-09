@@ -487,7 +487,10 @@ namespace tasy {
         // If we don't have enough free slots, grow the buffer.
         if (additional_capacity > capacity<T>() - size()) {
             if constexpr (std::is_empty_v<T>) {
-                tasy::debugbreak_fail_message("static fatal error: capacity overflow in reserve_exact<T>() for empty type T");
+                tasy::debugbreak_fail_unless(
+                    !std::is_empty_v<T>,
+                    "static fatal error: capacity overflow in reserve_exact<T>() for empty type T"
+                );
             }
             tasy::expect_never(std::is_empty_v<T>);
 

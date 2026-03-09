@@ -19,19 +19,24 @@ project(game_example)
             game.cpp
     )
 
-    # install our .dll to the same directory as the engine executable, i.e. CMAKE_RUNTIME_OUTPUT_DIRECTORY
+
     install(
-        TARGETS game_plugin 
+        TARGETS game_plugin
         LIBRARY DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
-        ARCHIVE DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+        COMPONENT game_plugin_shared_lib
     )
-    # pdb too
     install(
         FILES $<TARGET_PDB_FILE:game_plugin> 
         DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
         OPTIONAL
+        COMPONENT game_plugin_pdb
     )
 
-    add_custom_target(game_plugin_install ALL
-        COMMAND ${CMAKE_COMMAND} --install ${CMAKE_BINARY_DIR}
+    add_custom_command(
+        TARGET game_plugin
+        POST_BUILD
+        COMMAND ${CMAKE_COMMAND} --install ${CMAKE_BINARY_DIR} --config $<CONFIG> --component game_plugin_shared_lib
+        COMMAND ${CMAKE_COMMAND} --install ${CMAKE_BINARY_DIR} --config $<CONFIG> --component game_plugin_pdb
+        COMMENT "Installing game_plugin dynamic library and PDB files"
+        USES_TERMINAL
     )
