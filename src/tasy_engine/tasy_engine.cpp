@@ -14,11 +14,11 @@ namespace tasy{
 
         //LOAD GAME
         game_plugin = LoadLibraryA(
-//#ifdef NDEBUG
+#ifdef NDEBUG
             "game_plugin.dll"
-//#else
-            //"game_plugin_d.dll"
-//#endif
+#else
+            "game_plugin_d.dll"
+#endif
         );
         if(game_plugin==NULL){
             //TODO: ensure game plugin is loaded
