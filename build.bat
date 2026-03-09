@@ -32,6 +32,8 @@ IF NOT "%~1" == "" (
 set "COMPILEDIR_SDL=%~dp0dependencies\SDL"
 set "COMPILEDIR_FMOD=%~dp0dependencies\FMOD"
 set "COMPILEDIR_OGRE=%~dp0dependencies\OGRE"
+set "COMPILEDIR_LUA=%~dp0dependencies\LUA"
+set "COMPILEDIR_SOL3=%~dp0dependencies\SOL3"
 
 :: -------------------------------------------
 :: BATCH EXECUTION
@@ -45,6 +47,12 @@ call "%COMPILEDIR_FMOD%\build.bat" %OUTDIR%
 
 echo Executing OGRE...
 call "%COMPILEDIR_OGRE%\build.bat" %OUTDIR%
+
+echo Executing LUA...
+call "%COMPILEDIR_LUA%\build.bat" %OUTDIR%
+
+echo Executing SOL3...
+call "%COMPILEDIR_SOL3%\build.bat" %OUTDIR%
 
 echo Executing Tasy_Engine Solution
 call "%~dp0ProjectsSolution.bat" %OUTDIR%
