@@ -1,0 +1,209 @@
+{
+    "version": 9,
+    "configurePresets": [
+        {
+            "name": "clang",
+            "hidden": true,
+            "inherits": "default",
+            "generator": "Ninja",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "clang",
+                "CMAKE_CXX_COMPILER": "clang++"
+            }
+        },
+
+        {
+            "name": "clang-debug-x64",
+            "inherits": ["clang", "debug-x64"]
+        },
+        {
+            "name": "clang-release-x64",
+            "inherits": ["clang", "release-x64"]
+        },
+        {
+            "name": "clang-debug-x86",
+            "inherits": ["clang", "debug-x86"]
+        },
+        {
+            "name": "clang-release-x86",
+            "inherits": ["clang", "release-x86"]
+        },
+
+        {
+            "name": "msvc",
+            "hidden": true,
+            "inherits": "default",
+            "generator": "Visual Studio 18 2026",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "cl.exe",
+                "CMAKE_CXX_COMPILER": "cl.exe"
+            }
+        },
+        {
+            "name": "msvc-debug-x64",
+            "inherits": ["msvc", "debug-x64"]
+        },
+        {
+            "name": "msvc-release-x64",
+            "inherits": ["msvc", "release-x64"]
+        },
+        {
+            "name": "msvc-debug-x86",
+            "inherits": ["msvc", "debug-x86"]
+        },
+        {
+            "name": "msvc-release-x86",
+            "inherits": ["msvc", "release-x86"]
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "clang-debug-x64",
+            "configurePreset": "clang-debug-x64",
+            "inherits": "debug-x64"
+        },
+        {
+            "name": "clang-release-x64",
+            "configurePreset": "clang-release-x64",
+            "inherits": "release-x64"
+        },
+        {
+            "name": "clang-debug-x86",
+            "configurePreset": "clang-debug-x86",
+            "inherits": "debug-x86"
+        },
+        {
+            "name": "clang-release-x86",
+            "configurePreset": "clang-release-x86",
+            "inherits": "release-x86"
+        },
+
+        {
+            "name": "msvc-debug-x64",
+            "configurePreset": "msvc-debug-x64",
+            "inherits": "debug-x64"
+        },
+        {
+            "name": "msvc-release-x64",
+            "configurePreset": "msvc-release-x64",
+            "inherits": "release-x64"
+        },
+        {
+            "name": "msvc-debug-x86",
+            "configurePreset": "msvc-debug-x86",
+            "inherits": "debug-x86"
+        },
+        {
+            "name": "msvc-release-x86",
+            "configurePreset": "msvc-release-x86",
+            "inherits": "release-x86"
+        }
+    ],
+    "workflowPresets": [
+        {
+            "name": "clang-debug-x64",
+            "steps": [
+                {
+                    "name": "clang-debug-x64",
+                    "type": "configure"
+                },
+                {
+                    "name": "clang-debug-x64",
+                    "type": "build"
+                }
+            ]
+        },
+        {
+            "name": "clang-release-x64",
+            "steps": [
+                {
+                    "name": "clang-release-x64",
+                    "type": "configure"
+                },
+                {
+                    "name": "clang-release-x64",
+                    "type": "build"
+                }
+            ]
+        },
+        {
+            "name": "clang-debug-x86",
+            "steps": [
+                {
+                    "name": "clang-debug-x86",
+                    "type": "configure"
+                },
+                {
+                    "name": "clang-debug-x86",
+                    "type": "build"
+                }
+            ]
+        },
+        {
+            "name": "clang-release-x86",
+            "steps": [
+                {
+                    "name": "clang-release-x86",
+                    "type": "configure"
+                },
+                {
+                    "name": "clang-release-x86",
+                    "type": "build"
+                }
+            ]
+        },
+
+        {
+            "name": "msvc-debug-x64",
+            "steps": [
+                {
+                    "name": "msvc-debug-x64",
+                    "type": "configure"
+                },
+                {
+                    "name": "msvc-debug-x64",
+                    "type": "build"
+                }
+            ]
+        },
+        {
+            "name": "msvc-release-x64",
+            "steps": [
+                {
+                    "name": "msvc-release-x64",
+                    "type": "configure"
+                },
+                {
+                    "name": "msvc-release-x64",
+                    "type": "build"
+                }
+            ]
+        },
+        {
+            "name": "msvc-debug-x86",
+            "steps": [
+                {
+                    "name": "msvc-debug-x86",
+                    "type": "configure"
+                },
+                {
+                    "name": "msvc-debug-x86",
+                    "type": "build"
+                }
+            ]
+        },
+        {
+            "name": "msvc-release-x86",
+            "steps": [
+                {
+                    "name": "msvc-release-x86",
+                    "type": "configure"
+                },
+                {
+                    "name": "msvc-release-x86",
+                    "type": "build"
+                }
+            ]
+        }
+    ]
+}
