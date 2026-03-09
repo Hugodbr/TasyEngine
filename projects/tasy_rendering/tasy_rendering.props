@@ -30,14 +30,22 @@
 	</PublicIncludeDirectories>
   </PropertyGroup>
 
-  <!-- <ItemDefinitionGroup>
+  <ItemDefinitionGroup>
     <Link>
       <AdditionalLibraryDirectories>
-        MySolDir
+        $(BaseBuildDir)lib\$(Platform)\$(Configuration);
         %(AdditionalLibraryDirectories)
       </AdditionalLibraryDirectories>
+      <AdditionalDependencies>
+        OgreMain_d.lib;
+        OgreRTShaderSystem_d.lib;
+        OgreGLSupport_d.lib;
+        OgreOverlay_d.lib;
+        OgreVolume_d.lib;
+        %(AdditionalDependencies)
+      </AdditionalDependencies>
     </Link>
-  </ItemDefinitionGroup> -->
+  </ItemDefinitionGroup>
   
   <ItemGroup />
 </Project>

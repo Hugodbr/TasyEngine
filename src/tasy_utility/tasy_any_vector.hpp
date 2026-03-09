@@ -9,6 +9,7 @@
 #include <initializer_list>
 
 #include "tasy_error.hpp"
+#include "tasy_type_traits.hpp"
 
 namespace tasy {
 
@@ -516,8 +517,7 @@ namespace tasy {
                 "static fatal error: invariant violation in reserve_exact<T>() for empty type T - values == nullptr should be equivalent to size() == 0"
             );
             if (value_null) {
-                static T singleton{};
-                values = &singleton;
+                values = &tasy::make_uninit_static_mut<T>();
             }
         }
     }

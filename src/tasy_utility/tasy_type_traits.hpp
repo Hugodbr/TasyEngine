@@ -2,6 +2,7 @@
 #define TASY_TYPE_TRAITS_HPP
 
 #include <type_traits>
+#include <cstddef>
 
 #ifndef tasy_no_unique_address
 #if defined(__cplusplus) && (__cplusplus >= 202002L)
@@ -74,24 +75,72 @@ namespace tasy {
     using make_index_sequence_offset =
         decltype(make_index_sequence_offset_impl.template operator()<Offset>(std::make_index_sequence<N>{}));
 
+
+    template <typename T>
+    struct uninit {
+        struct type {
+            alignas(T) std::byte buffer[sizeof(T)] = {std::byte{0}};
+    
+            inline const T* ptr() const;
+            inline T* ptr_mut();
+    
+            inline const T &ref() const;
+            inline T &ref_mut();
+        };
+    };
+    template <typename T>
+    using uninit_t = typename uninit<T>::type;
+
+    template <typename T>
+    inline const T *uninit<T>::type::ptr() const {
+        return std::launder(reinterpret_cast<const T*>(buffer));
+    }
+    template <typename T>
+    inline T *uninit<T>::type::ptr_mut() {
+        return std::launder(reinterpret_cast<T*>(buffer));
+    }
+    template <typename T>
+    inline const T &uninit<T>::type::ref() const {
+        return *ptr();
+    }
+    template <typename T>
+    inline T &uninit<T>::type::ref_mut() {
+        return *ptr_mut();
+    }
+
+    template <typename T>
+    inline constexpr uninit_t<T> make_uninit() {
+        return uninit_t<T>{};
+    }
+    template <typename T>
+    inline const T &make_uninit_static() {
+        static const uninit_t<T> buffer{};
+        return buffer.ref();
+    }
+    template <typename T>
+    inline T &make_uninit_static_mut() {
+        static uninit_t<T> buffer{};
+        return buffer.ref_mut();
+    }
+
     /**
      * Returns a reference to an object that does not exist.
      * Can be used for:
      *      - Creating a “poison” reference to test whether code accidentally uses a reference
      */
     template <typename T>
-    const T &dangling() {
-        alignas(T) /*static*/ const char buffer[sizeof(T)] = {0};
-        return *std::launder(reinterpret_cast<const T *>(buffer));
+    inline const T &dangling() {
+        const auto buffer = make_uninit<T>();
+        return buffer.ref();
     }
     /// @brief Returns a mutable reference to an object that does not exist.
     /// @tparam T The type of the object for which to create a dangling mutable reference.
     /// @return A mutable reference to an object of type T that does not exist.
     /// This can be used for testing purposes, such as creating a "poison" reference to check if code accidentally uses it.
     template <typename T>
-    T& dangling_mut() {
-        alignas(T) /*static*/ char buffer[sizeof(T)] = { 0 };
-        return *std::launder(reinterpret_cast<T*>(buffer));
+    inline T& dangling_mut() {
+        auto buffer = make_uninit<T>();
+        return buffer.ref_mut();
     }
 }
 #endif
