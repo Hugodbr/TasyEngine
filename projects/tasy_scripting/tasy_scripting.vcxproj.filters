@@ -15,12 +15,18 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\src\tasy_scripting\tasy_scripting.cpp">
+    <ClCompile Include="..\..\src\tasy_scripting\tasy_lua_binder.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\tasy_scripting\tasy_lua_component_registry.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\src\tasy_scripting\tasy_scripting.hpp">
+    <ClInclude Include="..\..\src\tasy_scripting\tasy_lua_component_registry.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\tasy_scripting\tasy_lua_binder.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
