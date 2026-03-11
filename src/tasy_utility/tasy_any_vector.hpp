@@ -579,7 +579,9 @@ namespace tasy {
 
     template <typename T>
     inline void any_vector::push(const T &value) {
-        if (std::is_empty_v<T> || size() >= capacity<T>()) {
+        if constexpr (std::is_empty_v<T>) {
+            reserve<T>(1ull);
+		} else if (size() >= capacity<T>()) {
             reserve<T>(1ull);
         }
         std::construct_at<T>(&this->operator[]<T>(size()), value);
@@ -588,7 +590,9 @@ namespace tasy {
 
     template <typename T>
     inline void any_vector::push(T &&value) {
-        if (std::is_empty_v<T> || size() >= capacity<T>()) {
+        if constexpr (std::is_empty_v<T>) {
+            reserve<T>(1ull);
+        } else if (size() >= capacity<T>()) {
             reserve<T>(1ull);
         }
         std::construct_at<T>(&this->operator[]<T>(size()), std::move(value));
@@ -597,7 +601,9 @@ namespace tasy {
 
     template <typename T, typename... Args>
     inline T &any_vector::emplace(Args &&...args) {
-        if (std::is_empty_v<T> || size() >= capacity<T>()) {
+        if constexpr (std::is_empty_v<T>) {
+            reserve<T>(1ull);
+		} else if (size() >= capacity<T>()) {
             reserve<T>(1ull);
         }
         T *const ptr = std::construct_at<T>(&this->operator[]<T>(size()), std::forward<Args>(args)...);
@@ -614,7 +620,9 @@ namespace tasy {
         }
         tasy::expect_never(index > size());
 
-        if (std::is_empty_v<T> || size() >= capacity<T>()) {
+        if constexpr (std::is_empty_v<T>) {
+            reserve<T>(1ull);
+		} else if (size() >= capacity<T>()) {
             reserve<T>(1ull);
         }
 
@@ -637,7 +645,9 @@ namespace tasy {
         }
         tasy::expect_never(index > size());
 
-        if (std::is_empty_v<T> || size() >= capacity<T>()) {
+        if constexpr (std::is_empty_v<T>) {
+            reserve<T>(1ull);
+        } else if (size() >= capacity<T>()) {
             reserve<T>(1ull);
         }
 
@@ -660,7 +670,9 @@ namespace tasy {
         }
         tasy::expect_never(index > size());
 
-        if (std::is_empty_v<T> || size() >= capacity<T>()) {
+        if constexpr (std::is_empty_v<T>) {
+            reserve<T>(1ull);
+		} else if (size() >= capacity<T>()) {
             reserve<T>(1ull);
         }
 
