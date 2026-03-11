@@ -1,4 +1,5 @@
 #include "tasy_audio.hpp"
+#include "../tasy_utility/tasy_error.hpp"
 #include <iostream>
 
 namespace tasy{
@@ -41,10 +42,25 @@ namespace tasy{
         }
     }
 
+    void audio::update()
+    {
+        tasy::unimplemented_fail("tasy_audio Update not implemented");
+        /*
+        Hay que crear un Update
+        Este update se encargará de las siguientes cosas:
+        - Actualizar Streams (Si es que al final los usamos)
+        - Actualizar 3D
+        - Procesar Buffers
+        - Liberar sonidos
+
+        Este deberia ser llamado por el bucle principal del motor diria
+    */
+    }
+
     /*
     * Play a sound that is must be loaded before whith create_sound
     */
-    bool audio::play_sound(const std::string& key){
+    bool audio::play_sound(const std::string& key, bool loop){
 
         if (!system) return false;
 
@@ -53,7 +69,7 @@ namespace tasy{
 
         //play sound
         if(sounds.contains(key))
-            system->playSound(sounds[key], nullptr, false, &channel);
+            system->playSound(sounds[key], nullptr, loop, &channel);
         else
         {
             std::cerr << "Sound " + key + " not saved\n";
@@ -83,10 +99,6 @@ namespace tasy{
             std::cerr << "Route: " + root + key + "\n";
             return;
         }
-        //Load the sound While playing
-        //Todavia no se si estos sonidos se pueden guardar como los que se cargan desde el inicio
-        //Se crean con el createSound de Fmod también asi que es muy posible que si
-        //bool loadSound(std::string path, bool stream = false);
 
         //save the sound
         //The key is the name of the sound without the extension

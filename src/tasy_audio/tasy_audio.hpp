@@ -21,21 +21,12 @@ public:
     bool init();
     void close();
 
-    /*
-        Hay que crear un Update
-        Este update se encargará de las siguientes cosas:
-        - Actualizar Streams (Si es que al final los usamos)
-        - Actualizar 3D
-        - Procesar Buffers
-        - Liberar sonidos
-
-        Este deberia ser llamado por el bucle principal del motor diria
-    */
+    void update();
 
     /*
     * The key is the name of the sound without the extension
     */
-    bool play_sound(const std::string& key);
+    bool play_sound(const std::string& key, bool loop);
 
     void create_sound(const std::string& path);
 };
