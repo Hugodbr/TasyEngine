@@ -160,25 +160,19 @@ namespace tasy
             && previous_frame[(uint16_t)key];
     }
 
-    bool input::get_mouse(uint8_t button)
+    bool input::get_mouse(mouse_button button)
     {
-        if (button >= 5) return false;
-
-        return mouseButtons[button];
+        return mouseButtons[(uint8_t)button];
     }
 
-    bool input::get_mouse_down(uint8_t button)
+    bool input::get_mouse_down(mouse_button button)
     {
-        if (button >= 5) return false;
-
-        return mouseButtons[button] && !mouseLastButtons[button];
+        return mouseButtons[(uint8_t)button] && !mouseLastButtons[(uint8_t)button];
     }
 
-    bool input::get_mouse_up(uint8_t button)
+    bool input::get_mouse_up(mouse_button button)
     {
-        if (button >= 5) return false;
-
-        return !mouseButtons[button] && mouseLastButtons[button];
+        return !mouseButtons[(uint8_t)button] && mouseLastButtons[(uint8_t)button];
     }
 
     input::screen_position input::get_mouse_position(void)

@@ -79,12 +79,21 @@ namespace tasy {
             Space = SDL_SCANCODE_SPACE,
             Enter = SDL_SCANCODE_RETURN,
             LControl = SDL_SCANCODE_LCTRL,
-            RControl = SDL_SCANCODE_RCTRL,
+            RControl = SDL_SCANCODE_RCTRL
         
             // Iteration and size
             // Count
         };
         bool input_requested_close = false;
+
+        enum mouse_button : uint8_t
+        {
+            Mouse_L = 0, // Left click
+            Mouse_M = 1, // Middle (wheel)
+            Mouse_R = 2, // Right click
+            Mouse_X1 = 3, // Side button 1
+            Mouse_X2 = 4  // Side button 2
+        };
 
         // Forward declaration for mouse position
         struct screen_position
@@ -139,17 +148,17 @@ namespace tasy {
          * Gets button while pressed
          * True if button found, false if not
         */
-        bool get_mouse(uint8_t button);    
+        bool get_mouse(mouse_button button);
         /**
          * Gets button when pressed. Once per frame
          * True if button found, false if not
         */
-        bool get_mouse_down(uint8_t button); 
+        bool get_mouse_down(mouse_button button);
         /**
          * Gets button when released. Once per frame
          * True if button found, false if not
         */
-        bool get_mouse_up(uint8_t button); 
+        bool get_mouse_up(mouse_button button);
         /**
          * Gets current mouse position
         */

@@ -33,17 +33,17 @@ int main(void) {
             std::cout << "Released D\n";
         }
 
-        if (input.get_mouse(0))
+        if (input.get_mouse(tasy::input::Mouse_L))
         {
             std::cout << "Holding Mouse Left Click\n";
         }
 
-        if (input.get_mouse_down(1))
+        if (input.get_mouse_down(tasy::input::Mouse_M))
         {
             std::cout << "Pressed Mouse Scroll Click\n";
         }
 
-        if (input.get_mouse_up(2))
+        if (input.get_mouse_up(tasy::input::Mouse_R))
         {
             std::cout << "Released Mouse Right Click\n";
         }
