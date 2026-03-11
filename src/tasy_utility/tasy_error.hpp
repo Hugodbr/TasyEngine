@@ -3,6 +3,10 @@
 
 // reference: https://github.com/ChichoRD/cecs/blob/dev-x/cecs_core/cecs_core/cecs_error.c
 
+/*
+* This header if for de manage of fatal errors
+*/
+
 #ifndef TASY_ERROR_PRINTS_STDERR
 #define TASY_ERROR_PRINTS_STDERR_DEFAULT true
 #define TASY_ERROR_PRINTS_STDERR TASY_ERROR_PRINTS_STDERR_DEFAULT
