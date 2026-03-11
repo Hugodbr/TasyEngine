@@ -124,7 +124,7 @@
             "name": "msvc",
             "hidden": true,
             "inherits": "default",
-            "generator": "Visual Studio 18 2026",
+            "generator": "Visual Studio 17 2022",
             "cacheVariables": {
                 "CMAKE_C_COMPILER": "cl.exe",
                 "CMAKE_CXX_COMPILER": "cl.exe"
