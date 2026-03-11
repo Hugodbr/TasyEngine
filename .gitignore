@@ -17,6 +17,6 @@
 **/fmod/**/examples/*
 
 **/CMakeUserPresets.json
-# FIXME: ignoring cbuild/ instead of build/ because 
+# FIXME: ignoring cbuild/ instead of build/ for compatibility with old build scripts in build/ directory 
 # **/build/*
 **/cbuild/*
