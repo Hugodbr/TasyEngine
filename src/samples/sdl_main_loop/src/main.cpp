@@ -49,14 +49,14 @@ int main(void) {
         }
 
         /*
-        tasy::Vector2 mouse = input.get_mouse_position();
+        tasy::input::screen_position mouse = input.get_mouse_position();
 
         std::cout << "Mouse Position: "
                   << mouse.x << ", "
                   << mouse.y << "\n";
 
 
-        tasy::Vector2 delta = input.get_mouse_delta();
+        tasy::input::screen_position delta = input.get_mouse_delta();
 
         std::cout << "Mouse Delta: "
                   << delta.x << ", "
