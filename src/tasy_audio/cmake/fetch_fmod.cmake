@@ -20,9 +20,9 @@ add_library(fmod SHARED IMPORTED)
 
 
 set(fmod_architecture "")
-if (CMAKE_SIZEOF_VOID_P EQUAL 8)
+if (${CMAKE_SIZEOF_VOID_P} EQUAL 8)
     set(fmod_architecture "x64")
-elseif (CMAKE_SIZEOF_VOID_P EQUAL 4)
+elseif (${CMAKE_SIZEOF_VOID_P} EQUAL 4)
     set(fmod_architecture "x86")
 else()
     message(WARNING "Unknown architecture, defaulting to x64. Please set FMOD_ROOT to the correct path for your architecture.")
