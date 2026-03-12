@@ -146,6 +146,7 @@
     <ClInclude Include="..\..\src\tasy_ecs\world\tasy_view_common.hpp" />
     <ClInclude Include="..\..\src\tasy_ecs\world\tasy_view_leading.hpp" />
     <ClInclude Include="..\..\src\tasy_ecs\world\tasy_view_traits.hpp" />
+    <ClInclude Include="tasy_ecs.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\src\tasy_ecs\tasy_registry.cpp" />

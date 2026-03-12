@@ -27,6 +27,7 @@
     <ClInclude Include="..\..\src\tasy_physics\backend\tasy_physics_callback.hpp" />
     <ClInclude Include="..\..\src\tasy_physics\backend\tasy_physics_world.hpp" />
     <ClInclude Include="..\..\src\tasy_physics\frontend\tasy_physics_engine.hpp" />
+    <ClInclude Include="tasy_physics.hpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>

@@ -47,5 +47,8 @@
     <ClInclude Include="..\..\src\tasy_physics\backend\tasy_physics_callback.hpp">
       <Filter>Header Files\backend</Filter>
     </ClInclude>
+    <ClInclude Include="tasy_physics.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

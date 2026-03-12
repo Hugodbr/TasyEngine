@@ -60,6 +60,9 @@
     <ClInclude Include="..\..\src\tasy_ecs\tasy_registry.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="tasy_ecs.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\src\tasy_ecs\tasy_resource.cpp">
