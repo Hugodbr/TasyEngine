@@ -15,7 +15,8 @@ if "%architecture_input%" == "" (
     call .\script\configure.bat %SOURCE_DIRECTORY% %architecture%
 )
 
-cd "%~dp0"
-start .\cbuild\msvc-%architecture%\tasy_engine.sln
+:: TODO: let us choose if build the game_example project or the tasy_engine project
+cd %SOURCE_DIRECTORY%
+start .\cbuild\msvc-%architecture%\game_example.sln
 
 exit /b 0
