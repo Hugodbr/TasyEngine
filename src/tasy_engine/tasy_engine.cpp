@@ -1,6 +1,7 @@
 #include "tasy_engine.hpp"
 #include "tasy_error.hpp"
 #include <components/tasy_position.hpp>
+#include <climits>
 
 namespace tasy{
     void engine::init(){
@@ -13,11 +14,20 @@ namespace tasy{
         }
 
         //LOAD GAME
+        // FIXME: define these (this conditional logic) in helper module
         game_plugin = LoadLibraryA(
 #ifdef NDEBUG
+#if SIZE_MAX == UINT32_MAX
+            "game_plugin_x86.dll"
+#else 
             "game_plugin.dll"
+#endif
+#else
+#if SIZE_MAX == UINT32_MAX
+            "game_plugin_d_x86.dll"
 #else
             "game_plugin_d.dll"
+#endif
 #endif
         );
         if(game_plugin==NULL){

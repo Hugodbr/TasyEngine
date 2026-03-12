@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 #include <stdexcept>
+#include <limits>
 
 namespace tasy {
 
@@ -45,7 +46,9 @@ protected:
      * Marker value for `indices[key]` meaning: "key not present".
      * We use an all-ones value which is never a valid dense index.
      */
-    static constexpr key_t UNUSED = key_t(~0ull);
+    static constexpr key_t UNUSED = key_t{
+        std::numeric_limits<key_t>::max()
+    };
 
     /**
      * DENSE ARRAY
