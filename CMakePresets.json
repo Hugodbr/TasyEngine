@@ -45,11 +45,8 @@
             "hidden": true,
             "inherits": "default",
             "architecture": {
-                "value": "x86",
+                "value": "Win32",
                 "strategy": "external"
-            },
-            "cacheVariables": {
-                "CMAKE_RELEASE_POSTFIX": "_x86"
             }
         },
         {
@@ -81,10 +78,7 @@
         },
         {
             "name": "debug-x86",
-            "inherits": ["debug", "x86"],
-            "cacheVariables": {
-                "CMAKE_DEBUG_POSTFIX": "_d_x86"
-            }
+            "inherits": ["debug", "x86"]
         },
         {
             "name": "release-x86",
@@ -113,11 +107,17 @@
         },
         {
             "name": "clang-debug-x86",
-            "inherits": ["clang", "debug-x86"]
+            "inherits": ["clang", "debug-x86"],
+            "cacheVariables": {
+                "CMAKE_CXX_FLAGS_INIT": "-m32"
+            }
         },
         {
             "name": "clang-release-x86",
-            "inherits": ["clang", "release-x86"]
+            "inherits": ["clang", "release-x86"],
+            "cacheVariables": {
+                "CMAKE_CXX_FLAGS_INIT": "-m32"
+            }
         },
 
         {
@@ -127,24 +127,35 @@
             "generator": "Visual Studio 17 2022",
             "cacheVariables": {
                 "CMAKE_C_COMPILER": "cl.exe",
-                "CMAKE_CXX_COMPILER": "cl.exe"
+                "CMAKE_CXX_COMPILER": "cl.exe",
+                "CMAKE_CONFIGURATION_TYPES": "Debug;Release",
+                "CMAKE_DEBUG_POSTFIX": "_d"
+            }
+        },
+
+        {
+            "name": "msvc-x64",
+            "inherits": ["msvc", "x64"],
+            "architecture": {
+                "value": "x64",
+                "strategy": "set"
+            },
+            "toolset": {
+                "value": "host=x64",
+                "strategy": "set"
             }
         },
         {
-            "name": "msvc-debug-x64",
-            "inherits": ["msvc", "debug-x64"]
-        },
-        {
-            "name": "msvc-release-x64",
-            "inherits": ["msvc", "release-x64"]
-        },
-        {
-            "name": "msvc-debug-x86",
-            "inherits": ["msvc", "debug-x86"]
-        },
-        {
-            "name": "msvc-release-x86",
-            "inherits": ["msvc", "release-x86"]
+            "name": "msvc-x86",
+            "inherits": ["msvc", "x86"],
+            "architecture": {
+                "value": "Win32",
+                "strategy": "set"
+            },
+            "toolset": {
+                "value": "host=x86",
+                "strategy": "set"
+            }
         }
     ],
     "buildPresets": [
@@ -205,24 +216,12 @@
         },
 
         {
-            "name": "msvc-debug-x64",
-            "configurePreset": "msvc-debug-x64",
-            "inherits": "debug-x64"
+            "name": "msvc-x64",
+            "configurePreset": "msvc-x64"
         },
         {
-            "name": "msvc-release-x64",
-            "configurePreset": "msvc-release-x64",
-            "inherits": "release-x64"
-        },
-        {
-            "name": "msvc-debug-x86",
-            "configurePreset": "msvc-debug-x86",
-            "inherits": "debug-x86"
-        },
-        {
-            "name": "msvc-release-x86",
-            "configurePreset": "msvc-release-x86",
-            "inherits": "release-x86"
+            "name": "msvc-x86",
+            "configurePreset": "msvc-x86"
         }
     ],
     "workflowPresets": [
@@ -334,53 +333,27 @@
         },
 
         {
-            "name": "msvc-debug-x64",
+            "name": "msvc-x64",
             "steps": [
                 {
-                    "name": "msvc-debug-x64",
+                    "name": "msvc-x64",
                     "type": "configure"
                 },
                 {
-                    "name": "msvc-debug-x64",
+                    "name": "msvc-x64",
                     "type": "build"
                 }
             ]
         },
         {
-            "name": "msvc-release-x64",
+            "name": "msvc-x86",
             "steps": [
                 {
-                    "name": "msvc-release-x64",
+                    "name": "msvc-x86",
                     "type": "configure"
                 },
                 {
-                    "name": "msvc-release-x64",
-                    "type": "build"
-                }
-            ]
-        },
-        {
-            "name": "msvc-debug-x86",
-            "steps": [
-                {
-                    "name": "msvc-debug-x86",
-                    "type": "configure"
-                },
-                {
-                    "name": "msvc-debug-x86",
-                    "type": "build"
-                }
-            ]
-        },
-        {
-            "name": "msvc-release-x86",
-            "steps": [
-                {
-                    "name": "msvc-release-x86",
-                    "type": "configure"
-                },
-                {
-                    "name": "msvc-release-x86",
+                    "name": "msvc-x86",
                     "type": "build"
                 }
             ]

@@ -2,12 +2,11 @@
 setlocal
 
 set SOURCE_DIRECTORY="%~1"
-set CONFIGURATION=%~2
-set PLATFORM=%~3
+set PLATFORM=%~2
 
 
 cd "%~dp0"
-call .\validate.bat %CONFIGURATION% %PLATFORM%
+call .\validate.bat %PLATFORM%
 
 cd %SOURCE_DIRECTORY%
-cmake -S . --preset msvc-%CONFIGURATION%-%PLATFORM%
+cmake --preset msvc-%PLATFORM%
