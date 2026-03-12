@@ -18,9 +18,21 @@ set(FMOD_ROOT "${FMOD_SOURCE}/api" CACHE PATH "")
 
 add_library(fmod SHARED IMPORTED)
 
+
+set(fmod_architecture "")
+if (CMAKE_SIZEOF_VOID_P EQUAL 8)
+    set(fmod_architecture "x64")
+elseif (CMAKE_SIZEOF_VOID_P EQUAL 4)
+    set(fmod_architecture "x86")
+else()
+    message(WARNING "Unknown architecture, defaulting to x64. Please set FMOD_ROOT to the correct path for your architecture.")
+    set(fmod_architecture "x64")
+endif()
+
+
 set_target_properties(fmod PROPERTIES
-    IMPORTED_IMPLIB "${FMOD_ROOT}/core/lib/x64/fmod_vc.lib"
-    IMPORTED_LOCATION "${FMOD_ROOT}/core/lib/x64/fmod.dll"
+    IMPORTED_IMPLIB "${FMOD_ROOT}/core/lib/${fmod_architecture}/fmod_vc.lib"
+    IMPORTED_LOCATION "${FMOD_ROOT}/core/lib/${fmod_architecture}/fmod.dll"
     INTERFACE_INCLUDE_DIRECTORIES "${FMOD_ROOT}/core/inc"
 )
 
@@ -28,8 +40,8 @@ set_target_properties(fmod PROPERTIES
 add_library(fmodstudio SHARED IMPORTED)
 
 set_target_properties(fmodstudio PROPERTIES
-    IMPORTED_IMPLIB "${FMOD_ROOT}/studio/lib/x64/fmodstudio_vc.lib"
-    IMPORTED_LOCATION "${FMOD_ROOT}/studio/lib/x64/fmodstudio.dll"
+    IMPORTED_IMPLIB "${FMOD_ROOT}/studio/lib/${fmod_architecture}/fmodstudio_vc.lib"
+    IMPORTED_LOCATION "${FMOD_ROOT}/studio/lib/${fmod_architecture}/fmodstudio.dll"
     INTERFACE_INCLUDE_DIRECTORIES "${FMOD_ROOT}/studio/inc"
 )
 
@@ -37,13 +49,13 @@ function(fmod_copy_dlls target)
     if(WIN32)
         add_custom_command(TARGET ${target} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${FMOD_ROOT}/core/lib/x64/fmod.dll"
+            "${FMOD_ROOT}/core/lib/${fmod_architecture}/fmod.dll"
             $<TARGET_FILE_DIR:${target}>
         )
 
         add_custom_command(TARGET ${target} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${FMOD_ROOT}/studio/lib/x64/fmodstudio.dll"
+            "${FMOD_ROOT}/studio/lib/${fmod_architecture}/fmodstudio.dll"
             $<TARGET_FILE_DIR:${target}>
         )
     endif()

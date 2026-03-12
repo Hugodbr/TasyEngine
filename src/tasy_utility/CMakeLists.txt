@@ -13,7 +13,7 @@ project(tasy_utility)
 
     add_library(${PROJECT_NAME})
     if (MSVC)
-        enable_cxx_compiler_flag_if_supported(FLAG "/Zc:__cplusplus" TARGET ${PROJECT_NAME} REQUIRED)
+        enable_cxx_compiler_flag_if_supported(FLAG "/Zc:__cplusplus" TARGET ${PROJECT_NAME})
     endif()
     target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options)
 
