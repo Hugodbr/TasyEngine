@@ -19,16 +19,19 @@ set(FMOD_ROOT "${FMOD_SOURCE}/api" CACHE PATH "")
 add_library(fmod SHARED IMPORTED)
 
 
-set(fmod_architecture "")
-if (${CMAKE_SIZEOF_VOID_P} EQUAL 8)
-    set(fmod_architecture "x64")
-elseif (${CMAKE_SIZEOF_VOID_P} EQUAL 4)
-    set(fmod_architecture "x86")
-else()
-    message(WARNING "Unknown architecture, defaulting to x64. Please set FMOD_ROOT to the correct path for your architecture.")
-    set(fmod_architecture "x64")
-endif()
+function(set_fmod_architecture out_fmod_architecture)
+    if (${CMAKE_SIZEOF_VOID_P} EQUAL 8)
+        set(${out_fmod_architecture} "x64" PARENT_SCOPE)
+    elseif (${CMAKE_SIZEOF_VOID_P} EQUAL 4)
+        set(${out_fmod_architecture} "x86" PARENT_SCOPE)
+    else()
+        message(WARNING "Unknown architecture, defaulting to x64. Please set FMOD_ROOT to the correct path for your architecture.")
+        set(${out_fmod_architecture} "x64" PARENT_SCOPE)
+    endif()
+endfunction(set_fmod_architecture)
 
+set(fmod_architecture "")
+set_fmod_architecture(fmod_architecture)
 
 set_target_properties(fmod PROPERTIES
     IMPORTED_IMPLIB "${FMOD_ROOT}/core/lib/${fmod_architecture}/fmod_vc.lib"
@@ -47,6 +50,8 @@ set_target_properties(fmodstudio PROPERTIES
 
 function(fmod_copy_dlls target)
     if(WIN32)
+        set(fmod_architecture "")
+        set_fmod_architecture(fmod_architecture)
         add_custom_command(TARGET ${target} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${FMOD_ROOT}/core/lib/${fmod_architecture}/fmod.dll"
