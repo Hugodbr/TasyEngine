@@ -1,5 +1,5 @@
+<!-- XXX: DEPRECATED: Visual Studio project files are deprecated, top level `.sln[x]`, `.props`, `.filters` shall be removed -->
 <Solution>
-  <!-- XXX: DEPRECATED -->
   <Configurations>
     <Platform Name="x64" />
     <Platform Name="x86" />
