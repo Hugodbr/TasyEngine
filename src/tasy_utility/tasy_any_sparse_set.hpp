@@ -9,13 +9,16 @@
 #include <tuple>
 #include <type_traits>
 #include <initializer_list>
+#include <limits>
 #include "tasy_any_vector.hpp"
 
 namespace tasy {
 struct any_sparse_set{
     using index_t = size_t;
     using key_t = size_t;
-    inline static constexpr key_t UNUSED = key_t(~(0ull));
+    inline static constexpr key_t UNUSED = key_t{
+        std::numeric_limits<key_t>::max()
+    };
 protected:
     any_vector data{};
     /**

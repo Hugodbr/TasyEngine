@@ -1,4 +1,5 @@
 <Solution>
+  <!-- XXX: DEPRECATED -->
   <Configurations>
     <Platform Name="x64" />
     <Platform Name="x86" />

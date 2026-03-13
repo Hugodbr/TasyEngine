@@ -144,7 +144,7 @@ namespace tasy{
         }
         scene_id_t rendering_backend_ogre::pop_back_scene(){
             // scene cannot be popped if there is no scene in the first place
-            debugbreak_fail_if(scene_storage.size()==0);
+            debugbreak_fail_if(scene_storage.size()==0, "error: trying to pop a scene from an empty scene storage in call to pop_back_scene()");
             
             //ERASE SCENE IN OGRE
             Ogre::SceneManager* ogre_scene = scene_storage.at(scene_storage.size()-1);

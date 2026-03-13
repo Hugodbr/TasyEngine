@@ -1,8 +1,7 @@
 #include "tasy_engine.hpp"
 #include "tasy_error.hpp"
 #include <components/tasy_position.hpp>
-//#include <tasy_lua_binder.hpp>
-//#include <tasy_lua_component_registry.hpp> 
+#include <climits>
 
 namespace tasy{
     void engine::init(){
@@ -15,12 +14,13 @@ namespace tasy{
         }
 
         //LOAD GAME
+        // FIXME: define these (this conditional logic) in helper module
         game_plugin = LoadLibraryA(
-//#ifdef NDEBUG
+#ifdef NDEBUG
             "game_plugin.dll"
-//#else
-            //"game_plugin_d.dll"
-//#endif
+#else
+            "game_plugin_d.dll"
+#endif
         );
         if(game_plugin==NULL){
             //TODO: ensure game plugin is loaded
