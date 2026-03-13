@@ -47,7 +47,7 @@ namespace tasy{
         tasy::unimplemented_fail("tasy_audio Update not implemented");
         /*
         Hay que crear un Update
-        Este update se encargará de las siguientes cosas:
+        Este update se encargarï¿½ de las siguientes cosas:
         - Actualizar Streams (Si es que al final los usamos)
         - Actualizar 3D
         - Procesar Buffers

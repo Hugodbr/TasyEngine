@@ -3,6 +3,7 @@
 #include <tasy_engine.hpp>
 #include <backend/component/tasy_node.hpp>
 #include <backend/tasy_rendering_types.hpp>
+#include <tasy_lua_binder.hpp>
 
 #include <string>
 
@@ -32,6 +33,8 @@ namespace game {
             }
             v.destroy<tag_player>();
 
+            static const auto func = &tasy::LuaBinder::bind_engine_api;
+			std::cout << "Address of LuaBinder::bind_engine_api: " << static_cast<const void*>(func) << "\n";
             // engine->engine_world.allocate_resource();
             // engine->engine_world.register_resource<>();
             //auto cmp = engine->find_component<tasy::node>(engine->get_engine_cmp_id(tasy::engine::NODE_CMP_ID), entity_id);

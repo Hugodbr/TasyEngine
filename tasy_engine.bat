@@ -5,7 +5,7 @@ echo ECStasy solution script
 echo Enter the target architecture: 
 echo   available: x64,   x86   
 set /p architecture_input=":"
-set architecture=%architecture_input%
+set architecture=x%architecture_input:~-2%
 
 set SOURCE_DIRECTORY="%~dp0\src\game_example\"
 cd "%~dp0"
