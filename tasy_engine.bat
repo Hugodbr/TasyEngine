@@ -7,7 +7,7 @@ echo   available: x64,   x86
 set /p architecture_input=":"
 set architecture=x%architecture_input:~-2%
 
-set SOURCE_DIRECTORY="%~dp0\src\game_example\"
+set SOURCE_DIRECTORY="%~dp0"
 cd "%~dp0"
 if "%architecture_input%" == "" (
     call .\script\validate.bat
@@ -17,6 +17,6 @@ if "%architecture_input%" == "" (
 
 :: TODO: let us choose if build the game_example project or the tasy_engine project
 cd %SOURCE_DIRECTORY%
-start .\cbuild\msvc-%architecture%\game_example.sln
+start .\cbuild\msvc-%architecture%\ecstasy.sln
 
 exit /b 0
