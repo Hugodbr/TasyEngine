@@ -151,7 +151,72 @@ namespace tasy {
         //tasy::rendering_backend_ogre engine_rendering;
 
         TASY_API tasy::component get_engine_cmp_id(ecs::engine_cmp_ids);
-        
+        /**
+        * Creates and stores a new sound effect from a given text key.
+        * @param key The string from which to load the sound file. This string will be used when retrieving the sound effect for further playback.
+        */
+        TASY_API void create_sound(const std::string& key);
+
+        /**
+        * Plays a previously created sound effect.
+        * @param key A string corresponding to a previously created sound effect's key.
+        * @param loop Whether the sound will play again upon playback completion or not.
+        */
+        TASY_API bool play_sound(const std::string& key, bool loop);
+
+        /**
+        * Returns whether a specific key is being held down.
+        * @param key The key to evaluate.
+        * @returns The evaluation result as a boolean value.
+        */
+        TASY_API bool get_key(tasy::input::Key key);
+
+        /**
+        * Returns whether a specific key was pressed down in the last frame.
+        * @param key The key to evaluate.
+        * @returns The evaluation result as a boolean value.
+        */
+        TASY_API bool get_key_down(tasy::input::Key key);
+
+        /**
+        * Returns whether a specific key was released in the last frame.
+        * @param key The key to evaluate.
+        * @returns The evaluation result as a boolean value.
+        */
+        TASY_API bool get_key_up(tasy::input::Key key);
+
+        /**
+        * Returns whether a specific mouse button is being held down.
+        * @param button The button to evaluate.
+        * @returns The evaluation result as a boolean value.
+        */
+        TASY_API bool get_mouse(tasy::input::mouse_button button);
+
+        /**
+        * Returns whether a specific mouse button was pressed down in the last frame.
+        * @param button The button to evaluate.
+        * @returns The evaluation result as a boolean value.
+        */
+        TASY_API bool get_mouse_down(tasy::input::mouse_button button);
+
+        /**
+        * Returns whether a specific mouse button was released in the last frame.
+        * @param button The button to evaluate.
+        * @returns The evaluation result as a boolean value.
+        */
+        TASY_API bool get_mouse_up(tasy::input::mouse_button button);
+
+        /**
+        * Returns the current position of the mouse pointer on the screen.
+        * @returns The position as a vec2<int> value.
+        */
+        TASY_API vec2<int> get_mouse_position(void);
+
+        /**
+        * Returns the distance traversed by the mouse pointer on the screen since the previous frame.
+        * @returns The distance as a vec2<int> value.
+        */
+        TASY_API vec2<int> get_mouse_delta(void);     
     private:
         tasy::rendering_frontend engine_rendering_system;
         tasy::ecs engine_ecs_system;

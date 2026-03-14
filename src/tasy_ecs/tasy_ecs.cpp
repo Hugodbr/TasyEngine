@@ -4,6 +4,7 @@ namespace tasy {
 	void ecs::init() {
 		for (size_t i = 0; i < ENGINE_CMP_COUNT; ++i) {
 			engine_component_ids_values[i] = zawarudo.allocate_component();
+			zawarudo.register_component(engine_component_ids_values[i]);
 		}
 	}
 	tasy::entity ecs::create_entity() {

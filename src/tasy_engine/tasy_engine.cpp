@@ -90,6 +90,60 @@ namespace tasy{
     tasy::component engine::get_engine_cmp_id(ecs::engine_cmp_ids cmp_enum_value) {
         return engine_ecs_system.get_engine_cmp_id(cmp_enum_value);
     }
+
+    void engine::create_sound(const std::string& key)
+    {
+        engine_audio.create_sound(key);
+    }
+
+    bool engine::play_sound(const std::string& key, bool loop)
+    {
+        bool sound_played = engine_audio.play_sound(key, loop);
+        return sound_played;
+    }
+
+    bool engine::get_key(tasy::input::Key key)
+    {
+        return engine_input.get_key(key);
+    }
+
+    bool engine::get_key_down(tasy::input::Key key)
+    {
+        return engine_input.get_key_down(key);
+    }
+
+    bool engine::get_key_up(tasy::input::Key key)
+    {
+        return engine_input.get_key_up(key);
+    }
+
+    bool engine::get_mouse(tasy::input::mouse_button button)
+    {
+        return engine_input.get_mouse(button);
+    }
+
+    bool engine::get_mouse_down(tasy::input::mouse_button button)
+    {
+        return engine_input.get_mouse_down(button);
+    }
+
+    bool engine::get_mouse_up(tasy::input::mouse_button button)
+    {
+        return engine_input.get_mouse_up(button);
+    }
+
+    vec2<int> engine::get_mouse_position(void)
+    {
+        input::screen_position temp = engine_input.get_mouse_position();
+        return vec2<int>(temp.x, temp.y);
+    }
+
+    vec2<int> engine::get_mouse_delta(void)
+    {
+        input::screen_position temp = engine_input.get_mouse_delta();
+        return vec2<int>(temp.x, temp.y);
+    }
+
     void engine::demand_exit(){
         game_should_continue = false;
     }
