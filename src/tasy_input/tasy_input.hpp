@@ -105,11 +105,11 @@ namespace tasy {
         /**
          * Initializes input with external window
         */
-        void init_input(HWND hwnd);
+        void init(HWND hwnd);
         /**
         * Initializes input with a window created internally by SDL
         */
-        void init_input();
+        void init();
 
         /**
         * Takes a window created externally and sets it for use of tasy_input
@@ -118,9 +118,9 @@ namespace tasy {
         /**
          * Updates input once per frame
         */
-        void update_input(void);
+        void update(void);
         /**
-        * Destroys the window
+        * Destroys the window  
         */
         void cleanup();
 
