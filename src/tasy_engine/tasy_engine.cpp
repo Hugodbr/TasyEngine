@@ -104,6 +104,15 @@ namespace tasy{
     tasy::component engine::get_engine_cmp_id(engine::engine_cmp_ids cmp_enum_value) {
 		return engine_component_ids[cmp_enum_value];
     }
+    void engine::create_sound(const std::string& key)
+    {
+        engine_audio.create_sound(key);
+    }
+    bool engine::play_sound(const std::string& key, bool loop)
+    {
+        bool sound_played = engine_audio.play_sound(key, loop);
+        return sound_played;
+    }
     void engine::demand_exit(){
         game_should_continue = false;
     }

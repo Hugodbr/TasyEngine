@@ -166,6 +166,19 @@ namespace tasy {
         tasy::input engine_input;
 
         TASY_API tasy::component get_engine_cmp_id(engine_cmp_ids);
+
+        /**
+        * Creates and stores a new sound effect from a given text key.
+        * @param key The string from which to load the sound file. This string will be used when retrieving the sound effect for further playback.
+        */
+        TASY_API void create_sound(const std::string& key);
+
+        /**
+        * Plays a previously created sound effect.
+        * @param key A string corresponding to a previously created sound effect's key.
+        * @param loop Whether the sound will play again upon playback completion or not.
+        */
+        TASY_API bool play_sound(const std::string& key, bool loop);
         
     private:
         // Identifier for the `tasy::node` component.
