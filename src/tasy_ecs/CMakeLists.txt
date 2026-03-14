@@ -34,6 +34,7 @@ project(tasy_ecs)
             TYPE HEADERS
             BASE_DIRS .
             FILES
+                tasy_ecs.hpp
                 world/tasy_storage.hpp
                 world/tasy_view_traits.hpp
                 world/tasy_view_common.hpp
