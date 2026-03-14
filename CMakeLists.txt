@@ -41,7 +41,7 @@ target_sources(${PROJECT_NAME}
         src/tasy_engine/main.cpp
         src/tasy_engine/tasy_engine.cpp
         src/tasy_engine/tasy_game_api.cpp
-        src/tasy_engine/engine_utils/tasy_ogre_entity_bridge.cpp
+        # src/tasy_engine/engine_utils/tasy_ogre_entity_bridge.cpp
     PUBLIC
         FILE_SET ${PROJECT_NAME}_headers
         TYPE HEADERS
@@ -50,7 +50,7 @@ target_sources(${PROJECT_NAME}
             src/tasy_engine/tasy_engine.hpp
             src/tasy_engine/tasy_api.hpp
             src/tasy_engine/tasy_game_api.hpp
-            src/tasy_engine/engine_utils/tasy_ogre_entity_bridge.hpp
+            # src/tasy_engine/engine_utils/tasy_ogre_entity_bridge.hpp
 )
 
 # TODO: see if this can be moved to module

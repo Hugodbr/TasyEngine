@@ -23,12 +23,11 @@ project(tasy_ecs)
     target_sources(
         ${PROJECT_NAME}
         PRIVATE
+            tasy_ecs.cpp
             world/tasy_storage.cpp
             tasy_registry.cpp
             tasy_world.cpp
-            tasy_resource.cpp
-
-        
+            tasy_resource.cpp        
         PUBLIC
             FILE_SET ${PROJECT_NAME}_HEADERS
             TYPE HEADERS
@@ -46,4 +45,8 @@ project(tasy_ecs)
                 tasy_entity.hpp
                 tasy_component.hpp
                 tasy_resource.hpp
+                components/tasy_orientation.hpp
+                components/tasy_scale.hpp
+                components/tasy_position.hpp
+                components/tasy_velocity.hpp
     )

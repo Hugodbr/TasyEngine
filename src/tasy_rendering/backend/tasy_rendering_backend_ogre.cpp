@@ -20,7 +20,7 @@ namespace tasy{
         }
         return CallWindowProc(data->previous_procedure, hwnd, msg, wparam, lparam);
     }
-    bool rendering_backend_ogre::init_ogre(){
+    void rendering_backend_ogre::init_ogre(){
         std::cout << "Ogre Root: " << static_cast<const void*>(&root) << std::endl;
         // set up resources
         // Load resource paths from config file
@@ -57,7 +57,6 @@ namespace tasy{
             tasy::debugbreak_fail_message(
                 "Error: OpenGL 3+ Rendering Subsystem not found among available renderers in call to rendering_backend_ogre::init_ogre"
             );
-            return false;
         }
         root.setRenderSystem(*renderer);
         window = root.initialise(true);
@@ -69,8 +68,9 @@ namespace tasy{
             shader_technique_solver = OgreSetib::SGTechniqueResolverListener{&shader_generator};
             Ogre::MaterialManager::getSingleton().addListener(&shader_technique_solver);
         } else {
-            std::cerr << "Fatal error: Could not initialize Runtime Shader Generator.";
-            return EXIT_FAILURE;
+            tasy::debugbreak_fail_message(
+                "Fatal error: Could not initialize Runtime Shader Generator."
+			);
         }
     #endif
 
@@ -84,12 +84,11 @@ namespace tasy{
         SetWindowLongPtr(window_handler, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&data));
         SetWindowLongPtr(window_handler, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(window_procedure));
         Ogre::ResourceGroupManager::getSingleton().initialiseAllResourceGroups();
-
-        return true;
     }
 
-    bool rendering_backend_ogre::update(){
+    void rendering_backend_ogre::update(){
         root.renderOneFrame();
+        //TODO: this should probably be elsewhere
         std::this_thread::sleep_for(std::chrono::milliseconds(16));
         
         queue_message_status = PeekMessage(&queue_message, NULL, 0, 0, PM_REMOVE);
@@ -98,9 +97,7 @@ namespace tasy{
             DispatchMessage(&queue_message);
             queue_message_status = PeekMessage(&queue_message, NULL, 0, 0, PM_REMOVE);
         }
-        error |= (queue_message_status == -1);
-        bool done = data.close_requested || error;
-        return !done;
+        data.close_requested |= (queue_message_status == -1);
     }
     void rendering_backend_ogre::end_ogre(){
         window->destroy();

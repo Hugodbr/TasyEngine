@@ -35,5 +35,5 @@ project(tasy_rendering)
             BASE_DIRS .
             FILES
                 frontend/tasy_rendering_frontend.hpp
-                tasy_rendering.hpp
+                tasy_rendering_system.hpp
     )

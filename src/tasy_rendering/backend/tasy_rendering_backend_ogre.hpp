@@ -61,9 +61,10 @@ namespace tasy{
          * Constructor vacio, crea el nodo root de ogre
          */
         rendering_backend_ogre();
-        bool init_ogre();
-        bool update();
+        void init_ogre();
+        void update();
         void end_ogre();
+		//bool demands_close();
 
         inline size_t get_scene_stack_size() {
             return scene_storage.size();
@@ -134,6 +135,8 @@ namespace tasy{
          * Specially useful in nodes with cameras.
          */
         void node_look_at(const vec3_f32 look_at_point, const node_id_t node_id);
+
+        inline bool is_close_requested() const{return data.close_requested;}
     private:
         inline Ogre::Vector3 tasy_to_ogre_vector(tasy::vec3_f32 v) {
             return Ogre::Vector3(v.x(), v.y(), v.z());
