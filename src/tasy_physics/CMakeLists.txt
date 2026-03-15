@@ -61,8 +61,9 @@ project(tasy_physics)
         file(WRITE "${physx_source_dir}/physx/buildtools/presets/public/${TASY_PHYSICS_PHYSX_PRESET}.xml" "${physx_preset_content_output}")
         message(STATUS "Modified PhysX preset to use dynamic CRT. Please check the output for details.")
         # FIXME: WINDOWS ONLY
+        file(TO_NATIVE_PATH "physx/generate_projects.bat" generate_projects_path)
         execute_process(
-            COMMAND physx/generate_projects.bat ${TASY_PHYSICS_PHYSX_PRESET}
+            COMMAND ${generate_projects_path} ${TASY_PHYSICS_PHYSX_PRESET}
             WORKING_DIRECTORY ${physx_source_dir}
             COMMAND_ERROR_IS_FATAL ANY
         )
