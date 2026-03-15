@@ -125,4 +125,11 @@ namespace tasy{
             tasy::debugbreak_fail_message("non valid cmp_id in call to add_component");
         }
     }
+
+    void engine::load(const char resource_name[32])
+    {
+		(void)resource_name; //TODO
+        return;
+    }
+
 }

@@ -65,7 +65,7 @@ namespace tasy {
          */
         // template <typename T>
         // bool add_component_ok(tasy::component cmp_id, tasy::entity ent_id, const T& component_value);
-                /**
+        /**
          * Adds a component of cmp_id type to ent_id entity.
          * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
          * Return value: a boolean indicating whether a new component was created (true) or (false) if it did nothing
@@ -109,7 +109,7 @@ namespace tasy {
          */
         template <typename T>
         auto find_component_ok(tasy::component cmp_id, tasy::entity ent_id) const -> std::optional<std::reference_wrapper<const T>>;
-
+        
         /**
          * Erases the component of cmp_id type of the ent_id entity
          * This will abort the application with a failure if the entity did not have a component of that type
@@ -128,7 +128,7 @@ namespace tasy {
          * Trying to create a component of that cmp_id after this function will result in an error
          */
         TASY_API void unregister_component(tasy::component cmp_id);
-
+        
         template <typename ...Ts, typename ...Components>
         view<Ts...> iter(Components ...pools);
         template <typename ...Ts, typename ...Components>
@@ -145,20 +145,25 @@ namespace tasy {
          * If at the end of a frame the number of scenes on the stack is zero the game will close
          */
         TASY_API scene pop_scene();
-
+        
         /**
          * After this function is called the game loop will cease and cleanup() will be called. Calling end_game() in the process
          */
         TASY_API void demand_exit();
-
+        
         /**
-        * Creates a new OGRE entity, and applies its corresponding `tasy::node` to an entity.
-        * @param entity_id The identifier of the entity to attach the newly created OGRE entity to.
-        * @param scene_id The identifier of the scene to create the OGRE entity in.
-        * @param mesh_name The key to load the OGRE entity's mesh from.
-        */
+         * Creates a new OGRE entity, and applies its corresponding `tasy::node` to an entity.
+         * @param entity_id The identifier of the entity to attach the newly created OGRE entity to.
+         * @param scene_id The identifier of the scene to create the OGRE entity in.
+         * @param mesh_name The key to load the OGRE entity's mesh from.
+         */
         void create_and_attach_entity(entity entity_id, scene scene_id, const std::string& mesh_name);
-
+        
+        /**
+         * Loads a resource from the path given by resource_name
+         */
+        TASY_API void load(const char resource_name[32]);
+        
         // FIXME: default initialization!
         tasy::rendering_backend_ogre engine_rendering;
         tasy::audio engine_audio;
