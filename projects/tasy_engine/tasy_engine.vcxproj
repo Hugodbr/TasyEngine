@@ -190,6 +190,9 @@
     <ProjectReference Include="..\tasy_rendering\tasy_rendering.vcxproj">
       <Project>{0131592f-f4bb-49f0-815c-c5504b227c13}</Project>
     </ProjectReference>
+    <!-- <ProjectReference Include="..\tasy_scripting\tasy_scripting.vcxproj">
+      <Project>{b3e0105c-c0e8-4f5b-a4cd-b03a811cdfc4}</Project>
+    </ProjectReference> -->
     <ProjectReference Include="..\tasy_utility\tasy_utility.vcxproj">
       <Project>{0d6f5f5c-0d59-494e-93dc-055ba3c61065}</Project>
     </ProjectReference>

@@ -1,7 +1,7 @@
 @echo off
 setlocal
 
-set SOURCE_DIRECTORY="%~dp0\src\game_example\"
+set SOURCE_DIRECTORY="%~dp0"
 
 cd "%~dp0"
 call .\script\configure.bat %SOURCE_DIRECTORY% x64

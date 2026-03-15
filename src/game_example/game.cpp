@@ -1,8 +1,9 @@
 #include <iostream>
 #include <tasy_game_api.hpp>
 #include <tasy_engine.hpp>
-#include <backend/component/tasy_node.hpp>
-#include <backend/tasy_rendering_types.hpp>
+//#include <backend/components/tasy_node.hpp>
+//#include <backend/tasy_rendering_types.hpp>
+//#include <tasy_lua_binder.hpp>
 
 #include <string>
 
@@ -18,8 +19,10 @@ namespace game {
 			tasy::log("Hello from the game!");
 			auto scene_id = engine->create_and_push_scene();
             entity_id = engine->create_entity();
-			engine->add_component(tasy::engine::NODE_CMP_ID, entity_id, scene_id);
+            engine->add_component<tasy::node>(engine->get_engine_cmp_id(tasy::ecs::NODE_CMP_ID), entity_id, scene_id);
+			//engine->add_component(tasy::engine::NODE_CMP_ID, entity_id, scene_id);
 
+            
             tasy::any_vector v{};
             v.push<tag_player>({});
             v.push<tag_player>({});
@@ -31,7 +34,9 @@ namespace game {
                 tasy::log("Found a player!");
             }
             v.destroy<tag_player>();
-
+            
+            //static const auto func = &tasy::LuaBinder::bind_engine_api;
+			//std::cout << "Address of LuaBinder::bind_engine_api: " << static_cast<const void*>(func) << "\n";
             // engine->engine_world.allocate_resource();
             // engine->engine_world.register_resource<>();
             //auto cmp = engine->find_component<tasy::node>(engine->get_engine_cmp_id(tasy::engine::NODE_CMP_ID), entity_id);

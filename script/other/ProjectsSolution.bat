@@ -25,17 +25,32 @@ IF NOT "%~1" == "" (
 )
 
 :: ===========================================
-:: Visual Studio Community environment
+:: Visual Studio Environment for 2026 and lab version 2022
 :: ===========================================
-call "%ProgramFiles%\Microsoft Visual Studio\18\Community\Common7\Tools\VsDevCmd.bat"
 
-if errorlevel 1 (
-    echo ERROR: Could not load Visual Studio environment.
-    echo You need to use Visual Studio Community 2026
+set "VS2026=%ProgramFiles%\Microsoft Visual Studio\18\Community\Common7\Tools\VsDevCmd.bat"
+set "VS2022=C:\software\programacion\MSVStudio2022\Common7\Tools\VsDevCmd.bat"
+
+if exist "%VS2026%" (
+    echo Using Visual Studio 2026 environment...
+    call "%VS2026%"
+) else if exist "%VS2022%" (
+    echo Using Visual Studio 2022 environment (University lab)...
+    call "%VS2022%"
+) else (
+    echo ERROR: No compatible Visual Studio environment found.
+    echo Checked:
+    echo %VS2026%
+    echo %VS2022%
     pause
     exit /b 1
 )
 
+if errorlevel 1 (
+    echo ERROR: Could not load Visual Studio environment.
+    pause
+    exit /b 1
+)
 :: -------------------------------------------
 :: PATHS
 :: -------------------------------------------

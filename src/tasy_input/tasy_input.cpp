@@ -25,7 +25,7 @@ namespace tasy
         return static_cast<Key>(scancode);
     }
 
-    void input::init_input(HWND hwnd) {
+    void input::init(HWND hwnd) {
 
         //Initialize SDL
         SDL_Init(SDL_INIT_EVENTS);
@@ -38,7 +38,7 @@ namespace tasy
         previous_frame.reset();
     }
 
-    void input::init_input()
+    void input::init()
     {
         //Initialize SDL
         SDL_Init(SDL_INIT_EVENTS);
@@ -69,7 +69,7 @@ namespace tasy
         }
     }
 
-    void input::update_input(void) {
+    void input::update(void) {
         //Update previous frame with current one
         previous_frame = current_frame;
         mouseLastButtons = mouseButtons;
@@ -139,8 +139,23 @@ namespace tasy
     {
         if (win) {
             SDL_DestroyWindow(win);
+            win = nullptr;
         }
         SDL_Quit();
+
+        // Reset keyboard states
+        current_frame.reset();
+        previous_frame.reset();
+
+        // Reset mouse buttons
+        mouseButtons.fill(0);
+        mouseLastButtons.fill(0);
+
+        // Reset mouse position
+        mousePos = { 0, 0 };
+        mouseLastPos = { 0, 0 };
+
+        input_requested_close = false;
     }
 
     bool input::get_key(Key key)
@@ -160,25 +175,19 @@ namespace tasy
             && previous_frame[(uint16_t)key];
     }
 
-    bool input::get_mouse(uint8_t button)
+    bool input::get_mouse(mouse_button button)
     {
-        if (button >= 5) return false;
-
-        return mouseButtons[button];
+        return mouseButtons[(uint8_t)button];
     }
 
-    bool input::get_mouse_down(uint8_t button)
+    bool input::get_mouse_down(mouse_button button)
     {
-        if (button >= 5) return false;
-
-        return mouseButtons[button] && !mouseLastButtons[button];
+        return mouseButtons[(uint8_t)button] && !mouseLastButtons[(uint8_t)button];
     }
 
-    bool input::get_mouse_up(uint8_t button)
+    bool input::get_mouse_up(mouse_button button)
     {
-        if (button >= 5) return false;
-
-        return !mouseButtons[button] && mouseLastButtons[button];
+        return !mouseButtons[(uint8_t)button] && mouseLastButtons[(uint8_t)button];
     }
 
     input::screen_position input::get_mouse_position(void)

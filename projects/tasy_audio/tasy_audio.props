@@ -23,6 +23,7 @@
   </ExternalIncludePath>
 	<PublicIncludeDirectories>
 		$(MySolDir)src\tasy_audio\;
+		$(MSBuildThisFileDirectory)\..\..\src\tasy_utility\;
 		$(PublicIncludeDirectories)
 	</PublicIncludeDirectories>
   </PropertyGroup>

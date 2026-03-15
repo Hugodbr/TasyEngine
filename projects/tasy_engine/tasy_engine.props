@@ -12,6 +12,7 @@
 	  <!-- <Import Project="$(MySolDir)projects\tasy_music\tasy_music.props" /> -->
 	  <Import Project="$(MySolDir)projects\tasy_rendering\tasy_rendering.props" />
 	  <Import Project="$(MySolDir)projects\tasy_utility\tasy_utility.props" />
+      <!--<Import Project="$(MySolDir)projects\tasy_scripting\tasy_scripting.props" />-->
   </ImportGroup>
   <PropertyGroup>
     <PublicIncludeDirectories>

@@ -1,22 +1,17 @@
 #pragma once
 #include <tasy_audio.hpp>
-#include <backend/tasy_rendering_backend_ogre.hpp>
-#include <backend/component/tasy_node.hpp>
-#include <backend/component/tasy_light.hpp>
-#include <tasy_world.hpp>
+//#include <backend/tasy_rendering_backend_ogre.hpp>
+//#include <tasy_world.hpp>
 #include <tasy_input.hpp>
+
+#include <frontend/tasy_physics_engine.hpp>
 #include "tasy_api.hpp"
 
 #include <windows.h>
+#include <frontend/tasy_rendering_frontend.hpp>
 
 namespace tasy {
     struct engine {
-        enum engine_cmp_ids {
-            NODE_CMP_ID,
-            POSITION_CMP_ID,
-            ENGINE_CMP_COUNT
-        };
-
         /**
          * Called once at the the start of the engine main
          */
@@ -79,10 +74,13 @@ namespace tasy {
          */
         template <typename T>
         void add_component(tasy::component cmp_id, tasy::entity ent_id, const T& component_value);
+
+        template <typename T, typename ...Params>
+        void add_component(tasy::component cmp_id, tasy::entity ent_id, Params&&...);
 		
         //template <typename T>
         //TASY_API void add_component(tasy::component cmp_id, tasy::entity ent_id, tasy::scene);
-        TASY_API void add_component(engine_cmp_ids cmp_id, tasy::entity ent_id, tasy::scene scene_id);
+        //TASY_API void add_component(tasy::ecs::engine_cmp_ids cmp_id, tasy::entity ent_id, tasy::scene scene_id);
         /**
          * returns a reference to the component of cmp_id type of the entity ent_id.
          * If neither of those is registered, or the entity has not such component, this function will throw an error.
@@ -150,31 +148,81 @@ namespace tasy {
          * After this function is called the game loop will cease and cleanup() will be called. Calling end_game() in the process
          */
         TASY_API void demand_exit();
-        
-        /**
-         * Creates a new OGRE entity, and applies its corresponding `tasy::node` to an entity.
-         * @param entity_id The identifier of the entity to attach the newly created OGRE entity to.
-         * @param scene_id The identifier of the scene to create the OGRE entity in.
-         * @param mesh_name The key to load the OGRE entity's mesh from.
-         */
-        void create_and_attach_entity(entity entity_id, scene scene_id, const std::string& mesh_name);
-        
-        /**
-         * Loads a resource from the path given by resource_name
-         */
-        TASY_API void load(const char resource_name[32]);
-        
-        // FIXME: default initialization!
-        tasy::rendering_backend_ogre engine_rendering;
-        tasy::audio engine_audio;
-        tasy::world engine_world;
-        tasy::input engine_input;
 
-        TASY_API tasy::component get_engine_cmp_id(engine_cmp_ids);
-        
+        TASY_API tasy::component get_engine_cmp_id(ecs::engine_cmp_ids);
+        /**
+        * Creates and stores a new sound effect from a given text key.
+        * @param key The string from which to load the sound file. This string will be used when retrieving the sound effect for further playback.
+        */
+        TASY_API void create_sound(const std::string& key);
+
+        /**
+        * Plays a previously created sound effect.
+        * @param key A string corresponding to a previously created sound effect's key.
+        * @param loop Whether the sound will play again upon playback completion or not.
+        */
+        TASY_API bool play_sound(const std::string& key, bool loop);
+
+        /**
+        * Returns whether a specific key is being held down.
+        * @param key The key to evaluate.
+        * @returns The evaluation result as a boolean value.
+        */
+        TASY_API bool get_key(tasy::input::Key key);
+
+        /**
+        * Returns whether a specific key was pressed down in the last frame.
+        * @param key The key to evaluate.
+        * @returns The evaluation result as a boolean value.
+        */
+        TASY_API bool get_key_down(tasy::input::Key key);
+
+        /**
+        * Returns whether a specific key was released in the last frame.
+        * @param key The key to evaluate.
+        * @returns The evaluation result as a boolean value.
+        */
+        TASY_API bool get_key_up(tasy::input::Key key);
+
+        /**
+        * Returns whether a specific mouse button is being held down.
+        * @param button The button to evaluate.
+        * @returns The evaluation result as a boolean value.
+        */
+        TASY_API bool get_mouse(tasy::input::mouse_button button);
+
+        /**
+        * Returns whether a specific mouse button was pressed down in the last frame.
+        * @param button The button to evaluate.
+        * @returns The evaluation result as a boolean value.
+        */
+        TASY_API bool get_mouse_down(tasy::input::mouse_button button);
+
+        /**
+        * Returns whether a specific mouse button was released in the last frame.
+        * @param button The button to evaluate.
+        * @returns The evaluation result as a boolean value.
+        */
+        TASY_API bool get_mouse_up(tasy::input::mouse_button button);
+
+        /**
+        * Returns the current position of the mouse pointer on the screen.
+        * @returns The position as a vec2<int> value.
+        */
+        TASY_API vec2<int> get_mouse_position(void);
+
+        /**
+        * Returns the distance traversed by the mouse pointer on the screen since the previous frame.
+        * @returns The distance as a vec2<int> value.
+        */
+        TASY_API vec2<int> get_mouse_delta(void);     
     private:
-        // Identifier for the `tasy::node` component.
-		tasy::component engine_component_ids[ENGINE_CMP_COUNT];
+        tasy::rendering_frontend engine_rendering_system;
+        tasy::ecs engine_ecs_system;
+        tasy::audio engine_audio;
+        tasy::input engine_input;
+        tasy::tasy_physics_engine physics;
+
 
         /**If this variable is false tasy::engine::update will return false, and in doing so the main loop will break, exiting the application*/
         bool game_should_continue = true;
@@ -185,49 +233,56 @@ namespace tasy {
         game_function* update_game=nullptr;
         game_function* end_game=nullptr;
         game_function* fixed_update_game=nullptr;
-
-        /**
-         * This method is responsible for copying all info that has changed in the engine since the last frame to the rendering process
-         * (Pass all the positions and orientations back to ogre)
-         */
-        void ecs_to_rendering_data_pass();
-
-        tasy::node create_node(scene scene_id);
-        //tasy::light create_light(scene scene_id);
     };
+
+    //-----------------------------TASY RENDERING OVERLOADS--------------------------------
+    template <>
+    inline void engine::add_component<tasy::node, tasy::scene&>(tasy::component cmp_id, tasy::entity ent_id, tasy::scene& scene_id) {
+        engine_ecs_system.add_component<tasy::node>(cmp_id, ent_id, engine_rendering_system.create_node(scene_id));
+    }
+    template <>
+    inline void engine::add_component<tasy::node, tasy::scene>(tasy::component cmp_id, tasy::entity ent_id, tasy::scene&& scene_id) {
+        engine_ecs_system.add_component<tasy::node>(cmp_id, ent_id, engine_rendering_system.create_node(scene_id));
+    }
+	//-----------------------------TASY RENDERING OVERLOADS END--------------------------------
 
     template <typename T>
     void engine::add_component(tasy::component cmp_id, tasy::entity ent_id, T&& component_value){
-        engine_world.insert(cmp_id, ent_id, std::move(component_value));
+        engine_ecs_system.add_component(cmp_id, ent_id, std::forward<T>(component_value));
     }
     template <typename T>
     void engine::add_component(tasy::component cmp_id, tasy::entity ent_id, const T& component_value){
-        engine_world.insert(cmp_id, ent_id, component_value);
+        engine_ecs_system.add_component(cmp_id, ent_id, component_value);
     }
-    
+
+    template<typename T, typename ...Params>
+    void engine::add_component(tasy::component cmp_id, tasy::entity ent_id, Params&& ... args)
+    {
+		engine_ecs_system.add_component<T>(cmp_id, ent_id, std::forward<Params>(args)...);
+    }
     template <typename T>
     inline T &engine::find_component(tasy::component cmp_id, tasy::entity ent_id) {
-        return engine_world.find<T>(cmp_id, ent_id);
+        return engine_ecs_system.zawarudo.find<T>(cmp_id, ent_id);
     }
     template <typename T>
     inline const T &engine::find_component(tasy::component cmp_id, tasy::entity ent_id) const {
-        return engine_world.find<T>(cmp_id, ent_id);
+        return engine_ecs_system.zawarudo.find<T>(cmp_id, ent_id);
     }
     template <typename... Ts, typename... Components>
     inline view<Ts...> engine::iter(Components... pools) {
-        return engine_world.iter<Ts...>(pools...);
+        return engine_ecs_system.zawarudo.iter<Ts...>(pools...);
     }
     template <typename... Ts, typename... Components>
     inline view_leading<Ts...> engine::iter_leading(Components... pools) {
-        return engine_world.iter_leading<Ts...>(pools...);
+        return engine_ecs_system.zawarudo.iter_leading<Ts...>(pools...);
     }
     template <typename T>
     inline auto engine::find_component_ok(tasy::component cmp_id, tasy::entity ent_id) -> std::optional<std::reference_wrapper<T>> {
-        return engine_world.find_ok<T>(cmp_id, ent_id);
+        return engine_ecs_system.zawarudo.find_ok<T>(cmp_id, ent_id);
     }
     template <typename T>
     inline auto engine::find_component_ok(tasy::component cmp_id, tasy::entity ent_id) const -> std::optional<std::reference_wrapper<const T>> {
-        return engine_world.find_ok<T>(cmp_id, ent_id);
+        return engine_ecs_system.zawarudo.find_ok<T>(cmp_id, ent_id);
     }
 
     // XXX: Removed because it encourages uncertainty to the caller and it is not efficient to implement.
@@ -246,10 +301,10 @@ namespace tasy {
 
     template <typename T>
     void engine::erase_component(tasy::component cmp_id, tasy::entity ent_id){
-        engine_world.erase<T>(cmp_id, ent_id);
+        engine_ecs_system.zawarudo.erase<T>(cmp_id, ent_id);
     }
     template <typename T>
     bool engine::erase_component_ok(tasy::component cmp_id, tasy::entity ent_id){
-        return engine_world.erase_ok<T>(cmp_id, ent_id);
+        return engine_ecs_system.zawarudo.erase_ok<T>(cmp_id, ent_id);
     }
 }

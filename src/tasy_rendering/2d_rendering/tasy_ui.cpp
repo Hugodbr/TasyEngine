@@ -18,7 +18,7 @@
 #include <OgreTextureUnitState.h>
 #include <OgreMaterialManager.h>
 
-#include "tasy_image2d.hpp"
+#include "components/tasy_image2d.hpp"
 
 TasyUI::TasyUI(int screen_width, int screen_height) : screen_width(screen_width), screen_height(screen_height) { }
 
@@ -61,7 +61,24 @@ void TasyUI::addImage(const char texture_name[32], float x, float y, float width
 void TasyUI::addImage(tasy::image2d image, bool center) {
     addImage(image.name, image.position.x(), image.position.y(), image.scale.x(), image.scale.y(), center);
 }
-
+/// @brief 
+/// @param texture_name 
+/// @param x 
+/// @param y 
+/// @param width 
+/// @param height
+/// @warning Why not bundle these parameters into a struct?
+/// e.g.
+/// ```c++
+/// struct image_descriptor {
+///     char texture_name[32];
+///     float x;
+///     float y;
+///     float width;
+///     float height;
+///     bool center;
+/// };
+/// ``` 
 void TasyUI::addImage(const char texture_name[32], float x, float y, float width, float height) {
     addImage(texture_name, x, y, width, height, false);
 }

@@ -34,6 +34,7 @@
     <ClInclude Include="..\..\src\tasy_rendering\backend\tasy_rendering_backend_ogre.hpp" />
     <ClInclude Include="..\..\src\tasy_rendering\backend\tasy_rendering_types.hpp" />
     <ClInclude Include="..\..\src\tasy_rendering\frontend\tasy_rendering_frontend.hpp" />
+    <ClInclude Include="tasy_rendering.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\src\tasy_rendering\2d_rendering\tasy_ui.cpp" />

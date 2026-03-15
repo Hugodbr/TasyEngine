@@ -3,6 +3,10 @@
 
 // reference: https://github.com/ChichoRD/cecs/blob/dev-x/cecs_core/cecs_core/cecs_error.c
 
+/*
+* This header if for de manage of fatal errors
+*/
+
 #ifndef TASY_ERROR_PRINTS_STDERR
 #define TASY_ERROR_PRINTS_STDERR_DEFAULT true
 #define TASY_ERROR_PRINTS_STDERR TASY_ERROR_PRINTS_STDERR_DEFAULT
@@ -58,6 +62,7 @@ namespace tasy {
 /// @brief Marks a function as not returning to the caller.
 /// This is a standard C++11 attribute that indicates that the function will not return control to the caller,
 /// allowing for optimizations and better code generation by the compiler.
+/// @todo Move to tasy_attribute.hpp
 #define tasy_noreturn [[noreturn]]
 #else
 /// @brief Marks a function as not returning to the caller.
@@ -73,9 +78,11 @@ namespace tasy {
 #if defined(__cplusplus) && (__cplusplus >= 202002L)
 /// @brief Hints to the compiler that a condition is likely to be true, allowing for potential optimizations in branch prediction and code generation.
 /// This is a standard C++20 attribute and is available in compliant compilers when compiling in C++20 mode or later.
+/// @todo Move to tasy_attribute.hpp
 #define tasy_likely [[likely]]
 /// @brief Hints to the compiler that a condition is unlikely to be true, allowing for potential optimizations in branch prediction and code generation.
 /// This is a standard C++20 attribute and is available in compliant compilers when compiling in C++20 mode or later.
+/// @todo Move to tasy_attribute.hpp
 #define tasy_unlikely [[unlikely]]
 #else
 /// @brief Hints to the compiler that a condition is likely to be true, allowing for potential optimizations in branch prediction and code generation.

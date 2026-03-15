@@ -33,30 +33,30 @@ int main(void) {
             std::cout << "Released D\n";
         }
 
-        if (input.get_mouse(0))
+        if (input.get_mouse(tasy::input::Mouse_L))
         {
             std::cout << "Holding Mouse Left Click\n";
         }
 
-        if (input.get_mouse_down(1))
+        if (input.get_mouse_down(tasy::input::Mouse_M))
         {
             std::cout << "Pressed Mouse Scroll Click\n";
         }
 
-        if (input.get_mouse_up(2))
+        if (input.get_mouse_up(tasy::input::Mouse_R))
         {
             std::cout << "Released Mouse Right Click\n";
         }
 
         /*
-        tasy::Vector2 mouse = input.get_mouse_position();
+        tasy::input::screen_position mouse = input.get_mouse_position();
 
         std::cout << "Mouse Position: "
                   << mouse.x << ", "
                   << mouse.y << "\n";
 
 
-        tasy::Vector2 delta = input.get_mouse_delta();
+        tasy::input::screen_position delta = input.get_mouse_delta();
 
         std::cout << "Mouse Delta: "
                   << delta.x << ", "
