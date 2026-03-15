@@ -41,12 +41,33 @@ namespace tasy{
         if(update_game) update_game(this);
         //TODO: Call fixed update the amount of times needed each frame
 
+		engine_audio.update();
+
         engine_rendering_system.update(engine_ecs_system);
+
+        // 
+        std::chrono::steady_clock::time_point this_frame_timestamp = std::chrono::steady_clock::now();
+        dt = std::chrono::duration_cast<std::chrono::milliseconds>(this_frame_timestamp - last_frame_time_stamp).count();
+		last_frame_time_stamp = this_frame_timestamp;
+        t += dt;
+		time_since_last_fixed_update += dt;
+		while (time_since_last_fixed_update >= time_between_fixed_updates) {
+            fixed_update();
+        }
 
         //If either ogre or the game demands the close, or the number of scenes on the stack is zero end the game
         return game_should_continue && 
             !engine_rendering_system.demands_close() && 
             !engine_input.demands_close();
+    }
+    void engine::fixed_update()
+    {
+        if (fixed_update_game) fixed_update_game(this);
+        time_since_last_fixed_update -= time_between_fixed_updates;
+    }
+    void engine::set_target_fps(int fps)
+    {
+        time_between_fixed_updates = 1000/fps;
     }
     void engine::cleanup(){
         //GAME
