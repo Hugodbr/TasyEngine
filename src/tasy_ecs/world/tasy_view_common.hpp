@@ -61,11 +61,10 @@ namespace tasy {
         const std::size_t i = std::size_t(index);
         if (i < storage.size()) tasy_likely {
             tasy::expect_always(i < storage.size());
-            // TODO: provide API into inner storage (container)
-            destination = &storage.components.get_values().template at<
+            destination = &storage.acquire_auto().get_values().template at<
                 tasy::remove_cvref_t<tasy::parameter_pack_at_t<Leading, Ts...>>
             >(i);
-            return &storage.components.get_dense_to_index_vector().at(i);
+            return &storage.acquire_auto().get_dense_to_index_vector().at(i);
         } else {
             tasy::debugbreak_fail_message(
                 "error: attempt to access leading storage with out-of-bounds index in call to view_iterator_leading_single_ptr_ok<Leading, Ts...>()"
@@ -141,11 +140,10 @@ namespace tasy {
         const std::size_t i = std::size_t(index);
         if (i < storage.size()) tasy_likely {
             tasy::expect_always(i < storage.size());
-            // TODO: provide API into inner storage (container)
-            destination = storage.components.get_values().template at<
+            destination = storage.acquire_auto().get_values().template at<
                 tasy::remove_cvref_t<tasy::parameter_pack_at_t<Leading, Ts...>>
             >(i);
-            return storage.components.get_dense_to_index_vector().at(i);
+            return storage.acquire_auto().get_dense_to_index_vector().at(i);
         } else {
             tasy::debugbreak_fail_message(
                 "error: attempt to access leading storage with out-of-bounds index in call to view_iterator_leading_single_ok<Leading, Ts...>()"
