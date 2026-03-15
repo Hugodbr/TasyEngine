@@ -94,7 +94,9 @@ namespace tasy{
 
     void engine::create_sound(const std::string& key)
     {
-        engine_audio.create_sound(key);
+		(void)key;
+        // XXX: commented for compilation. `tasy::audio::create_sound` does not exist.
+        //engine_audio.create_sound(key);
     }
 
     bool engine::play_sound(const std::string& key, bool loop)
