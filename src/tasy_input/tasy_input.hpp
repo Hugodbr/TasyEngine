@@ -170,6 +170,7 @@ namespace tasy {
     private:
         bool input_requested_close = false;
 
+		// FIXME: this should be checked exhaustively against all values of SDL_Scancode and input::Key, but for now we will assume that 256 is enough to cover all keys
         std::bitset<256> current_frame;
         std::bitset<256> previous_frame;
 
