@@ -8,6 +8,7 @@ namespace tasy{
         engine_rendering.init_ogre();
         engine_audio.init();
         engine_input.init_input(engine_rendering.window_handler);
+        physics.init();
 
 		for (int i = 0; i < ENGINE_CMP_COUNT; i++) {
             engine_component_ids[i] = register_component();

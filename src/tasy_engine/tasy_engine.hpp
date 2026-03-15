@@ -5,6 +5,8 @@
 #include <backend/component/tasy_light.hpp>
 #include <tasy_world.hpp>
 #include <tasy_input.hpp>
+
+#include <frontend/tasy_physics_engine.hpp>
 #include "tasy_api.hpp"
 
 #include <windows.h>
@@ -164,6 +166,7 @@ namespace tasy {
         tasy::audio engine_audio;
         tasy::world engine_world;
         tasy::input engine_input;
+        tasy::tasy_physics_engine physics;
 
         TASY_API tasy::component get_engine_cmp_id(engine_cmp_ids);
         

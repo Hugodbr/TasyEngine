@@ -64,7 +64,7 @@ namespace tasy
 
         for (int i = 0; i < PHYSICS_SUBSTEPS; ++i) {
             if (gScene) {
-                gScene->simulate(h);
+                gScene->simulate(physx::PxReal(h));
                 gScene->fetchResults(true);
             }
         }
