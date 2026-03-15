@@ -149,13 +149,6 @@ namespace tasy {
          */
         TASY_API void demand_exit();
 
-        // FIXME: default initialization!
-        tasy::rendering_backend_ogre engine_rendering;
-        tasy::audio engine_audio;
-        tasy::world engine_world;
-        tasy::input engine_input;
-        tasy::tasy_physics_engine physics;
-
         TASY_API tasy::component get_engine_cmp_id(ecs::engine_cmp_ids);
         /**
         * Creates and stores a new sound effect from a given text key.
@@ -228,6 +221,8 @@ namespace tasy {
         tasy::ecs engine_ecs_system;
         tasy::audio engine_audio;
         tasy::input engine_input;
+        tasy::tasy_physics_engine physics;
+
 
         /**If this variable is false tasy::engine::update will return false, and in doing so the main loop will break, exiting the application*/
         bool game_should_continue = true;

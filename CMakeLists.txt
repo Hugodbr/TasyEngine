@@ -20,5 +20,5 @@ project(ecstasy)
 
     add_custom_target(
         ${PROJECT_NAME} ALL
-        DEPENDS tasy_engine game_example physx_main_loop
+        DEPENDS tasy_engine game_plugin physx_main_loop
     )

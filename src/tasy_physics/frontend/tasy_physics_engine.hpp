@@ -188,6 +188,8 @@
 
 //#include <PxPhysicsAPI.h>
 
+#include <tasy_type_traits.hpp>
+
 namespace tasy 
 {
 	class tasy_physics_engine
@@ -217,9 +219,9 @@ namespace tasy
 
         // PxPhysics: The main physics SDK object.
         // Provides all functions to create physical objects, scenes, materials, etc.
-        physx::PxPhysics* gPhysics = nullptr;
+        tasy_maybe_unused physx::PxPhysics* gPhysics = nullptr;
         // PxMaterial: Define how surfaces interact (static/dynamic friction, restitution)
-        physx::PxMaterial* gMaterial = nullptr;
+        tasy_maybe_unused physx::PxMaterial* gMaterial = nullptr;
 
         // PxCpuDispatcher: Dispatches tasks to CPU worker threads.
         // Run physics tasks in parallel on multiple threads.

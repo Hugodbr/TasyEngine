@@ -46,17 +46,6 @@ project(tasy_physics)
         BINARY_DIR physx_binary_dir
     )
     
-    set(physx_output_directory "${physx_source_dir}/physx/bin/${TASY_PHYSICS_PHYSX_QUAD}/$<IF:$<CONFIG:Debug>,debug,release>")
-    set(tasy_physics_physx_architecture "")
-    if (${CMAKE_SIZEOF_VOID_P} EQUAL 8)
-        set(tasy_physics_physx_architecture "64")
-    elseif (${CMAKE_SIZEOF_VOID_P} EQUAL 4)
-        set(tasy_physics_physx_architecture "86")
-    else()
-        message(WARNING "Unknown architecture, defaulting to 64. Please set tasy_physics_physx_architecture to the correct value for your architecture.")
-        set(tasy_physics_physx_architecture "64")
-    endif()
-
     set(
         physx_build_types 
         debug
@@ -80,7 +69,27 @@ project(tasy_physics)
                 COMMAND_ERROR_IS_FATAL ANY
             )
             execute_process(
-                COMMAND ${CMAKE_COMMAND} --build . --config ${build_type}
+                COMMAND ${CMAKE_COMMAND} --build . --config ${build_type} --target PhysX
+                WORKING_DIRECTORY "${physx_binary_dir}"
+                COMMAND_ERROR_IS_FATAL ANY
+            )
+            execute_process(
+                COMMAND ${CMAKE_COMMAND} --build . --config ${build_type} --target PhysXCommon
+                WORKING_DIRECTORY "${physx_binary_dir}"
+                COMMAND_ERROR_IS_FATAL ANY
+            )
+            execute_process(
+                COMMAND ${CMAKE_COMMAND} --build . --config ${build_type} --target PhysXFoundation
+                WORKING_DIRECTORY "${physx_binary_dir}"
+                COMMAND_ERROR_IS_FATAL ANY
+            )
+            execute_process(
+                COMMAND ${CMAKE_COMMAND} --build . --config ${build_type} --target PhysXExtensions
+                WORKING_DIRECTORY "${physx_binary_dir}"
+                COMMAND_ERROR_IS_FATAL ANY
+            )
+            execute_process(
+                COMMAND ${CMAKE_COMMAND} --build . --config ${build_type} --target PhysXPvdSDK
                 WORKING_DIRECTORY "${physx_binary_dir}"
                 COMMAND_ERROR_IS_FATAL ANY
             )
@@ -94,28 +103,43 @@ project(tasy_physics)
         PUBLIC
         $<IF:$<CONFIG:Debug>,_DEBUG,NDEBUG>
     )
-    if (MSVC)
-        cmake_policy(SET CMP0091 NEW)
-        set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>" CACHE STRING "MSVC runtime library" FORCE)
+
+    set(physx_output_directory "")
+    set(tasy_physics_physx_architecture "")
+    if (${CMAKE_SIZEOF_VOID_P} EQUAL 8)
+        set(tasy_physics_physx_architecture "64")
+    elseif (${CMAKE_SIZEOF_VOID_P} EQUAL 4)
+        set(tasy_physics_physx_architecture "86")
     else()
-        if (${CMAKE_BUILD_TYPE} STREQUAL "Debug")
-            enable_cxx_compiler_flag_if_supported(
-                FLAG "-fms-runtime-lib=static_dbg" TARGET ${PROJECT_NAME}
-            )
-        else()
-            enable_cxx_compiler_flag_if_supported(
-                FLAG "-fms-runtime-lib=static" TARGET ${PROJECT_NAME}
-            )
-        endif()
+        message(WARNING "Unknown architecture, defaulting to 64. Please set tasy_physics_physx_architecture to the correct value for your architecture.")
+        set(tasy_physics_physx_architecture "64")
     endif()
 
+
+    cmake_policy(SET CMP0091 NEW)
+    get_property(generator_is_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+    if (${generator_is_multi_config})
+        message(STATUS "Multi-config generator detected, setting MSVC runtime library to MultiThreaded$<$<CONFIG:Debug>:Debug>")
+        set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>" CACHE STRING "MSVC runtime library" FORCE)
+        set(physx_output_directory "${physx_source_dir}/physx/bin/${TASY_PHYSICS_PHYSX_QUAD}/$<IF:$<CONFIG:Debug>,debug,release>")
+    else()
+        if (${CMAKE_BUILD_TYPE} STREQUAL "Debug")
+            message(STATUS "Single-config generator detected, setting MSVC runtime library to MultiThreadedDebug")
+            set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDebug" CACHE STRING "MSVC runtime library" FORCE)
+            set(physx_output_directory "${physx_source_dir}/physx/bin/${TASY_PHYSICS_PHYSX_QUAD}/debug")
+        else()
+            message(STATUS "Single-config generator detected, setting MSVC runtime library to MultiThreaded")
+            set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded" CACHE STRING "MSVC runtime library" FORCE)
+            set(physx_output_directory "${physx_source_dir}/physx/bin/${TASY_PHYSICS_PHYSX_QUAD}/release")
+        endif()
+    endif()
 
     target_link_directories(
         ${PROJECT_NAME}
         PUBLIC
         "${physx_output_directory}"
     )
-    target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options tasy_utility tasy_ecs)
+    target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options PUBLIC tasy_utility PRIVATE tasy_ecs)
     target_link_libraries(
         ${PROJECT_NAME}
         LINK_PRIVATE
@@ -131,6 +155,7 @@ project(tasy_physics)
 
     target_include_directories(
         ${PROJECT_NAME}
+        SYSTEM
         PUBLIC
         ${physx_source_dir}/physx/include
     )
