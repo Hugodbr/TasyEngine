@@ -42,7 +42,6 @@ project(tasy_engine)
             main.cpp
             tasy_engine.cpp
             tasy_game_api.cpp
-            engine_utils/tasy_ogre_entity_bridge.cpp
         PUBLIC
             FILE_SET ${PROJECT_NAME}_headers
             TYPE HEADERS
@@ -51,5 +50,4 @@ project(tasy_engine)
                 tasy_engine.hpp
                 tasy_api.hpp
                 tasy_game_api.hpp
-                engine_utils/tasy_ogre_entity_bridge.hpp
     )
