@@ -93,21 +93,41 @@ project(tasy_physics)
 
 
     add_library(${PROJECT_NAME})
+    target_compile_definitions(
+        ${PROJECT_NAME}
+        PUBLIC
+        $<IF:$<CONFIG:Debug>,_DEBUG,NDEBUG>
+    )
+    if (MSVC)
+        cmake_policy(SET CMP0091 NEW)
+        set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>" CACHE STRING "MSVC runtime library" FORCE)
+    else()
+        if (${CMAKE_BUILD_TYPE} STREQUAL "Debug")
+            enable_cxx_compiler_flag_if_supported(
+                FLAG "-fms-runtime-lib=static_dbg" TARGET ${PROJECT_NAME}
+            )
+        else()
+            enable_cxx_compiler_flag_if_supported(
+                FLAG "-fms-runtime-lib=static" TARGET ${PROJECT_NAME}
+            )
+        endif()
+    endif()
+
 
     target_link_directories(
         ${PROJECT_NAME}
-        PRIVATE
+        PUBLIC
         "${physx_output_directory}"
     )
     target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options tasy_utility tasy_ecs)
     target_link_libraries(
         ${PROJECT_NAME}
         LINK_PRIVATE
+            "PhysXCommon_${tasy_physics_physx_architecture}"
+            "PhysX_${tasy_physics_physx_architecture}"
+            "PhysXFoundation_${tasy_physics_physx_architecture}"
             "PhysXExtensions_static_${tasy_physics_physx_architecture}"
-            "PhysX_static_${tasy_physics_physx_architecture}"
             "PhysXPvdSDK_static_${tasy_physics_physx_architecture}"
-            "PhysXCommon_static_${tasy_physics_physx_architecture}"
-            "PhysXFoundation_static_${tasy_physics_physx_architecture}"
 
             # pthread
             # dl

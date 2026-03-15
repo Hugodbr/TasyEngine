@@ -2,9 +2,15 @@
 setlocal
 
 echo ECStasy solution script
-echo Enter the target architecture: 
-echo   available: x64,   x86   
-set /p architecture_input=":"
+set architecture_input=
+
+if "%1" == "" (
+    echo Enter the target architecture: 
+    echo   available: x64,   x86   
+    set /p architecture_input=":"
+) else (
+    set architecture_input=%1
+)
 set architecture=x%architecture_input:~-2%
 
 set SOURCE_DIRECTORY="%~dp0"
