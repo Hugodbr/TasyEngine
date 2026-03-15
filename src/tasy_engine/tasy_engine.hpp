@@ -4,7 +4,7 @@
 //#include <tasy_world.hpp>
 #include <tasy_input.hpp>
 
-#include <frontend/tasy_physics_engine.hpp>
+//#include <frontend/tasy_physics_engine.hpp>
 #include "tasy_api.hpp"
 
 #include <windows.h>
@@ -224,7 +224,7 @@ namespace tasy {
         tasy::ecs engine_ecs_system;
         tasy::audio engine_audio;
         tasy::input engine_input;
-        tasy::tasy_physics_engine physics;
+        //tasy::tasy_physics_engine physics;
 
 
         /**If this variable is false tasy::engine::update will return false, and in doing so the main loop will break, exiting the application*/
