@@ -4,8 +4,6 @@
 //#include <tasy_world.hpp>
 #include <tasy_input.hpp>
 
-//#include <frontend/tasy_
-// _engine.hpp>
 #include "tasy_api.hpp"
 
 #include <windows.h>
@@ -69,7 +67,7 @@ namespace tasy {
          */
         // template <typename T>
         // bool add_component_ok(tasy::component cmp_id, tasy::entity ent_id, const T& component_value);
-                /**
+        /**
          * Adds a component of cmp_id type to ent_id entity.
          * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
          * Return value: a boolean indicating whether a new component was created (true) or (false) if it did nothing
@@ -116,7 +114,7 @@ namespace tasy {
          */
         template <typename T>
         auto find_component_ok(tasy::component cmp_id, tasy::entity ent_id) const -> std::optional<std::reference_wrapper<const T>>;
-
+        
         /**
          * Erases the component of cmp_id type of the ent_id entity
          * This will abort the application with a failure if the entity did not have a component of that type
@@ -135,7 +133,7 @@ namespace tasy {
          * Trying to create a component of that cmp_id after this function will result in an error
          */
         TASY_API void unregister_component(tasy::component cmp_id);
-
+        
         template <typename ...Ts, typename ...Components>
         view<Ts...> iter(Components ...pools);
         template <typename ...Ts, typename ...Components>
@@ -152,13 +150,16 @@ namespace tasy {
          * If at the end of a frame the number of scenes on the stack is zero the game will close
          */
         TASY_API scene pop_scene();
-
+        
         /**
          * After this function is called the game loop will cease and cleanup() will be called. Calling end_game() in the process
          */
         TASY_API void demand_exit();
 
         TASY_API tasy::component get_engine_cmp_id(ecs::engine_cmp_ids);
+
+        TASY_API void load(const char resource_name[32]);
+
         /**
         * Creates and stores a new sound effect from a given text key.
         * @param key The string from which to load the sound file. This string will be used when retrieving the sound effect for further playback.
