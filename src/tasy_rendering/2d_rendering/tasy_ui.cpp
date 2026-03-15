@@ -18,7 +18,7 @@
 #include <OgreTextureUnitState.h>
 #include <OgreMaterialManager.h>
 
-#include "tasy_image2d.hpp"
+#include "components/tasy_image2d.hpp"
 
 TasyUI::TasyUI(int screen_width, int screen_height) : screen_width(screen_width), screen_height(screen_height) { }
 

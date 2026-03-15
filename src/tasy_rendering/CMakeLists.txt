@@ -28,6 +28,7 @@ project(tasy_rendering)
         ${PROJECT_NAME}
         PRIVATE
             frontend/tasy_rendering_frontend.cpp
+            2d_rendering/tasy_ui.cpp
 
         PUBLIC
             FILE_SET ${PROJECT_NAME}_HEADERS
@@ -36,4 +37,6 @@ project(tasy_rendering)
             FILES
                 frontend/tasy_rendering_frontend.hpp
                 tasy_rendering_system.hpp
+                2d_rendering/tasy_ui.hpp
+
     )
