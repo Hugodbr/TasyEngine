@@ -95,6 +95,8 @@ function(tasy_fetch_ogre)
     set(OGRE_INSTALL_PDB ON CACHE BOOL "" FORCE)
     set(OGRE_PROJECT_FOLDERS ON CACHE BOOL "" FORCE)
 
+    # set(OGRE_CONFIG_STATIC_LINK_CRT TRUE CACHE BOOL "" FORCE)
+
     cmake_policy(SET CMP0148 NEW)
     FetchContent_Declare(
         ogre
