@@ -150,6 +150,9 @@ namespace tasy {
         TASY_API void demand_exit();
 
         TASY_API tasy::component get_engine_cmp_id(ecs::engine_cmp_ids);
+
+        TASY_API void load(const char resource_name[32]);
+
         /**
         * Creates and stores a new sound effect from a given text key.
         * @param key The string from which to load the sound file. This string will be used when retrieving the sound effect for further playback.
