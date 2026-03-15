@@ -2,7 +2,7 @@
 #define TASY_UI_HPP
 
 #include <string>
-#include "tasy_image2d.hpp"
+#include "components/tasy_image2d.hpp"
 
 // Declaración anticipada
 namespace Ogre { class OverlayManager; class Overlay; }

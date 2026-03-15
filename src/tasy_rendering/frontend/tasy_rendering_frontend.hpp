@@ -1,5 +1,8 @@
 #ifndef TASY_RENDERING_FRONTEND_HPP
 #define TASY_RENDERING_FRONTEND_HPP
+#include "../backend/tasy_rendering_backend_ogre.hpp"
+#include <components/tasy_node.hpp>
+#include <tasy_ecs.hpp>
 
 /**
  * TODO: Esta clase debería tener las funciones que el motor accede para hacer cosas con Ogre. 
@@ -8,5 +11,37 @@
  * - Compartimentarlo para que el motor solo pueda llamar a cosas de frontend y que quede más limpio
  * - Usar solo backend y que frontend desaparezca. Más rápido, pero tb posiblemente haya que hacer alguna cosa más desde tasy_engine y la división es más sucia?
  */
+namespace tasy {
+	struct rendering_frontend {
+		friend struct engine;
 
+		void init(tasy::ecs& ecs);
+		void update(tasy::ecs& ecs);
+		void cleanup(tasy::ecs& ecs);
+
+		bool demands_close();
+		HWND get_window();
+
+		rendering_backend_ogre backend;
+
+		//substitute with add_component<node>
+		scene get_current_scene();
+
+		scene create_and_push_scene();
+		scene pop_scene();
+
+	private:
+		void update_render_objects_transforms(tasy::ecs& ecs);
+		void render_one_frame();
+		tasy::node create_node(scene scene_id);
+		//Call this only if the entity had no node prior
+		void create_and_attach_entity(tasy::ecs& ecs, entity entity_id, scene scene_id, const std::string& mesh_name);
+	};
+
+	//component_value is not taken into account when calling this function, it will simply create a node
+	//template<>
+	//void ecs::add_component<tasy::node, rendering_frontend&, scene>(tasy::component cmp_id, tasy::entity ent_id, rendering_frontend& frontend, scene&& scene) {
+	//	add_component(cmp_id, ent_id, frontend.create_node(scene));
+	//}
+}
 #endif

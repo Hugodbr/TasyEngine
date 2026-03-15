@@ -35,6 +35,7 @@ project(tasy_rendering_ogre)
             OgreRTShaderSystem
             RenderSystem_GL RenderSystem_GL3Plus
             Codec_STBI
+            OgreOverlay
     )
     add_dependencies(${PROJECT_NAME} OgreBites OgreVolume DefaultSamples SampleBrowser)
     target_link_libraries(${PROJECT_NAME} PUBLIC tasy_utility)
@@ -46,7 +47,6 @@ project(tasy_rendering_ogre)
         PRIVATE
             tasy_rendering_backend_ogre.cpp
             tasy_node_storage.cpp
-
         PUBLIC
             FILE_SET ${PROJECT_NAME}_HEADERS
             TYPE HEADERS
@@ -55,6 +55,9 @@ project(tasy_rendering_ogre)
                 tasy_rendering_backend_ogre.hpp
                 tasy_node_storage.hpp
                 tasy_rendering_types.hpp
+                components/tasy_node.hpp
+                components/tasy_camera.hpp
+                components/tasy_light.hpp
     )
 
     

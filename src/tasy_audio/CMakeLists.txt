@@ -21,6 +21,7 @@ project(tasy_audio)
             BASE_DIRS .
             FILES
                 tasy_audio.hpp
+                tasy_speaker.hpp
     )
 
     include(cmake/fetch_fmod.cmake)

@@ -13,16 +13,22 @@ project(tasy_rendering)
         tasy_rendering_ogre
         SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/backend
     )
-    FetchContent_MakeAvailable(tasy_compile_options tasy_rendering_ogre)
+    FetchContent_Declare(
+        tasy_ecs 
+        SOURCE_DIR ${TASY_SOURCE_DIRECTORY}/src/tasy_ecs
+    )
+
+    FetchContent_MakeAvailable(tasy_compile_options tasy_rendering_ogre tasy_ecs)
     
     add_library(${PROJECT_NAME})
-    target_link_libraries(${PROJECT_NAME} PUBLIC tasy_rendering_ogre)
+    target_link_libraries(${PROJECT_NAME} PUBLIC tasy_rendering_ogre tasy_ecs)
     target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options)
 
     target_sources(
         ${PROJECT_NAME}
         PRIVATE
             frontend/tasy_rendering_frontend.cpp
+            2d_rendering/tasy_ui.cpp
 
         PUBLIC
             FILE_SET ${PROJECT_NAME}_HEADERS
@@ -30,4 +36,7 @@ project(tasy_rendering)
             BASE_DIRS .
             FILES
                 frontend/tasy_rendering_frontend.hpp
+                tasy_rendering_system.hpp
+                2d_rendering/tasy_ui.hpp
+
     )

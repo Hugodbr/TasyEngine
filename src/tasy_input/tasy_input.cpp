@@ -25,7 +25,7 @@ namespace tasy
         return static_cast<Key>(scancode);
     }
 
-    void input::init_input(HWND hwnd) {
+    void input::init(HWND hwnd) {
 
         //Initialize SDL
         SDL_Init(SDL_INIT_EVENTS);
@@ -38,7 +38,7 @@ namespace tasy
         previous_frame.reset();
     }
 
-    void input::init_input()
+    void input::init()
     {
         //Initialize SDL
         SDL_Init(SDL_INIT_EVENTS);
@@ -69,7 +69,7 @@ namespace tasy
         }
     }
 
-    void input::update_input(void) {
+    void input::update(void) {
         //Update previous frame with current one
         previous_frame = current_frame;
         mouseLastButtons = mouseButtons;
@@ -139,8 +139,23 @@ namespace tasy
     {
         if (win) {
             SDL_DestroyWindow(win);
+            win = nullptr;
         }
         SDL_Quit();
+
+        // Reset keyboard states
+        current_frame.reset();
+        previous_frame.reset();
+
+        // Reset mouse buttons
+        mouseButtons.fill(0);
+        mouseLastButtons.fill(0);
+
+        // Reset mouse position
+        mousePos = { 0, 0 };
+        mouseLastPos = { 0, 0 };
+
+        input_requested_close = false;
     }
 
     bool input::get_key(Key key)
