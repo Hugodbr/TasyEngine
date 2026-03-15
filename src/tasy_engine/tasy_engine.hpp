@@ -259,14 +259,6 @@ namespace tasy {
     {
 		engine_ecs_system.add_component<T>(cmp_id, ent_id, std::forward<Params>(args)...);
     }
-  //  template <>
-  //  void engine::add_component<tasy::node, scene>(tasy::component cmp_id, tasy::entity ent_id, scene&& scene_id) {
-		//engine_ecs_system.add_component<tasy::node>(cmp_id, ent_id, engine_rendering_system, scene_id);
-  //  }
-    //template <>
-    //void engine::add_component<tasy::node, scene&>(tasy::component cmp_id, tasy::entity ent_id, scene& scene_id) {
-    //    engine_ecs_system.add_component<tasy::node>(cmp_id, ent_id, engine_rendering_system, scene{scene_id});
-    //}
     template <typename T>
     inline T &engine::find_component(tasy::component cmp_id, tasy::entity ent_id) {
         return engine_ecs_system.zawarudo.find<T>(cmp_id, ent_id);
