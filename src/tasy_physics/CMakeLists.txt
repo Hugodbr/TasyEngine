@@ -45,29 +45,25 @@ project(tasy_physics)
         SOURCE_DIR physx_source_dir
         BINARY_DIR physx_binary_dir
     )
-    if (
-        # TRUE OR
-        NOT EXISTS ${physx_binary_dir}
+    
+    file(READ "${physx_source_dir}/physx/buildtools/presets/public/${TASY_PHYSICS_PHYSX_PRESET}.xml" physx_preset_content)
+    # FIXME: We also need to modify if debug CRT on debug builds and release CRT on release builds.
+    string(
+        REGEX REPLACE
+        "name=\"NV_USE_STATIC_WINCRT\" value=\"True\""
+        "name=\"NV_USE_STATIC_WINCRT\" value=\"False\"" # XXX: we need dynamic CRT!!! hence the False instead of True
+        physx_preset_content_output
+        "${physx_preset_content}"
     )
-        file(READ "${physx_source_dir}/physx/buildtools/presets/public/${TASY_PHYSICS_PHYSX_PRESET}.xml" physx_preset_content)
-        # FIXME: We also need to modify if debug CRT on debug builds and release CRT on release builds.
-        string(
-            REGEX REPLACE
-            "name=\"NV_USE_STATIC_WINCRT\" value=\"True\""
-            "name=\"NV_USE_STATIC_WINCRT\" value=\"False\"" # XXX: we need dynamic CRT!!! hence the False instead of True
-            physx_preset_content_output
-            "${physx_preset_content}"
-        )
-        file(WRITE "${physx_source_dir}/physx/buildtools/presets/public/${TASY_PHYSICS_PHYSX_PRESET}.xml" "${physx_preset_content_output}")
-        message(STATUS "Modified PhysX preset to use dynamic CRT. Please check the output for details.")
-        # FIXME: WINDOWS ONLY
-        file(TO_NATIVE_PATH "physx/generate_projects.bat" generate_projects_path)
-        execute_process(
-            COMMAND ${generate_projects_path} ${TASY_PHYSICS_PHYSX_PRESET}
-            WORKING_DIRECTORY ${physx_source_dir}
-            COMMAND_ERROR_IS_FATAL ANY
-        )
-    endif()
+    file(WRITE "${physx_source_dir}/physx/buildtools/presets/public/${TASY_PHYSICS_PHYSX_PRESET}.xml" "${physx_preset_content_output}")
+    message(STATUS "Modified PhysX preset to use dynamic CRT. Please check the output for details.")
+    # FIXME: WINDOWS ONLY
+    file(TO_NATIVE_PATH "physx/generate_projects.bat" generate_projects_path)
+    execute_process(
+        COMMAND ${generate_projects_path} ${TASY_PHYSICS_PHYSX_PRESET}
+        WORKING_DIRECTORY ${physx_source_dir}
+        COMMAND_ERROR_IS_FATAL ANY
+    )
     if (NOT EXISTS ${physx_binary_dir})
         message(FATAL_ERROR "Failed to generate PhysX projects. Please check the output for errors.")
     endif()
