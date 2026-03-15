@@ -84,7 +84,6 @@ namespace tasy {
             // Iteration and size
             // Count
         };
-        bool input_requested_close = false;
 
         enum mouse_button : uint8_t
         {
@@ -167,7 +166,10 @@ namespace tasy {
          * Gets difference between current mouse position and previous mouse position
         */
         screen_position get_mouse_delta(void); 
+        bool demands_close();
     private:
+        bool input_requested_close = false;
+
         std::bitset<256> current_frame;
         std::bitset<256> previous_frame;
 

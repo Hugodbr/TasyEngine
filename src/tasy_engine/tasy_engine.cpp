@@ -44,8 +44,9 @@ namespace tasy{
         engine_rendering_system.update(engine_ecs_system);
 
         //If either ogre or the game demands the close, or the number of scenes on the stack is zero end the game
-        game_should_continue = game_should_continue && !engine_input.input_requested_close;
-        return game_should_continue && engine_rendering_system.demands_close();
+        return game_should_continue && 
+            !engine_rendering_system.demands_close() && 
+            !engine_input.demands_close();
     }
     void engine::cleanup(){
         //GAME
