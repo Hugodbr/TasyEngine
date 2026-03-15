@@ -21,7 +21,7 @@ project(tasy_physics)
     # FIXME: WINDOWS ONLY
     # FIXME: x64 ONLY
     set(TASY_PHYSICS_PHYSX_PRESET vc17win64-cpu-only)
-    set(TASY_PHYSICS_PHYSX_QUAD win.x86_64.vc143.mt)
+    set(TASY_PHYSICS_PHYSX_QUAD win.x86_64.vc143.md) # XXX: we need dynamic CRT!!! hence the md instead of mt
     FetchContent_Declare(
         PhysX
         GIT_REPOSITORY https://github.com/NVIDIA-Omniverse/PhysX.git
@@ -45,7 +45,21 @@ project(tasy_physics)
         SOURCE_DIR physx_source_dir
         BINARY_DIR physx_binary_dir
     )
-    if (NOT EXISTS ${physx_binary_dir})
+    if (
+        # TRUE OR
+        NOT EXISTS ${physx_binary_dir}
+    )
+        file(READ "${physx_source_dir}/physx/buildtools/presets/public/${TASY_PHYSICS_PHYSX_PRESET}.xml" physx_preset_content)
+        # FIXME: We also need to modify if debug CRT on debug builds and release CRT on release builds.
+        string(
+            REGEX REPLACE
+            "name=\"NV_USE_STATIC_WINCRT\" value=\"True\""
+            "name=\"NV_USE_STATIC_WINCRT\" value=\"False\"" # XXX: we need dynamic CRT!!! hence the False instead of True
+            physx_preset_content_output
+            "${physx_preset_content}"
+        )
+        file(WRITE "${physx_source_dir}/physx/buildtools/presets/public/${TASY_PHYSICS_PHYSX_PRESET}.xml" "${physx_preset_content_output}")
+        message(STATUS "Modified PhysX preset to use dynamic CRT. Please check the output for details.")
         # FIXME: WINDOWS ONLY
         execute_process(
             COMMAND physx/generate_projects.bat ${TASY_PHYSICS_PHYSX_PRESET}
@@ -123,18 +137,19 @@ project(tasy_physics)
 
     cmake_policy(SET CMP0091 NEW)
     get_property(generator_is_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+    # XXX: we need dynamic CRT!!! hence MultiThreaded[Debug]DLL instead of MultiThreaded[Debug] and the corresponding output directories
     if (${generator_is_multi_config})
         message(STATUS "Multi-config generator detected, setting MSVC runtime library to MultiThreaded$<$<CONFIG:Debug>:Debug>")
-        set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>" CACHE STRING "MSVC runtime library" FORCE)
+        set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL" CACHE STRING "MSVC runtime library" FORCE)
         set(physx_output_directory "${physx_source_dir}/physx/bin/${TASY_PHYSICS_PHYSX_QUAD}/$<IF:$<CONFIG:Debug>,debug,release>")
     else()
         if (${CMAKE_BUILD_TYPE} STREQUAL "Debug")
             message(STATUS "Single-config generator detected, setting MSVC runtime library to MultiThreadedDebug")
-            set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDebug" CACHE STRING "MSVC runtime library" FORCE)
+            set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDebugDLL" CACHE STRING "MSVC runtime library" FORCE)
             set(physx_output_directory "${physx_source_dir}/physx/bin/${TASY_PHYSICS_PHYSX_QUAD}/debug")
         else()
             message(STATUS "Single-config generator detected, setting MSVC runtime library to MultiThreaded")
-            set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded" CACHE STRING "MSVC runtime library" FORCE)
+            set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL" CACHE STRING "MSVC runtime library" FORCE)
             set(physx_output_directory "${physx_source_dir}/physx/bin/${TASY_PHYSICS_PHYSX_QUAD}/release")
         endif()
     endif()

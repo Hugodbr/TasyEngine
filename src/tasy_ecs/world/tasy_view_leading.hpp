@@ -240,7 +240,7 @@ namespace tasy {
             ) != nullptr;
             while (!dereferenciable && result.current_index < end) {
                 ++result;
-                dereferenciable = std::get<const typename iterator::key_type *>(
+                dereferenciable = result.current_index < end && std::get<const typename iterator::key_type *>(
                     view_leading_iterator_gather_ptr_ok<Ts...>(result, 0)
                 ) != nullptr;
             }
@@ -272,7 +272,7 @@ namespace tasy {
             ) != nullptr;
             while (!dereferenciable && result.current_index < end) {
                 ++result;
-                dereferenciable = std::get<const typename const_iterator::key_type *>(
+                dereferenciable = result.current_index < end && std::get<const typename const_iterator::key_type *>(
                     view_leading_iterator_gather_ptr_ok<Ts...>(result, 0)
                 ) != nullptr;
             }
