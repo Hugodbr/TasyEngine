@@ -10,13 +10,17 @@ int main(void) {
 
     tasy::input input;
 
-    input.init_input();
+	// XXX: changed for compilation, assumed to be intended to call `init`, instead of `init_input`.
+    //input.init_input();
+    input.init();
     std::cout << "Hello, World! A SDL Window was opened.\n";
 
     //Change to game loop conditions
     while (true)
     {
-        input.update_input();
+		// XXX: changed for compilation, assumed to be intended to call `update`, instead of `update_input`.
+        //input.update_input();
+        input.update();
 
         if (input.get_key(input.A))
         {
