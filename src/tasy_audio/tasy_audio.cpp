@@ -98,31 +98,42 @@ namespace tasy {
 
     void audio::load_event(const std::string& event_name)
     {
+        (void)event_name;
         tasy::unimplemented_fail("tasy_audio load_event not implemented");
     }
 
     void audio::play_event(const std::string& event_name)
     {
+        (void)event_name;
         tasy::unimplemented_fail("tasy_audio play_event not implemented");
     }
 
     void audio::stop_event(const std::string& event_name, bool b_immediate)
     {
+		(void)event_name;
+		(void)b_immediate;
         tasy::unimplemented_fail("tasy_audio stop_event not implemented");
     }
 
     void audio::get_event_parameter(const std::string& event_name, const std::string& event_parameter, float* parameter)
     {
+		(void)event_name;
+		(void)event_parameter;
+		(void)parameter;
         tasy::unimplemented_fail("tasy_audio get_event_parameter not implemented");
     }
 
     void audio::set_event_parameter(const std::string& event_name, const std::string& parameter_name, float f_value)
     {
+		(void)event_name;
+		(void)parameter_name;
+        (void)f_value;
         tasy::unimplemented_fail("tasy_audio set_event_parameter not implemented");
     }
 
     bool audio::is_event_playing(const std::string& event_name) const
     {
+		(void)event_name;
         tasy::unimplemented_fail("tasy_audio is_event_playing not implemented");
         return false;
     }
@@ -222,6 +233,7 @@ namespace tasy {
 
     void audio::stop_channel(int num_channel_ID)
     {
+		(void)num_channel_ID;
         tasy::unimplemented_fail("tasy_audio stop_channel not implemented");
     }
 
@@ -247,6 +259,8 @@ namespace tasy {
 
     void audio::set_channel_volume(int num_channel_ID)
     {
+		(void)num_channel_ID;
+		(void)f_volume_dB;
         tasy::unimplemented_fail("tasy_audio set_channel_volume not implemented");
 
         //El volumen debería ser cogido del componente speaker
@@ -262,6 +276,7 @@ namespace tasy {
 
     bool audio::is_playing(int num_channel_ID) const
     {
+		(void)num_channel_ID;
         tasy::unimplemented_fail("tasy_audio is_playing not implemented");
         return false;
     }
@@ -275,12 +290,14 @@ namespace tasy {
 
     float audio::db_to_volume(float db)
     {
+		(void)db;
         tasy::unimplemented_fail("tasy_audio db_to_volume not implemented");
         return 0.0f;
     }
 
     float audio::volume_to_db(float volume)
     {
+		(void)volume;
         tasy::unimplemented_fail("tasy_audio volumen_to_db not implemented");
         return 0.0f;
     }

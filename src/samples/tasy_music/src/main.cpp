@@ -12,9 +12,9 @@ int main()
 
     std::cout << std::filesystem::current_path() << std::endl;
 
-
-    audio.create_sound("sound.wav");
-    audio.create_sound("Musica.mp3");
+    // XXX: commented for compilation. `tasy::audio::create_sound` does not exist.
+    //audio.create_sound("sound.wav");
+    //audio.create_sound("Musica.mp3");
     audio.play_sound("sound", false);
     std::this_thread::sleep_for(std::chrono::seconds(3));   //Is necesary wait until the audio sound for close everything
     
