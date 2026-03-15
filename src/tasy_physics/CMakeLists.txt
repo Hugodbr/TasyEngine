@@ -53,12 +53,12 @@ project(tasy_physics)
     set(physx_output_directory "${physx_source_dir}/physx/bin/${TASY_PHYSICS_PHYSX_QUAD}/${PHYSX_BUILD_TYPE}")
     set(tasy_physics_physx_architecture "")
     if (${CMAKE_SIZEOF_VOID_P} EQUAL 8)
-        set(tasy_physics_physx_architecture "x64")
+        set(tasy_physics_physx_architecture "64")
     elseif (${CMAKE_SIZEOF_VOID_P} EQUAL 4)
-        set(tasy_physics_physx_architecture "x86")
+        set(tasy_physics_physx_architecture "86")
     else()
-        message(WARNING "Unknown architecture, defaulting to x64. Please set tasy_physics_physx_architecture to the correct value for your architecture.")
-        set(tasy_physics_physx_architecture "x64")
+        message(WARNING "Unknown architecture, defaulting to 64. Please set tasy_physics_physx_architecture to the correct value for your architecture.")
+        set(tasy_physics_physx_architecture "64")
     endif()
 
     set(
@@ -133,3 +133,32 @@ project(tasy_physics)
                 backend/tasy_physics_callback.hpp
                 frontend/tasy_physics_engine.hpp
     )
+
+    if (WIN32)
+        add_custom_command(
+            TARGET ${PROJECT_NAME}
+            POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${physx_output_directory}/PhysXCommon_${tasy_physics_physx_architecture}.dll"
+                "${physx_output_directory}/PhysX_${tasy_physics_physx_architecture}.dll"
+                "${physx_output_directory}/PhysXFoundation_${tasy_physics_physx_architecture}.dll"
+                ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+                # $<TARGET_FILE_DIR:${PROJECT_NAME}>
+            COMMENT "Copying PhysX DLLs to output directory"
+            USES_TERMINAL
+        )
+        add_custom_command(
+            TARGET ${PROJECT_NAME}
+            POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${physx_output_directory}/PhysXCommon_${tasy_physics_physx_architecture}.pdb"
+                "${physx_output_directory}/PhysX_${tasy_physics_physx_architecture}.pdb"
+                "${physx_output_directory}/PhysXFoundation_${tasy_physics_physx_architecture}.pdb"
+                "${physx_output_directory}/PhysXExtensions_static_${tasy_physics_physx_architecture}.pdb"
+                "${physx_output_directory}/PhysXPvdSDK_static_${tasy_physics_physx_architecture}.pdb"
+                ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+                # $<TARGET_FILE_DIR:${PROJECT_NAME}>
+            COMMENT "Copying PhysX PDBs to output directory"
+            USES_TERMINAL
+        )
+    endif()
