@@ -4,14 +4,16 @@
 //#include <tasy_world.hpp>
 #include <tasy_input.hpp>
 
-//#include <frontend/tasy_physics_engine.hpp>
 #include "tasy_api.hpp"
 
 #include <windows.h>
 #include <frontend/tasy_rendering_frontend.hpp>
 
+#include <chrono>
+
 namespace tasy {
     struct engine {
+        
         /**
          * Called once at the the start of the engine main
          */
@@ -23,6 +25,11 @@ namespace tasy {
         /**
          * Called once at the end of the main, right before closing.
          */
+
+        void fixed_update();
+
+		void set_target_fps(int fps);
+
         void cleanup();
         /**
          * Returns the index of the current active scene (the one in the top of the scene stack)
@@ -218,8 +225,20 @@ namespace tasy {
         * Returns the distance traversed by the mouse pointer on the screen since the previous frame.
         * @returns The distance as a vec2<int> value.
         */
-        TASY_API vec2<int> get_mouse_delta(void);     
+        TASY_API vec2<int> get_mouse_delta(void);   
+
+		long long get_dt() const { return dt; }
+		long long get_t() const { return t; }
     private:
+        std::chrono::steady_clock::time_point last_frame_time_stamp = std::chrono::steady_clock::now();
+
+		long long time_between_fixed_updates = 1000/60;
+		long long time_since_last_fixed_update = 0;
+        //delta time in milliseconds
+        long long dt = 0;
+		//Time since the start of the aplication in milliseconds
+        long long t  = 0;
+
         tasy::rendering_frontend engine_rendering_system;
         tasy::ecs engine_ecs_system;
         tasy::audio engine_audio;
