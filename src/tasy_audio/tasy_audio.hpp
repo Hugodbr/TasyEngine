@@ -1,6 +1,9 @@
 #pragma once
+#include <tasy_ecs.hpp>
+#include <hamilton/tasy_vec.hpp>
 #include <fmod.hpp>
 #include <fmod_studio.hpp>
+
 #include <string>
 #include <unordered_map>
 
@@ -9,33 +12,50 @@ class audio
 {
 
 private:
+    
+    ecs ec;
     // FIXME: RAII!
     FMOD::System* system;
     FMOD::Studio::System* S_system;
 
+    int next_channel_ID;
 
     typedef std::unordered_map <std::string, FMOD::Sound*> sound_map;
     typedef std::unordered_map <int, FMOD::Channel*> channel_map;
     typedef std::unordered_map <std::string, FMOD::Studio::EventInstance*> event_map;
+    typedef std::unordered_map <std::string, FMOD::Studio::Bank*> bank_map;
 
     sound_map m_sounds;
     channel_map m_channels;
     event_map m_events;
+    bank_map m_banks;
 
     std::string root;   //Root for the paths of the sounds
 
+    int speaker_id;
+
 public:
+
+    enum class BANK_FLAGS : unsigned int {
+        BANK_NORMAL = 0x00000000,
+        BANK_NONBLOKING = 0x00000001,
+        BANK_DECOMPRESS_SAMPLES = 0x00000002,
+        BANK_UNENCRYPTED = 0x00000004
+
+    };
 
     audio();
     ~audio();
 
-    bool init();    // Create and init the system
-   
+    bool init(ecs e);    // Create and init the system
+       
     void close();   // Close and free the system
 
     void update();
 
 #pragma region Events
+
+    void load_bank(const std::string& bank_name, BANK_FLAGS flags);
 
     void load_event(const std::string& event_name);
 
@@ -57,11 +77,11 @@ public:
     void load_sound(const std::string& path);
 
     // Free a saved sound
-    void un_load_sound(const std::string& sound_Name);
+    void unload_sound(const std::string& sound_Name);
 
     // Play a sound that is must be loaded before with load_sound
     // The key is the name of the sound without the extension
-    bool play_sound(const std::string& key, bool loop);
+    bool play_sound(const int entID);
 
 #pragma endregion
 
@@ -73,7 +93,7 @@ public:
 
     void set_channel_3d_position(int num_channel_ID);
 
-    void set_channel_volume(int num_channel_ID, float f_volume_dB);
+    void set_channel_volume(int num_channel_ID);
 
     bool is_playing(int num_channel_ID) const;
 
@@ -84,5 +104,8 @@ public:
     float db_to_volume(float db);
 
     float volume_to_db(float volume);
+
+    FMOD_VECTOR VectorToFmod(const tasy::vec3<float>& vPosition);
+    
 };
 }

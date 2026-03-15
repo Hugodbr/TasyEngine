@@ -7,7 +7,7 @@ namespace tasy{
     void engine::init(){
         engine_ecs_system.init();
         engine_rendering_system.init(engine_ecs_system);
-        engine_audio.init();
+        engine_audio.init(engine_ecs_system);
         engine_input.init(engine_rendering_system.get_window());
 
         //LOAD GAME
@@ -94,7 +94,7 @@ namespace tasy{
 
     void engine::create_sound(const std::string& key)
     {
-        engine_audio.create_sound(key);
+        engine_audio.load_sound(key);
     }
 
     bool engine::play_sound(const std::string& key, bool loop)

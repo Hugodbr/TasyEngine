@@ -41,6 +41,7 @@
         * erase<velocity_type>(velocity_id,entity_id);
     * unregister_component(velocity_id);
     * free_component(velocity_id);
+ * 
  * El ciclo normal de uso de resources:
     * int resource_id = allocate_resource();
     * register_resource(resource_id);
