@@ -1,5 +1,6 @@
 #pragma once
 #include <fmod.hpp>
+#include <fmod_studio.hpp>
 #include <string>
 #include <unordered_map>
 
@@ -10,7 +11,17 @@ class audio
 private:
     // FIXME: RAII!
     FMOD::System* system;
-    std::unordered_map <std::string, FMOD::Sound*> sounds;   //map of the sounds that are being used in the game
+    FMOD::Studio::System* S_system;
+
+
+    typedef std::unordered_map <std::string, FMOD::Sound*> sound_map;
+    typedef std::unordered_map <int, FMOD::Channel*> channel_map;
+    typedef std::unordered_map <std::string, FMOD::Studio::EventInstance*> event_map;
+
+    sound_map m_sounds;
+    channel_map m_channels;
+    event_map m_events;
+
     std::string root;   //Root for the paths of the sounds
 
 public:
@@ -18,16 +29,48 @@ public:
     audio();
     ~audio();
 
-    bool init();
-    void close();
+    bool init();    // Create and init the system
+   
+    void close();   // Close and free the system
 
     void update();
 
-    /*
-    * The key is the name of the sound without the extension
-    */
+#pragma region Events
+
+#pragma endregion
+
+#pragma region Sounds
+    
+    // Load and save a new sound
+    void load_sound(const std::string& path);
+
+    // Free a saved sound
+    void un_load_sound(const std::string& sound_Name);
+
+    // Play a sound that is must be loaded before with load_sound
+    // The key is the name of the sound without the extension
     bool play_sound(const std::string& key, bool loop);
 
-    void create_sound(const std::string& path);
+#pragma endregion
+
+#pragma region Channels
+
+    void stop_channel(int num_channel_ID);
+
+    void stop_all_channels();
+
+    void set_channel_3d_position(int num_channel_ID);
+
+    void set_channel_volume(int num_channel_ID, float f_volume_dB);
+
+    bool is_playing(int num_channel_ID);
+
+#pragma endregion
+
+    void set_3d_listener_and_orientation();
+
+    float db_to_volume(float db);
+
+    float volume_to_db(float volume);
 };
 }

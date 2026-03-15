@@ -1,41 +1,39 @@
 #include "tasy_audio.hpp"
 #include "../tasy_utility/tasy_error.hpp"
 #include <iostream>
+#include <vector>
 
-namespace tasy{
-    audio::audio(){
+namespace tasy {
+
+    audio::audio() {
         root = "./assets/";
         init();
     }
 
-    audio::~audio(){
+    audio::~audio() {
         close();
     }
 
-    /*
-    Create and init the system
-    */
-    bool audio::init(){
+   
+    bool audio::init() {
         if (FMOD::System_Create(&system) != FMOD_OK) {
             std::cerr << "[tasy_audio] FMOD::System_Create failed\n";
             return false;
         }
-                
-    
+
+
         if (system->init(512, FMOD_INIT_NORMAL, nullptr) != FMOD_OK) {
             std::cerr << "[tasy_audio] system->init failed\n";
             return false;
-        }  
-    
+        }
+
         return true;
     }
 
-    /*
-    * Close and free the system
-    */
-    void audio::close(){
+    
+    void audio::close() {
 
-        if (system){
+        if (system) {
             system->close();
             system->release();
             system = nullptr;
@@ -44,48 +42,55 @@ namespace tasy{
 
     void audio::update()
     {
-        tasy::unimplemented_fail("tasy_audio Update not implemented");
         /*
         Hay que crear un Update
-        Este update se encargar� de las siguientes cosas:
+        Este update se encargar  de las siguientes cosas:
         - Actualizar Streams (Si es que al final los usamos)
         - Actualizar 3D
         - Procesar Buffers
         - Liberar sonidos
 
         Este deberia ser llamado por el bucle principal del motor diria
-    */
-    }
+        */
 
-    /*
-    * Play a sound that is must be loaded before whith create_sound
-    */
-    bool audio::play_sound(const std::string& key, bool loop){
 
-        if (!system) return false;
+        std::vector<channel_map::iterator> channels_stopped;
 
-        FMOD::Channel* channel;
-        (void)channel;
-
-        //play sound
-        if(sounds.contains(key))
-            system->playSound(sounds[key], nullptr, loop, &channel);
-        else
+        for (auto it = m_channels.begin(), itEnd = m_channels.end(); it != itEnd; ++it)
         {
-            std::cerr << "Sound " + key + " not saved\n";
-            return false;
+            bool b_is_playing = false;
+            it->second->isPlaying(&b_is_playing);
+            if (!b_is_playing)
+            {
+                channels_stopped.push_back(it); //Channels to erase
+            }
         }
-            
-        return true;
+
+        for (auto& it : channels_stopped)
+        {
+            m_channels.erase(it);
+        }
+
+        //Hacer alguna comprobación de que todo va bien por si acaso
     }
 
+#pragma region Events
 
-    /*
-    * Create/Load and save a new sound
-    */
-    void audio::create_sound(const std::string& key){
+#pragma endregion
+
+#pragma region Sounds
+
+    void audio::load_sound(const std::string& key) {
 
         if (!system) return;
+
+        //If is already loaded, return
+        if (m_sounds.contains(key.substr(0, key.size() - 4)))
+            return;
+
+        //No estoy segura de si esta información debería venir de un componente o no
+        //Creo que si deberíamos leerlo de un componente
+        FMOD_MODE s_mode = FMOD_DEFAULT;
 
         FMOD::Sound* sound;
 
@@ -102,6 +107,79 @@ namespace tasy{
 
         //save the sound
         //The key is the name of the sound without the extension
-        sounds.emplace(key.substr(0, key.size() - 4), sound);
+        m_sounds.emplace(key.substr(0, key.size() - 4), sound);
+    }
+
+    void audio::un_load_sound(const std::string& sound_Name)
+    {
+        tasy::unimplemented_fail("tasy_audio un_load_sound not implemented");
+    }
+
+    bool audio::play_sound(const std::string& key, bool loop) {
+
+        if (!system) return false;
+
+        FMOD::Channel* channel;
+        (void)channel;
+
+        //play sound
+        if (m_sounds.contains(key))
+            system->playSound(m_sounds[key], nullptr, loop, &channel);
+        else
+        {
+            std::cerr << "Sound " + key + " not saved\n";
+            return false;
+        }
+
+        return true;
+    }
+
+#pragma endregion
+
+#pragma region Channels
+
+    void audio::stop_channel(int num_channel_ID)
+    {
+        tasy::unimplemented_fail("tasy_audio stop_channel not implemented");
+    }
+
+    void audio::stop_all_channels()
+    {
+        tasy::unimplemented_fail("tasy_audio stop_all_channels not implemented");
+    }
+
+    void audio::set_channel_3d_position(int num_channel_ID)
+    {
+        tasy::unimplemented_fail("tasy_audio set_channel_3d_position not implemented");
+    }
+
+    void audio::set_channel_volume(int num_channel_ID, float f_volume_dB)
+    {
+        tasy::unimplemented_fail("tasy_audio set_channel_volume not implemented");
+    }
+
+    bool audio::is_playing(int num_channel_ID) const
+    {
+        tasy::unimplemented_fail("tasy_audio is_playing not implemented");
+        return false;
+    }
+    
+#pragma endregion
+
+    void audio::set_3d_listener_and_orientation()
+    {
+        tasy::unimplemented_fail("tasy_audio set_3d_listener_and_orientation not implemented");
+    }
+
+    float audio::db_to_volume(float db)
+    {
+        tasy::unimplemented_fail("tasy_audio db_to_volume not implemented");
+        return 0.0f;
+    }
+
+    float audio::volume_to_db(float volume)
+    {
+        tasy::unimplemented_fail("tasy_audio volumen_to_db not implemented");
+        return 0.0f;
     }
 }
