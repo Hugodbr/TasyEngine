@@ -1,3 +1,5 @@
+#pragma once
+
 #include "tasy_world.hpp"
 
 namespace tasy {

@@ -17,9 +17,9 @@ namespace game {
     extern "C" {
 		__declspec(dllexport) void init_game(tasy::engine* engine) {
 			tasy::log("Hello from the game!");
-			//auto scene_id = engine->create_and_push_scene();
+			auto scene_id = engine->create_and_push_scene();
             entity_id = engine->create_entity();
-            //engine->add_component<tasy::node>(engine->get_engine_cmp_id(tasy::ecs::NODE_CMP_ID), entity_id, tasy::scene{ scene_id });
+            engine->add_component<tasy::node>(engine->get_engine_cmp_id(tasy::ecs::NODE_CMP_ID), entity_id, scene_id);
 			//engine->add_component(tasy::engine::NODE_CMP_ID, entity_id, scene_id);
 
             

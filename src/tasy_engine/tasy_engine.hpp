@@ -234,9 +234,20 @@ namespace tasy {
         game_function* fixed_update_game=nullptr;
     };
 
+    //-----------------------------TASY RENDERING OVERLOADS--------------------------------
+    template <>
+    inline void engine::add_component<tasy::node, tasy::scene&>(tasy::component cmp_id, tasy::entity ent_id, tasy::scene& scene_id) {
+        engine_ecs_system.add_component<tasy::node>(cmp_id, ent_id, engine_rendering_system.create_node(scene_id));
+    }
+    template <>
+    inline void engine::add_component<tasy::node, tasy::scene>(tasy::component cmp_id, tasy::entity ent_id, tasy::scene&& scene_id) {
+        engine_ecs_system.add_component<tasy::node>(cmp_id, ent_id, engine_rendering_system.create_node(scene_id));
+    }
+	//-----------------------------TASY RENDERING OVERLOADS END--------------------------------
+
     template <typename T>
     void engine::add_component(tasy::component cmp_id, tasy::entity ent_id, T&& component_value){
-        engine_ecs_system.add_component(cmp_id, ent_id, std::move(component_value));
+        engine_ecs_system.add_component(cmp_id, ent_id, std::forward<T>(component_value));
     }
     template <typename T>
     void engine::add_component(tasy::component cmp_id, tasy::entity ent_id, const T& component_value){

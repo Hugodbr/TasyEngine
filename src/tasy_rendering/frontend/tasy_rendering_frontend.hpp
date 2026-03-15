@@ -13,7 +13,7 @@
  */
 namespace tasy {
 	struct rendering_frontend {
-		friend struct ecs;
+		friend struct engine;
 
 		void init(tasy::ecs& ecs);
 		void update(tasy::ecs& ecs);
