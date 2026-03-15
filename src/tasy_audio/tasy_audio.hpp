@@ -37,6 +37,18 @@ public:
 
 #pragma region Events
 
+    void load_event(const std::string& event_name);
+
+    void play_event(const std::string& event_name);
+
+    void stop_event(const std::string& event_name, bool b_immediate = false);
+
+    void get_event_parameter(const std::string& event_name, const std::string& event_parameter, float* parameter);
+
+    void set_event_parameter(const std::string& event_name, const std::string& parameter_name, float f_value);
+
+    bool is_event_playing(const std::string& event_name) const;
+
 #pragma endregion
 
 #pragma region Sounds
@@ -63,7 +75,7 @@ public:
 
     void set_channel_volume(int num_channel_ID, float f_volume_dB);
 
-    bool is_playing(int num_channel_ID);
+    bool is_playing(int num_channel_ID) const;
 
 #pragma endregion
 

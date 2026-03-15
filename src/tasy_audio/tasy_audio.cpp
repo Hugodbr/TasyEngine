@@ -74,7 +74,40 @@ namespace tasy {
         //Hacer alguna comprobación de que todo va bien por si acaso
     }
 
+    
+
 #pragma region Events
+
+    void audio::load_event(const std::string& event_name)
+    {
+        tasy::unimplemented_fail("tasy_audio load_event not implemented");
+    }
+
+    void audio::play_event(const std::string& event_name)
+    {
+        tasy::unimplemented_fail("tasy_audio play_event not implemented");
+    }
+
+    void audio::stop_event(const std::string& event_name, bool b_immediate)
+    {
+        tasy::unimplemented_fail("tasy_audio stop_event not implemented");
+    }
+
+    void audio::get_event_parameter(const std::string& event_name, const std::string& event_parameter, float* parameter)
+    {
+        tasy::unimplemented_fail("tasy_audio get_event_parameter not implemented");
+    }
+
+    void audio::set_event_parameter(const std::string& event_name, const std::string& parameter_name, float f_value)
+    {
+        tasy::unimplemented_fail("tasy_audio set_event_parameter not implemented");
+    }
+
+    bool audio::is_event_playing(const std::string& event_name) const
+    {
+        tasy::unimplemented_fail("tasy_audio is_event_playing not implemented");
+        return false;
+    }
 
 #pragma endregion
 
