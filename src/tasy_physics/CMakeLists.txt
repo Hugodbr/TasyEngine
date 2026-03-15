@@ -45,6 +45,17 @@ project(tasy_physics)
         SOURCE_DIR physx_source_dir
         BINARY_DIR physx_binary_dir
     )
+    if (NOT EXISTS ${physx_binary_dir})
+        # FIXME: WINDOWS ONLY
+        execute_process(
+            COMMAND physx/generate_projects.bat ${TASY_PHYSICS_PHYSX_PRESET}
+            WORKING_DIRECTORY ${physx_source_dir}
+            COMMAND_ERROR_IS_FATAL ANY
+        )
+    endif()
+    if (NOT EXISTS ${physx_binary_dir})
+        message(FATAL_ERROR "Failed to generate PhysX projects. Please check the output for errors.")
+    endif()
     
     set(
         physx_build_types 
@@ -62,12 +73,6 @@ project(tasy_physics)
             # TRUE OR
             ${physx_config_output_directory_entries_len} EQUAL 0
         )
-            # FIXME: WINDOWS ONLY
-            execute_process(
-                COMMAND physx/generate_projects.bat ${TASY_PHYSICS_PHYSX_PRESET}
-                WORKING_DIRECTORY ${physx_source_dir}
-                COMMAND_ERROR_IS_FATAL ANY
-            )
             execute_process(
                 COMMAND ${CMAKE_COMMAND} --build . --config ${build_type} --target PhysX
                 WORKING_DIRECTORY "${physx_binary_dir}"
