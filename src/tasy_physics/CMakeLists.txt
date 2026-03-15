@@ -33,10 +33,6 @@ project(tasy_physics)
         BINARY_DIR "physx-src/physx/compiler/${TASY_PHYSICS_PHYSX_PRESET}"
     )
 
-    set(physx_build_type "")
-    string(TOLOWER $<CONFIG> physx_build_type)
-    set(PHYSX_BUILD_TYPE "${physx_build_type}" CACHE STRING "The build type of PhysX, i.e., one of {debug, checked, profile, release}")
-
     FetchContent_MakeAvailable(
         tasy_compile_options tasy_utility tasy_ecs
         PhysX
@@ -50,7 +46,7 @@ project(tasy_physics)
         BINARY_DIR physx_binary_dir
     )
     
-    set(physx_output_directory "${physx_source_dir}/physx/bin/${TASY_PHYSICS_PHYSX_QUAD}/${PHYSX_BUILD_TYPE}")
+    set(physx_output_directory "${physx_source_dir}/physx/bin/${TASY_PHYSICS_PHYSX_QUAD}/$<IF:$<CONFIG:Debug>,debug,release>")
     set(tasy_physics_physx_architecture "")
     if (${CMAKE_SIZEOF_VOID_P} EQUAL 8)
         set(tasy_physics_physx_architecture "64")
