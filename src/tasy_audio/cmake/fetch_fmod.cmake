@@ -52,16 +52,19 @@ function(fmod_copy_dlls target)
     if(WIN32)
         set(fmod_architecture "")
         set_fmod_architecture(fmod_architecture)
-        add_custom_command(TARGET ${target} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${FMOD_ROOT}/core/lib/${fmod_architecture}/fmod.dll"
-            $<TARGET_FILE_DIR:${target}>
-        )
-
-        add_custom_command(TARGET ${target} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${FMOD_ROOT}/studio/lib/${fmod_architecture}/fmodstudio.dll"
-            $<TARGET_FILE_DIR:${target}>
+        add_custom_command(
+            TARGET ${target}
+            POST_BUILD
+            COMMAND
+                ${CMAKE_COMMAND} -E copy_if_different
+                "${FMOD_ROOT}/core/lib/${fmod_architecture}/fmod.dll"
+                ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+            COMMAND
+                ${CMAKE_COMMAND} -E copy_if_different
+                "${FMOD_ROOT}/studio/lib/${fmod_architecture}/fmodstudio.dll"
+                ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+            COMMENT "Copying FMOD and FMOD Studio DLLs to output directory"
+            USES_TERMINAL
         )
     endif()
 endfunction()

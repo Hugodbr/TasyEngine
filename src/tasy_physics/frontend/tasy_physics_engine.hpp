@@ -34,10 +34,10 @@
 //#include "foundation/PxMathUtils.h"
 //#include "foundation/PxMemory.h"
 //#include "foundation/PxMutex.h"
-#include "foundation/PxPhysicsVersion.h"
+#include <foundation/PxPhysicsVersion.h>
 //#include "foundation/PxPlane.h"
 //#include "foundation/PxPool.h"
-#include "foundation/PxPreprocessor.h"
+#include <foundation/PxPreprocessor.h>
 //#include "foundation/PxProfiler.h"
 //#include "foundation/PxQuat.h"
 //#include "foundation/PxSimpleTypes.h"
