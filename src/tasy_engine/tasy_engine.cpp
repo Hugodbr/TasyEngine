@@ -92,14 +92,14 @@ namespace tasy{
         return engine_ecs_system.get_engine_cmp_id(cmp_enum_value);
     }
 
-    void engine::create_sound(const std::string& key)
+    void engine::load_all_sounds()
     {
-        engine_audio.load_sound(key);
+        engine_audio.load_all_sounds();
     }
 
-    bool engine::play_sound(const std::string& key, bool loop)
+    bool engine::play_sound(const int entID)
     {
-        bool sound_played = engine_audio.play_sound(key, loop);
+        bool sound_played = engine_audio.play_sound(entID);
         return sound_played;
     }
 

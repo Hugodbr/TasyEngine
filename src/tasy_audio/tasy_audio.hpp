@@ -1,4 +1,6 @@
 #pragma once
+#include "tasy_speaker.hpp"
+
 #include <tasy_ecs.hpp>
 #include <hamilton/tasy_vec.hpp>
 #include <fmod.hpp>
@@ -32,8 +34,6 @@ private:
 
     std::string root;   //Root for the paths of the sounds
 
-    int speaker_id;
-
 public:
 
     enum class BANK_FLAGS : unsigned int {
@@ -65,16 +65,21 @@ public:
 
     void get_event_parameter(const std::string& event_name, const std::string& event_parameter, float* parameter);
 
-    void set_event_parameter(const std::string& event_name, const std::string& parameter_name, float f_value);
+    void set_event_parameter(const std::string& event_name, const std::string& parameter_name, float* f_value);
 
     bool is_event_playing(const std::string& event_name) const;
+
+    void stop_all_events();
 
 #pragma endregion
 
 #pragma region Sounds
     
+    // Load the sound of all the entities with speaker
+    void load_all_sounds();
+
     // Load and save a new sound
-    void load_sound(const std::string& path);
+    void load_sound(const tasy::speaker& spk);
 
     // Free a saved sound
     void unload_sound(const std::string& sound_Name);
@@ -82,6 +87,8 @@ public:
     // Play a sound that is must be loaded before with load_sound
     // The key is the name of the sound without the extension
     bool play_sound(const int entID);
+
+    void unload_all_sounds();
 
 #pragma endregion
 
@@ -91,9 +98,9 @@ public:
 
     void stop_all_channels();
 
-    void set_channel_3d_position(int num_channel_ID);
+    void set_channel_3d_position(int num_channel_ID, int ent_ID);
 
-    void set_channel_volume(int num_channel_ID);
+    void set_channel_volume(int num_channel_ID, int entID);
 
     bool is_playing(int num_channel_ID) const;
 
@@ -105,7 +112,8 @@ public:
 
     float volume_to_db(float volume);
 
-    FMOD_VECTOR VectorToFmod(const tasy::vec3<float>& vPosition);
+    FMOD_VECTOR vector_to_Fmod(const tasy::vec3<float>& vPosition);
+    FMOD_STUDIO_LOAD_BANK_FLAGS bank_flags_to_fmod(BANK_FLAGS flag);
     
 };
 }
