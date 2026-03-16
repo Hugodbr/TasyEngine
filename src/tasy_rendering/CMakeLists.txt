@@ -38,5 +38,7 @@ project(tasy_rendering)
                 frontend/tasy_rendering_frontend.hpp
                 tasy_rendering_system.hpp
                 2d_rendering/tasy_ui.hpp
+                2d_rendering/components/tasy_image2d.hpp
+                2d_rendering/components/tasy_button.hpp
 
     )

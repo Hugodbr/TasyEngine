@@ -106,6 +106,8 @@ void TasyUI::crearMaterial(std::string materialName) {
 
 void TasyUI::clearUI() {
     if (overlay) overlay->clear();
+    //We reset the count
+    element_counter = 0;
 }
 
 void TasyUI::showUI() {
