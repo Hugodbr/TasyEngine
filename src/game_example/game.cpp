@@ -36,28 +36,27 @@ namespace game {
             v.destroy<tag_player>();
 
 
-            /*
-            tasy::log("Audio tests");
+            tasy::log("__________________Audio tests____________________");
+
             engine->add_component<tasy::speaker>(engine->get_engine_cmp_id(tasy::ecs::SPEAKER_CMP_ID), entity_id);
-            auto spk = engine->find_component<tasy::speaker>(
+
+            auto* spk = &engine->find_component<tasy::speaker>(
                 engine->get_engine_cmp_id(tasy::ecs::SPEAKER_CMP_ID),
                 entity_id);
 
             //Ver si se puede hacer así o hay que hacerlo copiandolo entero
 
             std::string name = "sound.wav";
-            //strcpy(spk.sound_name, name.c_str());  // Copia la cadena a buffer
-            tasy::log(spk.sound_name);
-            spk.mute = false;
-            spk.volumen = 100;
-            spk.loop = false;
-            spk.threeD = false;
+            strcpy_s(spk->sound_name, name.c_str());  // Copia la cadena a buffer
+            spk->mute = false;
+            spk->volumen = 0.1f;
+            spk->loop = false;
+            spk->threeD = false;
 
             //La idea sería que después de tener todos los objetos con sus componentes cargue los audios
             engine->load_all_sounds();
 
-            //engine->play_sound(entity_id);
-            */
+            engine->play_sound(entity_id);
 
             
 

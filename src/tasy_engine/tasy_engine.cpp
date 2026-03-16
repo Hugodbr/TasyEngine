@@ -97,7 +97,7 @@ namespace tasy{
         engine_audio.load_all_sounds();
     }
 
-    bool engine::play_sound(const int entID)
+    bool engine::play_sound(tasy::entity entID)
     {
         bool sound_played = engine_audio.play_sound(entID);
         return sound_played;

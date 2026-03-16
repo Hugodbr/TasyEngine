@@ -3,14 +3,15 @@
 #include <tasy_error.hpp>
 #include <iostream>
 #include <vector>
+#include <filesystem>
 
 namespace tasy {
 
     audio::audio() {
         root = "./assets/";
 
-        system = NULL;
-        S_system = NULL;
+        system = nullptr;
+        S_system = nullptr;
         ecs = nullptr;
         next_channel_ID = 0;
     }
@@ -24,27 +25,29 @@ namespace tasy {
 
         ecs = &e;
 
+
         if (FMOD::System_Create(&system) != FMOD_OK) {
             std::cerr << "[tasy_audio] FMOD::System_Create failed\n";
             return false;
         }
-        /*
-        if (S_system->initialize(32, FMOD_STUDIO_INIT_LIVEUPDATE, FMOD_INIT_PROFILE_ENABLE, NULL) != FMOD_OK) {
-
-            std::cerr << "[tasy_audio] S_system->initialize failed\n";
-            return false;
-        }
-
-        */
 
         if (system->init(512, FMOD_INIT_NORMAL, nullptr) != FMOD_OK) {
             std::cerr << "[tasy_audio] system->init failed\n";
             return false;
         }
 
-        //TODO no estoy segura de que esto vaya aquí porque no se si esto se hace antes de que las entidades se hayan creado, 
-        //probablemente haya que moverlo
-        //load_all_sounds();
+        if (FMOD::Studio::System::create(&S_system) != FMOD_OK) {
+            std::cerr << "[tasy_audio] FMOD::System::create failed\n";
+            return false;
+        }
+       
+        S_system->getCoreSystem(&system);
+
+        if (S_system->initialize(32, FMOD_STUDIO_INIT_LIVEUPDATE, FMOD_INIT_PROFILE_ENABLE, NULL) != FMOD_OK) {
+
+            std::cerr << "[tasy_audio] S_system->initialize failed\n";
+            return false;
+        }
 
         return true;
     }
@@ -252,6 +255,7 @@ namespace tasy {
         {
             std::cerr << "Sound not finded\n";
             std::cerr << "Route: " + root + spk.sound_name + "\n";
+            std::cout << "Working dir: " << std::filesystem::current_path() << std::endl;
             return;
         }
 
@@ -274,7 +278,7 @@ namespace tasy {
             
     }
 
-    bool audio::play_sound(const int ent_ID) {
+    bool audio::play_sound(tasy::entity ent_ID) {
 
         auto& spk = ecs->zawarudo.find<speaker>(ecs->get_engine_cmp_id(ecs::SPEAKER_CMP_ID), ent_ID);
 
@@ -293,6 +297,8 @@ namespace tasy {
         (void)channel;
 
         system->playSound(m_sounds[spk.sound_name], nullptr, spk.loop, &channel);
+
+        channel->setVolume(spk.volumen);
 
         if (spk.threeD) {
 
