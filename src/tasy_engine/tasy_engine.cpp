@@ -41,12 +41,33 @@ namespace tasy{
         if(update_game) update_game(this);
         //TODO: Call fixed update the amount of times needed each frame
 
+		engine_audio.update();
+
         engine_rendering_system.update(engine_ecs_system);
+
+        // 
+        std::chrono::steady_clock::time_point this_frame_timestamp = std::chrono::steady_clock::now();
+        dt = std::chrono::duration_cast<std::chrono::milliseconds>(this_frame_timestamp - last_frame_time_stamp).count();
+		last_frame_time_stamp = this_frame_timestamp;
+        t += dt;
+		time_since_last_fixed_update += dt;
+		while (time_since_last_fixed_update >= time_between_fixed_updates) {
+            fixed_update();
+        }
 
         //If either ogre or the game demands the close, or the number of scenes on the stack is zero end the game
         return game_should_continue && 
             !engine_rendering_system.demands_close() && 
             !engine_input.demands_close();
+    }
+    void engine::fixed_update()
+    {
+        if (fixed_update_game) fixed_update_game(this);
+        time_since_last_fixed_update -= time_between_fixed_updates;
+    }
+    void engine::set_target_fps(int fps)
+    {
+        time_between_fixed_updates = 1000/fps;
     }
     void engine::cleanup(){
         //GAME
@@ -160,10 +181,30 @@ namespace tasy{
         }
     }*/
 
-    void engine::load(const char resource_name[32])
+    bool engine::load(const char resource_name[32], TASY_RESOURCE_TYPE resource_type)
     {
-		(void)resource_name; //TODO
-        return;
-    }
+        bool load_result = false;
+        switch (resource_type)
+        {
+        case MESH:
+            //load_result = loquesea.load_mesh(resource_name);
+            break;
+        case IMAGE:
+            break;
+        case MATERIAL:
+            break;
+        case SOUND:
+            // load_result = engine_audio.load_sound(resource_key);
+            break;
+        case MUSIC:
+            // load_result = engine_audio.load_music(resource_key);
+            break;
+        default:
+            tasy::debugbreak_fail_message("non valid resource_type in call to load");
+        }
 
+        if (!load_result) tasy::debugbreak_fail_message("Failed to load resource named \"" + std::string(resource_name) + "\"");
+
+        return load_result;
+    }
 }
