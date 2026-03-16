@@ -181,10 +181,30 @@ namespace tasy{
         }
     }*/
 
-    void engine::load(const char resource_name[32])
+    bool engine::load(const char resource_name[32], TASY_RESOURCE_TYPE resource_type)
     {
-		(void)resource_name; //TODO
-        return;
-    }
+        bool load_result = false;
+        switch (resource_type)
+        {
+        case MESH:
+            //load_result = loquesea.load_mesh(resource_name);
+            break;
+        case IMAGE:
+            break;
+        case MATERIAL:
+            break;
+        case SOUND:
+            // load_result = engine_audio.load_sound(resource_key);
+            break;
+        case MUSIC:
+            // load_result = engine_audio.load_music(resource_key);
+            break;
+        default:
+            tasy::debugbreak_fail_message("non valid resource_type in call to load");
+        }
 
+        if (!load_result) tasy::debugbreak_fail_message("Failed to load resource named \"" + std::string(resource_name) + "\"");
+
+        return load_result;
+    }
 }
