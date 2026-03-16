@@ -401,8 +401,8 @@ namespace tasy {
     template <typename T>
     inline void world::insert(const component component_id, const entity entity_id, T &&component) {
         static_assert(
-            std::is_trivially_constructible_v<T, T &&>,
-            "static error: component type must be trivially constructible from an rvalue reference"
+            std::is_trivially_default_constructible_v<T>,
+            "static error: component type must be trivially default constructible"
         );
         static_assert(
             std::is_trivially_copyable_v<T>,
@@ -419,8 +419,8 @@ namespace tasy {
     template <typename T>
     inline void world::insert(const component component_id, const entity entity_id, const T &component) {
         static_assert(
-            std::is_trivially_constructible_v<T, const T &>,
-            "static error: component type must be trivially constructible from a const lvalue reference"
+            std::is_trivially_default_constructible_v<T>,
+            "static error: component type must be trivially default constructible"
         );
         static_assert(
             std::is_trivially_copyable_v<T>,
@@ -435,8 +435,8 @@ namespace tasy {
     template <typename T, typename... Args>
     inline T &world::emplace(const component component_id, const entity entity_id, Args &&...args) {
         static_assert(
-            std::is_trivially_constructible_v<T, Args...>,
-            "static error: component type must be trivially constructible from the given arguments"
+            std::is_trivially_default_constructible_v<T>,
+            "static error: component type must be trivially default constructible"
         );
         static_assert(
             std::is_trivially_copyable_v<T>,
