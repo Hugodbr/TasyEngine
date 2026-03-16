@@ -186,7 +186,7 @@ namespace tasy {
         * @param key A string corresponding to a previously created sound effect's key.
         * @param loop Whether the sound will play again upon playback completion or not.
         */
-        TASY_API bool play_sound(const int entID);
+        TASY_API bool play_sound(tasy::entity entID);
 
         /**
         * Returns whether a specific key is being held down.

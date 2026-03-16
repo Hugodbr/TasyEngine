@@ -86,7 +86,7 @@ public:
 
     // Play a sound that is must be loaded before with load_sound
     // The key is the name of the sound without the extension
-    bool play_sound(const int entID);
+    bool play_sound(tasy::entity entID);
 
     void unload_all_sounds();
 
