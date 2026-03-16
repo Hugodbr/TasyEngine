@@ -44,16 +44,14 @@ namespace game {
                 engine->get_engine_cmp_id(tasy::ecs::SPEAKER_CMP_ID),
                 entity_id);
 
-            //Ver si se puede hacer asi o hay que hacerlo copiandolo entero
-
             std::string name = "sound.wav";
-            strcpy_s(spk->sound_name, name.c_str());  // Copia la cadena a buffer
+            strcpy_s(spk->sound_name, name.c_str());
             spk->mute = false;
             spk->volumen = 0.1f;
-            spk->loop = false;
+            spk->loop = true;
             spk->threeD = false;
 
-            //La idea seria que despues de tener todos los objetos con sus componentes cargue los audios
+            //Load the audio sources on all speakers component
             engine->load_all_sounds();
 
             engine->play_sound(entity_id);
