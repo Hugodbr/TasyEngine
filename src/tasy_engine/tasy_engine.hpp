@@ -11,15 +11,28 @@
 #include <frontend/tasy_rendering_frontend.hpp>
 
 namespace tasy {
+    
     struct engine {
+
+        // Different resource types that can be loaded with engine::load
+        enum TASY_RESOURCE_TYPE {
+            MESH, // Render3D
+            IMAGE, // Render2D
+            MATERIAL, // Render2D
+            SOUND, // Sound
+            MUSIC, // Music
+        };
+
         /**
          * Called once at the the start of the engine main
          */
         void init();
+
         /**
          * Called once each frame until the game is ordered to stop
          */
         bool update();
+        
         /**
          * Called once at the end of the main, right before closing.
          */
@@ -151,7 +164,10 @@ namespace tasy {
 
         TASY_API tasy::component get_engine_cmp_id(ecs::engine_cmp_ids);
 
-        TASY_API void load(const char resource_name[32]);
+        /**
+         * Loads a resource from the path given by resource_name. Returns whether the load was succesful
+         */
+        TASY_API bool load(const char resource_name[32], TASY_RESOURCE_TYPE resource_type);
 
         /**
         * Creates and stores a new sound effect from a given text key.
