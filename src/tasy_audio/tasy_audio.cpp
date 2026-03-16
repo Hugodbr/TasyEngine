@@ -8,6 +8,11 @@ namespace tasy {
 
     audio::audio() {
         root = "./assets/";
+
+        system = NULL;
+        S_system = NULL;
+        ecs = nullptr;
+        next_channel_ID = 0;
     }
 
     audio::~audio() {
@@ -15,21 +20,22 @@ namespace tasy {
     }
 
    
-    bool audio::init(ecs e) {
+    bool audio::init(tasy::ecs& e) {
 
-        ec = e;
+        ecs = &e;
 
         if (FMOD::System_Create(&system) != FMOD_OK) {
             std::cerr << "[tasy_audio] FMOD::System_Create failed\n";
             return false;
         }
-
+        /*
         if (S_system->initialize(32, FMOD_STUDIO_INIT_LIVEUPDATE, FMOD_INIT_PROFILE_ENABLE, NULL) != FMOD_OK) {
 
             std::cerr << "[tasy_audio] S_system->initialize failed\n";
             return false;
         }
 
+        */
 
         if (system->init(512, FMOD_INIT_NORMAL, nullptr) != FMOD_OK) {
             std::cerr << "[tasy_audio] system->init failed\n";
@@ -190,9 +196,10 @@ namespace tasy {
         if (event == m_events.end())
             return false;
 
-        FMOD_STUDIO_PLAYBACK_STATE* state = NULL;
-        if (event->second->getPlaybackState(state) == FMOD_STUDIO_PLAYBACK_PLAYING)
-            return true;
+        //FMOD_STUDIO_PLAYBACK_STATE* state = NULL;
+        //TODO
+        //if (event->second->getPlaybackState(state) == FMOD_STUDIO_PLAYBACK_PLAYING)
+        //    return true;
 
         return false;
     }
@@ -212,7 +219,7 @@ namespace tasy {
     void audio::load_all_sounds()
     {
         //Load all the sounds
-        auto view = ec.zawarudo.iter<speaker&>(ec.get_engine_cmp_id(ecs::SPEAKER_CMP_ID));
+        auto view = ecs->zawarudo.iter<speaker>(ecs->get_engine_cmp_id(ecs::SPEAKER_CMP_ID));
 
         for (auto [entID, speaker] : view)
         {
@@ -269,7 +276,7 @@ namespace tasy {
 
     bool audio::play_sound(const int ent_ID) {
 
-        auto& spk = ec.zawarudo.find<speaker>(ec.get_engine_cmp_id(ecs::SPEAKER_CMP_ID), ent_ID);
+        auto& spk = ecs->zawarudo.find<speaker>(ecs->get_engine_cmp_id(ecs::SPEAKER_CMP_ID), ent_ID);
 
         if (!system) return false;
 
@@ -295,7 +302,7 @@ namespace tasy {
             //If the sound is 3D
             if (curr_mode & FMOD_3D) {
 
-                auto& ent_pos = ec.zawarudo.find<position>(ec.get_engine_cmp_id(ecs::POSITION_CMP_ID), ent_ID);
+                auto& ent_pos = ecs->zawarudo.find<position>(ecs->get_engine_cmp_id(ecs::POSITION_CMP_ID), ent_ID);
 
                 FMOD_VECTOR pos = vector_to_Fmod(ent_pos.pos);
                 channel->set3DAttributes(&pos, nullptr);
@@ -359,7 +366,7 @@ namespace tasy {
         if (channel == m_channels.end()) //The channel dont exist
             return;
 
-        auto& ent_pos = ec.zawarudo.find<position>(ec.get_engine_cmp_id(ecs::POSITION_CMP_ID), ent_ID);
+        auto& ent_pos = ecs->zawarudo.find<position>(ecs->get_engine_cmp_id(ecs::POSITION_CMP_ID), ent_ID);
 
         FMOD_VECTOR pos = vector_to_Fmod(ent_pos.pos);
 
@@ -368,7 +375,7 @@ namespace tasy {
 
     void audio::set_channel_volume(int num_channel_ID, int entID)
     {
-        auto& spk = ec.zawarudo.find<speaker>(ec.get_engine_cmp_id(ecs::SPEAKER_CMP_ID), entID);
+        auto& spk = ecs->zawarudo.find<speaker>(ecs->get_engine_cmp_id(ecs::SPEAKER_CMP_ID), entID);
 
         auto channel = m_channels.find(num_channel_ID);
 
@@ -380,7 +387,8 @@ namespace tasy {
 
     bool audio::is_playing(int num_channel_ID) const
     {
-        tasy::unimplemented_fail("tasy_audio is_playing not implemented");
+        (void)num_channel_ID;
+        //tasy::unimplemented_fail("tasy_audio is_playing not implemented");
         return false;
     }
     
@@ -412,7 +420,7 @@ namespace tasy {
 
     FMOD_STUDIO_LOAD_BANK_FLAGS audio::bank_flags_to_fmod(BANK_FLAGS flag)
     {
-        
+        (void)flag;
         switch (flag) {
         case BANK_FLAGS::BANK_NORMAL:
             return FMOD_STUDIO_LOAD_BANK_NORMAL;
@@ -427,8 +435,10 @@ namespace tasy {
             return FMOD_STUDIO_LOAD_BANK_UNENCRYPTED;
 
         default:
-            unreachable();
-            break;
+            //unreachable();
+            return FMOD_STUDIO_LOAD_BANK_NORMAL;
         }
     }
+
+    
 }

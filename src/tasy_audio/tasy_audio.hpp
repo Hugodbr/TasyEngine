@@ -15,7 +15,7 @@ class audio
 
 private:
     
-    ecs ec;
+    tasy::ecs* ecs;
     // FIXME: RAII!
     FMOD::System* system;
     FMOD::Studio::System* S_system;
@@ -47,7 +47,7 @@ public:
     audio();
     ~audio();
 
-    bool init(ecs e);    // Create and init the system
+    bool init(tasy::ecs& e);    // Create and init the system
        
     void close();   // Close and free the system
 
