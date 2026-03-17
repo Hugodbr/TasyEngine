@@ -188,6 +188,7 @@ namespace tasy{
         {
         case MESH:
             //load_result = loquesea.load_mesh(resource_name);
+            tasy::unimplemented_fail("Mesh loading is not yet implemented");
             break;
         case IMAGE:
         case MATERIAL:
@@ -195,12 +196,14 @@ namespace tasy{
             break;
         case SOUND:
             // load_result = engine_audio.load_sound(resource_key);
+            tasy::unimplemented_fail("Sound loading is not yet implemented");
             break;
         case MUSIC:
             // load_result = engine_audio.load_music(resource_key);
+            tasy::unimplemented_fail("Music loading is not yet implemented");
             break;
         default:
-            tasy::debugbreak_fail_message("non valid resource_type in call to load");
+            tasy::debugbreak_fail_message("resource_type in call to load is not a valid TASY_RESOURCE_TYPE");
         }
 
         if (!load_result) tasy::debugbreak_fail_message("Failed to load resource named \"" + std::string(resource_name) + "\"");

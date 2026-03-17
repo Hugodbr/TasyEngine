@@ -86,4 +86,8 @@ namespace tasy
 
     }
 
+    void tasy_physics_engine::process_command()
+    {
+    }
+
 }
