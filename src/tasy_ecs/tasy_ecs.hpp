@@ -47,6 +47,8 @@ namespace tasy {
          */
         enum engine_cmp_ids {
             NODE_CMP_ID,
+            CAMERA_CMP_ID,
+            LIGHT_CMP_ID,
             POSITION_CMP_ID,
             SPEAKER_CMP_ID,
             BUTTON_CMP_ID,
