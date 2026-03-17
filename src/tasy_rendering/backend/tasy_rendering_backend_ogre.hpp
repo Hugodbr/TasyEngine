@@ -142,7 +142,7 @@ namespace tasy{
             return Ogre::Vector3(v.x(), v.y(), v.z());
         }
         inline tasy::vec3_f32 ogre_to_tasy_vector(Ogre::Vector3 v) {
-            return tasy::vec3_f32(float(v.x), float(v.y), float(v.z));
+            return tasy::vec3_f32{float(v.x), float(v.y), float(v.z)};
 		}
         long long unsigned int number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping = 0;
         //--------------------------------------------------------------------------------------------------------------------------------------------

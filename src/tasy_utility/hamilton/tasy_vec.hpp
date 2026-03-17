@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstddef>
 #include <tuple>
+#include <array>
 #include <utility>
 #include <type_traits>
 #include "../tasy_tuple.hpp"
@@ -18,16 +19,16 @@ namespace tasy {
         using scalar_type = S;
         using dimension_type = std::integral_constant<std::size_t, Dim>;
         inline static constexpr auto dimension_type_v = dimension_type::value;
-        using tuple_type = tuple_from_extension_t<dimension_type_v, scalar_type>;
+        using array_type = std::array<scalar_type, dimension_type_v>;
 
 
-        tuple_type components;
+        array_type components;
 
         /**
          * Creates a vector with as many dimensions as parameters passed in the constructor
          */
-        template <typename ...Ts>
-        constexpr vec(Ts &&...ts);
+        // template <typename ...Ts>
+        // constexpr vec(Ts &&...ts);
 
         /**
          * Returns a reference to the value of a dimension of the vector by index.
@@ -1119,11 +1120,11 @@ namespace tasy {
     // template <typename... Ts>
     // inline vec<Dim, S>::vec(Ts &&...ts) : components{std::forward}
 
-    template <std::size_t Dim, typename S>
-    template <typename... Ts>
-    inline constexpr vec<Dim, S>::vec(Ts &&...ts) : components{std::forward<Ts>(ts)...} {
-        static_assert(sizeof...(Ts) == dimension_type_v, "static error: the number of arguments in vec<Dim, S>() must be equal to the dimension of the vector");
-    }
+    // template <std::size_t Dim, typename S>
+    // template <typename... Ts>
+    // inline constexpr vec<Dim, S>::vec(Ts &&...ts) : components{std::forward<Ts>(ts)...} {
+    //     static_assert(sizeof...(Ts) == dimension_type_v, "static error: the number of arguments in vec<Dim, S>() must be equal to the dimension of the vector");
+    // }
 
     template <std::size_t Dim, typename S>
     template <std::size_t I>

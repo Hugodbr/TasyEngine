@@ -157,13 +157,13 @@ namespace tasy{
     vec2<int> engine::get_mouse_position(void)
     {
         input::screen_position temp = engine_input.get_mouse_position();
-        return vec2<int>(temp.x, temp.y);
+        return vec2<int>{temp.x, temp.y};
     }
 
     vec2<int> engine::get_mouse_delta(void)
     {
         input::screen_position temp = engine_input.get_mouse_delta();
-        return vec2<int>(temp.x, temp.y);
+        return vec2<int>{temp.x, temp.y};
     }
 
     void engine::demand_exit(){
