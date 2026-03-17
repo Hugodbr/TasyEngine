@@ -14,6 +14,15 @@ namespace game {
             tasy::log("Player destroyed!");
         }
     };
+
+    static tasy::entity button_id;
+    struct tag_button {
+        ~tag_button() {
+            tasy::log("Button destroyed!");
+        }
+    };
+
+
     extern "C" {
 		__declspec(dllexport) void init_game(tasy::engine* engine) {
 			tasy::log("Hello from the game!");
@@ -56,7 +65,31 @@ namespace game {
 
             engine->play_sound(entity_id);
 
-            
+            tasy::log("__________________Button tests____________________");
+
+            //Create entity button
+            button_id = engine->create_entity();
+            engine->add_component<tasy::node>(engine->get_engine_cmp_id(tasy::ecs::NODE_CMP_ID), button_id, scene_id);
+
+            //// Creamos una UI
+            //TasyUI ui = TasyUI(window->getWidth(), window->getHeight());
+            //ui.initUI("MenuPrincipal");
+
+            ////Create button and its properties
+            //tasy::button button{};
+
+            //button.image.position = { 0.4f, 0.4f };
+            //button.image.scale = { 0.2f, 0.1f };
+
+            //button.idle_texture = "button_idle";
+            //button.hover_texture = "button_hover";
+            //button.pressed_texture = "button_pressed";
+
+            ////Insert in the entity
+            //world.insert<tasy::button>(button_component, e, button);
+
+            //engine->add_component<tasy::button>(engine->get_engine_cmp_id(tasy::ecs::BUTTON_CMP_ID), button_id);
+
             tasy::log("__________________Resources tests____________________");
             if (engine->load("1d_debug.png", tasy::TASY_RESOURCE_TYPE::IMAGE)) tasy::log("Resource loaded");
             else tasy::log("Resource failed to load");
@@ -64,7 +97,7 @@ namespace game {
             if (engine->load("1d_debug.png", tasy::TASY_RESOURCE_TYPE::SOUND)) tasy::log("Resource loaded");
             else tasy::log("Resource failed to load");
             
-            
+
             //static const auto func = &tasy::LuaBinder::bind_engine_api;
 			//std::cout << "Address of LuaBinder::bind_engine_api: " << static_cast<const void*>(func) << "\n";
             // engine->engine_world.allocate_resource();
