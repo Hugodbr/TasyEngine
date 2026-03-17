@@ -65,34 +65,36 @@ namespace game {
 
             engine->play_sound(entity_id);
 
-            tasy::log("__________________Button tests____________________");
+            //tasy::log("__________________Button tests____________________");
 
-            //Create entity button
-            button_id = engine->create_entity();
-            engine->add_component<tasy::node>(engine->get_engine_cmp_id(tasy::ecs::NODE_CMP_ID), button_id, scene_id);
+            ////Create entity button
+            //button_id = engine->create_entity();
+            //engine->add_component<tasy::node>(engine->get_engine_cmp_id(tasy::ecs::NODE_CMP_ID), button_id, scene_id);
 
-            //// Creamos una UI
-            //TasyUI ui = TasyUI(window->getWidth(), window->getHeight());
+            //// Creamos una UI //TODO - EXPONER TAMANIO VENTANA
+            //TasyUI ui = TasyUI(1024, 960);
             //ui.initUI("MenuPrincipal");
 
-            ////Create button and its properties
-            //tasy::button button{};
+            ////engine->add_component<tasy::button>(engine->get_engine_cmp_id(tasy::ecs::BUTTON_CMP_ID), button_id);
 
-            //button.image.position = { 0.4f, 0.4f };
-            //button.image.scale = { 0.2f, 0.1f };
+            //auto* btn = &engine->find_component<tasy::button>(
+            //    engine->get_engine_cmp_id(tasy::ecs::BUTTON_CMP_ID),
+            //    button_id);
 
-            //button.idle_texture = "button_idle";
-            //button.hover_texture = "button_hover";
-            //button.pressed_texture = "button_pressed";
+            ////Change button properties
+            //tasy::image2d img1 = { "1d_debug.png", {0.2, 0.2}, {0.3, 0.3} };
+            //ui.addImage(img1, true);
+            //// Asignamos las texturas a los diferentes estados
+            //btn->image = img1;
+            //btn->state = btn->Idle;
+            //strcpy_s(btn->idle_texture, "1d_debug.png");
+            //strcpy_s(btn->hover_texture, "1d_debug.png");
+            //strcpy_s(btn->pressed_texture, "1d_debug.png");
 
-            ////Insert in the entity
-            //world.insert<tasy::button>(button_component, e, button);
 
-            //engine->add_component<tasy::button>(engine->get_engine_cmp_id(tasy::ecs::BUTTON_CMP_ID), button_id);
-
-            tasy::log("__________________Resources tests____________________");
-            if (engine->load("1d_debug.png", tasy::TASY_RESOURCE_TYPE::IMAGE)) tasy::log("Resource loaded");
-            else tasy::log("Resource failed to load");
+            //tasy::log("__________________Resources tests____________________");
+            //if (engine->load("1d_debug.png", tasy::TASY_RESOURCE_TYPE::IMAGE)) tasy::log("Resource loaded");
+            //else tasy::log("Resource failed to load");
 
             if (engine->load("1d_debug.png", tasy::TASY_RESOURCE_TYPE::SOUND)) tasy::log("Resource loaded");
             else tasy::log("Resource failed to load");
@@ -153,6 +155,27 @@ namespace game {
             (void)engine;
             //engine->find_component();
 			//tasy::log("Hello from the game update!");
+
+
+            // Actualizar input (mouse, teclado, etc.)
+            //engine->get_mouse_position();
+
+            ////// Actualizar rendering 
+            ////rendering.update(world, input);
+
+            ////// Renderizar un frame
+            ////root.renderOneFrame();
+
+            //// Comprobar clicks en botones con los querys
+            //auto view = engine->iter<tasy::button>(engine->get_engine_cmp_id(tasy::ecs::BUTTON_CMP_ID));
+
+            //for (auto [buttonID, button] : view)
+            //{
+            //    if (button.clicked)
+            //    {
+            //        std::cout << "Boton pulsado!\n";
+            //    }
+            //}
 
 		}
 		__declspec(dllexport) void end_game(tasy::engine* engine) {

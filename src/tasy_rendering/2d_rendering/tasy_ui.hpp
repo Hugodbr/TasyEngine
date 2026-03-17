@@ -3,6 +3,7 @@
 
 #include <string>
 #include "components/tasy_image2d.hpp"
+#include "components/tasy_button.hpp"
 #include "tasy_error.hpp"
 
 // Declaración anticipada
