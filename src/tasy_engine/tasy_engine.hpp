@@ -287,11 +287,13 @@ namespace tasy {
     //-----------------------------TASY RENDERING OVERLOADS--------------------------------
     template <>
     inline void engine::add_component<tasy::node, tasy::scene&>(tasy::component cmp_id, tasy::entity ent_id, tasy::scene& scene_id) {
-        engine_ecs_system.add_component<tasy::node>(cmp_id, ent_id, engine_rendering_system.create_node(scene_id));
+        (void)cmp_id;
+        engine_rendering_system.create_node(engine_ecs_system, ent_id, scene_id);
     }
     template <>
     inline void engine::add_component<tasy::node, tasy::scene>(tasy::component cmp_id, tasy::entity ent_id, tasy::scene&& scene_id) {
-        engine_ecs_system.add_component<tasy::node>(cmp_id, ent_id, engine_rendering_system.create_node(scene_id));
+        (void)cmp_id;
+        engine_rendering_system.create_node(engine_ecs_system, ent_id, scene_id);
     }
 	//-----------------------------TASY RENDERING OVERLOADS END--------------------------------
 

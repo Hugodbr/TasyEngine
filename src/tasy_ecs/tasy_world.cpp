@@ -57,3 +57,9 @@ tasy::component_id tasy::world::get_registered_component(const component id) con
 tasy::resource_id tasy::world::get_registered_resource(const resource id) const {
     return resources.get_identifier_registered_expect(id);
 }
+
+bool tasy::world::has_component(const entity ent, const component component_id) const {
+    //auto sto = find_storage(component_id);
+    
+    return storages.at(get_registered_component(component_id).read_index()).has(get_registered_entity(ent).read_index());
+}

@@ -59,12 +59,52 @@ namespace tasy {
         }
     }
 
-    tasy::node rendering_frontend::create_node(scene scene_id)
+    void rendering_frontend::create_node(tasy::ecs& ecs, tasy::entity ent, scene scene_id)
     {
-        return tasy::node(backend.create_node(scene_id));
+		ecs.add_component(ecs.get_engine_cmp_id(tasy::ecs::NODE_CMP_ID), ent, tasy::node(backend.create_node(scene_id)));
+    }
+
+    void rendering_frontend::create_camera(tasy::ecs& ecs, tasy::entity ent, scene scene_id)
+    {
+		if (ecs.zawarudo.has_component(ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID), ent)) {
+            create_node(ecs, ent, scene_id);
+        }
+		ecs.add_component(
+            ecs.get_engine_cmp_id(tasy::ecs::CAMERA_CMP_ID), 
+            ent, 
+            backend.create_camera(
+                ecs.zawarudo.find<tasy::node>(
+                    ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID),
+                    ent
+                ).node_id
+            )
+        );
+    }
+
+    void rendering_frontend::create_light(tasy::ecs& ecs, tasy::entity ent, scene scene_id, tasy::light::types light_type, float range)
+    {
+        if (ecs.zawarudo.has_component(ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID), ent)) {
+            create_node(ecs, ent, scene_id);
+        }
+        return ecs.add_component(
+            ecs.get_engine_cmp_id(tasy::ecs::LIGHT_CMP_ID), 
+            ent, 
+            backend.create_light(
+                ecs.zawarudo.find<tasy::node>(
+                    ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID),
+                    ent
+                ).node_id,
+                light_type,
+                range
+            )
+        );
     }
 
     void rendering_frontend::render_one_frame() {
         backend.update();
 	}
+
+    //tasy::light_id_t create_light(tasy::ecs& ecs, tasy::entity ent, scene scene_id, tasy::light::types light_type, float range) {
+    //    
+    //}
 }

@@ -3,6 +3,7 @@
 #include "../backend/tasy_rendering_backend_ogre.hpp"
 #include <components/tasy_node.hpp>
 #include <tasy_ecs.hpp>
+#include <components/tasy_light.hpp>
 
 /**
  * TODO: Esta clase debería tener las funciones que el motor accede para hacer cosas con Ogre. 
@@ -13,7 +14,7 @@
  */
 namespace tasy {
 	struct rendering_frontend {
-		friend struct engine;
+		//friend struct engine;
 
 		void init(tasy::ecs& ecs);
 		void update(tasy::ecs& ecs);
@@ -30,10 +31,12 @@ namespace tasy {
 		scene create_and_push_scene();
 		scene pop_scene();
 
+		void create_node(tasy::ecs& ecs, tasy::entity ent, scene scene_id);
+		void create_camera(tasy::ecs& ecs, tasy::entity ent, scene scene_id);
+		void create_light(tasy::ecs& ecs, tasy::entity ent, scene scene_id, tasy::light::types light_type, float range = 1);
 	private:
 		void update_render_objects_transforms(tasy::ecs& ecs);
 		void render_one_frame();
-		tasy::node create_node(scene scene_id);
 		//Call this only if the entity had no node prior
 		void create_and_attach_entity(tasy::ecs& ecs, entity entity_id, scene scene_id, const std::string& mesh_name);
 	};

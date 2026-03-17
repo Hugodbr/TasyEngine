@@ -17,6 +17,9 @@
 #include <windows.h>
 #include <hamilton/tasy_vec.hpp>
 
+#include <components/tasy_light.hpp>
+
+
 /**
  * ------------------------------------------------------------------------------------------------------------------------------------------------------
  * IMPORTANTE: es posible que no os haga falta nada de esto. El tasy_engine.hpp va a dar soporte para manejar todo lo de ogre sin tener que acceder a estas funciones.
@@ -105,7 +108,7 @@ namespace tasy{
         /**
          * creates a light in ogre and attaches it to the given node
          */
-        light_id_t create_light(const node_id_t node_id);
+        light_id_t create_light(const node_id_t node_id, const tasy::light::types type, const float range);
         /**
          * This function destroys the current viewport and creates another one with the camera given. 
          */
