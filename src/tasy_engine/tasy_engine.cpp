@@ -3,7 +3,8 @@
 #include <components/tasy_position.hpp>
 #include <climits>
 #include <tasy_lua_binder.hpp>
-//ejemplos (piña)
+
+//Componentes que incluimos a Lua:
 #include <backend/components/tasy_node.hpp>
 #include <tasy_speaker.hpp>
 namespace tasy{
@@ -18,8 +19,17 @@ namespace tasy{
         engine_audio.init(engine_ecs_system);
         engine_input.init(engine_rendering_system.get_window());
 
+        // LUA
         //tasy::LuaBinder::init_lua(lua_state); // esto no lo llamamos aquí, borramos lua binder y 
 
+        //// 'new_usertype' es la función de Sol3 que usamos para enseñar a lua nuestros componentes
+        //lua_state.new_usertype<tasy::node>("Node",
+        //    sol::constructors<tasy::node(), tasy::node(tasy::node_id_t)>(),
+        //    "node_id", &tasy::node::node_id
+        //);
+        // aqui mas new_usertype con el resto de componentes
+        
+        
         //LOAD GAME
         // FIXME: define these (this conditional logic) in helper module
         game_plugin = LoadLibraryA(

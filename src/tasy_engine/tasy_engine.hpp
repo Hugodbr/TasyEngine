@@ -256,6 +256,9 @@ namespace tasy {
         */
         TASY_API TasyUI createUI(std::string UI_name, int screen_width, int screen_height);
 
+        //sol::state lua_state;
+        //tasy::ComponentRegistry* lua_component_registry;
+
 		long long get_dt() const { return dt; }
 		long long get_t() const { return t; }
     private:
