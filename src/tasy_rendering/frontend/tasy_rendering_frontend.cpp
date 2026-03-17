@@ -51,6 +51,11 @@ namespace tasy {
 		return backend.pop_back_scene();
     }
 
+    scene rendering_frontend::get_entity_scene(tasy::ecs& ecs, tasy::entity ent)
+    {
+        return get_node_scene(ecs.zawarudo.find<tasy::node>(ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID), ent));
+    }
+
     scene rendering_frontend::get_node_scene(tasy::node node)
     {
         return get_node_scene(node.node_id);

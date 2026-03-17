@@ -99,6 +99,10 @@ namespace tasy{
     tasy::component engine::register_component(){
         return engine_ecs_system.register_component();
     }
+    TASY_API tasy::scene engine::get_entity_scene(tasy::entity ent_id)
+    {
+        return engine_rendering_system.get_entity_scene(ent_id);
+    }
     void engine::unregister_component(tasy::component cmp_id){
 		engine_ecs_system.unregister_component(cmp_id);
     }

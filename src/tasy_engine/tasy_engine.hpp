@@ -77,6 +77,9 @@ namespace tasy {
          * Return value: id of the new component type
          */
         TASY_API tasy::component register_component();
+
+		TASY_API tasy::scene get_entity_scene(tasy::entity ent_id);
+
         /**
          * Adds a component of cmp_id type to ent_id entity.
          * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
