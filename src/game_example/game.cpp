@@ -1,9 +1,8 @@
 #include <iostream>
 #include <tasy_game_api.hpp>
 #include <tasy_engine.hpp>
-//#include <backend/components/tasy_node.hpp>
 //#include <backend/tasy_rendering_types.hpp>
-//#include <tasy_lua_binder.hpp>
+#include <tasy_lua_component_registry.hpp>
 
 #include <string>
 
@@ -26,6 +25,12 @@ namespace game {
     extern "C" {
 		__declspec(dllexport) void init_game(tasy::engine* engine) {
 			tasy::log("Hello from the game!");
+
+            //LUA
+            tasy::log("Registrando componentes del juego para Lua...");
+            //engine->lua_component_registry.register_all()<tag_player, health>(engine);
+            // engine->lua_state.script_file("assets/scripts/level_1.lua");
+
 			auto scene_id = engine->create_and_push_scene();
             entity_id = engine->create_entity();
             engine->add_component<tasy::node>(engine->get_engine_cmp_id(tasy::ecs::NODE_CMP_ID), entity_id, scene_id);

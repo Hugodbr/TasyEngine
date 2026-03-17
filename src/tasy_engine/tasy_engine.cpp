@@ -2,7 +2,10 @@
 #include "tasy_error.hpp"
 #include <components/tasy_position.hpp>
 #include <climits>
-
+#include <tasy_lua_binder.hpp>
+//ejemplos (piña)
+#include <backend/components/tasy_node.hpp>
+#include <tasy_speaker.hpp>
 namespace tasy{
     void engine::init(){
         engine_ecs_system.init();
@@ -14,6 +17,8 @@ namespace tasy{
 
         engine_audio.init(engine_ecs_system);
         engine_input.init(engine_rendering_system.get_window());
+
+        //tasy::LuaBinder::init_lua(lua_state); // esto no lo llamamos aquí, borramos lua binder y 
 
         //LOAD GAME
         // FIXME: define these (this conditional logic) in helper module

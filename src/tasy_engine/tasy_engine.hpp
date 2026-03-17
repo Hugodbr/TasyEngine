@@ -5,6 +5,9 @@
 #include <tasy_input.hpp>
 #include <2d_rendering/tasy_ui.hpp>
 
+#include <sol/sol.hpp>
+#include <tasy_lua_component_registry.hpp>
+
 #include "tasy_api.hpp"
 
 #include <windows.h>

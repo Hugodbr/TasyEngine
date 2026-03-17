@@ -1,41 +1,44 @@
 #pragma once
-
 #include <sol/sol.hpp>
 #include <vector>
 #include <functional>
-//#include <tasy_engine.hpp>
+
+#include "tasy_engine.hpp" // no puedo incluir tasy_engine, usar mejor el ecs para el add component
 
 namespace tasy {
-    // FIXME: rethink! inversion of control!
+
     class ComponentRegistry {
     private:
-        //using ParserFunc = std::function<bool(sol::object, tasy::entity, tasy::engine*)>;
-        //std::vector<ParserFunc> parsers;
+        // Alias: Un ParserFunc es una variable que guarda una función.
+        // Esa función debe devolver un 'bool' y recibe: un trozo de Lua, una entidad y el motor.
+        using ParserFunc = std::function<bool(sol::object, tasy::entity, tasy::engine*)>;
 
-        //// Las plantillas se quedan en el .hpp obligatoriamente
-        //template<typename T>
-        //void register_single(tasy::engine* engine) {
-        //    tasy::component cmp_id = engine->register_component();
+        // Vector de funciones guardadas
+        std::vector<ParserFunc> parsers;
 
-        //    parsers.push_back([cmp_id](sol::object lua_obj, tasy::entity ent, tasy::engine* eng) -> bool {
-        //        if (lua_obj.is<T>()) {
-        //            T data = lua_obj.as<T>();
-        //            eng->add_component<T>(cmp_id, ent, data);
-        //            return true;
-        //        }
-        //        return false;
-        //        });
-        //}
+        // [TEMPLATE] C++ nos obliga a dejar la implementación aquí
+        template<typename T>
+        void register_single(tasy::engine* engine) { // HAY QUE COMPROBAR QUE NO SEA EL MISMO COMPONENTE
+            tasy::component cmp_id = engine->register_component();
+
+            parsers.push_back([cmp_id](sol::object lua_obj, tasy::entity ent, tasy::engine* eng) -> bool {
+                if (lua_obj.is<T>()) {
+                    T data = lua_obj.as<T>();// el engine dice A"gracias por este data" ahora hago yo add componet
+                    //eng->add_component<T>(cmp_id, ent, data); esta linea va al engine
+                    return true;
+                }
+                return false;
+                });
+        }
 
     public:
-        // Las plantillas se quedan en el .hpp obligatoriamente
-        //template<typename... Components>
-        //void register_all(tasy::engine* engine) {
-        //    (register_single<Components>(engine), ...);
-        //}
+        // [TEMPLATE] C++ nos obliga a dejar la implementación aquí
+        template<typename... Components>
+        void register_all(tasy::engine* engine) {
+            (register_single<Components>(engine), ...);
+        }
 
-        //// ¡Esta sí es una función normal! Solo la declaramos aquí.
-        //void parse_lua_components(sol::table lua_components, tasy::entity ent, tasy::engine* engine);
+        void parse_lua_components(sol::table lua_components, tasy::entity ent, tasy::engine* engine);
     };
 
 }

@@ -2,17 +2,18 @@
 
 namespace tasy {
 
-    // Implementación de la función normal en el .cpp
-    //void ComponentRegistry::parse_lua_components(sol::table lua_components, tasy::entity ent, tasy::engine* engine) {
-    //    for (auto& pair : lua_components) {
-    //        sol::object comp = pair.second;
+    void ComponentRegistry::parse_lua_components(sol::table lua_components, tasy::entity ent, tasy::engine* engine) {
+        // Iteramos por todo lo que traiga la tabla de Lua para esa entidad
+        for (auto& pair : lua_components) {
+            sol::object comp = pair.second;
 
-    //        for (auto& parser : parsers) {
-    //            if (parser(comp, ent, engine)) {
-    //                break;
-    //            }
-    //        }
-    //    }
-    //}
+            // Probamos todas nuestras "recetas" a ver cuál encaja con este dato
+            for (auto& parser : parsers) {
+                if (parser(comp, ent, engine)) {
+                    break; // ¡Bingo! Componente reconocido e inyectado. Pasamos al siguiente.
+                }
+            }
+        }
+    }
 
 }
