@@ -1,6 +1,8 @@
 #include "tasy_engine.hpp"
 #include "tasy_error.hpp"
 #include <components/tasy_position.hpp>
+#include <components/tasy_orientation.hpp>
+#include <components/tasy_scale.hpp>
 #include <climits>
 
 namespace tasy{
@@ -92,6 +94,20 @@ namespace tasy{
         return engine_ecs_system.create_entity();
     }
 
+    TASY_API tasy::entity engine::create_entity_with_transform()
+    {
+		tasy::entity new_entity = engine_ecs_system.create_entity();
+        const vec3_f32 vec_zero = vec3_f32({ 0.0f,0.0f,0.0f });
+  //      vec_zero.x() = 0;
+		//vec_zero.y() = 0;
+		//vec_zero.z() = 0;
+        add_component<tasy::position>(new_entity);
+        //add_component(engine_ecs_system.get_engine_cmp_id(ecs::POSITION_CMP_ID), new_entity, tasy::position{ vec_zero});
+        add_component(engine_ecs_system.get_engine_cmp_id(ecs::ORIENTATION_CMP_ID), new_entity, tasy::orientation());
+        add_component(engine_ecs_system.get_engine_cmp_id(ecs::SCALE_CMP_ID), new_entity, tasy::scale{vec_zero});
+        return new_entity;
+    }
+
     void engine::erase_entity(tasy::entity entity_id){
 		engine_ecs_system.erase_entity(entity_id);
     }
@@ -161,13 +177,13 @@ namespace tasy{
     vec2<int> engine::get_mouse_position(void)
     {
         input::screen_position temp = engine_input.get_mouse_position();
-        return vec2<int>(temp.x, temp.y);
+        return vec2<int>({ temp.x, temp.y });
     }
 
     vec2<int> engine::get_mouse_delta(void)
     {
         input::screen_position temp = engine_input.get_mouse_delta();
-        return vec2<int>(temp.x, temp.y);
+        return vec2<int>({ temp.x, temp.y });
     }
 
     void engine::demand_exit(){

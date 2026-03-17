@@ -1124,6 +1124,10 @@ namespace tasy {
     inline constexpr vec<Dim, S>::vec(Ts &&...ts) : components{std::forward<Ts>(ts)...} {
         static_assert(sizeof...(Ts) == dimension_type_v, "static error: the number of arguments in vec<Dim, S>() must be equal to the dimension of the vector");
     }
+ //   template <std::size_t Dim, typename S>
+	//inline vec<Dim, S>::vec() : components{} {
+ //       // default constructor: initializes all components to zero
+	//}
 
     template <std::size_t Dim, typename S>
     template <std::size_t I>

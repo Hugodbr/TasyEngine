@@ -16,10 +16,12 @@
 #include <chrono>
 #include <windows.h>
 #include <hamilton/tasy_vec.hpp>
+#include <hamilton/tasy_quaternion.hpp>
 
 #include <components/tasy_light.hpp>
 #include <components/tasy_node.hpp>
 #include <components/tasy_camera.hpp>
+
 
 
 /**
@@ -121,6 +123,8 @@ namespace tasy{
          * This function returns the vector3 position of the node we asked for
          */
         vec3_f32 get_node_position(const node_id_t node_id);
+
+		void set_node_orientation(const tasy::quaternion_f32 new_orientation, const node_id_t node_id);
         /**
          * This functions sets to new_pos the vector3 position of the ogre node given.
          */
@@ -136,7 +140,7 @@ namespace tasy{
         /**
          * This function sets the current scale of the node to new_scale
          */
-        void set_scale_node(const vec3_f32 new_scale, const node_id_t node_id);
+        void set_node_scale(const vec3_f32 new_scale, const node_id_t node_id);
         /**
          * This function sets the quaternion orientation of the ogre node, so that it looks towards the point given in look_at_point. 
          * Specially useful in nodes with cameras.
@@ -154,8 +158,14 @@ namespace tasy{
             return Ogre::Vector3(v.x(), v.y(), v.z());
         }
         inline tasy::vec3_f32 ogre_to_tasy_vector(Ogre::Vector3 v) {
-            return tasy::vec3_f32(float(v.x), float(v.y), float(v.z));
+            return tasy::vec3_f32{ float(v.x), float(v.y), float(v.z)  };
 		}
+        inline Ogre::Quaternion tasy_to_ogre_quaternion(tasy::quaternion_f32 q) {
+            return Ogre::Quaternion(q.r, q.i, q.j, q.k);
+		}
+        inline tasy::quaternion_f32 tasy_to_ogre_quaternion(Ogre::Quaternion q) {
+            return tasy::quaternion_f32(q.x,q.y,q.z,q.w);
+        }
         long long unsigned int number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping = 0;
         //--------------------------------------------------------------------------------------------------------------------------------------------
         // This functions are needed to initialize ogre, but are no useful to the user

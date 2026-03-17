@@ -1,5 +1,7 @@
 #include "tasy_rendering_frontend.hpp"
 #include <components/tasy_position.hpp>
+#include <components/tasy_orientation.hpp>
+#include <components/tasy_scale.hpp>
 
 namespace tasy {
 
@@ -77,9 +79,22 @@ namespace tasy {
     }
 
     void rendering_frontend::update_render_objects_transforms(tasy::ecs& ecs) {
-        auto transforms = ecs.zawarudo.iter_leading<const tasy::node&, const tasy::position&>(ecs.get_engine_cmp_id(ecs::NODE_CMP_ID), ecs.get_engine_cmp_id(ecs::POSITION_CMP_ID));
-        for (auto [entity, comp_node, comp_position] : transforms) {
+        // COPY POSITIONS
+        auto position_view = ecs.zawarudo.iter_leading<const tasy::node&, const tasy::position&>(ecs.get_engine_cmp_id(ecs::NODE_CMP_ID), ecs.get_engine_cmp_id(ecs::POSITION_CMP_ID));
+        for (auto [entity, comp_node, comp_position] : position_view) {
             backend.set_node_position(comp_position.pos, comp_node.node_id);
+            std::cout << "entity: " << entity << " - updated\n";
+        }
+		//COPY ORIENTATIONS
+        auto orientation_view = ecs.zawarudo.iter_leading<const tasy::orientation&, const tasy::node&>(ecs.get_engine_cmp_id(ecs::ORIENTATION_CMP_ID), ecs.get_engine_cmp_id(ecs::NODE_CMP_ID));
+        for (auto [entity, comp_orientation, comp_node] : orientation_view) {
+            backend.set_node_orientation(comp_orientation.orientation, comp_node.node_id);
+            std::cout << "entity: " << entity << " - updated\n";
+        }
+        //COPY SCALES
+        auto scale_view = ecs.zawarudo.iter_leading<const tasy::scale&, const tasy::node&>(ecs.get_engine_cmp_id(ecs::SCALE_CMP_ID), ecs.get_engine_cmp_id(ecs::NODE_CMP_ID));
+        for (auto [entity, comp_scale, comp_node] : scale_view) {
+            backend.set_node_scale(comp_scale.scale, comp_node.node_id);
             std::cout << "entity: " << entity << " - updated\n";
         }
     }

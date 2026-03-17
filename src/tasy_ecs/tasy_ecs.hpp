@@ -51,6 +51,8 @@ namespace tasy {
             CAMERA_CMP_ID,
             LIGHT_CMP_ID,
             POSITION_CMP_ID,
+            ORIENTATION_CMP_ID,
+            SCALE_CMP_ID,
             SPEAKER_CMP_ID,
             BUTTON_CMP_ID,
             //Add here your components

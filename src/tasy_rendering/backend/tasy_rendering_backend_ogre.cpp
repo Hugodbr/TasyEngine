@@ -210,6 +210,11 @@ namespace tasy{
             Ogre::Node* on = node_storage.get_elem(node_id);
             return ogre_to_tasy_vector(on->getPosition());
         }
+        void rendering_backend_ogre::set_node_orientation(const tasy::quaternion_f32 new_orientation, const node_id_t node_id)
+        {
+			Ogre::Node* on = node_storage.get_elem(node_id);
+			on->setOrientation(tasy_to_ogre_quaternion(new_orientation));
+        }
         void rendering_backend_ogre::set_node_position(const vec3_f32 new_pos, const node_id_t node_id){
             Ogre::Node* on = node_storage.get_elem(node_id);
             on->setPosition(tasy_to_ogre_vector(new_pos));
@@ -227,7 +232,7 @@ namespace tasy{
             Ogre::SceneNode* oc = node_storage.get_elem(node_id);
             oc->scale(tasy_to_ogre_vector(scale_multiplier));
         }
-        void rendering_backend_ogre::set_scale_node(const vec3_f32 new_scale, const node_id_t node_id){
+        void rendering_backend_ogre::set_node_scale(const vec3_f32 new_scale, const node_id_t node_id){
             Ogre::SceneNode* oc = node_storage.get_elem(node_id);
             oc->setScale(tasy_to_ogre_vector(new_scale));
         }
