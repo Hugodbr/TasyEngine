@@ -18,6 +18,8 @@
 #include <hamilton/tasy_vec.hpp>
 
 #include <components/tasy_light.hpp>
+#include <components/tasy_node.hpp>
+#include <components/tasy_camera.hpp>
 
 
 /**
@@ -59,6 +61,8 @@
 
 namespace tasy{
     struct rendering_backend_ogre{
+		//friend struct rendering_frontend;
+
         HWND window_handler{ nullptr };
         /**
          * Constructor vacio, crea el nodo root de ogre
@@ -140,6 +144,11 @@ namespace tasy{
         void node_look_at(const vec3_f32 look_at_point, const node_id_t node_id);
 
         inline bool is_close_requested() const{return data.close_requested;}
+
+        /**
+         * Return the scene id of the scene "node" lives in
+         */
+        scene_id_t find_node_scene(node_id_t node);
     private:
         inline Ogre::Vector3 tasy_to_ogre_vector(tasy::vec3_f32 v) {
             return Ogre::Vector3(v.x(), v.y(), v.z());
@@ -185,16 +194,10 @@ namespace tasy{
          * So that only the last added scene can be erased, and new scenes can only go on top
          */
         std::vector<Ogre::SceneManager*> scene_storage{};
-        
-        /**
-         * Return the scene id of the scene "node" lives in
-         */
-        scene_id_t find_node_scene(node_id_t node);
 
         // FIXME: RAII!
         // FIXME: provide window via another methods. This is just for testing
         Ogre::RenderWindow* window{nullptr};
-    public:
     };
 }
 

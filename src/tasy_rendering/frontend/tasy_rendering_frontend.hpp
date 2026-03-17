@@ -4,6 +4,7 @@
 #include <components/tasy_node.hpp>
 #include <tasy_ecs.hpp>
 #include <components/tasy_light.hpp>
+#include <components/tasy_camera.hpp>
 
 /**
  * TODO: Esta clase debería tener las funciones que el motor accede para hacer cosas con Ogre. 
@@ -30,6 +31,11 @@ namespace tasy {
 
 		scene create_and_push_scene();
 		scene pop_scene();
+
+		scene get_node_scene(tasy::node node);
+		scene get_camera_scene(tasy::camera cam);
+		scene get_light_scene(tasy::light light);
+		scene get_node_scene(rendering_scene_object_identifier node_id);
 
 		void create_node(tasy::ecs& ecs, tasy::entity ent, scene scene_id);
 		void create_camera(tasy::ecs& ecs, tasy::entity ent, scene scene_id);

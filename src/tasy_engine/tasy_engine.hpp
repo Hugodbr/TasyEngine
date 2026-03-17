@@ -285,15 +285,21 @@ namespace tasy {
     };
 
     //-----------------------------TASY RENDERING OVERLOADS--------------------------------
-    template <>
-    inline void engine::add_component<tasy::node, tasy::scene&>(tasy::component cmp_id, tasy::entity ent_id, tasy::scene& scene_id) {
-        (void)cmp_id;
-        engine_rendering_system.create_node(engine_ecs_system, ent_id, scene_id);
-    }
+    //NODES
     template <>
     inline void engine::add_component<tasy::node, tasy::scene>(tasy::component cmp_id, tasy::entity ent_id, tasy::scene&& scene_id) {
         (void)cmp_id;
         engine_rendering_system.create_node(engine_ecs_system, ent_id, scene_id);
+    }
+    template <>
+    inline void engine::add_component<tasy::camera, tasy::scene>(tasy::component cmp_id, tasy::entity ent_id, tasy::scene&& scene_id) {
+        (void)cmp_id;
+        engine_rendering_system.create_camera(engine_ecs_system, ent_id, scene_id);
+    }
+    template <>
+    inline void engine::add_component<tasy::light, tasy::scene, tasy::light::types, float>(tasy::component cmp_id, tasy::entity ent_id, tasy::scene&& scene_id, tasy::light::types&& light_type, float&& range) {
+        (void)cmp_id;
+        engine_rendering_system.create_light(engine_ecs_system, ent_id, scene_id, light_type, range);
     }
 	//-----------------------------TASY RENDERING OVERLOADS END--------------------------------
 
