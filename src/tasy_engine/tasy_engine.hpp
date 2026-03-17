@@ -3,6 +3,7 @@
 //#include <backend/tasy_rendering_backend_ogre.hpp>
 //#include <tasy_world.hpp>
 #include <tasy_input.hpp>
+#include <2d_rendering/tasy_ui.hpp>
 
 #include "tasy_api.hpp"
 
@@ -13,16 +14,17 @@
 
 namespace tasy {
     
+    // Different resource types that can be loaded with engine::load
+    enum TASY_RESOURCE_TYPE {
+        MESH, // Render3D
+        IMAGE, // Render2D
+        MATERIAL, // Render2D
+        SOUND, // Sound
+        MUSIC, // Music
+    };
+
     struct engine {
 
-        // Different resource types that can be loaded with engine::load
-        enum TASY_RESOURCE_TYPE {
-            MESH, // Render3D
-            IMAGE, // Render2D
-            MATERIAL, // Render2D
-            SOUND, // Sound
-            MUSIC, // Music
-        };
 
         /**
          * Called once at the the start of the engine main

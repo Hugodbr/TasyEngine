@@ -190,8 +190,8 @@ namespace tasy{
             //load_result = loquesea.load_mesh(resource_name);
             break;
         case IMAGE:
-            break;
         case MATERIAL:
+            load_result = TasyUI::crearMaterial(resource_name);
             break;
         case SOUND:
             // load_result = engine_audio.load_sound(resource_key);

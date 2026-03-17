@@ -83,10 +83,10 @@ void TasyUI::addImage(const char texture_name[32], float x, float y, float width
     addImage(texture_name, x, y, width, height, false);
 }
 
-void TasyUI::crearMaterial(std::string materialName) {
+bool TasyUI::crearMaterial(std::string materialName) {
     Ogre::MaterialManager& matMgr = Ogre::MaterialManager::getSingleton();
         
-    if (matMgr.resourceExists(materialName)) return; // Comprobamos si existe el material
+    if (matMgr.resourceExists(materialName)) return true; // Comprobamos si existe el material
         
     // Creamos material
     Ogre::MaterialPtr mat = matMgr.create(
@@ -101,7 +101,15 @@ void TasyUI::crearMaterial(std::string materialName) {
     // Lo cargamos
     Ogre::TextureUnitState* tu = pass->createTextureUnitState();
     tu->setTextureName(materialName);
+    
+    if (!mat) {
+        tasy::debugbreak_fail_message("Material \"" + materialName + "\"creation failed");
+        return false;
+    }
+
     mat->load();
+
+    return true;
 }
 
 void TasyUI::clearUI() {

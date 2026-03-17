@@ -3,6 +3,7 @@
 
 #include <string>
 #include "components/tasy_image2d.hpp"
+#include "tasy_error.hpp"
 
 // Declaración anticipada
 namespace Ogre { class OverlayManager; class Overlay; }
@@ -37,9 +38,9 @@ public:
     void showUI();
     void hideUI();
 
-private:
-    void crearMaterial(std::string materialName);
+    static bool crearMaterial(std::string materialName);
 
+private:
     Ogre::OverlayManager* overlay_manager = nullptr;
     Ogre::Overlay* overlay = nullptr;
     int element_counter = 0;
