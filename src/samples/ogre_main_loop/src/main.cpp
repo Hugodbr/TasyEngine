@@ -157,14 +157,17 @@ int main(void) {
     scene_manager->addRenderQueueListener(overlay_system.get());
 
     // Creamos una UI
-    TasyUI ui = TasyUI(window->getWidth(), window->getHeight());
+    tasy::TasyUI ui = tasy::TasyUI(window->getWidth(), window->getHeight());
     ui.initUI("MenuPrincipal");
 
     // Le añadimos una imagen
     
     // Opcion 1, añadir componente image2d
     tasy::image2d img1 = { "1d_debug.png", {0.5, 0.5}, {0.3, 0.3} };
-    ui.addImage(img1, true);
+    ui.addImage(
+        img1
+        // , true
+    );
 
     // Opcion 2, añadir por parametros
     //ui.addImage("1d_debug.png", 0.5, 0.5, 0.3, 0.3, true);

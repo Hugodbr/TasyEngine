@@ -163,7 +163,7 @@ project(tasy_physics)
         PUBLIC
         "${physx_output_directory}"
     )
-    target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options PUBLIC tasy_utility PRIVATE tasy_ecs)
+    target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options PUBLIC tasy_utility tasy_ecs)
     target_link_libraries(
         ${PROJECT_NAME}
         LINK_PRIVATE

@@ -20,9 +20,9 @@ namespace tasy{
         engine_input.init(engine_rendering_system.get_window());
 
         // LUA
-        //tasy::LuaBinder::init_lua(lua_state); // esto no lo llamamos aquí, borramos lua binder y 
+        //tasy::LuaBinder::init_lua(lua_state); // esto no lo llamamos aqui, borramos lua binder y 
 
-        //// 'new_usertype' es la función de Sol3 que usamos para enseñar a lua nuestros componentes
+        //// 'new_usertype' es la funcin de Sol3 que usamos para ensear a lua nuestros componentes
         //lua_state.new_usertype<tasy::node>("Node",
         //    sol::constructors<tasy::node(), tasy::node(tasy::node_id_t)>(),
         //    "node_id", &tasy::node::node_id

@@ -14,7 +14,7 @@ namespace game {
         }
     };
 
-    static tasy::entity button_id;
+    tasy_maybe_unused static tasy::entity button_id;
     struct tag_button {
         ~tag_button() {
             tasy::log("Button destroyed!");
@@ -33,7 +33,11 @@ namespace game {
 
 			auto scene_id = engine->create_and_push_scene();
             entity_id = engine->create_entity();
-            engine->add_component<tasy::node>(engine->get_engine_cmp_id(tasy::ecs::NODE_CMP_ID), entity_id, scene_id);
+            engine->add_component<tasy::node>(
+                engine->get_engine_cmp_id(tasy::ecs::NODE_CMP_ID),
+                entity_id,
+                tasy::make_identifier_from_valid<tasy::node_id_t>(scene_id)
+            );
 			//engine->add_component(tasy::engine::NODE_CMP_ID, entity_id, scene_id);
 
             
