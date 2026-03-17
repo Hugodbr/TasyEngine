@@ -31,29 +31,30 @@ namespace Ogre { class OverlayManager; class Overlay; }
 * Para usar una instancia de TasyUI, primero se debe llamar a initUI() para crear el overlay, y luego se pueden añadir imágenes con addImage().
 * Para mostrar u ocultar la UI, se pueden usar showUI() y hideUI().
 */
+namespace tasy {
 
-class TasyUI {
-public:
-    TasyUI(int screen_width, int screen_height);
-    ~TasyUI();
-    void initUI(std::string UI_name);
-    void addImage(tasy::image2d image, bool center = false); 
-    void addImage(const char texture_name[32], float x, float y, float width, float height);
-    void addImage(const char texture_name[32], float x, float y, float width, float height, bool center);
+    class TasyUI {
+    public:
+        TasyUI(int screen_width, int screen_height);
+        ~TasyUI();
+        void initUI(std::string UI_name);
+        void addImage(tasy::image2d image); 
+        void addImage(const char texture_name[32], float x, float y, float width, float height);
+        void addImage(const char texture_name[32], float x, float y, float width, float height, bool center);
 
-    void clearUI();
-    void showUI();
-    void hideUI();
+        void clearUI();
+        void showUI();
+        void hideUI();
 
-    static bool crearMaterial(std::string materialName);
+        static bool crearMaterial(std::string materialName);
 
-private:
-    Ogre::OverlayManager* overlay_manager = nullptr;
-    Ogre::Overlay* overlay = nullptr;
-    int element_counter = 0;
+    private:
+        Ogre::OverlayManager* overlay_manager = nullptr;
+        Ogre::Overlay* overlay = nullptr;
+        int element_counter = 0;
 
-    int screen_width = 0;
-    int screen_height = 0;
-};
-
+        int screen_width = 0;
+        int screen_height = 0;
+    };
+}
 #endif

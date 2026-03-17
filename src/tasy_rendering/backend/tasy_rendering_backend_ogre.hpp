@@ -10,6 +10,22 @@
 #include <OgreRTShaderSystem.h>
 #include "ogre/OgreSGTechniqueResolverListener.hpp"
 
+// Ogre OverlaySystem
+#include <OgreOverlaySystem.h>
+#include <OgreOverlayManager.h>
+#include <OgreOverlay.h>
+#include <OgreOverlayContainer.h>
+#include <OgreOverlayElement.h>
+#include <OgreTextAreaOverlayElement.h>
+#include <OgrePanelOverlayElement.h>
+
+// Materials
+#include <OgreMaterial.h>
+#include <OgreTechnique.h>
+#include <OgrePass.h>
+#include <OgreTextureUnitState.h>
+#include <OgreMaterialManager.h>
+
 #include <iostream>
 #include <memory>
 #include <thread>

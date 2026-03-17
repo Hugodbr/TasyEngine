@@ -96,9 +96,14 @@ namespace game {
             //if (engine->load("1d_debug.png", tasy::TASY_RESOURCE_TYPE::IMAGE)) tasy::log("Resource loaded");
             //else tasy::log("Resource failed to load");
 
-            if (engine->load("1d_debug.png", tasy::TASY_RESOURCE_TYPE::SOUND)) tasy::log("Resource loaded");
-            else tasy::log("Resource failed to load");
-            
+            //if (engine->load("1d_debug.png", tasy::TASY_RESOURCE_TYPE::SOUND)) tasy::log("Resource loaded");
+            //else tasy::log("Resource failed to load");
+
+
+            tasy::log("__________________UI tests____________________");
+            tasy::TasyUI ui = engine->createUI("MenuPrincipal", 800, 600);
+			//ui.addImage("1d_debug.png", 0.5f, 0.5f, 0.5f, 0.5f, true);
+
 
             //static const auto func = &tasy::LuaBinder::bind_engine_api;
 			//std::cout << "Address of LuaBinder::bind_engine_api: " << static_cast<const void*>(func) << "\n";

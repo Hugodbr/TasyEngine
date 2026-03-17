@@ -7,6 +7,11 @@ namespace tasy{
     void engine::init(){
         engine_ecs_system.init();
         engine_rendering_system.init(engine_ecs_system);
+
+        //// TODO: Inicializamos el OverlaySystem (esto es lo que estaba en ogre_main_loop)
+        //auto overlay_system = std::make_unique<Ogre::OverlaySystem>();
+        //scene_manager->addRenderQueueListener(overlay_system.get());
+
         engine_audio.init(engine_ecs_system);
         engine_input.init(engine_rendering_system.get_window());
 
@@ -209,5 +214,11 @@ namespace tasy{
         if (!load_result) tasy::debugbreak_fail_message("Failed to load resource named \"" + std::string(resource_name) + "\"");
 
         return load_result;
+    }
+
+    TasyUI engine::createUI(std::string UI_name, int screen_width, int screen_height) {
+        TasyUI ui(screen_width, screen_height);
+        ui.initUI(UI_name);
+        return ui;
     }
 }

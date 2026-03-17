@@ -242,7 +242,16 @@ namespace tasy {
         * Returns the distance traversed by the mouse pointer on the screen since the previous frame.
         * @returns The distance as a vec2<int> value.
         */
-        TASY_API vec2<int> get_mouse_delta(void);   
+        TASY_API vec2<int> get_mouse_delta(void);
+
+        /**
+        * Creates a new instance of TasyUI and initializes it, so that it is ready to be used
+        * @param UI_name The name of the UI
+        * @param screen_width The width of the screen in pixels
+        * @param screen_height The height of the screen in pixels
+        * @returns A new initialized instance of TasyUI
+        */
+        TASY_API TasyUI createUI(std::string UI_name, int screen_width, int screen_height);
 
 		long long get_dt() const { return dt; }
 		long long get_t() const { return t; }
@@ -261,7 +270,6 @@ namespace tasy {
         tasy::audio engine_audio;
         tasy::input engine_input;
         //tasy::tasy_physics_engine physics;
-
 
         /**If this variable is false tasy::engine::update will return false, and in doing so the main loop will break, exiting the application*/
         bool game_should_continue = true;
