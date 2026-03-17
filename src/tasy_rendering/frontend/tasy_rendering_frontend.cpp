@@ -117,7 +117,7 @@ namespace tasy {
         if (get_node_scene(ecs.zawarudo.find<tasy::node>(ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID), ent)) != scene_id) {
             tasy::debugbreak_fail_message("La escena a la que se intenta añadir la cámara es distinta a la que está el nodo de esta entidad");
         }
-        return ecs.add_component(
+        ecs.add_component(
             ecs.get_engine_cmp_id(tasy::ecs::LIGHT_CMP_ID), 
             ent, 
             backend.create_light(
@@ -129,6 +129,29 @@ namespace tasy {
                 range
             )
         );
+    }
+
+    void rendering_frontend::create_rendering_entity(tasy::ecs& ecs, tasy::entity ent, scene scene_id, const std::string& mesh_name)
+    {
+        if (ecs.zawarudo.has_component(ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID), ent)) {
+            create_node(ecs, ent, scene_id);
+        }
+		tasy::node& node = ecs.zawarudo.find<tasy::node>(ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID), ent);
+        if (get_node_scene(node) != scene_id) {
+            tasy::debugbreak_fail_message("La escena a la que se intenta añadir la cámara es distinta a la que está el nodo de esta entidad");
+        }
+
+        if (mesh_name.size() > tasy::rendering_entity::max_name_size) {
+            tasy::debugbreak_fail_message("El nombre de la malla sobrepasa el límite de caracteres establecido por tasy::rendering_entity::max_mesh_name_size");
+        }
+		rendering_entity render_entity{};
+        strcpy_s(render_entity.mesh_name, mesh_name.c_str());
+        backend.create_entity(node.node_id, mesh_name);
+        ecs.add_component(
+            ecs.get_engine_cmp_id(tasy::ecs::ENTITY_CMP_ID),
+            ent,
+			render_entity
+		);
     }
 
     void rendering_frontend::render_one_frame() {
