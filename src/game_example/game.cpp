@@ -65,7 +65,6 @@ namespace game {
 
             engine->play_sound(entity_id);
 
-            
             tasy::log("__________________Button tests____________________");
 
             //Create entity button
@@ -90,6 +89,10 @@ namespace game {
             //world.insert<tasy::button>(button_component, e, button);
 
             //engine->add_component<tasy::button>(engine->get_engine_cmp_id(tasy::ecs::BUTTON_CMP_ID), button_id);
+
+            tasy::log("__________________Resources tests____________________");
+            if (engine->load("1d_debug.png", tasy::TASY_RESOURCE_TYPE::IMAGE)) tasy::log("Resource loaded");
+            else tasy::log("Resource failed to load");
 
 
             //static const auto func = &tasy::LuaBinder::bind_engine_api;
