@@ -242,8 +242,6 @@ namespace tasy
         void step_simulation(double deltaTime);
         void cleanup_physics();
 
-        void process_command();
-
 	};
 }
 
