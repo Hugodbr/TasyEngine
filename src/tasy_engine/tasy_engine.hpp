@@ -19,12 +19,12 @@ namespace tasy {
         MESH, // Render3D
         IMAGE, // Render2D
         MATERIAL, // Render2D
+        BUTTON, // Render2D
         SOUND, // Sound
         MUSIC, // Music
     };
 
     struct engine {
-
 
         /**
          * Called once at the the start of the engine main

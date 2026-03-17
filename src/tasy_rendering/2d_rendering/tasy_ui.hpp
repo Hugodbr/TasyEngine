@@ -23,6 +23,12 @@ namespace Ogre { class OverlayManager; class Overlay; }
 *       El Overlay actúa como contenedor raíz que se renderiza en pantalla.
 *       Los Panels agrupan elementos visuales dentro del overlay.
 *       Los OverlayElements (imágenes, textos) se añaden a los containers para formar la UI.
+* 
+* 
+* USO:
+* Para usar este módulo, cada intancia de TasyUI que se cree será una UI diferente, con su propio overlay, al que se añadirán los paneles.
+* Para usar una instancia de TasyUI, primero se debe llamar a initUI() para crear el overlay, y luego se pueden añadir imágenes con addImage().
+* Para mostrar u ocultar la UI, se pueden usar showUI() y hideUI().
 */
 
 class TasyUI {

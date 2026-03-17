@@ -8,8 +8,7 @@
 #include <OgreSGTechniqueResolverListener.hpp>
 
 #include <tasy_rendering_backend_ogre.hpp>
-//#include <2d_rendering/tasy_ui.hpp>
-#include <tasy_rendering_system.hpp>
+#include <2d_rendering/tasy_ui.hpp>
 
 #include <iostream>
 #include <memory>
