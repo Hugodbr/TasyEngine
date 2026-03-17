@@ -188,6 +188,7 @@ project(tasy_physics)
         PRIVATE
             backend/tasy_physics_world.cpp
             backend/tasy_physics_callback.cpp
+            backend/tasy_physics_system.cpp
             frontend/tasy_physics_engine.cpp
         PUBLIC
             FILE_SET ${PROJECT_NAME}_headers
@@ -197,6 +198,7 @@ project(tasy_physics)
                 backend/tasy_physics_world.hpp
                 backend/tasy_physics_callback.hpp
                 backend/tasy_physics_types.hpp
+                backend/tasy_physics_system.hpp
                 frontend/tasy_physics_engine.hpp
     )
 
