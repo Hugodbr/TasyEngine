@@ -19,22 +19,12 @@ namespace tasy {
         MESH, // Render3D
         IMAGE, // Render2D
         MATERIAL, // Render2D
+        BUTTON, // Render2D
         SOUND, // Sound
         MUSIC, // Music
     };
 
     struct engine {
-
-        // Different resource types that can be loaded with engine::load
-        enum TASY_RESOURCE_TYPE {
-            MESH, // Render3D
-            IMAGE, // Render2D
-            MATERIAL, // Render2D
-            BUTTON, // Render2D
-            SOUND, // Sound
-            MUSIC, // Music
-        };
-
 
         /**
          * Called once at the the start of the engine main
