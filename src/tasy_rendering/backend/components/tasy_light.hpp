@@ -4,6 +4,7 @@
 #include "../tasy_rendering_types.hpp"
 
 namespace tasy{
+    using light_id_t = rendering_scene_object_identifier;
     // FIXME: Define light_id_t here, instead of grabbing the definition from the parent directory
 struct light{
     enum types : uint8_t{

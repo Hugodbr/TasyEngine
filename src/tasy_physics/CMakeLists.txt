@@ -46,6 +46,13 @@ project(tasy_physics)
         BINARY_DIR physx_binary_dir
     )
     
+    file(TO_NATIVE_PATH "${physx_source_dir}/packages" pm_packages_root)
+    execute_process(
+        COMMAND setx PM_PACKAGES_ROOT "${pm_packages_root}"
+        COMMAND_ERROR_IS_FATAL ANY        
+    )
+    message(STATUS "Modified PM_PACKAGES_ROOT to '${pm_packages_root}'.")
+
     file(READ "${physx_source_dir}/physx/buildtools/presets/public/${TASY_PHYSICS_PHYSX_PRESET}.xml" physx_preset_content)
     # FIXME: We also need to modify if debug CRT on debug builds and release CRT on release builds.
     string(
@@ -189,6 +196,7 @@ project(tasy_physics)
             FILES
                 backend/tasy_physics_world.hpp
                 backend/tasy_physics_callback.hpp
+                backend/tasy_physics_types.hpp
                 frontend/tasy_physics_engine.hpp
     )
 

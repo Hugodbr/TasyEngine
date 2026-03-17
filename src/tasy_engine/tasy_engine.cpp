@@ -2,14 +2,34 @@
 #include "tasy_error.hpp"
 #include <components/tasy_position.hpp>
 #include <climits>
+#include <tasy_lua_binder.hpp>
 
+//Componentes que incluimos a Lua:
+#include <backend/components/tasy_node.hpp>
+#include <tasy_speaker.hpp>
 namespace tasy{
     void engine::init(){
         engine_ecs_system.init();
         engine_rendering_system.init(engine_ecs_system);
+
+        //// TODO: Inicializamos el OverlaySystem (esto es lo que estaba en ogre_main_loop)
+        //auto overlay_system = std::make_unique<Ogre::OverlaySystem>();
+        //scene_manager->addRenderQueueListener(overlay_system.get());
+
         engine_audio.init(engine_ecs_system);
         engine_input.init(engine_rendering_system.get_window());
 
+        // LUA
+        //tasy::LuaBinder::init_lua(lua_state); // esto no lo llamamos aquí, borramos lua binder y 
+
+        //// 'new_usertype' es la función de Sol3 que usamos para enseñar a lua nuestros componentes
+        //lua_state.new_usertype<tasy::node>("Node",
+        //    sol::constructors<tasy::node(), tasy::node(tasy::node_id_t)>(),
+        //    "node_id", &tasy::node::node_id
+        //);
+        // aqui mas new_usertype con el resto de componentes
+        
+        
         //LOAD GAME
         // FIXME: define these (this conditional logic) in helper module
         game_plugin = LoadLibraryA(
@@ -188,23 +208,32 @@ namespace tasy{
         {
         case MESH:
             //load_result = loquesea.load_mesh(resource_name);
+            tasy::unimplemented_fail("Mesh loading is not yet implemented");
             break;
         case IMAGE:
-            break;
         case MATERIAL:
+            load_result = TasyUI::crearMaterial(resource_name);
             break;
         case SOUND:
             // load_result = engine_audio.load_sound(resource_key);
+            tasy::unimplemented_fail("Sound loading is not yet implemented");
             break;
         case MUSIC:
             // load_result = engine_audio.load_music(resource_key);
+            tasy::unimplemented_fail("Music loading is not yet implemented");
             break;
         default:
-            tasy::debugbreak_fail_message("non valid resource_type in call to load");
+            tasy::debugbreak_fail_message("resource_type in call to load is not a valid TASY_RESOURCE_TYPE");
         }
 
         if (!load_result) tasy::debugbreak_fail_message("Failed to load resource named \"" + std::string(resource_name) + "\"");
 
         return load_result;
+    }
+
+    TasyUI engine::createUI(std::string UI_name, int screen_width, int screen_height) {
+        TasyUI ui(screen_width, screen_height);
+        ui.initUI(UI_name);
+        return ui;
     }
 }

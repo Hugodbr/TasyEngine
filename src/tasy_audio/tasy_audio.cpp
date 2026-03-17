@@ -296,7 +296,7 @@ namespace tasy {
         FMOD::Channel* channel = nullptr;
         (void)channel;
 
-        system->playSound(m_sounds[spk.sound_name], nullptr, spk.loop, &channel);
+        system->playSound(m_sounds[spk.sound_name], nullptr, spk.mute, &channel);
 
         channel->setVolume(spk.volumen);
 

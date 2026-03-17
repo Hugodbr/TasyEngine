@@ -170,6 +170,7 @@ int main(void) {
     //ui.addImage("1d_debug.png", 0.5, 0.5, 0.3, 0.3, true);
 
 
+
     // TODO: @Eric11195 Here add sample logic to allocate a couple of render objects back in `tasy_rendering` storage
     // tasy::rendering_backend_ogre rendering_backend{};
     // auto scene_id = rendering_backend.push_back_scene();
@@ -180,6 +181,7 @@ int main(void) {
     bool done = false;
     bool error = false;
     while (!done) {
+
         root.renderOneFrame();
         std::this_thread::sleep_for(std::chrono::milliseconds(16));
         

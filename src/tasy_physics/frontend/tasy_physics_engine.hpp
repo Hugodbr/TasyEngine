@@ -189,6 +189,7 @@
 //#include <PxPhysicsAPI.h>
 
 #include <tasy_type_traits.hpp>
+#include "backend/tasy_physics_world.hpp"
 
 namespace tasy 
 {
@@ -213,7 +214,7 @@ namespace tasy
         // 'Foundation' is the base for all PhysX SDK objects.
         physx::PxFoundation* gFoundation = nullptr;
         // Memory allocator for foundation that PhysX uses internally.
-        physx::PxDefaultAllocator      gAllocator;
+        physx::PxDefaultAllocator gAllocator;
         // Handles warning and error messages from PhysX.
         physx::PxDefaultErrorCallback gErrorCallback;
 

@@ -63,6 +63,8 @@ namespace tasy {
         template <typename T>
         bool erase_ok(const container::key_t entity);
 
+        bool has(const container::key_t entity) const;
+
         std::size_t size() const; 
     };
     

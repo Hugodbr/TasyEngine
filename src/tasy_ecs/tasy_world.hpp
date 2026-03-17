@@ -315,6 +315,8 @@ namespace tasy {
         template <typename T>
         auto find_resource_ok(const resource resource_id) const -> std::optional<std::reference_wrapper<const T>>;
 
+		bool has_component(const entity, const component component_id) const;
+
         /**
          * Devuelve el identificador actualizado de una entidad. Es importante llamar a esta función después de registrar o modificar a una entidad
          * Al hacerlo actualizamos el id que nos pudiese haber dado el allocate.

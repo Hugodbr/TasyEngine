@@ -3,6 +3,10 @@
 //#include <backend/tasy_rendering_backend_ogre.hpp>
 //#include <tasy_world.hpp>
 #include <tasy_input.hpp>
+#include <2d_rendering/tasy_ui.hpp>
+
+#include <sol/sol.hpp>
+#include <tasy_lua_component_registry.hpp>
 
 #include "tasy_api.hpp"
 
@@ -13,16 +17,17 @@
 
 namespace tasy {
     
-    struct engine {
+    // Different resource types that can be loaded with engine::load
+    enum TASY_RESOURCE_TYPE {
+        MESH, // Render3D
+        IMAGE, // Render2D
+        MATERIAL, // Render2D
+        BUTTON, // Render2D
+        SOUND, // Sound
+        MUSIC, // Music
+    };
 
-        // Different resource types that can be loaded with engine::load
-        enum TASY_RESOURCE_TYPE {
-            MESH, // Render3D
-            IMAGE, // Render2D
-            MATERIAL, // Render2D
-            SOUND, // Sound
-            MUSIC, // Music
-        };
+    struct engine {
 
         /**
          * Called once at the the start of the engine main
@@ -240,7 +245,19 @@ namespace tasy {
         * Returns the distance traversed by the mouse pointer on the screen since the previous frame.
         * @returns The distance as a vec2<int> value.
         */
-        TASY_API vec2<int> get_mouse_delta(void);   
+        TASY_API vec2<int> get_mouse_delta(void);
+
+        /**
+        * Creates a new instance of TasyUI and initializes it, so that it is ready to be used
+        * @param UI_name The name of the UI
+        * @param screen_width The width of the screen in pixels
+        * @param screen_height The height of the screen in pixels
+        * @returns A new initialized instance of TasyUI
+        */
+        TASY_API TasyUI createUI(std::string UI_name, int screen_width, int screen_height);
+
+        //sol::state lua_state;
+        //tasy::ComponentRegistry* lua_component_registry;
 
 		long long get_dt() const { return dt; }
 		long long get_t() const { return t; }
@@ -260,7 +277,6 @@ namespace tasy {
         tasy::input engine_input;
         //tasy::tasy_physics_engine physics;
 
-
         /**If this variable is false tasy::engine::update will return false, and in doing so the main loop will break, exiting the application*/
         bool game_should_continue = true;
         HMODULE game_plugin;
@@ -273,13 +289,21 @@ namespace tasy {
     };
 
     //-----------------------------TASY RENDERING OVERLOADS--------------------------------
-    template <>
-    inline void engine::add_component<tasy::node, tasy::scene&>(tasy::component cmp_id, tasy::entity ent_id, tasy::scene& scene_id) {
-        engine_ecs_system.add_component<tasy::node>(cmp_id, ent_id, engine_rendering_system.create_node(scene_id));
-    }
+    //NODES
     template <>
     inline void engine::add_component<tasy::node, tasy::scene>(tasy::component cmp_id, tasy::entity ent_id, tasy::scene&& scene_id) {
-        engine_ecs_system.add_component<tasy::node>(cmp_id, ent_id, engine_rendering_system.create_node(scene_id));
+        (void)cmp_id;
+        engine_rendering_system.create_node(engine_ecs_system, ent_id, scene_id);
+    }
+    template <>
+    inline void engine::add_component<tasy::camera, tasy::scene>(tasy::component cmp_id, tasy::entity ent_id, tasy::scene&& scene_id) {
+        (void)cmp_id;
+        engine_rendering_system.create_camera(engine_ecs_system, ent_id, scene_id);
+    }
+    template <>
+    inline void engine::add_component<tasy::light, tasy::scene, tasy::light::types, float>(tasy::component cmp_id, tasy::entity ent_id, tasy::scene&& scene_id, tasy::light::types&& light_type, float&& range) {
+        (void)cmp_id;
+        engine_rendering_system.create_light(engine_ecs_system, ent_id, scene_id, light_type, range);
     }
 	//-----------------------------TASY RENDERING OVERLOADS END--------------------------------
 

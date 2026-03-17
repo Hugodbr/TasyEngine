@@ -51,6 +51,26 @@ namespace tasy {
 		return backend.pop_back_scene();
     }
 
+    scene rendering_frontend::get_node_scene(tasy::node node)
+    {
+        return get_node_scene(node.node_id);
+    }
+
+    scene rendering_frontend::get_camera_scene(tasy::camera cam)
+    {
+        return get_node_scene(cam.camera_id);
+    }
+
+    scene rendering_frontend::get_light_scene(tasy::light light)
+    {
+        return get_node_scene(light.light_id);
+    }
+
+    scene rendering_frontend::get_node_scene(rendering_scene_object_identifier node_id)
+    {
+        return backend.find_node_scene(node_id);
+    }
+
     void rendering_frontend::update_render_objects_transforms(tasy::ecs& ecs) {
         auto transforms = ecs.zawarudo.iter_leading<const tasy::node&, const tasy::position&>(ecs.get_engine_cmp_id(ecs::NODE_CMP_ID), ecs.get_engine_cmp_id(ecs::POSITION_CMP_ID));
         for (auto [entity, comp_node, comp_position] : transforms) {
@@ -59,12 +79,58 @@ namespace tasy {
         }
     }
 
-    tasy::node rendering_frontend::create_node(scene scene_id)
+    void rendering_frontend::create_node(tasy::ecs& ecs, tasy::entity ent, scene scene_id)
     {
-        return tasy::node(backend.create_node(scene_id));
+		ecs.add_component(ecs.get_engine_cmp_id(tasy::ecs::NODE_CMP_ID), ent, tasy::node(backend.create_node(scene_id)));
+    }
+
+    void rendering_frontend::create_camera(tasy::ecs& ecs, tasy::entity ent, scene scene_id)
+    {
+		if (ecs.zawarudo.has_component(ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID), ent)) {
+            create_node(ecs, ent, scene_id);
+        }
+        if (get_node_scene(ecs.zawarudo.find<tasy::node>(ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID), ent)) != scene_id) {
+            tasy::debugbreak_fail_message("La escena a la que se intenta añadir la cámara es distinta a la que está el nodo de esta entidad");
+        }
+		ecs.add_component(
+            ecs.get_engine_cmp_id(tasy::ecs::CAMERA_CMP_ID), 
+            ent, 
+            backend.create_camera(
+                ecs.zawarudo.find<tasy::node>(
+                    ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID),
+                    ent
+                ).node_id
+            )
+        );
+    }
+
+    void rendering_frontend::create_light(tasy::ecs& ecs, tasy::entity ent, scene scene_id, tasy::light::types light_type, float range)
+    {
+        if (ecs.zawarudo.has_component(ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID), ent)) {
+            create_node(ecs, ent, scene_id);
+        }
+        if (get_node_scene(ecs.zawarudo.find<tasy::node>(ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID), ent)) != scene_id) {
+            tasy::debugbreak_fail_message("La escena a la que se intenta añadir la cámara es distinta a la que está el nodo de esta entidad");
+        }
+        return ecs.add_component(
+            ecs.get_engine_cmp_id(tasy::ecs::LIGHT_CMP_ID), 
+            ent, 
+            backend.create_light(
+                ecs.zawarudo.find<tasy::node>(
+                    ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID),
+                    ent
+                ).node_id,
+                light_type,
+                range
+            )
+        );
     }
 
     void rendering_frontend::render_one_frame() {
         backend.update();
 	}
+
+    //tasy::light_id_t create_light(tasy::ecs& ecs, tasy::entity ent, scene scene_id, tasy::light::types light_type, float range) {
+    //    
+    //}
 }
