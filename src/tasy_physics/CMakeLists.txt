@@ -189,6 +189,7 @@ project(tasy_physics)
             FILES
                 backend/tasy_physics_world.hpp
                 backend/tasy_physics_callback.hpp
+                backend/tasy_physics_types.hpp
                 frontend/tasy_physics_engine.hpp
     )
 

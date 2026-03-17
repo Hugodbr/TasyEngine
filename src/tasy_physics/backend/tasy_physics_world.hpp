@@ -188,6 +188,8 @@
 
 //#include <PxPhysicsAPI.h>
 
+#include "tasy_physics_types.hpp"
+
 namespace tasy 
 {
 	class tasy_physics_world
