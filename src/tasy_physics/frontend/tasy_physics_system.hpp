@@ -1,0 +1,84 @@
+#pragma once
+
+#include "backend/tasy_physics_engine.hpp"
+#include "frontend/world/tasy_physics_worlds.hpp"
+#include <tasy_ecs.hpp>
+
+
+namespace tasy {
+
+	// Physics system only stores a physics_engine pointer as data
+	// responsable for calling physics engine
+
+	class physics_system {
+
+	private:
+		physics_engine* m_physics_engine = nullptr;
+		bool m_initialized = false;
+
+	public:
+		physics_system();
+		~physics_system();
+
+		bool init(physics_engine* physics_engine);
+		void update(long long deltatime, ecs& engine_ecs_system, physics_world &physical_world);
+
+	private:
+		// =======================================================================================================
+		// METHODS
+		// =======================================================================================================
+		// Consumes all add physics components commands
+		// ! IMPORTANT: the add component command is not about adding the tasy::component, its purpose is calling the physics engine to create the physx actor at the backend! The component as ECS sees is already added.
+		// Has submethods
+		void consume_add_components_commands(physics_world &physical_world);
+
+		// Checks all dirty components through ECS queries in each of its submethods and produces commands.
+		// NOTE: only entities with a physical component (rigidbody, collider) should be checked
+		// Has submethods
+		void process_dirty_components(ecs& engine_ecs_system, physics_world &physical_world);
+
+		// Process all commands from world command buffers
+		// ! Add component commands have already been processed!
+		// Has submethods
+		void consume_commands(physics_world &physical_world);
+
+		// Clear all debug data
+		void clear_debug_data(physics_world &physical_world);
+
+		// Removes all collision components from all entities so physics engine can generate collision data this simulation step
+		void clear_collision_components(ecs& engine_ecs_system);
+		
+		// Calls step simulation for physics engine
+		void step_simulation(long long deltatime);
+		
+		// Get physx debug data to be rendered by rendering system later
+		void fill_debug_buffer(physics_world &physical_world);
+
+		// After the simulation, entites that take part on it will have position, velocity, orientation, acceleration changed due to physical interations. This means that the entities components of those kinds are outdated and need to be written.
+		void sync_components(ecs& engine_ecs_system);
+		
+		// Clears all command buffers of the world, all of them should've already been processed
+		void clear_world_cmd_buffers(physics_world &physical_world);
+
+		// =======================================================================================================
+		// SUBMETHODS
+		// =======================================================================================================
+		// Consume add component commands
+		void consume_add_collider_commands(physics_world &physical_world);
+		void consume_add_rigidbody_commands(physics_world &physical_world);
+
+		// Process dirty Components and produce commands
+		void process_dirty_position(ecs& engine_ecs_system, physics_world &physical_world);
+		void process_dirty_velocity(ecs& engine_ecs_system, physics_world &physical_world);
+		void process_dirty_acceleration(ecs& engine_ecs_system, physics_world &physical_world);
+		void process_dirty_orientation(ecs& engine_ecs_system, physics_world &physical_world);
+		void process_dirty_scale(ecs& engine_ecs_system, physics_world &physical_world);
+		// ....more types of components to check for dirty and produce commands
+
+		// Consume commands
+		void consume_add_force_commands(physics_world &physical_world);
+		void consume_position_change_commands(physics_world &physical_world);
+		void consume_velocity_change_commands(physics_world &physical_world);
+		// ....more types of commands to consume
+	};
+}

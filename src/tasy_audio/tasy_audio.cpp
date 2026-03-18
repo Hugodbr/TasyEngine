@@ -51,7 +51,6 @@ namespace tasy {
 
         return true;
     }
-
     
     void audio::close() {
 
@@ -74,18 +73,8 @@ namespace tasy {
 
     void audio::update()
     {
-        /*
-        Hay que crear un Update
-        Este update se encargar  de las siguientes cosas:
-        - Actualizar Streams (Si es que al final los usamos)
-        - Actualizar 3D
-        - Procesar Buffers
-        - Liberar sonidos
 
-        Este deberia ser llamado por el bucle principal del motor diria
-        */
-
-
+        S_system->update();
         std::vector<channel_map::iterator> channels_stopped;
 
         for (auto it = m_channels.begin(), it_end = m_channels.end(); it != it_end; ++it)
@@ -102,40 +91,58 @@ namespace tasy {
         {
             m_channels.erase(it);
         }
-
-        //Hacer alguna comprobación de que todo va bien por si acaso
     }
-
-    
 
 #pragma region Events
 
+    void audio::load_all_banks()
+    {
+        //Load all the banks
+        auto view = ecs->zawarudo.iter<tasy::bank>(ecs->get_engine_cmp_id(ecs::BANK_CMP_ID));
+        for (auto [entID, bank] : view)
+        {
+            load_bank(bank.bank_name, bank.bank_flag);
+        }
+
+        //Finally we need to load the Master:strings.bank
+        FMOD::Studio::Bank* fmod_bank;
+        if (S_system->loadBankFile((root + "Master.strings.bank").c_str(), FMOD_STUDIO_LOAD_BANK_NORMAL, &fmod_bank) != FMOD_OK) {
+            std::cerr << "Bank not finded\n";
+            std::cerr << "Route: " + root + "Master.strings.bank" + "\n";
+        }
+        if (fmod_bank) {
+            m_banks["master_strings"] = fmod_bank;
+        }
+    }
+
     void audio::load_bank(const std::string& bank_name, BANK_FLAGS flags)
     {
-        //TODO a lo mejor esto también debería estar en un componente
-        auto bank = m_banks.find(bank_name);
-
-        if (bank == m_banks.end())  //The bank dont exist
-            return;
-
+        
         FMOD::Studio::Bank* fmod_bank;
-        S_system->loadBankFile(bank_name.c_str(), bank_flags_to_fmod(flags), &fmod_bank);
+        if (S_system->loadBankFile((root + bank_name).c_str(), bank_flags_to_fmod(flags), &fmod_bank) != FMOD_OK) {
+
+            std::cerr << "Bank not finded\n";
+            std::cerr << "Route: " + root + bank_name + "\n";
+            return;
+        }
 
         if (fmod_bank) {
             m_banks[bank_name] = fmod_bank;
         }
+
     }
 
     void audio::load_event(const std::string& event_name)
     {
-        auto event = m_events.find(event_name);
-
-        if (event == m_events.end())
-            return;
 
         FMOD::Studio::EventDescription* event_description = NULL;
 
-        S_system->getEvent(event_name.c_str(), &event_description);
+        if (S_system->getEvent(("event:/" + event_name).c_str(), &event_description) != FMOD_OK) {
+
+            std::cerr << "Event not finded\n";
+            return;
+        }
+            
 
         if (event_description) {
             FMOD::Studio::EventInstance* event_instance = NULL;
@@ -146,65 +153,50 @@ namespace tasy {
         }
     }
 
-    void audio::play_event(const std::string& event_name)
+    bool audio::play_event(const std::string& event_name)
     {
         auto event = m_events.find(event_name);
 
-        //Se podría hacer que si no está que lo cargue ahora pero no estoy segura de si es buena idea
-        if (event == m_events.end())
-            return;
+        if (event == m_events.end()) {
+            load_event(event_name);
+            event = m_events.find(event_name);
+        }
 
         event->second->start();
+
+        return true;
     }
 
-    void audio::stop_event(const std::string& event_name, bool b_immediate)
+    void audio::stop_event(const std::string& event_name)
     {
-        //Esto debería venirnos del componente
-        //No se si deberíamos diferenciar los componentes de sonidos estándar y de eventos
-        //TODO
         auto event = m_events.find(event_name);
         if (event == m_events.end())
             return;
 
-        //Esto es para el salto si se espera al punto o va directamente
         FMOD_STUDIO_STOP_MODE e_mode;
-        e_mode = b_immediate ? FMOD_STUDIO_STOP_IMMEDIATE : FMOD_STUDIO_STOP_ALLOWFADEOUT;
+        e_mode = FMOD_STUDIO_STOP_ALLOWFADEOUT;
         event->second->stop(e_mode);
     }
 
-    void audio::get_event_parameter(const std::string& event_name, const std::string& event_parameter, float* parameter)
+    bool audio::get_event_parameter(const std::string& event_name, const std::string& event_parameter, float* parameter)
     {
-        //TODO de nuevo la misma duda de los componentes
-        //Diria que esto esta mal hay que revisarlo cuando haga el testeo
 
         auto event = m_events.find(event_name);
         if (event == m_events.end())
-            return;
+            return false;
 
         event->second->getParameterByName(event_parameter.c_str(), parameter);
+        return true;
     }
 
-    void audio::set_event_parameter(const std::string& event_name, const std::string& parameter_name, float* f_value)
-    {
-        auto event = m_events.find(event_name);
-        if (event == m_events.end())
-            return;
-
-        event->second->getParameterByName(parameter_name.c_str(), f_value);
-    }
-
-    bool audio::is_event_playing(const std::string& event_name) const
+    bool audio::set_event_parameter(const std::string& event_name, const std::string& parameter_name, float f_value)
     {
         auto event = m_events.find(event_name);
         if (event == m_events.end())
             return false;
 
-        //FMOD_STUDIO_PLAYBACK_STATE* state = NULL;
-        //TODO
-        //if (event->second->getPlaybackState(state) == FMOD_STUDIO_PLAYBACK_PLAYING)
-        //    return true;
-
-        return false;
+        event->second->setParameterByName(parameter_name.c_str(), f_value);
+        return true;
     }
 
     void audio::stop_all_events()
@@ -245,11 +237,7 @@ namespace tasy {
         sound_mode |= spk.threeD ? FMOD_3D : FMOD_2D;
         sound_mode |= spk.loop ? FMOD_LOOP_NORMAL : FMOD_LOOP_OFF;
 
-        // TODO Esto por ahora lo dejo comentado
-        //eMode |= bStream ? FMOD_CREATESTREAM : FMOD_CREATECOMPRESSEDSAMPLE;
-
         //Load the sound
-        // TODO Cargamos todos los audios como 3D es cambiar el mode
         //Construction of the path -> root + key
         if (system->createSound((root + spk.sound_name).c_str(), sound_mode, nullptr, &sound) != FMOD_OK)
         {
@@ -313,7 +301,6 @@ namespace tasy {
                 FMOD_VECTOR pos = vector_to_Fmod(ent_pos.pos);
                 channel->set3DAttributes(&pos, nullptr);
 
-                //Esto deberíamos cogerlo del componente tambien
                 channel->setVolume(db_to_volume(spk.volumen));
                 channel->setPaused(false);
 
@@ -389,13 +376,6 @@ namespace tasy {
             return;
 
         channel->second->setVolume(db_to_volume(spk.volumen));
-    }
-
-    bool audio::is_playing(int num_channel_ID) const
-    {
-        (void)num_channel_ID;
-        //tasy::unimplemented_fail("tasy_audio is_playing not implemented");
-        return false;
     }
     
 #pragma endregion

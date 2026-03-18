@@ -34,10 +34,10 @@
 //#include "foundation/PxMathUtils.h"
 //#include "foundation/PxMemory.h"
 //#include "foundation/PxMutex.h"
-#include "foundation/PxPhysicsVersion.h"
+#include <foundation/PxPhysicsVersion.h>
 //#include "foundation/PxPlane.h"
 //#include "foundation/PxPool.h"
-#include "foundation/PxPreprocessor.h"
+#include <foundation/PxPreprocessor.h>
 //#include "foundation/PxProfiler.h"
 //#include "foundation/PxQuat.h"
 //#include "foundation/PxSimpleTypes.h"
@@ -188,20 +188,59 @@
 
 //#include <PxPhysicsAPI.h>
 
-#include "tasy_physics_types.hpp"
+#include <tasy_type_traits.hpp>
+#include <unordered_map>
 
 namespace tasy 
 {
-	class tasy_physics_world
-	{
-	private:
+    class physics_engine
+    {
+    private:
+        bool m_initialized;
 
+        static constexpr int PHYSICS_SUBSTEPS = 3;
 
-	public:
-		tasy_physics_world();
-        ~tasy_physics_world() = default;
+        // TODO investigate razonable number of worker threads
+        static constexpr int NUM_THREADS = 3;
 
+        struct Configuration {
+            // TODO
+            // define substeps and stuff
+        };
 
+        // 'Foundation' is the base for all PhysX SDK objects.
+        physx::PxFoundation* gFoundation = nullptr;
+        // Memory allocator for foundation that PhysX uses internally.
+        physx::PxDefaultAllocator gAllocator;
+        // Handles warning and error messages from PhysX.
+        physx::PxDefaultErrorCallback gErrorCallback;
+
+        // PxPhysics: The main physics SDK object.
+        // Provides all functions to create physical objects, scenes, materials, etc.
+        tasy_maybe_unused physx::PxPhysics* gPhysics = nullptr;
+        // PxMaterial: Define how surfaces interact (static/dynamic friction, restitution)
+        tasy_maybe_unused physx::PxMaterial* gMaterial = nullptr;
+
+        // PxCpuDispatcher: Dispatches tasks to CPU worker threads.
+        // Run physics tasks in parallel on multiple threads.
+        physx::PxDefaultCpuDispatcher* gDispatcher = nullptr;
+        // PxScene: Container for all physical objects and simulation => "The World"
+        physx::PxScene* gScene = nullptr;
+
+        // PxSimulationEventCallback: Custom callback class to handle simulation events.
+        // Two actors colliding, trigger events, constraint breaks, etc.
+        //ContactReportCallback           gContactReportCallback;
+
+    public:
+        physics_engine();
+        ~physics_engine() = default;
+
+        void init();
+        void step_simulation(long long deltaTime);
+        void cleanup();
+
+        void create_scene();
+        void destroy_scene();
 	};
 }
 

@@ -1,8 +1,10 @@
 #pragma once
 #include "tasy_speaker.hpp"
+#include "tasy_bank.hpp"
 
 #include <tasy_ecs.hpp>
 #include <hamilton/tasy_vec.hpp>
+
 #include <fmod.hpp>
 #include <fmod_studio.hpp>
 
@@ -36,14 +38,6 @@ private:
 
 public:
 
-    enum class BANK_FLAGS : unsigned int {
-        BANK_NORMAL = 0x00000000,
-        BANK_NONBLOKING = 0x00000001,
-        BANK_DECOMPRESS_SAMPLES = 0x00000002,
-        BANK_UNENCRYPTED = 0x00000004
-
-    };
-
     audio();
     ~audio();
 
@@ -55,19 +49,19 @@ public:
 
 #pragma region Events
 
-    void load_bank(const std::string& bank_name, BANK_FLAGS flags);
+    void load_all_banks();
+
+    void load_bank(const std::string& bank_name, tasy::BANK_FLAGS flags);
 
     void load_event(const std::string& event_name);
 
-    void play_event(const std::string& event_name);
+    bool play_event(const std::string& event_name);
 
-    void stop_event(const std::string& event_name, bool b_immediate = false);
+    void stop_event(const std::string& event_name);
 
-    void get_event_parameter(const std::string& event_name, const std::string& event_parameter, float* parameter);
+    bool get_event_parameter(const std::string& event_name, const std::string& event_parameter, float* parameter);
 
-    void set_event_parameter(const std::string& event_name, const std::string& parameter_name, float* f_value);
-
-    bool is_event_playing(const std::string& event_name) const;
+    bool set_event_parameter(const std::string& event_name, const std::string& parameter_name, float f_value);
 
     void stop_all_events();
 
@@ -101,8 +95,6 @@ public:
     void set_channel_3d_position(int num_channel_ID, int ent_ID);
 
     void set_channel_volume(int num_channel_ID, int entID);
-
-    bool is_playing(int num_channel_ID) const;
 
 #pragma endregion
 

@@ -6,6 +6,7 @@
 #include <climits>
 
 #include <tasy_lua_binder.hpp>
+#include <frontend/tasy_physics_api.hpp>
 
 #include <hamilton/tasy_spatial.hpp>
 
@@ -24,6 +25,10 @@ namespace tasy{
 
         engine_audio.init(engine_ecs_system);
         engine_input.init(engine_rendering_system.get_window());
+
+        // Physics
+        engine_physics_engine.init();
+        engine_physics_system.init(&engine_physics_engine);
 
         // LUA
         //tasy::LuaBinder::init_lua(lua_state); // esto no lo llamamos aqui, borramos lua binder y 
@@ -90,6 +95,8 @@ namespace tasy{
     {
         if (fixed_update_game) fixed_update_game(this);
         time_since_last_fixed_update -= time_between_fixed_updates;
+
+        //engine_physics_system.update(time_since_last_fixed_update, engine_ecs_system, physical_world);
     }
     void engine::set_target_fps(int fps)
     {
@@ -105,6 +112,8 @@ namespace tasy{
             //TODO: ensure game plugin is unloaded
             debugbreak_fail_message("Failed to free game_plugin.dll\n");
         }
+
+        engine_physics_engine.cleanup();
 		engine_input.cleanup();
         engine_rendering_system.cleanup(engine_ecs_system);
         engine_audio.close();
@@ -185,9 +194,11 @@ namespace tasy{
 
 
     scene engine::create_and_push_scene(){
+        physics_api::create_world(this->engine_physics_engine);
         return engine_rendering_system.create_and_push_scene();
     }
     scene engine::pop_scene(){
+        physics_api::destroy_world(this->engine_physics_engine);
         return engine_rendering_system.pop_scene();
     }
     tasy::component engine::get_engine_cmp_id(ecs::engine_cmp_ids cmp_enum_value) {
@@ -197,12 +208,36 @@ namespace tasy{
     void engine::load_all_sounds()
     {
         engine_audio.load_all_sounds();
+        engine_audio.load_all_banks();
     }
 
     bool engine::play_sound(tasy::entity entID)
     {
         bool sound_played = engine_audio.play_sound(entID);
         return sound_played;
+    }
+
+    TASY_API bool engine::play_event(std::string event_name)
+    {
+        bool event_played = engine_audio.play_event(event_name);
+        return event_played;
+    }
+
+    TASY_API bool engine::set_event_parameter(const std::string& event_name, const std::string& parameter_name, float f_value) {
+
+        bool parameter_changed = engine_audio.set_event_parameter(event_name, parameter_name, f_value);
+        return parameter_changed;
+    }
+
+    TASY_API bool engine::get_event_parameter(const std::string& event_name, const std::string& parameter_name, float* f_value) {
+
+        bool parameter_changed = engine_audio.get_event_parameter(event_name, parameter_name, f_value);
+        return parameter_changed;
+    }
+
+    TASY_API void engine::audio_update()
+    {
+        engine_audio.update();
     }
 
     bool engine::get_key(tasy::input::Key key)
@@ -308,4 +343,5 @@ namespace tasy{
         ui.initUI(UI_name);
         return ui;
     }
+
 }
