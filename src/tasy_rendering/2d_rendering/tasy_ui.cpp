@@ -67,8 +67,12 @@ namespace tasy {
         addImage(texture_name, x, y, width, height, false);
     }
 
-    void TasyUI::addImage(tasy::image2d image) {
-        addImage(image.name, image.position.x(), image.position.y(), image.scale.x(), image.scale.y(), image.center);
+    //void TasyUI::addImage(tasy::image2d image) {
+    //    addImage(image.name, image.position.x(), image.position.y(), image.scale.x(), image.scale.y(), image.center);
+    //}
+
+    void TasyUI::addImage(tasy::image2d image, tasy::rect rect) {
+        addImage(image.name, rect.position.x(), rect.position.y(), rect.scale.x(), rect.scale.y(), rect.center);
     }
 
     bool TasyUI::crearMaterial(std::string materialName) {

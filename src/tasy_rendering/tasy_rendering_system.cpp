@@ -36,48 +36,6 @@ void tasy::rendering_system::update(tasy::world& world, tasy::input& input)
     {
         ui.addImage(img);
     }
-}
-
-void tasy::rendering_system::updateButton(button& button, tasy::input& input)
-{
-    auto mouse = input.get_mouse_position();
-
-    //Checks mouse position according to button limits
-    float px = button.image.position.x();
-    float py = button.image.position.y();
-
-    float w = button.image.scale.x();
-    float h = button.image.scale.y();
-
-    bool inside =
-        mouse.x >= px &&
-        mouse.x <= px + w &&
-        mouse.y >= py &&
-        mouse.y <= py + h;
-
-    button.clicked = false;
-
-    //Checks state
-    if (inside)
-    {
-        if (input.get_mouse_down(tasy::input::Mouse_L))
-        {
-            button.state = button::Pressed;
-            button.clicked = true;
-        }
-        else if (input.get_mouse(tasy::input::Mouse_L))
-        {
-            button.state = button::Pressed;
-        }
-        else
-        {
-            button.state = button::Hovered;
-        }
-    }
-    else
-    {
-        button.state = button::Idle;
-    }
 
     //Asign different textures
     switch (button.state)

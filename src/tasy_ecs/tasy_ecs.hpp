@@ -54,7 +54,10 @@ namespace tasy {
             ORIENTATION_CMP_ID,
             SCALE_CMP_ID,
             SPEAKER_CMP_ID,
+            BANK_CMP_ID,
             BUTTON_CMP_ID,
+            IMAGE2D_CMP_ID,
+            RECT_CMP_ID,
             //Add here your components
             ENGINE_CMP_COUNT
         };

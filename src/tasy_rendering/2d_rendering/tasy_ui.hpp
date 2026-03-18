@@ -3,7 +3,7 @@
 
 #include <string>
 #include "components/tasy_image2d.hpp"
-#include "components/tasy_button.hpp"
+#include <../../tasy_ecs/components/tasy_rect.hpp>
 #include "tasy_error.hpp"
 
 // Declaración anticipada
@@ -38,7 +38,8 @@ namespace tasy {
         TasyUI(int screen_width, int screen_height);
         ~TasyUI();
         void initUI(std::string UI_name);
-        void addImage(tasy::image2d image); 
+        // void addImage(tasy::image2d image);
+        void addImage(tasy::image2d image, tasy::rect rect); 
         void addImage(const char texture_name[32], float x, float y, float width, float height);
         void addImage(const char texture_name[32], float x, float y, float width, float height, bool center);
 

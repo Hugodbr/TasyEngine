@@ -126,14 +126,34 @@ namespace tasy{
     TASY_API tasy::entity engine::create_entity_with_transform()
     {
 		tasy::entity new_entity = engine_ecs_system.create_entity();
-        const vec3_f32 vec_zero = vec3_f32({ 0.0f,0.0f,0.0f });
-  //      vec_zero.x() = 0;
-		//vec_zero.y() = 0;
-		//vec_zero.z() = 0;
-        add_component<tasy::position>(new_entity);
-        //add_component(engine_ecs_system.get_engine_cmp_id(ecs::POSITION_CMP_ID), new_entity, tasy::position{ vec_zero});
-        add_component(engine_ecs_system.get_engine_cmp_id(ecs::ORIENTATION_CMP_ID), new_entity, tasy::orientation());
-        add_component(engine_ecs_system.get_engine_cmp_id(ecs::SCALE_CMP_ID), new_entity, tasy::scale{vec_zero});
+        /**
+         * @note @ChichoRD quisiera que estas tres variables globales existieran ya de por si cada una en su unidad de tradducción
+         * accesibles desde todo el que enlace.
+         * Con la propuesta de @ChichoRD estas tres y todos los demas cmp_ids existirian siempre cuando se necesiten
+         * SIN NECESIDAD DE HACER OVERLOADS MAGICOS QUE DETECTEN QUE COMPONENTE HAS METIDO
+         * y quedaria el codigo de añadir todo igual como en el comentario de abajo.
+         * @Eric11195 mi mas sincero pesame por hacer 50 overlods a mano
+         */
+        static const auto position_cmp_id = get_engine_cmp_id(tasy::ecs::POSITION_CMP_ID);
+        static const auto orientation_cmp_id = get_engine_cmp_id(tasy::ecs::ORIENTATION_CMP_ID);
+        static const auto scale_cmp_id = get_engine_cmp_id(tasy::ecs::SCALE_CMP_ID);
+        
+        /**
+         * @note @ChichoRD: Se tiene que hacer en dos pasos,
+         * pegarse con el infierno de `Overload Resolution` de c++ para tener que
+         * escribir una línea menos de código como usuario no merece la pena
+         * @example
+         * ```c++
+         * // step 1.
+         * const auto complex_component = engine.create_complex_component(args...);
+         * // step 2.
+         * engine.add_component(cmp_id, ent_id, complex_component);
+         * ```
+         */
+        add_component<tasy::position>(position_cmp_id, new_entity, tasy::position{ 0.0f, 0.0f, 0.0f });
+        add_component<tasy::orientation>(orientation_cmp_id, new_entity, tasy::quaternion_f32{ 0.0f, 0.0f, 0.0f, 1.0f });
+        add_component<tasy::scale>(scale_cmp_id, new_entity, tasy::scale{ 0.0f, 0.0f, 0.0f });
+        
         return new_entity;
     }
 
@@ -167,12 +187,36 @@ namespace tasy{
     void engine::load_all_sounds()
     {
         engine_audio.load_all_sounds();
+        engine_audio.load_all_banks();
     }
 
     bool engine::play_sound(tasy::entity entID)
     {
         bool sound_played = engine_audio.play_sound(entID);
         return sound_played;
+    }
+
+    TASY_API bool engine::play_event(std::string event_name)
+    {
+        bool event_played = engine_audio.play_event(event_name);
+        return event_played;
+    }
+
+    TASY_API bool engine::set_event_parameter(const std::string& event_name, const std::string& parameter_name, float f_value) {
+
+        bool parameter_changed = engine_audio.set_event_parameter(event_name, parameter_name, f_value);
+        return parameter_changed;
+    }
+
+    TASY_API bool engine::get_event_parameter(const std::string& event_name, const std::string& parameter_name, float* f_value) {
+
+        bool parameter_changed = engine_audio.get_event_parameter(event_name, parameter_name, f_value);
+        return parameter_changed;
+    }
+
+    TASY_API void engine::audio_update()
+    {
+        engine_audio.update();
     }
 
     bool engine::get_key(tasy::input::Key key)
@@ -215,6 +259,17 @@ namespace tasy{
     {
         input::screen_position temp = engine_input.get_mouse_delta();
         return vec2<int>{temp.x, temp.y};
+    }
+
+    TASY_API void engine::update_button(tasy::entity ent, int screen_w, int screen_h)
+    {
+        auto& btn = find_component<tasy::button>(
+            get_engine_cmp_id(tasy::ecs::BUTTON_CMP_ID), ent);
+
+        auto& rect = find_component<tasy::rect>(
+            get_engine_cmp_id(tasy::ecs::RECT_CMP_ID), ent);
+
+        engine_input.update_button(btn, rect, screen_w, screen_h);
     }
 
     void engine::demand_exit(){
