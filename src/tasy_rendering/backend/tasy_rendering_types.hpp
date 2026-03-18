@@ -36,13 +36,12 @@ namespace tasy{
      * Lo único que tienen especial es que guardan en algunos de sus bits información acerca de la escena a la que pertenecen o si son validos
      * realmente no hace falta comprender nada de esto, pues se tratan como un identificador opaco de cara a los juegos y a las capas externas del motor.
      * Ver tasy_rendering_backend_ogre para las funciones que los tratan y será más probable que useis.
-     */
-    using light_id_t = identifier<std::size_t, identifier_traits, validity_traits, scene_id_trait>; 
-    using node_id_t = identifier<std::size_t, identifier_traits, validity_traits, scene_id_trait>;
+     */ 
     using scene_id_t = uint8_t;
-    using camera_id_t = identifier<std::size_t,identifier_traits, validity_traits, scene_id_trait>;
 
     using scene = scene_id_t;
+
+	using rendering_scene_object_identifier = identifier<std::size_t, identifier_traits, validity_traits, scene_id_trait>;
 
     /**
      * TODO: habría que remplazar este vector 3 por el propio del motor. En tasy_utility/src/hamilton/tasy_vec.hpp

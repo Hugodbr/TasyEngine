@@ -157,17 +157,21 @@ int main(void) {
     scene_manager->addRenderQueueListener(overlay_system.get());
 
     // Creamos una UI
-    TasyUI ui = TasyUI(window->getWidth(), window->getHeight());
+    tasy::TasyUI ui = tasy::TasyUI(window->getWidth(), window->getHeight());
     ui.initUI("MenuPrincipal");
 
     // Le añadimos una imagen
     
     // Opcion 1, añadir componente image2d
     tasy::image2d img1 = { "1d_debug.png", {0.5, 0.5}, {0.3, 0.3} };
-    ui.addImage(img1, true);
+    ui.addImage(
+        img1
+        // , true
+    );
 
     // Opcion 2, añadir por parametros
     //ui.addImage("1d_debug.png", 0.5, 0.5, 0.3, 0.3, true);
+
 
 
     // TODO: @Eric11195 Here add sample logic to allocate a couple of render objects back in `tasy_rendering` storage
@@ -180,6 +184,7 @@ int main(void) {
     bool done = false;
     bool error = false;
     while (!done) {
+
         root.renderOneFrame();
         std::this_thread::sleep_for(std::chrono::milliseconds(16));
         

@@ -6,8 +6,6 @@
 namespace tasy{
     struct image2d{
         char name[32];
-        vec2_f32 position; // Numero del 0 al 1
-        vec2_f32 scale; // Numero del 0 al 1
         unsigned int id = 0;
     };
 }

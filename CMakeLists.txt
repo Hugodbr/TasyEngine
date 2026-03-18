@@ -29,10 +29,15 @@ project(ecstasy)
         tasy_music
         SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/samples/tasy_music
     )
+    FetchContent_Declare(
+        physx_game_plugin
+        SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/samples/physx_game_plugin
+    )
     FetchContent_MakeAvailable(
         tasy_engine
         game_example
         physx_main_loop ogre_main_loop sdl_main_loop tasy_music
+        physx_game_plugin
     )
 
     add_custom_target(
@@ -41,4 +46,5 @@ project(ecstasy)
             tasy_engine
             game_plugin
             physx_main_loop ogre_main_loop sdl_main_loop tasy_music
+            physx_game_plugin
     )

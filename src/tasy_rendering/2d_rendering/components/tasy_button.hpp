@@ -5,10 +5,25 @@
 
 namespace tasy{
     struct button{
-        char name[32];
-        vec2_f32 position; // Numero del 0 al 1
-        vec2_f32 scale; // Numero del 0 al 1
-        int state = 0; // 0 - No pressed, 1 - Hovered, 2 - Pressed
+
+        //States 
+        enum ButtonState
+        {
+            Idle = 0,       //Out of button
+            Hovered = 1,    //In button, but not pressed
+            Pressed = 2     //In button, and pressed
+        };
+
+        char idle_texture[32];
+        char hover_texture[32];
+        char pressed_texture[32];
+        
+        //Current state
+        ButtonState state = ButtonState::Idle; 
+
+        //If it was clicked or not on this frame (First frame of state pressed = true)
+        //This can be used to send events. If clicked we do... x (change a scene, for example)
+        bool clicked = false;
     };
 }
 

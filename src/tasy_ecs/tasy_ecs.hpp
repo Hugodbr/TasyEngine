@@ -47,9 +47,17 @@ namespace tasy {
          */
         enum engine_cmp_ids {
             NODE_CMP_ID,
+            ENTITY_CMP_ID,
+            CAMERA_CMP_ID,
+            LIGHT_CMP_ID,
             POSITION_CMP_ID,
+            ORIENTATION_CMP_ID,
+            SCALE_CMP_ID,
             SPEAKER_CMP_ID,
             BANK_CMP_ID,
+            BUTTON_CMP_ID,
+            IMAGE2D_CMP_ID,
+            RECT_CMP_ID,
             //Add here your components
             ENGINE_CMP_COUNT
         };

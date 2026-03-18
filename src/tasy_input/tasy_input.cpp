@@ -8,6 +8,7 @@ namespace tasy
     bool input::demands_close() {
 		return input_requested_close;
     }
+
     // Mapping for mouse buttons to int
     uint8_t input::map_mouse_button(uint8_t mouseButton)
     {
@@ -200,6 +201,63 @@ namespace tasy
     input::screen_position input::get_mouse_delta(void)
     {
         return {mousePos.x - mouseLastPos.x, mousePos.y - mouseLastPos.y};
+    }
+
+    bool input::is_inside_rect(const rect& rect, int screen_w, int screen_h)
+    {
+        // Mouse en pixeles
+        float mx = (float)mousePos.x;
+        float my = (float)mousePos.y;
+
+        // Rect en pixeles (convertido desde [0–1]) 
+        float x = rect.position.x() * (float)screen_w;
+        float y = rect.position.y() * (float)screen_h;
+        float w = rect.scale.x() * (float)screen_w;
+        float h = rect.scale.y() * (float)screen_h;
+
+        if (rect.center) {
+            x -= w * 0.5f;
+            y -= h * 0.5f;
+        }
+
+        //Return if mouse position is inside the rect data
+        return (mx >= x && mx <= x + w &&
+            my >= y && my <= y + h);
+    }
+
+    void input::update_button(button& button, const rect& r, int screen_w, int screen_h)
+    {
+        //Checks if inside
+        bool inside = is_inside_rect(r, screen_w, screen_h);
+
+        //Reset click each frame
+        button.clicked = false;
+
+        //If inside
+        if (inside)
+        {
+            //And pressed on this frame (first pressing frame)
+            if (get_mouse_down(Mouse_L))
+            {
+                button.state = button::Pressed;
+                button.clicked = true;
+            }
+            //If pressed (but not first frame)
+            else if (get_mouse(Mouse_L))
+            {
+                button.state = button::Pressed;
+            }
+            //If over, but no pressed
+            else
+            {
+                button.state = button::Hovered;
+            }
+        }
+        //If not inside button
+        else
+        {
+            button.state = button::Idle;
+        }
     }
 
 }

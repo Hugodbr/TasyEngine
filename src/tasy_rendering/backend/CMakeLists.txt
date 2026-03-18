@@ -58,6 +58,7 @@ project(tasy_rendering_ogre)
                 components/tasy_node.hpp
                 components/tasy_camera.hpp
                 components/tasy_light.hpp
+                components/tasy_rendering_entity.hpp
     )
 
     

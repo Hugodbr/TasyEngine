@@ -3,6 +3,10 @@
 //#include <backend/tasy_rendering_backend_ogre.hpp>
 //#include <tasy_world.hpp>
 #include <tasy_input.hpp>
+#include <2d_rendering/tasy_ui.hpp>
+
+#include <sol/sol.hpp>
+#include <tasy_lua_component_registry.hpp>
 
 #include "tasy_api.hpp"
 
@@ -10,19 +14,24 @@
 #include <frontend/tasy_rendering_frontend.hpp>
 
 #include <chrono>
+#include <components/tasy_position.hpp>
+#include <components/tasy_orientation.hpp>
+#include <components/tasy_scale.hpp>
+#include <cassert>
 
 namespace tasy {
     
-    struct engine {
+    // Different resource types that can be loaded with engine::load
+    enum TASY_RESOURCE_TYPE {
+        MESH, // Render3D
+        IMAGE, // Render2D
+        MATERIAL, // Render2D
+        BUTTON, // Render2D
+        SOUND, // Sound
+        MUSIC, // Music
+    };
 
-        // Different resource types that can be loaded with engine::load
-        enum TASY_RESOURCE_TYPE {
-            MESH, // Render3D
-            IMAGE, // Render2D
-            MATERIAL, // Render2D
-            SOUND, // Sound
-            MUSIC, // Music
-        };
+    struct engine {
 
         /**
          * Called once at the the start of the engine main
@@ -55,6 +64,13 @@ namespace tasy {
          */
         TASY_API tasy::entity create_entity();
         /**
+         * Creates an entity and returns its id.
+         * The id is needed to add components, or erase it.
+         * Return value: id of the new entity
+         * Adittionaly adds a position, scale and rotation component to the entity with default values
+         */
+        TASY_API tasy::entity create_entity_with_transform();
+        /**
          * Erases the entity with the given id
          * In doing so, all its components will be erased or invalidated
          */
@@ -65,6 +81,9 @@ namespace tasy {
          * Return value: id of the new component type
          */
         TASY_API tasy::component register_component();
+
+		TASY_API tasy::scene get_entity_scene(tasy::entity ent_id);
+
         /**
          * Adds a component of cmp_id type to ent_id entity.
          * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
@@ -96,6 +115,10 @@ namespace tasy {
 
         template <typename T, typename ...Params>
         void add_component(tasy::component cmp_id, tasy::entity ent_id, Params&&...);
+
+        //La idea de esta sobrecarga es que solo se use para sobrecargar los add_component de los componentes del motor
+		template <typename T, typename ...Params>
+        void add_component(tasy::entity ent_id, Params&&...);
 		
         //template <typename T>
         //TASY_API void add_component(tasy::component cmp_id, tasy::entity ent_id, tasy::scene);
@@ -263,7 +286,24 @@ namespace tasy {
         * Returns the distance traversed by the mouse pointer on the screen since the previous frame.
         * @returns The distance as a vec2<int> value.
         */
-        TASY_API vec2<int> get_mouse_delta(void);   
+        TASY_API vec2<int> get_mouse_delta(void);
+
+        /**
+        * Updates button state
+        */
+        TASY_API void update_button(tasy::entity ent, int screen_w, int screen_h);
+
+        /**
+        * Creates a new instance of TasyUI and initializes it, so that it is ready to be used
+        * @param UI_name The name of the UI
+        * @param screen_width The width of the screen in pixels
+        * @param screen_height The height of the screen in pixels
+        * @returns A new initialized instance of TasyUI
+        */
+        TASY_API TasyUI createUI(std::string UI_name, int screen_width, int screen_height);
+
+        //sol::state lua_state;
+        //tasy::ComponentRegistry* lua_component_registry;
 
 		long long get_dt() const { return dt; }
 		long long get_t() const { return t; }
@@ -283,7 +323,6 @@ namespace tasy {
         tasy::input engine_input;
         //tasy::tasy_physics_engine physics;
 
-
         /**If this variable is false tasy::engine::update will return false, and in doing so the main loop will break, exiting the application*/
         bool game_should_continue = true;
         HMODULE game_plugin;
@@ -294,15 +333,129 @@ namespace tasy {
         game_function* end_game=nullptr;
         game_function* fixed_update_game=nullptr;
     };
+	//-----------------------------TASY ECS OVERLOADS--------------------------------
+    //POSITION
+    template <>
+    inline void engine::add_component<tasy::position>(tasy::entity ent_id) {
+        add_component<tasy::position>(ent_id, 0, 0, 0);
+	}
+    template<>
+    inline void engine::add_component<tasy::position, float, float, float>(tasy::entity ent_id, float&& x, float&& y, float&& z) {
+		add_component<tasy::position>(engine_ecs_system.get_engine_cmp_id(ecs::POSITION_CMP_ID), ent_id, vec3_f32{ x, y, z });
+    }
+    template<>
+    inline void engine::add_component<tasy::position, vec3_f32>(tasy::entity ent_id, vec3_f32&& vec) {
+		add_component<tasy::position>(ent_id, vec.x(), vec.y(), vec.z());
+    }
+    template<>
+    inline void engine::add_component<tasy::position, vec3_f32&>(tasy::entity ent_id, vec3_f32& vec) {
+        add_component<tasy::position>(ent_id, vec.x(), vec.y(), vec.z());
+    }
+    //SCALE
+    template <>
+    inline void engine::add_component<tasy::scale>(tasy::entity ent_id) {
+        add_component<tasy::scale>(ent_id, 0, 0, 0);
+    }
+    template<>
+    inline void engine::add_component<tasy::scale, float, float, float>(tasy::entity ent_id, float&& x, float&& y, float&& z) {
+        add_component<tasy::scale>(engine_ecs_system.get_engine_cmp_id(ecs::SCALE_CMP_ID), ent_id, vec3_f32{ x, y, z });
+    }
+    template<>
+    inline void engine::add_component<tasy::scale, vec3_f32>(tasy::entity ent_id, vec3_f32&& vec) {
+        add_component<tasy::scale>(ent_id, vec.x(), vec.y(), vec.z());
+    }
+    template<>
+    inline void engine::add_component<tasy::scale, vec3_f32&>(tasy::entity ent_id, vec3_f32& vec) {
+        add_component<tasy::scale>(ent_id, vec.x(), vec.y(), vec.z());
+    }
+    //ORIENTATION
+    template <>
+    inline void engine::add_component<tasy::orientation>(tasy::entity ent_id) {
+        add_component<tasy::orientation>(ent_id, 0, 0, 0, 1);
+    }
+    template<>
+    inline void engine::add_component<tasy::scale, float, float, float>(tasy::entity ent_id, float&& x, float&& y, float&& z, float&& w) {
+        add_component<tasy::orientation>(engine_ecs_system.get_engine_cmp_id(ecs::ORIENTATION_CMP_ID), ent_id, quaternion_f32{ x, y, z, w });
+    }
+    template<>
+    inline void engine::add_component<tasy::scale, quaternion_f32>(tasy::entity ent_id, quaternion_f32&& quat) {
+        add_component<tasy::orientation>(ent_id, quat.i, quat.j, quat.k, quat.r);
+    }
+    template<>
+    inline void engine::add_component<tasy::scale, quaternion_f32&>(tasy::entity ent_id, quaternion_f32& quat) {
+        add_component<tasy::orientation>(ent_id, quat.i, quat.j, quat.k, quat.r);
+    }
+	//---------------------------TASY ECS OVERLOADS END------------------------------
 
     //-----------------------------TASY RENDERING OVERLOADS--------------------------------
-    template <>
-    inline void engine::add_component<tasy::node, tasy::scene&>(tasy::component cmp_id, tasy::entity ent_id, tasy::scene& scene_id) {
-        engine_ecs_system.add_component<tasy::node>(cmp_id, ent_id, engine_rendering_system.create_node(scene_id));
+    // USABLE FROM GAME
+    //NODE
+    template<>
+    inline void engine::add_component<tasy::node, tasy::scene>(tasy::entity ent_id, tasy::scene&& scene_id) {
+        engine_rendering_system.create_node(engine_ecs_system, ent_id, scene_id);
     }
-    template <>
-    inline void engine::add_component<tasy::node, tasy::scene>(tasy::component cmp_id, tasy::entity ent_id, tasy::scene&& scene_id) {
-        engine_ecs_system.add_component<tasy::node>(cmp_id, ent_id, engine_rendering_system.create_node(scene_id));
+    template<>
+    inline void engine::add_component<tasy::node, tasy::scene&&>(tasy::entity ent_id, tasy::scene&& scene_id) {
+        engine_rendering_system.create_node(engine_ecs_system, ent_id, scene_id);
+    }
+    //CAMERA
+    template<>
+    inline void engine::add_component<tasy::camera, tasy::scene&>(tasy::entity ent_id, tasy::scene& scene_id) {
+        engine_rendering_system.create_camera(engine_ecs_system, ent_id, scene_id);
+    }
+    template<>
+    inline void engine::add_component<tasy::camera, tasy::scene&&>(tasy::entity ent_id, tasy::scene&& scene_id) {
+        engine_rendering_system.create_camera(engine_ecs_system, ent_id, scene_id);
+    }
+    //LIGHT
+    template<>//000
+    inline void engine::add_component<tasy::light, tasy::scene&&, tasy::light::types, float>(tasy::entity ent_id, tasy::scene&& scene_id, tasy::light::types&& light_type, float&& range) {
+        engine_rendering_system.create_light(engine_ecs_system, ent_id, scene_id, light_type, range);
+    }
+    template<>//100
+    inline void engine::add_component<tasy::light, tasy::scene&, tasy::light::types, float>(tasy::entity ent_id, tasy::scene& scene_id, tasy::light::types&& light_type, float&& range) {
+        engine_rendering_system.create_light(engine_ecs_system, ent_id, scene_id, light_type, range);
+    }
+    template<>//010
+    inline void engine::add_component<tasy::light, tasy::scene&&, tasy::light::types&, float>(tasy::entity ent_id, tasy::scene&& scene_id, tasy::light::types& light_type, float&& range) {
+        engine_rendering_system.create_light(engine_ecs_system, ent_id, scene_id, light_type, range);
+    }
+    template<>//110
+    inline void engine::add_component<tasy::light, tasy::scene&, tasy::light::types&, float>(tasy::entity ent_id, tasy::scene& scene_id, tasy::light::types& light_type, float&& range) {
+        engine_rendering_system.create_light(engine_ecs_system, ent_id, scene_id, light_type, range);
+    }
+    template<>//001
+    inline void engine::add_component<tasy::light, tasy::scene, tasy::light::types, float&>(tasy::entity ent_id, tasy::scene&& scene_id, tasy::light::types&& light_type, float& range) {
+        engine_rendering_system.create_light(engine_ecs_system, ent_id, scene_id, light_type, range);
+    }
+    template<>//101
+    inline void engine::add_component<tasy::light, tasy::scene&, tasy::light::types, float&>(tasy::entity ent_id, tasy::scene& scene_id, tasy::light::types&& light_type, float& range) {
+        engine_rendering_system.create_light(engine_ecs_system, ent_id, scene_id, light_type, range);
+    }
+    template<>//011
+    inline void engine::add_component<tasy::light, tasy::scene&&, tasy::light::types&, float&>(tasy::entity ent_id, tasy::scene&& scene_id, tasy::light::types& light_type, float& range) {
+        engine_rendering_system.create_light(engine_ecs_system, ent_id, scene_id, light_type, range);
+    }
+    template<>//111
+    inline void engine::add_component<tasy::light, tasy::scene&, tasy::light::types&, float&>(tasy::entity ent_id, tasy::scene& scene_id, tasy::light::types& light_type, float& range) {
+        engine_rendering_system.create_light(engine_ecs_system, ent_id, scene_id, light_type, range);
+    }
+    //ENTITIES
+    template<>
+    inline void engine::add_component<tasy::rendering_entity, tasy::scene, const std::string&>(tasy::entity ent_id, tasy::scene&& scene_id, const std::string & str) {
+        engine_rendering_system.create_rendering_entity(engine_ecs_system, ent_id, scene_id, str);
+	}
+    template<>
+    inline void engine::add_component<tasy::rendering_entity, tasy::scene, const std::string>(tasy::entity ent_id, tasy::scene&& scene_id, const std::string&& str) {
+        engine_rendering_system.create_rendering_entity(engine_ecs_system, ent_id, scene_id, str);
+    }
+    template<>
+    inline void engine::add_component<tasy::rendering_entity, tasy::scene&, const std::string&>(tasy::entity ent_id, tasy::scene& scene_id, const std::string& str) {
+        engine_rendering_system.create_rendering_entity(engine_ecs_system, ent_id, scene_id, str);
+    }
+    template<>
+    inline void engine::add_component<tasy::rendering_entity, tasy::scene&, const std::string>(tasy::entity ent_id, tasy::scene& scene_id, const std::string&& str) {
+        engine_rendering_system.create_rendering_entity(engine_ecs_system, ent_id, scene_id, str);
     }
 	//-----------------------------TASY RENDERING OVERLOADS END--------------------------------
 
@@ -319,6 +472,12 @@ namespace tasy {
     void engine::add_component(tasy::component cmp_id, tasy::entity ent_id, Params&& ... args)
     {
 		engine_ecs_system.add_component<T>(cmp_id, ent_id, std::forward<Params>(args)...);
+    }
+    template<typename T, typename ...Params>
+    inline void engine::add_component(tasy::entity ent_id, Params && ...)
+    {
+        (void)ent_id;
+        tasy::debugbreak_fail_message("no deberías estar llamando a está función, mira la sobrecarga función que toma un tasy::component. Esta función solo existe para crear las sobrecargas simplificadas de los add_component específicos del motor");
     }
     template <typename T>
     inline T &engine::find_component(tasy::component cmp_id, tasy::entity ent_id) {

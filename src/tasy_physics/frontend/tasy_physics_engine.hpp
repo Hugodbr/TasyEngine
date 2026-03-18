@@ -189,12 +189,13 @@
 //#include <PxPhysicsAPI.h>
 
 #include <tasy_type_traits.hpp>
+#include "backend/tasy_physics_world.hpp"
 
 namespace tasy 
 {
-	class tasy_physics_engine
-	{
-	private:
+    class tasy_physics_engine
+    {
+    private:
         bool m_initialized;
         bool m_debug_mode;
 
@@ -213,7 +214,7 @@ namespace tasy
         // 'Foundation' is the base for all PhysX SDK objects.
         physx::PxFoundation* gFoundation = nullptr;
         // Memory allocator for foundation that PhysX uses internally.
-        physx::PxDefaultAllocator      gAllocator;
+        physx::PxDefaultAllocator gAllocator;
         // Handles warning and error messages from PhysX.
         physx::PxDefaultErrorCallback gErrorCallback;
 
@@ -233,13 +234,16 @@ namespace tasy
         // Two actors colliding, trigger events, constraint breaks, etc.
         //ContactReportCallback           gContactReportCallback;
 
-	public:
+    public:
         tasy_physics_engine();
         ~tasy_physics_engine() = default;
 
         void init(double fixed_time_step = FIXED_TIMESTEP, bool debug_mode = false);
         void step_simulation(double deltaTime);
         void cleanup_physics();
+
+        void foo() {};
+        //void bar(engine &) {};
 
 	};
 }
