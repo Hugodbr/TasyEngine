@@ -93,8 +93,9 @@ namespace tasy {
 
         PxSceneDesc sceneDesc(gPhysics->getTolerancesScale());
         sceneDesc.gravity = PxVec3(0.0f, -9.8f, 0.0f);
-        gDispatcher = PxDefaultCpuDispatcherCreate(NUM_THREADS);
+        gDispatcher = PxDefaultCpuDispatcherCreate(2);
         sceneDesc.cpuDispatcher = gDispatcher;
+        sceneDesc.filterShader = PxDefaultSimulationFilterShader;
 
         //// Custom filter shader for contact reports. Implementation in callbacks.cpp
         //sceneDesc.filterShader = contactReportFilterShader;
