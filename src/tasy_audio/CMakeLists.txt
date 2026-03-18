@@ -28,7 +28,9 @@ project(tasy_audio)
             TYPE HEADERS
             BASE_DIRS .
             FILES
+                banks_flags.hpp
                 tasy_audio.hpp
+                tasy_bank.hpp
                 tasy_speaker.hpp
     )
 

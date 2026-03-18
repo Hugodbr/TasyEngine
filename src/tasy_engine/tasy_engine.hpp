@@ -186,7 +186,30 @@ namespace tasy {
         * @param key A string corresponding to a previously created sound effect's key.
         * @param loop Whether the sound will play again upon playback completion or not.
         */
-        TASY_API bool play_sound(tasy::entity entID);
+        TASY_API bool play_sound(const tasy::entity entID);
+
+        /*
+        * Plays a previously created Event.
+        * @param event_name is the name of the event that we want to play
+        */
+        TASY_API bool play_event(const std::string event_name);
+
+        /*
+        * Set a event parameter.
+        * @param event_name is the name of the event
+        * @param parameter name is the name of the parameter that we want to change
+        * @param f_value is the new value that we want to change the parameter
+        */
+        TASY_API bool set_event_parameter(const std::string& event_name, const std::string& parameter_name, float f_value);
+        /*
+        * Get a event parameter.
+        * @param event_name is the name of the event
+        * @param parameter name is the name of the parameter that we want to change
+        * @param f_value is the new value that we want to change the parameter
+        */
+        TASY_API bool get_event_parameter(const std::string& event_name, const std::string& parameter_name, float* f_value);
+
+        TASY_API void audio_update();
 
         /**
         * Returns whether a specific key is being held down.

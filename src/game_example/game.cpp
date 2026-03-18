@@ -38,6 +38,8 @@ namespace game {
 
             tasy::log("__________________Audio tests____________________");
 
+            ///Load a simple sound
+            /*
             engine->add_component<tasy::speaker>(engine->get_engine_cmp_id(tasy::ecs::SPEAKER_CMP_ID), entity_id);
 
             auto* spk = &engine->find_component<tasy::speaker>(
@@ -55,11 +57,48 @@ namespace game {
             engine->load_all_sounds();
 
             engine->play_sound(entity_id);
+            */
 
+            ///Load a fmod Bank
+            /*
+            engine->add_component<tasy::bank>(engine->get_engine_cmp_id(tasy::ecs::BANK_CMP_ID), entity_id);
+
+            auto* bank = &engine->find_component<tasy::bank>(
+                engine->get_engine_cmp_id(tasy::ecs::BANK_CMP_ID),
+                entity_id);
+
+            std::string name = "Master.bank";
+            strcpy_s(bank->bank_name, name.c_str());
+
+            bank->bank_flag = tasy::BANK_FLAGS::BANK_NORMAL;
+
+            engine->load_all_sounds();
+            */
+
+            ///____________Play an event____________________
+            /*
+            engine->play_event("Tormenta");
+            float vol = 0;
+           
+            engine->get_event_parameter("Tormenta", "Volumen", &vol);
+            tasy::log("Volumen previo: " + std::to_string(vol));
+
+            engine->set_event_parameter("Tormenta", "Volumen", 1.0f);
+
+
+            engine->get_event_parameter("Tormenta", "Volumen", &vol);
+            tasy::log("Volumen después: " + std::to_string(vol));
+
+            */
+            //Para que los eventos suenen se tiene que llamar al update del sistema y no se si eso esta o no
+            //asi que lo dejo comentado por ahora
+            /*
+            while (true) {
+                engine->audio_update();
+            }
+            */
             
 
-
-            
             //static const auto func = &tasy::LuaBinder::bind_engine_api;
 			//std::cout << "Address of LuaBinder::bind_engine_api: " << static_cast<const void*>(func) << "\n";
             // engine->engine_world.allocate_resource();
