@@ -6,6 +6,8 @@
 #include <bitset>
 #include <array>
 #include <windows.h>
+#include <../tasy_ecs/components/tasy_rect.hpp>
+#include <../tasy_rendering/2d_rendering/components/tasy_button.hpp>
 
 namespace tasy {
     struct input{
@@ -166,7 +168,23 @@ namespace tasy {
          * Gets difference between current mouse position and previous mouse position
         */
         screen_position get_mouse_delta(void); 
+
+        /**
+         * Gets if player wants to close the game by input
+        */
         bool demands_close();
+
+        /**
+         * Checks if mouse pointer is inside rect of a button
+        */
+        bool is_inside_rect(const rect& rect, int screen_w, int screen_h);
+
+        /**
+        * Updates button state, regarding mouse position
+        */
+        void update_button(button& button, const rect& r, int screen_w, int screen_h);
+
+
     private:
         bool input_requested_close = false;
 
