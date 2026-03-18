@@ -266,6 +266,11 @@ namespace tasy {
         TASY_API vec2<int> get_mouse_delta(void);
 
         /**
+        * Updates button state
+        */
+        TASY_API void update_button(tasy::entity ent, int screen_w, int screen_h);
+
+        /**
         * Creates a new instance of TasyUI and initializes it, so that it is ready to be used
         * @param UI_name The name of the UI
         * @param screen_width The width of the screen in pixels

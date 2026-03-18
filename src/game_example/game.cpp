@@ -27,7 +27,7 @@ namespace game {
 			tasy::log("Hello from the game!");
 
             //LUA
-            tasy::log("Registrando componentes del juego para Lua...");
+            //tasy::log("Registrando componentes del juego para Lua...");
             //engine->lua_component_registry.register_all()<tag_player, health>(engine);
             // engine->lua_state.script_file("assets/scripts/level_1.lua");
 
@@ -74,33 +74,6 @@ namespace game {
 
             engine->play_sound(entity_id);
 
-            //tasy::log("__________________Button tests____________________");
-
-            ////Create entity button
-            //button_id = engine->create_entity();
-            //engine->add_component<tasy::node>(engine->get_engine_cmp_id(tasy::ecs::NODE_CMP_ID), button_id, scene_id);
-
-            //// Creamos una UI //TODO - EXPONER TAMANIO VENTANA
-            //TasyUI ui = TasyUI(1024, 960);
-            //ui.initUI("MenuPrincipal");
-
-            ////engine->add_component<tasy::button>(engine->get_engine_cmp_id(tasy::ecs::BUTTON_CMP_ID), button_id);
-
-            //auto* btn = &engine->find_component<tasy::button>(
-            //    engine->get_engine_cmp_id(tasy::ecs::BUTTON_CMP_ID),
-            //    button_id);
-
-            ////Change button properties
-            //tasy::image2d img1 = { "1d_debug.png", {0.2, 0.2}, {0.3, 0.3} };
-            //ui.addImage(img1, true);
-            //// Asignamos las texturas a los diferentes estados
-            //btn->image = img1;
-            //btn->state = btn->Idle;
-            //strcpy_s(btn->idle_texture, "1d_debug.png");
-            //strcpy_s(btn->hover_texture, "1d_debug.png");
-            //strcpy_s(btn->pressed_texture, "1d_debug.png");
-
-
             //tasy::log("__________________Resources tests____________________");
             //if (engine->load("1d_debug.png", tasy::TASY_RESOURCE_TYPE::IMAGE)) tasy::log("Resource loaded");
             //else tasy::log("Resource failed to load");
@@ -110,9 +83,64 @@ namespace game {
 
 
             tasy::log("__________________UI tests____________________");
-            tasy::TasyUI ui = engine->createUI("MenuPrincipal", 800, 600);
+            //tasy::TasyUI ui = engine->createUI("MenuPrincipal", 800, 600);
 			//ui.addImage("1d_debug.png", 0.5f, 0.5f, 0.5f, 0.5f, true);
 
+
+            tasy::log("__________________ Button Tests __________________");
+
+            // Crear entidad boton
+            button_id = engine->create_entity();
+
+            // Añadir node
+            engine->add_component<tasy::node>(
+                engine->get_engine_cmp_id(tasy::ecs::NODE_CMP_ID),
+                button_id,
+                tasy::make_identifier_from_valid<tasy::node_id_t>(scene_id)
+            );
+
+            // Añadir componentes
+            engine->add_component<tasy::button>(
+                engine->get_engine_cmp_id(tasy::ecs::BUTTON_CMP_ID),
+                button_id
+            );
+
+            engine->add_component<tasy::rect>(
+                engine->get_engine_cmp_id(tasy::ecs::RECT_CMP_ID),
+                button_id
+            );
+
+            engine->add_component<tasy::image2d>(
+                engine->get_engine_cmp_id(tasy::ecs::IMAGE2D_CMP_ID),
+                button_id
+            );
+
+            // Obtener referencias
+            auto* btn = &engine->find_component<tasy::button>(
+                engine->get_engine_cmp_id(tasy::ecs::BUTTON_CMP_ID),
+                button_id);
+
+            auto* rect = &engine->find_component<tasy::rect>(
+                engine->get_engine_cmp_id(tasy::ecs::RECT_CMP_ID),
+                button_id);
+
+            auto* img = &engine->find_component<tasy::image2d>(
+                engine->get_engine_cmp_id(tasy::ecs::IMAGE2D_CMP_ID),
+                button_id);
+
+            // CONFIGURAR RECT 
+            rect->position = { 0.3f, 0.3f };
+            rect->scale = { 0.3f, 0.2f };
+            rect->center = false;
+
+            // CONFIGURAR IMAGEN
+            strcpy_s(img->name, "1d_debug.png");
+
+            // CONFIGURAR BUTTON
+            strcpy_s(btn->idle_texture, "1d_debug.png");
+            strcpy_s(btn->hover_texture, "1d_debug.png");
+            strcpy_s(btn->pressed_texture, "1d_debug.png");
+            btn->state = tasy::button::Idle;
 
             //static const auto func = &tasy::LuaBinder::bind_engine_api;
 			//std::cout << "Address of LuaBinder::bind_engine_api: " << static_cast<const void*>(func) << "\n";
@@ -171,31 +199,49 @@ namespace game {
 			//tasy::log("Hello from the game update!");
 
 
-            // Actualizar input (mouse, teclado, etc.)
-            //engine->get_mouse_position();
+            // ------- BUTTON TEST UPDATE --------
 
-            ////// Actualizar rendering 
-            ////rendering.update(world, input);
+            // Iterar botones
+            auto view = engine->iter<tasy::button, tasy::rect, tasy::image2d>(
+                engine->get_engine_cmp_id(tasy::ecs::BUTTON_CMP_ID),
+                engine->get_engine_cmp_id(tasy::ecs::RECT_CMP_ID),
+                engine->get_engine_cmp_id(tasy::ecs::IMAGE2D_CMP_ID)
+            );
 
-            ////// Renderizar un frame
-            ////root.renderOneFrame();
+            for (auto [entity, btn, rect, img] : view)
+            {
+                // Actualizar botón
+                engine->update_button(button_id, 800, 600);
 
-            //// Comprobar clicks en botones con los querys
-            //auto view = engine->iter<tasy::button>(engine->get_engine_cmp_id(tasy::ecs::BUTTON_CMP_ID));
+                // CAMBIAR TEXTURA SEGUN ESTADO
+                switch (btn.state)
+                {
+                case tasy::button::Idle:
+                    strcpy_s(img.name, btn.idle_texture);
+                    break;
 
-            //for (auto [buttonID, button] : view)
-            //{
-            //    if (button.clicked)
-            //    {
-            //        std::cout << "Boton pulsado!\n";
-            //    }
-            //}
+                case tasy::button::Hovered:
+                    strcpy_s(img.name, btn.idle_texture);
+                    break;
 
+                case tasy::button::Pressed:
+                    strcpy_s(img.name, btn.idle_texture);
+                    break;
+                }
+
+                // DEBUG CLICK
+                if (btn.clicked)
+                {
+                    std::cout << "BOTON PULSADO!\n";
+                }
+            }
 		}
 		__declspec(dllexport) void end_game(tasy::engine* engine) {
 			tasy::log("Goodbye from the game!");
 			engine->erase_entity(entity_id);
             //engine->erase_component<tasy::node>(engine->node_component_id, sinbad_entity);
+
+            engine->erase_entity(button_id);
 		}
 		__declspec(dllexport) void fixed_update_game(tasy::engine* engine) {
             (void)engine;

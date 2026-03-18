@@ -206,6 +206,17 @@ namespace tasy{
         return vec2<int>{temp.x, temp.y};
     }
 
+    TASY_API void engine::update_button(tasy::entity ent, int screen_w, int screen_h)
+    {
+        auto& btn = find_component<tasy::button>(
+            get_engine_cmp_id(tasy::ecs::BUTTON_CMP_ID), ent);
+
+        auto& rect = find_component<tasy::rect>(
+            get_engine_cmp_id(tasy::ecs::RECT_CMP_ID), ent);
+
+        engine_input.update_button(btn, rect, screen_w, screen_h);
+    }
+
     void engine::demand_exit(){
         game_should_continue = false;
     }
