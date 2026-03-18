@@ -78,6 +78,30 @@ project(tasy_physics)
                 frontend/tasy_physics_system.hpp
                 frontend/tasy_physics_api.hpp
     )
+    source_group(
+        TREE ${CMAKE_CURRENT_SOURCE_DIR}
+        FILES
+            backend/tasy_physics_engine.cpp
+            frontend/tasy_physics_system.cpp
+            frontend/tasy_physics_api.cpp
+            
+            backend/tasy_physics_engine.hpp
+            backend/components/tasy_physics_actor.hpp
+            
+            frontend/components/tasy_physics_colliders.hpp
+            frontend/components/tasy_physics_collision_data.hpp
+            frontend/components/tasy_physics_rigidbodies.hpp
+            frontend/components/tasy_physics_sensors.hpp
+            frontend/types/tasy_physics_force_modes.hpp
+            frontend/types/tasy_physics_geometries.hpp
+            frontend/world/tasy_physics_debug_data.hpp
+            frontend/world/tasy_physics_worlds.hpp
+            frontend/world/commands/tasy_physics_cmd_components.hpp
+            frontend/world/commands/tasy_physics_cmd_forces.hpp
+            frontend/world/commands/tasy_physics_cmd_changes.hpp
+            frontend/tasy_physics_system.hpp
+            frontend/tasy_physics_api.hpp
+    )
 
     if (WIN32)
         # only copy libraries that dont contain "_static" within them

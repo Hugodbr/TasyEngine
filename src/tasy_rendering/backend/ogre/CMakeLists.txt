@@ -4,7 +4,7 @@ project(ogre_shader_generator)
     if (OGRE_SHADER_GENERATOR_TARGET)
         target_sources(
             ${OGRE_SHADER_GENERATOR_TARGET}
-            PUBLIC
+            PRIVATE
                 OgreSGTechniqueResolverListener.cpp
 
             PUBLIC

@@ -46,3 +46,25 @@ project(tasy_ecs)
                 tasy_component.hpp
                 tasy_resource.hpp
     )
+    source_group(
+        TREE ${CMAKE_CURRENT_SOURCE_DIR}
+        FILES
+            tasy_ecs.cpp
+            world/tasy_storage.cpp
+            tasy_registry.cpp
+            tasy_world.cpp
+            tasy_resource.cpp
+                    
+            tasy_ecs.hpp
+            world/tasy_storage.hpp
+            world/tasy_view_traits.hpp
+            world/tasy_view_common.hpp
+            world/tasy_view_leading.hpp
+            world/tasy_view.hpp
+            tasy_registry.hpp
+            tasy_world.hpp
+            tasy_registrable.hpp
+            tasy_entity.hpp
+            tasy_component.hpp
+            tasy_resource.hpp
+    )

@@ -45,3 +45,13 @@ project(tasy_rendering)
                 2d_rendering/components/tasy_image2d.hpp
 
     )
+    source_group(
+        TREE ${CMAKE_CURRENT_SOURCE_DIR}
+        FILES
+            frontend/tasy_rendering_frontend.cpp
+            2d_rendering/tasy_ui.cpp
+            
+            frontend/tasy_rendering_frontend.hpp
+            2d_rendering/tasy_ui.hpp
+            2d_rendering/components/tasy_image2d.hpp
+    )

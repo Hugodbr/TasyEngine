@@ -38,3 +38,11 @@ project(tasy_input)
                 tasy_input.hpp
                 component/tasy_button.hpp
     )
+    source_group(
+        TREE ${CMAKE_CURRENT_SOURCE_DIR}
+        FILES
+            tasy_input.cpp
+            
+            tasy_input.hpp
+            component/tasy_button.hpp
+    )

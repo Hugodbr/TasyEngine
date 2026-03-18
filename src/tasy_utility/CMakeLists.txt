@@ -45,3 +45,26 @@ project(tasy_utility)
                 hamilton/tasy_quaternion.hpp
                 hamilton/tasy_spatial.hpp
     )
+    source_group(
+        TREE ${CMAKE_CURRENT_SOURCE_DIR}
+        FILES
+            tasy_any_vector.cpp
+            tasy_any_sparse_set.cpp
+            tasy_sparse_set.cpp
+            tasy_error.cpp
+            
+            tasy_any_vector.hpp
+            tasy_any_sparse_set.hpp
+            tasy_sparse_set.hpp
+            tasy_identifier.hpp
+            tasy_identifier_allocator.hpp
+            tasy_error.hpp
+
+            tasy_type_list.hpp
+            tasy_type_traits.hpp
+            tasy_tuple.hpp
+
+            hamilton/tasy_vec.hpp
+            hamilton/tasy_quaternion.hpp
+            hamilton/tasy_spatial.hpp
+    )
