@@ -163,11 +163,11 @@ int main(void) {
     // Le añadimos una imagen
     
     // Opcion 1, añadir componente image2d
-    tasy::image2d img1 = { "1d_debug.png", {0.5, 0.5}, {0.3, 0.3} };
-    ui.addImage(
-        img1
-        // , true
-    );
+    // tasy::image2d img1 = { "1d_debug.png", {0.5, 0.5}, {0.3, 0.3} };
+    // ui.addImage(
+    //     img1
+    //     // , true
+    // );
 
     // Opcion 2, añadir por parametros
     //ui.addImage("1d_debug.png", 0.5, 0.5, 0.3, 0.3, true);

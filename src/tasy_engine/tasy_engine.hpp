@@ -14,9 +14,9 @@
 #include <frontend/tasy_rendering_frontend.hpp>
 
 #include <chrono>
-#include <components/tasy_position.hpp>
-#include <components/tasy_orientation.hpp>
-#include <components/tasy_scale.hpp>
+#include <tasy_position.hpp>
+#include <tasy_orientation.hpp>
+#include <tasy_scale.hpp>
 #include <cassert>
 
 namespace tasy {

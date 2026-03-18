@@ -1,8 +1,8 @@
 #include "tasy_engine.hpp"
 #include "tasy_error.hpp"
-#include <components/tasy_position.hpp>
-#include <components/tasy_orientation.hpp>
-#include <components/tasy_scale.hpp>
+#include <tasy_position.hpp>
+#include <tasy_orientation.hpp>
+#include <tasy_scale.hpp>
 #include <climits>
 
 #include <tasy_lua_binder.hpp>
@@ -121,7 +121,6 @@ namespace tasy{
     TASY_API tasy::entity engine::create_entity_with_transform()
     {
 		tasy::entity new_entity = engine_ecs_system.create_entity();
-<<<<<<< HEAD
         /**
          * @note @ChichoRD quisiera que estas tres variables globales existieran ya de por si cada una en su unidad de tradducción
          * accesibles desde todo el que enlace.
@@ -130,9 +129,9 @@ namespace tasy{
          * y quedaria el codigo de añadir todo igual como en el comentario de abajo.
          * @Eric11195 mi mas sincero pesame por hacer 50 overlods a mano
          */
-        static const auto position_cmp_id = get_engine_cmp_id(tasy::ecs::POSITION_CMP_ID);
-        static const auto orientation_cmp_id = get_engine_cmp_id(tasy::ecs::ORIENTATION_CMP_ID);
-        static const auto scale_cmp_id = get_engine_cmp_id(tasy::ecs::SCALE_CMP_ID);
+        // static const auto position_cmp_id = get_engine_cmp_id(tasy::ecs::POSITION_CMP_ID);
+        // static const auto orientation_cmp_id = get_engine_cmp_id(tasy::ecs::ORIENTATION_CMP_ID);
+        // static const auto scale_cmp_id = get_engine_cmp_id(tasy::ecs::SCALE_CMP_ID);
         
         /**
          * @note @ChichoRD: Se tiene que hacer en dos pasos,
@@ -146,22 +145,9 @@ namespace tasy{
          * engine.add_component(cmp_id, ent_id, complex_component);
          * ```
          */
-        add_component<tasy::position>(position_cmp_id, new_entity, tasy::position{ 0.0f, 0.0f, 0.0f });
-        add_component<tasy::orientation>(orientation_cmp_id, new_entity, tasy::quaternion_f32{ 0.0f, 0.0f, 0.0f, 1.0f });
-        add_component<tasy::scale>(scale_cmp_id, new_entity, tasy::scale{ 0.0f, 0.0f, 0.0f });
-        
-=======
-        const vec3_f32 vec_zero = vec3_f32({ 0.0f,0.0f,0.0f });
-  //      vec_zero.x() = 0;
-		//vec_zero.y() = 0;
-		//vec_zero.z() = 0;
         add_component<tasy::position>(new_entity);
         add_component<tasy::orientation>(new_entity);
         add_component<tasy::scale>(new_entity);
-        //add_component(engine_ecs_system.get_engine_cmp_id(ecs::POSITION_CMP_ID), new_entity, tasy::position{ vec_zero});
-        //add_component(engine_ecs_system.get_engine_cmp_id(ecs::ORIENTATION_CMP_ID), new_entity, tasy::orientation());
-        //add_component(engine_ecs_system.get_engine_cmp_id(ecs::SCALE_CMP_ID), new_entity, tasy::scale{vec_zero});
->>>>>>> main
         return new_entity;
     }
 

@@ -17,11 +17,14 @@ project(tasy_rendering)
         tasy_ecs 
         SOURCE_DIR ${TASY_SOURCE_DIRECTORY}/src/tasy_ecs
     )
-
-    FetchContent_MakeAvailable(tasy_compile_options tasy_rendering_ogre tasy_ecs)
+    FetchContent_Declare(
+        tasy_component 
+        SOURCE_DIR ${TASY_SOURCE_DIRECTORY}/src/tasy_component
+    )
+    FetchContent_MakeAvailable(tasy_compile_options tasy_rendering_ogre tasy_component tasy_ecs)
     
     add_library(${PROJECT_NAME})
-    target_link_libraries(${PROJECT_NAME} PUBLIC tasy_rendering_ogre tasy_ecs)
+    target_link_libraries(${PROJECT_NAME} PUBLIC tasy_rendering_ogre tasy_component tasy_ecs)
     target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options)
 
     target_sources(
@@ -40,6 +43,5 @@ project(tasy_rendering)
                 #tasy_rendering_system.hpp
                 2d_rendering/tasy_ui.hpp
                 2d_rendering/components/tasy_image2d.hpp
-                2d_rendering/components/tasy_button.hpp
 
     )

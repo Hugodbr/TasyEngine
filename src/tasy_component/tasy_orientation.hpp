@@ -1,7 +1,7 @@
 #ifndef TASY_ORIENTATION
 #define TASY_ORIENTATION
 
-#include "hamilton/tasy_quaternion.hpp"
+#include <hamilton/tasy_quaternion.hpp>
 
 namespace tasy{
     // TODO: maybe `using orientation = quaternion_f32;`

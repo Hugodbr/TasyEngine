@@ -1,5 +1,5 @@
 #include "tasy_audio.hpp"
-#include <components/tasy_position.hpp>
+#include <tasy_position.hpp>
 #include <tasy_error.hpp>
 #include <iostream>
 #include <vector>
