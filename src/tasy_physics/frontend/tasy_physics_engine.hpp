@@ -243,7 +243,7 @@ namespace tasy
         void cleanup_physics();
 
         void foo() {};
-        void bar(engine &) {};
+        //void bar(engine &) {};
 
 	};
 }
