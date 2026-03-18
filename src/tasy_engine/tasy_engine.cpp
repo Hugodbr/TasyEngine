@@ -4,7 +4,11 @@
 #include <components/tasy_orientation.hpp>
 #include <components/tasy_scale.hpp>
 #include <climits>
+
 #include <tasy_lua_binder.hpp>
+
+#include <hamilton/tasy_spatial.hpp>
+
 
 //Componentes que incluimos a Lua:
 #include <backend/components/tasy_node.hpp>
@@ -122,9 +126,11 @@ namespace tasy{
 		//vec_zero.y() = 0;
 		//vec_zero.z() = 0;
         add_component<tasy::position>(new_entity);
+        add_component<tasy::orientation>(new_entity);
+        add_component<tasy::scale>(new_entity);
         //add_component(engine_ecs_system.get_engine_cmp_id(ecs::POSITION_CMP_ID), new_entity, tasy::position{ vec_zero});
-        add_component(engine_ecs_system.get_engine_cmp_id(ecs::ORIENTATION_CMP_ID), new_entity, tasy::orientation());
-        add_component(engine_ecs_system.get_engine_cmp_id(ecs::SCALE_CMP_ID), new_entity, tasy::scale{vec_zero});
+        //add_component(engine_ecs_system.get_engine_cmp_id(ecs::ORIENTATION_CMP_ID), new_entity, tasy::orientation());
+        //add_component(engine_ecs_system.get_engine_cmp_id(ecs::SCALE_CMP_ID), new_entity, tasy::scale{vec_zero});
         return new_entity;
     }
 
@@ -139,9 +145,27 @@ namespace tasy{
     {
         return engine_rendering_system.get_entity_scene(engine_ecs_system, ent_id);
     }
+    TASY_API bool engine::has_component(tasy::entity ent_id, tasy::component cmp_id)
+    {
+		return engine_ecs_system.zawarudo.has_component(ent_id, cmp_id);
+    }
     void engine::unregister_component(tasy::component cmp_id){
 		engine_ecs_system.unregister_component(cmp_id);
     }
+
+    TASY_API void engine::look_towards_point(tasy::entity ent, vec3_f32 point, vec3_f32 upwards)
+    {
+        //point.x() *= -1;
+
+        //FAILS IF ENTITY DOES NOT HAVE ORIENTATION OR POSITION
+        tasy::debugbreak_fail_if(!has_component(ent, get_engine_cmp_id(ecs::ORIENTATION_CMP_ID)) || !has_component(ent, get_engine_cmp_id(ecs::POSITION_CMP_ID)), "This entity does not posess either orientation or position");
+		auto& pos = find_component<tasy::position>(get_engine_cmp_id(ecs::POSITION_CMP_ID), ent);
+		auto& orient = find_component<tasy::orientation>(get_engine_cmp_id(ecs::ORIENTATION_CMP_ID), ent);
+		vec3_f32 direction_vec = point - pos.pos;
+        auto versor_pointing_dir = tasy::versor_look_z_up(direction_vec, upwards);
+		orient.orientation = versor_pointing_dir.into();
+    }
+
 
     scene engine::create_and_push_scene(){
         return engine_rendering_system.create_and_push_scene();
