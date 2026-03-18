@@ -1,26 +1,22 @@
-#include "tasy_physics_engine.hpp"
+#include "backend/tasy_physics_engine.hpp"
 
 #include <iostream>
 
 
 using namespace physx;
 
-namespace tasy 
-{
-    tasy_physics_engine::tasy_physics_engine()
+namespace tasy {
+
+    physics_engine::physics_engine()
         : m_initialized(false)
-        , m_debug_mode(false)
     {
     }
 
-    void tasy_physics_engine::init(double fixed_time_step, bool debug_mode)
+    void physics_engine::init()
     {
         if (m_initialized) {
             return; // already initialized
         }
-
-        m_fixed_time_step = fixed_time_step;
-        m_debug_mode = debug_mode;
 
         gFoundation = PxCreateFoundation(PX_PHYSICS_VERSION, gAllocator, gErrorCallback);
         if (!gFoundation) {
@@ -45,7 +41,7 @@ namespace tasy
 
         //PxSceneDesc sceneDesc(gPhysics->getTolerancesScale());
         //sceneDesc.gravity = PxVec3(0.0f, -9.8f, 0.0f);
-        gDispatcher = PxDefaultCpuDispatcherCreate(2);
+        //gDispatcher = PxDefaultCpuDispatcherCreate(2);
         //sceneDesc.cpuDispatcher = gDispatcher;
 
         //// Custom filter shader for contact reports. Implementation in callbacks.cpp
@@ -58,9 +54,9 @@ namespace tasy
 #endif // DEBUG
     }
 
-    void tasy_physics_engine::step_simulation(double deltaTime)
+    void physics_engine::step_simulation(long long deltaTime)
     {
-        const double h = deltaTime / (double)PHYSICS_SUBSTEPS;
+        const double h = (double)deltaTime / (double)PHYSICS_SUBSTEPS;
 
         for (int i = 0; i < PHYSICS_SUBSTEPS; ++i) {
             if (gScene) {
@@ -70,10 +66,12 @@ namespace tasy
         }
     }
 
-    void tasy_physics_engine::cleanup_physics()
+    void physics_engine::cleanup()
     {
         // Release in safe order
-        PX_RELEASE(gScene);
+        if (gScene) {
+            destroy_scene();
+        }
         PX_RELEASE(gDispatcher);
         PX_RELEASE(gPhysics);
         PX_RELEASE(gFoundation);
@@ -84,6 +82,29 @@ namespace tasy
         std::cout << "Physics Engine shutdown." << std::endl;
 #endif // DEBUG
 
+    }
+
+    void physics_engine::create_scene()
+    {
+        if (gScene != nullptr) {
+            destroy_scene();
+        }
+        //gMaterial = gPhysics->createMaterial(0.5f, 0.5f, 0.6f);
+
+        PxSceneDesc sceneDesc(gPhysics->getTolerancesScale());
+        sceneDesc.gravity = PxVec3(0.0f, -9.8f, 0.0f);
+        gDispatcher = PxDefaultCpuDispatcherCreate(NUM_THREADS);
+        sceneDesc.cpuDispatcher = gDispatcher;
+
+        //// Custom filter shader for contact reports. Implementation in callbacks.cpp
+        //sceneDesc.filterShader = contactReportFilterShader;
+        //sceneDesc.simulationEventCallback = &gContactReportCallback;
+        gScene = gPhysics->createScene(sceneDesc);
+    }
+
+    void physics_engine::destroy_scene()
+    {
+        PX_RELEASE(gScene);
     }
 
 }
