@@ -35,6 +35,7 @@ project(tasy_audio)
                 banks_flags.hpp
                 tasy_audio.hpp
                 tasy_bank.hpp
+                tasy_listener.hpp
                 tasy_speaker.hpp
     )
 
