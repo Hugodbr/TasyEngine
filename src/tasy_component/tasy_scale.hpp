@@ -1,7 +1,7 @@
 #ifndef TASY_SCALE
 #define TASY_SCALE
 
-#include "hamilton/tasy_vec.hpp"
+#include <hamilton/tasy_vec.hpp>
 
 namespace tasy{
     // TODO: maybe `using scale = vec3_f32;`

@@ -45,8 +45,4 @@ project(tasy_ecs)
                 tasy_entity.hpp
                 tasy_component.hpp
                 tasy_resource.hpp
-                components/tasy_orientation.hpp
-                components/tasy_scale.hpp
-                components/tasy_position.hpp
-                components/tasy_velocity.hpp
     )

@@ -157,5 +157,11 @@ namespace tasy {
         auto buffer = make_uninit<T>();
         return buffer.ref_mut();
     }
+
+
+    template <typename T>
+    using always_false = std::false_type;
+    template <typename T>
+    inline constexpr bool always_false_v = always_false<T>::value;
 }
 #endif

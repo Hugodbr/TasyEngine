@@ -1,7 +1,7 @@
 #ifndef TASY_VELOCITY
 #define TASY_VELOCITY
 
-#include "hamilton/tasy_vec.hpp"
+#include <hamilton/tasy_vec.hpp>
 
 namespace tasy{
     // FIXME: Move to tasy_physics or tasy_component

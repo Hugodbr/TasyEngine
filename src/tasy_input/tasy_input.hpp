@@ -6,8 +6,8 @@
 #include <bitset>
 #include <array>
 #include <windows.h>
-#include <../tasy_ecs/components/tasy_rect.hpp>
-#include <../tasy_rendering/2d_rendering/components/tasy_button.hpp>
+#include <tasy_rect.hpp>
+#include "component/tasy_button.hpp"
 
 namespace tasy {
     struct input{

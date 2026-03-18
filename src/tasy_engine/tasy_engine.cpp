@@ -1,11 +1,15 @@
 #include "tasy_engine.hpp"
 #include "tasy_error.hpp"
-#include <components/tasy_position.hpp>
-#include <components/tasy_orientation.hpp>
-#include <components/tasy_scale.hpp>
+#include <tasy_position.hpp>
+#include <tasy_orientation.hpp>
+#include <tasy_scale.hpp>
 #include <climits>
+
 #include <tasy_lua_binder.hpp>
 #include <frontend/tasy_physics_api.hpp>
+
+#include <hamilton/tasy_spatial.hpp>
+
 
 //Componentes que incluimos a Lua:
 #include <backend/components/tasy_node.hpp>
@@ -134,9 +138,9 @@ namespace tasy{
          * y quedaria el codigo de añadir todo igual como en el comentario de abajo.
          * @Eric11195 mi mas sincero pesame por hacer 50 overlods a mano
          */
-        static const auto position_cmp_id = get_engine_cmp_id(tasy::ecs::POSITION_CMP_ID);
-        static const auto orientation_cmp_id = get_engine_cmp_id(tasy::ecs::ORIENTATION_CMP_ID);
-        static const auto scale_cmp_id = get_engine_cmp_id(tasy::ecs::SCALE_CMP_ID);
+        // static const auto position_cmp_id = get_engine_cmp_id(tasy::ecs::POSITION_CMP_ID);
+        // static const auto orientation_cmp_id = get_engine_cmp_id(tasy::ecs::ORIENTATION_CMP_ID);
+        // static const auto scale_cmp_id = get_engine_cmp_id(tasy::ecs::SCALE_CMP_ID);
         
         /**
          * @note @ChichoRD: Se tiene que hacer en dos pasos,
@@ -150,10 +154,9 @@ namespace tasy{
          * engine.add_component(cmp_id, ent_id, complex_component);
          * ```
          */
-        add_component<tasy::position>(position_cmp_id, new_entity, tasy::position{ 0.0f, 0.0f, 0.0f });
-        add_component<tasy::orientation>(orientation_cmp_id, new_entity, tasy::quaternion_f32{ 0.0f, 0.0f, 0.0f, 1.0f });
-        add_component<tasy::scale>(scale_cmp_id, new_entity, tasy::scale{ 0.0f, 0.0f, 0.0f });
-        
+        add_component<tasy::position>(new_entity);
+        add_component<tasy::orientation>(new_entity);
+        add_component<tasy::scale>(new_entity);
         return new_entity;
     }
 
@@ -168,9 +171,27 @@ namespace tasy{
     {
         return engine_rendering_system.get_entity_scene(engine_ecs_system, ent_id);
     }
+    TASY_API bool engine::has_component(tasy::entity ent_id, tasy::component cmp_id)
+    {
+		return engine_ecs_system.zawarudo.has_component(ent_id, cmp_id);
+    }
     void engine::unregister_component(tasy::component cmp_id){
 		engine_ecs_system.unregister_component(cmp_id);
     }
+
+    TASY_API void engine::look_towards_point(tasy::entity ent, vec3_f32 point, vec3_f32 upwards)
+    {
+        //point.x() *= -1;
+
+        //FAILS IF ENTITY DOES NOT HAVE ORIENTATION OR POSITION
+        tasy::debugbreak_fail_if(!has_component(ent, get_engine_cmp_id(ecs::ORIENTATION_CMP_ID)) || !has_component(ent, get_engine_cmp_id(ecs::POSITION_CMP_ID)), "This entity does not posess either orientation or position");
+		auto& pos = find_component<tasy::position>(get_engine_cmp_id(ecs::POSITION_CMP_ID), ent);
+		auto& orient = find_component<tasy::orientation>(get_engine_cmp_id(ecs::ORIENTATION_CMP_ID), ent);
+		vec3_f32 direction_vec = point - pos.pos;
+        auto versor_pointing_dir = tasy::versor_look_z_up(direction_vec, upwards);
+		orient.orientation = versor_pointing_dir.into();
+    }
+
 
     scene engine::create_and_push_scene(){
         physics_api::create_world(this->engine_physics_engine);
