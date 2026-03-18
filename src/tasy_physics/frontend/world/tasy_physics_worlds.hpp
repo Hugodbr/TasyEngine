@@ -1,0 +1,34 @@
+#pragma once
+
+#include <vector>
+#include <frontend/world/tasy_physics_debug_data.hpp>
+#include <frontend/world/commands/tasy_physics_cmd_components.hpp>
+#include <frontend/world/commands/tasy_physics_cmd_forces.hpp>
+#include <frontend/world/commands/tasy_physics_cmd_changes.hpp>
+
+
+namespace tasy 
+{
+	struct physics_world
+	{
+		// Container for debug data produced by physics engine
+		std::vector<physics_debug_data> debug_data_buffer {};
+
+		// ========================================================================
+		// Command buffers
+		// ========================================================================
+		// components
+		std::vector<add_collider_cmd> add_collider_cmd_buffer {};
+		// ...
+
+		// changes
+		std::vector<position_change_cmd> position_change_cmd_buffer {};
+		// ...
+
+		// forces
+		std::vector<add_force_cmd> add_force_cmd_buffer {};
+		// ...
+	};
+}
+
+

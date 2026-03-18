@@ -1,10 +1,7 @@
 #include <iostream>
 #include <tasy_game_api.hpp>
 #include <tasy_engine.hpp>
-//#include <backend/components/tasy_node.hpp>
-//#include <backend/tasy_rendering_types.hpp>
-// #include <frontend/tasy_rendering_frontend.hpp>
-//#include <tasy_lua_binder.hpp>
+#include <hamilton/tasy_spatial.hpp>
 
 #include <string>
 
@@ -15,10 +12,42 @@ namespace game {
             tasy::log("Player destroyed!");
         }
     };
+    static void init_rendering_physics_game(tasy::engine& engine) {
+        const auto scene = engine.create_and_push_scene();
+        //const auto camera_entity = engine.create_entity_with_transform();
+        //const auto light_entity = engine.create_entity_with_transform();
+        //const auto ogre_entity = engine.create_entity_with_transform();
+
+        //engine.add_component<tasy::camera>(camera_entity, scene);
+        //engine.add_component<tasy::light>(light_entity, scene);
+        //engine.add_component<tasy::rendering_entity>(ogre_entity, "Sinbad.mesh");
+
+        //// static const auto camera_cmp_id = engine.get_engine_cmp_id(tasy::ecs::CAMERA_CMP_ID);
+        //// static const auto light_cmp_id = engine.get_engine_cmp_id(tasy::ecs::LIGHT_CMP_ID);
+        //// static const auto node_cmp_id = engine.get_engine_cmp_id(tasy::ecs::NODE_CMP_ID);
+        //// static const auto rendering_entity_cmp_id = engine.get_engine_cmp_id(tasy::ecs::ENTITY_CMP_ID);
+        //static const auto position_cmp_id = engine.get_engine_cmp_id(tasy::ecs::POSITION_CMP_ID);
+        //static const auto orientation_cmp_id = engine.get_engine_cmp_id(tasy::ecs::ORIENTATION_CMP_ID);
+        //static const auto scale_cmp_id = engine.get_engine_cmp_id(tasy::ecs::SCALE_CMP_ID);
+
+        //auto& ogre_scale = engine.find_component<tasy::scale>(scale_cmp_id, ogre_entity);
+        //ogre_scale.scale = { 100.0f, 100.0f, 100.0f };
+        //auto& ogre_position = engine.find_component<tasy::position>(position_cmp_id, ogre_entity);
+        //ogre_position.pos = { 0.0f, 0.0f, -500.0f };
+
+        //auto& camera_position = engine.find_component<tasy::position>(position_cmp_id, camera_entity);
+        //camera_position.pos = { -300.0f, 300.0f, 300.0f };
+        //auto& camera_orientation = engine.find_component<tasy::orientation>(orientation_cmp_id, camera_entity);
+        //camera_orientation.orientation = tasy::quaternion_look_z_up<float>(
+        //    ogre_position.pos - camera_position.pos,
+        //    tasy::vec3_f32{ 0.0f, 1.0f, 0.0f }
+        //);
+    }
+
     extern "C" {
         __declspec(dllexport) void init_game(tasy::engine* engine) {
             tasy::log("Hello from the PHYSX GAME!");
-
+            init_rendering_physics_game(*engine);
         }
         __declspec(dllexport) void update_game(tasy::engine* engine) {
             (void)engine;

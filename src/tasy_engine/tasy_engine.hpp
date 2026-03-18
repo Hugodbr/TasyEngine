@@ -8,6 +8,10 @@
 #include <sol/sol.hpp>
 #include <tasy_lua_component_registry.hpp>
 
+#include <backend/tasy_physics_engine.hpp>
+#include <frontend/tasy_physics_system.hpp>
+#include <frontend/world/tasy_physics_worlds.hpp>
+
 #include "tasy_api.hpp"
 
 #include <windows.h>
@@ -42,14 +46,14 @@ namespace tasy {
          * Called once each frame until the game is ordered to stop
          */
         bool update();
-        
+
         /**
          * Called once at the end of the main, right before closing.
          */
 
         void fixed_update();
 
-		void set_target_fps(int fps);
+        void set_target_fps(int fps);
 
         void cleanup();
         /**
@@ -58,7 +62,7 @@ namespace tasy {
         TASY_API scene get_active_scene();
 
         /**
-         * Creates an entity and returns its id. 
+         * Creates an entity and returns its id.
          * The id is needed to add components, or erase it.
          * Return value: id of the new entity
          */
@@ -82,7 +86,7 @@ namespace tasy {
          */
         TASY_API tasy::component register_component();
 
-		TASY_API tasy::scene get_entity_scene(tasy::entity ent_id);
+        TASY_API tasy::scene get_entity_scene(tasy::entity ent_id);
 
         /**
          * Adds a component of cmp_id type to ent_id entity.
@@ -96,20 +100,20 @@ namespace tasy {
          * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
          * Return value: a boolean indicating whether a new component was created (true) or (false) if it did nothing
          */
-        // template <typename T>
-        // bool add_component_ok(tasy::component cmp_id, tasy::entity ent_id, const T& component_value);
-        /**
-         * Adds a component of cmp_id type to ent_id entity.
-         * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
-         * Return value: a boolean indicating whether a new component was created (true) or (false) if it did nothing
-         */
-        // template <typename T>
-        // bool add_component_ok(tasy::component cmp_id, tasy::entity ent_id, T&& component_value);
-        
-        /**
-         * Adds a component of cmp_id type to ent_id entity.
-         * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
-         */
+         // template <typename T>
+         // bool add_component_ok(tasy::component cmp_id, tasy::entity ent_id, const T& component_value);
+         /**
+          * Adds a component of cmp_id type to ent_id entity.
+          * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
+          * Return value: a boolean indicating whether a new component was created (true) or (false) if it did nothing
+          */
+          // template <typename T>
+          // bool add_component_ok(tasy::component cmp_id, tasy::entity ent_id, T&& component_value);
+
+          /**
+           * Adds a component of cmp_id type to ent_id entity.
+           * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
+           */
         template <typename T>
         void add_component(tasy::component cmp_id, tasy::entity ent_id, const T& component_value);
 
@@ -117,9 +121,9 @@ namespace tasy {
         void add_component(tasy::component cmp_id, tasy::entity ent_id, Params&&...);
 
         //La idea de esta sobrecarga es que solo se use para sobrecargar los add_component de los componentes del motor
-		template <typename T, typename ...Params>
+        template <typename T, typename ...Params>
         void add_component(tasy::entity ent_id, Params&&...);
-		
+
         //template <typename T>
         //TASY_API void add_component(tasy::component cmp_id, tasy::entity ent_id, tasy::scene);
         //TASY_API void add_component(tasy::ecs::engine_cmp_ids cmp_id, tasy::entity ent_id, tasy::scene scene_id);
@@ -128,28 +132,28 @@ namespace tasy {
          * If neither of those is registered, or the entity has not such component, this function will throw an error.
          */
         template <typename T>
-        T &find_component(tasy::component cmp_id, tasy::entity ent_id);
+        T& find_component(tasy::component cmp_id, tasy::entity ent_id);
         /**
          * returns a const reference to the component of cmp_id type of the entity ent_id.
          * If neither of those is registered, or the entity has not such component, this function will throw an error.
          */
         template <typename T>
-        const T &find_component(tasy::component cmp_id, tasy::entity ent_id) const;
+        const T& find_component(tasy::component cmp_id, tasy::entity ent_id) const;
         /**
          * returns a reference to the component of cmp_id type of the entity ent_id.
-         * If neither of those is registered, or the entity has not such component, this function will return std::nullptr 
+         * If neither of those is registered, or the entity has not such component, this function will return std::nullptr
          * (find info in std::optional https://en.cppreference.com/w/cpp/utility/optional.html).
          */
         template <typename T>
         auto find_component_ok(tasy::component cmp_id, tasy::entity ent_id) -> std::optional<std::reference_wrapper<T>>;
         /**
          * returns a constant reference to the component of cmp_id type of the entity ent_id.
-         * If neither of those is registered, or the entity has not such component, this function will return std::nullptr 
+         * If neither of those is registered, or the entity has not such component, this function will return std::nullptr
          * (find info in std::optional https://en.cppreference.com/w/cpp/utility/optional.html).
          */
         template <typename T>
         auto find_component_ok(tasy::component cmp_id, tasy::entity ent_id) const -> std::optional<std::reference_wrapper<const T>>;
-        
+
         /**
          * Erases the component of cmp_id type of the ent_id entity
          * This will abort the application with a failure if the entity did not have a component of that type
@@ -168,12 +172,12 @@ namespace tasy {
          * Trying to create a component of that cmp_id after this function will result in an error
          */
         TASY_API void unregister_component(tasy::component cmp_id);
-        
+
         template <typename ...Ts, typename ...Components>
         view<Ts...> iter(Components ...pools);
         template <typename ...Ts, typename ...Components>
         view_leading<Ts...> iter_leading(Components ...pools);
-        
+
         /**
          * Creates a new scene on the engine, only visible objects are assigned to a scene.
          * Scenes are treated like a stack. The one active is the upper one, and the only operations possible are push or pop to the top of the scene stack
@@ -185,7 +189,7 @@ namespace tasy {
          * If at the end of a frame the number of scenes on the stack is zero the game will close
          */
         TASY_API scene pop_scene();
-        
+
         /**
          * After this function is called the game loop will cease and cleanup() will be called. Calling end_game() in the process
          */
@@ -302,26 +306,37 @@ namespace tasy {
         */
         TASY_API TasyUI createUI(std::string UI_name, int screen_width, int screen_height);
 
+        ///**
+        //* Creates a physical world associated to a scene where physical entities can interact
+        //* @param the scene associated
+        //*/
+        //TASY_API void create_physical_world(scene scene_id);
+
         //sol::state lua_state;
         //tasy::ComponentRegistry* lua_component_registry;
 
-		long long get_dt() const { return dt; }
-		long long get_t() const { return t; }
+        long long get_dt() const { return dt; }
+        long long get_t() const { return t; }
     private:
         std::chrono::steady_clock::time_point last_frame_time_stamp = std::chrono::steady_clock::now();
 
-		long long time_between_fixed_updates = 1000/60;
-		long long time_since_last_fixed_update = 0;
+        long long time_between_fixed_updates = 1000 / 60;
+        long long time_since_last_fixed_update = 0;
         //delta time in milliseconds
         long long dt = 0;
-		//Time since the start of the aplication in milliseconds
-        long long t  = 0;
+        //Time since the start of the aplication in milliseconds
+        long long t = 0;
 
         tasy::rendering_frontend engine_rendering_system;
         tasy::ecs engine_ecs_system;
         tasy::audio engine_audio;
         tasy::input engine_input;
-        //tasy::tasy_physics_engine physics;
+
+        // Physics
+        tasy::physics_engine engine_physics_engine {};
+        tasy::physics_system engine_physics_system {};
+        //tasy::physics_worlds physical_worlds {};
+        tasy::physics_world physical_world {};
 
         /**If this variable is false tasy::engine::update will return false, and in doing so the main loop will break, exiting the application*/
         bool game_should_continue = true;

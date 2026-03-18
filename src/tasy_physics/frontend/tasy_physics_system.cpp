@@ -1,0 +1,200 @@
+#include "tasy_physics_system.hpp"
+
+#include <iostream>
+
+
+namespace tasy 
+{
+	physics_system::physics_system()
+	{
+
+	}
+
+	physics_system::~physics_system()
+	{
+		m_physics_engine = nullptr;
+		m_initialized = false;
+	}
+
+	bool physics_system::init(physics_engine* physics_engine)
+	{
+		bool success = false;
+
+		if (m_initialized) {
+			std::cout << "Already initialized physics system" << std::endl;
+		}
+		else {
+			m_physics_engine = physics_engine;
+			m_initialized = true;
+			success = true;
+		}
+		return success;
+	}
+
+	void physics_system::update(long long deltatime, ecs& engine_ecs_system, physics_world &physical_world)
+	{
+		std::cout << "updating physics" << std::endl;
+
+		consume_add_components_commands(physical_world);
+
+		process_dirty_components(engine_ecs_system, physical_world);
+
+		consume_commands(physical_world);
+
+		clear_debug_data(physical_world);
+		clear_collision_components(engine_ecs_system);
+		
+		step_simulation(deltatime);
+		
+		fill_debug_buffer(physical_world);
+
+		sync_components(engine_ecs_system);
+		
+		clear_world_cmd_buffers(physical_world);
+	}
+
+	// =======================================================================================================
+	// METHODS
+	// Big methods that are part of the system pipeline. Most of them call submethods that are specialized.
+	// =======================================================================================================
+    void physics_system::consume_add_components_commands(physics_world &physical_world)
+    {
+		consume_add_collider_commands(physical_world);
+		consume_add_rigidbody_commands(physical_world);
+    }
+
+    void physics_system::process_dirty_components(ecs &engine_ecs_system, physics_world &physical_world)
+    {
+		// Each submethod processes a type of component
+		process_dirty_position(engine_ecs_system, physical_world);
+		process_dirty_velocity(engine_ecs_system, physical_world);
+		process_dirty_acceleration(engine_ecs_system, physical_world);
+		process_dirty_orientation(engine_ecs_system, physical_world);
+		process_dirty_scale(engine_ecs_system, physical_world);
+    }
+
+    void physics_system::consume_commands(physics_world &physical_world)
+    {
+		// consume commands that are not about adding a physics component, for example, adding a force
+		consume_add_force_commands(physical_world);
+		consume_position_change_commands(physical_world);
+		consume_velocity_change_commands(physical_world);
+    }
+
+    void physics_system::clear_debug_data(physics_world &physical_world)
+    {
+		physical_world.debug_data_buffer.clear();
+    }
+
+    void physics_system::clear_collision_components(ecs &engine_ecs_system)
+    {
+		(void)engine_ecs_system;
+		// Query ecs and remove all collision components
+    }
+
+    void physics_system::step_simulation(long long deltatime)
+    {
+		m_physics_engine->step_simulation(deltatime);
+    }
+
+    void physics_system::fill_debug_buffer(physics_world &physical_world)
+    {
+		(void)physical_world;
+		// ignorad de momento
+    }
+
+    void physics_system::sync_components(ecs &engine_ecs_system)
+    {
+		(void)engine_ecs_system;
+		// for every entity that has a physical component (rigidbody, collider) ask physx engine for:
+		// - position
+		// - velocity
+		// - acceleration
+		// - orientation
+		// and update the correspondant components
+    }
+
+    void physics_system::clear_world_cmd_buffers(physics_world &physical_world)
+    {
+		(void)physical_world;
+		// clear all wold command buffers. All was processed but physics system at this point for this frame
+    }
+
+	// =======================================================================================================
+	// SUBMETHODS
+	// =======================================================================================================
+
+	// =================================================================================================
+	// Consume commands about adding components
+    void physics_system::consume_add_collider_commands(physics_world &physical_world)
+    {
+		(void)physical_world;
+		// ignorad de momento
+		// call physics engine to add a collider for an entity
+    }
+
+    void physics_system::consume_add_rigidbody_commands(physics_world &physical_world)
+    {
+		(void)physical_world;
+		// ignorad de momento
+    }
+
+	// =================================================================================================
+	// Process dirty components to produce commands
+    void physics_system::process_dirty_position(ecs &engine_ecs_system, physics_world &physical_world)
+    {
+		(void)engine_ecs_system;
+		(void)physical_world;
+		// Queries ecs for entities that have physical components and that have dirty position components
+		// produces command for position change
+    }
+
+    void physics_system::process_dirty_velocity(ecs &engine_ecs_system, physics_world &physical_world)
+    {
+		(void)engine_ecs_system;
+		(void)physical_world;
+		// Queries ecs for entities that have physical components and that have dirty velocity components
+		// produces command for velocity change
+    }
+
+    void physics_system::process_dirty_acceleration(ecs &engine_ecs_system, physics_world &physical_world)
+    {
+		(void)engine_ecs_system;
+		(void)physical_world;
+		// Queries ecs for entities that have physical components and that have dirty acceleration components
+		// produces command for acceleration change
+    }
+
+    void physics_system::process_dirty_orientation(ecs &engine_ecs_system, physics_world &physical_world)
+    {
+		(void)engine_ecs_system;
+		(void)physical_world;
+		// Queries ecs for entities that have physical components and that have dirty orientation components
+		// produces command for orientation change
+    }
+
+    void physics_system::process_dirty_scale(ecs &engine_ecs_system, physics_world &physical_world)
+    {
+		(void)engine_ecs_system;
+		(void)physical_world;
+		// Queries ecs for entities that have physical components and that have dirty scale components
+		// produces command for scale change
+    }
+
+	// =================================================================================================
+	// Consume commands
+    void physics_system::consume_add_force_commands(physics_world &physical_world)
+    {
+		(void)physical_world;
+    }
+	
+    void physics_system::consume_position_change_commands(physics_world &physical_world)
+    {
+		(void)physical_world;
+    }
+
+    void physics_system::consume_velocity_change_commands(physics_world &physical_world)
+    {
+		(void)physical_world;
+    }
+}
