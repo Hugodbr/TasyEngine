@@ -24,6 +24,12 @@ project(tasy_input)
     add_library(${PROJECT_NAME})
     target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options tasy_utility PUBLIC tasy_component)
     target_link_libraries(${PROJECT_NAME} PUBLIC SDL3::SDL3)
+    set_target_properties(
+        SDL3-shared SDL3_test SDL_uclibc
+        PROPERTIES
+            FOLDER SDLTargets
+    )
+
     
     target_sources(
         ${PROJECT_NAME}

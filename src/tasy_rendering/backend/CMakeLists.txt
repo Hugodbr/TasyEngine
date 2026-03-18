@@ -39,6 +39,12 @@ project(tasy_rendering_ogre)
     )
     add_dependencies(${PROJECT_NAME} OgreBites OgreVolume DefaultSamples SampleBrowser)
     target_link_libraries(${PROJECT_NAME} PUBLIC tasy_utility)
+    set_target_properties(
+        OgreMain OgreRTShaderSystem OgreGLSupport RenderSystem_GL RenderSystem_GL3Plus Codec_STBI OgreOverlay OgreVolume DefaultSamples SampleBrowser
+        PROPERTIES
+            FOLDER OgreTargets
+    )
+
 
     set(OGRE_SHADER_GENERATOR_TARGET ${PROJECT_NAME})
     FetchContent_MakeAvailable(ogre_shader_generator)

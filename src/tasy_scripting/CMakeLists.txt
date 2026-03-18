@@ -29,7 +29,7 @@ project(tasy_scripting)
         SOURCE_DIR sol3_source_dir
     )
 
-
+    # TODO: move to cmake/fetch_sol3.cmake
     set(tasy_scripting_current_project_source_dir ${PROJECT_SOURCE_DIR})
     set(tasy_scripting_current_project_name ${PROJECT_NAME})
 
@@ -95,6 +95,12 @@ project(tasy_scripting)
         PUBLIC
         ${LUA_INCLUDE_DIRS}
     )
+    set_target_properties(
+        "liblua-${LUA_VERSION_STRING}"
+        PROPERTIES
+            FOLDER LuaTargets
+    )
+
 
 
     target_sources(
