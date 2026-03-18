@@ -13,6 +13,8 @@ namespace tasy {
         S k;
         S r;
 
+        quaternion();
+
         constexpr quaternion(const S i, const S j, const S k, const S r);
         
         /**Returns the queaternion {-i,-j,-k, r}
@@ -192,6 +194,12 @@ namespace tasy {
     template <typename S>
     inline constexpr quaternion<S>::quaternion(const S i, const S j, const S k, const S r)
         : i{i}, j{j}, k{k}, r{r} { }
+
+    template <typename S>
+    inline quaternion<S>::quaternion()
+        : i{ 0 }, j{ 0 }, k{ 0 }, r{ 1 } {
+    }
+
 
     template <typename S>
     inline constexpr quaternion<S> quaternion<S>::conjugate() const {

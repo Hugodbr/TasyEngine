@@ -20,100 +20,98 @@
 
 #include "components/tasy_image2d.hpp"
 
-TasyUI::TasyUI(int screen_width, int screen_height) : screen_width(screen_width), screen_height(screen_height) { }
+namespace tasy {
 
-TasyUI::~TasyUI() {
-    if (overlay) {
-        hideUI();
-        overlay_manager->destroy(overlay);
+    TasyUI::TasyUI(int screen_width, int screen_height) : screen_width(screen_width), screen_height(screen_height) {}
+
+    TasyUI::~TasyUI() {
+        if (overlay) {
+            hideUI();
+            overlay_manager->destroy(overlay);
+        }
     }
-}
 
-void TasyUI::initUI(std::string UI_name) {
-    overlay_manager = &Ogre::OverlayManager::getSingleton();
-    overlay = overlay_manager->create(UI_name);
-    overlay->show();
-}
+    void TasyUI::initUI(std::string UI_name) {
+        //if (!Ogre::OverlayManager::getSingletonPtr()) {
+        //    singleton = Ogre::OverlayManager();
+        //}
+        overlay_manager = &Ogre::OverlayManager::getSingleton();
+        overlay = overlay_manager->create(UI_name);
+        overlay->show();
+    }
 
-void TasyUI::addImage(const char texture_name[32], float x, float y, float width, float height, bool center)
-{
-    // Panel es contenedor visual que se añade después a un overlay
-    // createOverlayElement devuelve un OverlayElement*, y Ogre recomienda
-    // hacer un static_cast a PanelOverlayElement* para acceder a sus propiedades 2D
-    Ogre::PanelOverlayElement* panel = static_cast<Ogre::PanelOverlayElement*>
-        (overlay_manager->createOverlayElement("Panel", "img" + std::to_string(element_counter)));
-    element_counter++;
+    void TasyUI::addImage(const char texture_name[32], float x, float y, float width, float height, bool center)
+    {
+        // Panel es contenedor visual que se añade después a un overlay
+        // createOverlayElement devuelve un OverlayElement*, y Ogre recomienda
+        // hacer un static_cast a PanelOverlayElement* para acceder a sus propiedades 2D
+        Ogre::PanelOverlayElement* panel = static_cast<Ogre::PanelOverlayElement*>
+            (overlay_manager->createOverlayElement("Panel", "img" + std::to_string(element_counter)));
+        element_counter++;
 
-    // Configurar el panel
-    panel->setMetricsMode(Ogre::GMM_PIXELS);
-    panel->setDimensions(width * screen_width, height * screen_height);
-    if (center) panel->setPosition(x * screen_width - width*screen_width/2, y * screen_height - height*screen_height/2);
-    else panel->setPosition(x * screen_width, y * screen_height);
+        // Configurar el panel
+        panel->setMetricsMode(Ogre::GMM_PIXELS);
+        panel->setDimensions(width * screen_width, height * screen_height);
+        if (center) panel->setPosition(x * screen_width - width * screen_width / 2, y * screen_height - height * screen_height / 2);
+        else panel->setPosition(x * screen_width, y * screen_height);
 
-    // Asignar imagen al panel
-    crearMaterial(texture_name);
-    panel->setMaterialName(texture_name);
+        // Asignar imagen al panel
+        crearMaterial(texture_name);
+        panel->setMaterialName(texture_name);
 
-    // Añadir panel al overlay
-    overlay->add2D(panel);
-}
+        // Añadir panel al overlay
+        overlay->add2D(panel);
+    }
 
-void TasyUI::addImage(tasy::image2d image, bool center) {
-    addImage(image.name, image.position.x(), image.position.y(), image.scale.x(), image.scale.y(), center);
-}
-/// @brief 
-/// @param texture_name 
-/// @param x 
-/// @param y 
-/// @param width 
-/// @param height
-/// @warning Why not bundle these parameters into a struct?
-/// e.g.
-/// ```c++
-/// struct image_descriptor {
-///     char texture_name[32];
-///     float x;
-///     float y;
-///     float width;
-///     float height;
-///     bool center;
-/// };
-/// ``` 
-void TasyUI::addImage(const char texture_name[32], float x, float y, float width, float height) {
-    addImage(texture_name, x, y, width, height, false);
-}
+    void TasyUI::addImage(const char texture_name[32], float x, float y, float width, float height) {
+        addImage(texture_name, x, y, width, height, false);
+    }
 
-void TasyUI::crearMaterial(std::string materialName) {
-    Ogre::MaterialManager& matMgr = Ogre::MaterialManager::getSingleton();
-        
-    if (matMgr.resourceExists(materialName)) return; // Comprobamos si existe el material
-        
-    // Creamos material
-    Ogre::MaterialPtr mat = matMgr.create(
-        materialName, Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);
+    void TasyUI::addImage(tasy::image2d image) {
+        addImage(image.name, image.position.x(), image.position.y(), image.scale.x(), image.scale.y(), image.center);
+    }
 
-    // Lo configuramos
-    Ogre::Pass* pass = mat->getTechnique(0)->getPass(0);
-    pass->setLightingEnabled(true); // lightning
-    pass->setSceneBlending(Ogre::SBT_TRANSPARENT_ALPHA); // alpha blending
-    pass->setDepthCheckEnabled(false); // depth check
+    bool TasyUI::crearMaterial(std::string materialName) {
+        Ogre::MaterialManager& matMgr = Ogre::MaterialManager::getSingleton();
 
-    // Lo cargamos
-    Ogre::TextureUnitState* tu = pass->createTextureUnitState();
-    tu->setTextureName(materialName);
-    mat->load();
-}
+        if (matMgr.resourceExists(materialName)) return true; // Comprobamos si existe el material
 
-void TasyUI::clearUI() {
-    if (overlay) overlay->clear();
-    //We reset the count
-    element_counter = 0;
-}
+        // Creamos material
+        Ogre::MaterialPtr mat = matMgr.create(
+            materialName, Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);
 
-void TasyUI::showUI() {
-    if (overlay) overlay->show();
-}
+        // Lo configuramos
+        Ogre::Pass* pass = mat->getTechnique(0)->getPass(0);
+        pass->setLightingEnabled(true); // lightning
+        pass->setSceneBlending(Ogre::SBT_TRANSPARENT_ALPHA); // alpha blending
+        pass->setDepthCheckEnabled(false); // depth check
 
-void TasyUI::hideUI() {
-    if (overlay) overlay->hide();
-}
+        // Lo cargamos
+        Ogre::TextureUnitState* tu = pass->createTextureUnitState();
+        tu->setTextureName(materialName);
+
+        if (!mat) {
+            tasy::debugbreak_fail_message("Material \"" + materialName + "\"creation failed");
+            return false;
+        }
+
+        mat->load();
+
+        return true;
+    }
+
+    void TasyUI::clearUI() {
+        if (overlay) overlay->clear();
+        //We reset the count
+        element_counter = 0;
+    }
+
+    void TasyUI::showUI() {
+        if (overlay) overlay->show();
+    }
+
+    void TasyUI::hideUI() {
+        if (overlay) overlay->hide();
+    }
+
+} // namespace tasy

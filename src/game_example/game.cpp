@@ -1,9 +1,8 @@
 #include <iostream>
 #include <tasy_game_api.hpp>
 #include <tasy_engine.hpp>
-//#include <backend/components/tasy_node.hpp>
 //#include <backend/tasy_rendering_types.hpp>
-//#include <tasy_lua_binder.hpp>
+#include <tasy_lua_component_registry.hpp>
 
 #include <string>
 
@@ -14,12 +13,31 @@ namespace game {
             tasy::log("Player destroyed!");
         }
     };
+
+    tasy_maybe_unused static tasy::entity button_id;
+    struct tag_button {
+        ~tag_button() {
+            tasy::log("Button destroyed!");
+        }
+    };
+
+
     extern "C" {
 		__declspec(dllexport) void init_game(tasy::engine* engine) {
 			tasy::log("Hello from the game!");
+
+            //LUA
+            tasy::log("Registrando componentes del juego para Lua...");
+            //engine->lua_component_registry.register_all()<tag_player, health>(engine);
+            // engine->lua_state.script_file("assets/scripts/level_1.lua");
+
 			auto scene_id = engine->create_and_push_scene();
             entity_id = engine->create_entity();
-            engine->add_component<tasy::node>(engine->get_engine_cmp_id(tasy::ecs::NODE_CMP_ID), entity_id, scene_id);
+            engine->add_component<tasy::node>(
+                engine->get_engine_cmp_id(tasy::ecs::NODE_CMP_ID),
+                entity_id,
+                tasy::make_identifier_from_valid<tasy::node_id_t>(scene_id)
+            );
 			//engine->add_component(tasy::engine::NODE_CMP_ID, entity_id, scene_id);
 
             
@@ -56,10 +74,46 @@ namespace game {
 
             engine->play_sound(entity_id);
 
-            
+            //tasy::log("__________________Button tests____________________");
+
+            ////Create entity button
+            //button_id = engine->create_entity();
+            //engine->add_component<tasy::node>(engine->get_engine_cmp_id(tasy::ecs::NODE_CMP_ID), button_id, scene_id);
+
+            //// Creamos una UI //TODO - EXPONER TAMANIO VENTANA
+            //TasyUI ui = TasyUI(1024, 960);
+            //ui.initUI("MenuPrincipal");
+
+            ////engine->add_component<tasy::button>(engine->get_engine_cmp_id(tasy::ecs::BUTTON_CMP_ID), button_id);
+
+            //auto* btn = &engine->find_component<tasy::button>(
+            //    engine->get_engine_cmp_id(tasy::ecs::BUTTON_CMP_ID),
+            //    button_id);
+
+            ////Change button properties
+            //tasy::image2d img1 = { "1d_debug.png", {0.2, 0.2}, {0.3, 0.3} };
+            //ui.addImage(img1, true);
+            //// Asignamos las texturas a los diferentes estados
+            //btn->image = img1;
+            //btn->state = btn->Idle;
+            //strcpy_s(btn->idle_texture, "1d_debug.png");
+            //strcpy_s(btn->hover_texture, "1d_debug.png");
+            //strcpy_s(btn->pressed_texture, "1d_debug.png");
 
 
-            
+            //tasy::log("__________________Resources tests____________________");
+            //if (engine->load("1d_debug.png", tasy::TASY_RESOURCE_TYPE::IMAGE)) tasy::log("Resource loaded");
+            //else tasy::log("Resource failed to load");
+
+            //if (engine->load("1d_debug.png", tasy::TASY_RESOURCE_TYPE::SOUND)) tasy::log("Resource loaded");
+            //else tasy::log("Resource failed to load");
+
+
+            tasy::log("__________________UI tests____________________");
+            tasy::TasyUI ui = engine->createUI("MenuPrincipal", 800, 600);
+			//ui.addImage("1d_debug.png", 0.5f, 0.5f, 0.5f, 0.5f, true);
+
+
             //static const auto func = &tasy::LuaBinder::bind_engine_api;
 			//std::cout << "Address of LuaBinder::bind_engine_api: " << static_cast<const void*>(func) << "\n";
             // engine->engine_world.allocate_resource();
@@ -115,6 +169,27 @@ namespace game {
             (void)engine;
             //engine->find_component();
 			//tasy::log("Hello from the game update!");
+
+
+            // Actualizar input (mouse, teclado, etc.)
+            //engine->get_mouse_position();
+
+            ////// Actualizar rendering 
+            ////rendering.update(world, input);
+
+            ////// Renderizar un frame
+            ////root.renderOneFrame();
+
+            //// Comprobar clicks en botones con los querys
+            //auto view = engine->iter<tasy::button>(engine->get_engine_cmp_id(tasy::ecs::BUTTON_CMP_ID));
+
+            //for (auto [buttonID, button] : view)
+            //{
+            //    if (button.clicked)
+            //    {
+            //        std::cout << "Boton pulsado!\n";
+            //    }
+            //}
 
 		}
 		__declspec(dllexport) void end_game(tasy::engine* engine) {

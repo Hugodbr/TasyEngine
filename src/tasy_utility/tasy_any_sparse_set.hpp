@@ -269,8 +269,7 @@ public:
     /**
      * Returns true if an element with the given key exists in the container
      */
-    template <typename T>
-    bool contains(const key_t key);
+    bool contains(const key_t key) const;
 };
 
 template <typename T>
@@ -487,11 +486,6 @@ any_sparse_set::key_t any_sparse_set::get_key(typename any_sparse_set::view<T>::
     }
     tasy::expect_never(it < data.iter<T>().begin() || it >= data.iter<T>().end());
     return keys[std::distance(data.iter<T>().begin(), it)];
-}
-
-template <typename T>
-bool any_sparse_set::contains(const any_sparse_set::key_t key){
-    return indices[key]!=UNUSED;
 }
 //template <typename T>
 
