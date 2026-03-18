@@ -182,6 +182,7 @@ project(tasy_physics)
             backend/tasy_physics_world.cpp
             backend/tasy_physics_callback.cpp
             frontend/tasy_physics_engine.cpp
+            frontend/tasy_physics_api.cpp
         PUBLIC
             FILE_SET ${PROJECT_NAME}_headers
             TYPE HEADERS
@@ -190,6 +191,8 @@ project(tasy_physics)
                 backend/tasy_physics_world.hpp
                 backend/tasy_physics_callback.hpp
                 frontend/tasy_physics_engine.hpp
+                frontend/tasy_physics_api.hpp
+
     )
 
     if (WIN32)
