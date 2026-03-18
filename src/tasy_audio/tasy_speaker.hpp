@@ -7,9 +7,9 @@ namespace tasy {
 		char sound_name[32];	//Name of the sound
 		/// @note consider reordering the fields of this struct to minimize padding and save memory
 		bool mute;
-		float volumen;
 		bool loop;
 		bool threeD;
+		float volumen;
 
 
 		//3D settings
