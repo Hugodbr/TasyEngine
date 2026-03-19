@@ -30,17 +30,46 @@ namespace tasy{
         engine_physics_engine.init();
         engine_physics_system.init(&engine_physics_engine);
 
-        // LUA
-        //tasy::LuaBinder::init_lua(lua_state); // esto no lo llamamos aqui, borramos lua binder y 
+        //// LUA
+        //lua_component_registry = new tasy::ComponentRegistry(&engine_ecs_system);
+        //tasy::LuaBinder::init_lua(lua_state);
 
-        //// 'new_usertype' es la funcin de Sol3 que usamos para ensear a lua nuestros componentes
-        //lua_state.new_usertype<tasy::node>("Node",
-        //    sol::constructors<tasy::node(), tasy::node(tasy::node_id_t)>(),
-        //    "node_id", &tasy::node::node_id
+        //// Enseñamos los tipos a lua
+
+        //// Vec3 se complica un poco por como esta creado... las componentes son funciones.
+        //// Enseñamos el Vector a Lua (Con Factories y Properties para esquivar las sobrecargas)
+        //lua_state.new_usertype<tasy::vec3_f32>("Vec3",
+
+        //    // 1. FACTORY: Le enseñamos cómo construir un Vec3 desde Lua
+        //    sol::call_constructor, sol::factories(
+        //        []() { return tasy::vec3_f32{}; },
+        //        [](float x, float y, float z) { return tasy::vec3_f32{ {x, y, z} }; }
+        //    ),
+
+        //    // 2. PROPERTIES: Usamos lambdas para llamar a la función x() correcta
+        //    "x", sol::property(
+        //        [](tasy::vec3_f32& v) -> float { return v.x(); }, // Getter (Leer)
+        //        [](tasy::vec3_f32& v, float val) { v.x() = val; } // Setter (Escribir)
+        //    ),
+        //    "y", sol::property(
+        //        [](tasy::vec3_f32& v) -> float { return v.y(); },
+        //        [](tasy::vec3_f32& v, float val) { v.y() = val; }
+        //    ),
+        //    "z", sol::property(
+        //        [](tasy::vec3_f32& v) -> float { return v.z(); },
+        //        [](tasy::vec3_f32& v, float val) { v.z() = val; }
+        //    )
         //);
-        // aqui mas new_usertype con el resto de componentes
-        
-        
+
+        //lua_state.new_usertype<tasy::position>("Position",
+        //    sol::constructors<tasy::position(), tasy::position(tasy::vec3_f32)>(),
+        //    "pos", &tasy::position::pos
+        //);
+
+        //// registramos todos los componentes base de nuestro motor:
+        //lua_component_registry->register_all<tasy::position>();
+        ////etc etc
+
         //LOAD GAME
         // FIXME: define these (this conditional logic) in helper module
         game_plugin = LoadLibraryA(
