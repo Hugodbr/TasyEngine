@@ -10,12 +10,35 @@
 #include <OgreRTShaderSystem.h>
 #include "ogre/OgreSGTechniqueResolverListener.hpp"
 
+// Ogre OverlaySystem
+#include <OgreOverlaySystem.h>
+#include <OgreOverlayManager.h>
+#include <OgreOverlay.h>
+#include <OgreOverlayContainer.h>
+#include <OgreOverlayElement.h>
+#include <OgreTextAreaOverlayElement.h>
+#include <OgrePanelOverlayElement.h>
+
+// Materials
+#include <OgreMaterial.h>
+#include <OgreTechnique.h>
+#include <OgrePass.h>
+#include <OgreTextureUnitState.h>
+#include <OgreMaterialManager.h>
+
 #include <iostream>
 #include <memory>
 #include <thread>
 #include <chrono>
 #include <windows.h>
 #include <hamilton/tasy_vec.hpp>
+#include <hamilton/tasy_quaternion.hpp>
+
+#include <components/tasy_light.hpp>
+#include <components/tasy_node.hpp>
+#include <components/tasy_camera.hpp>
+
+
 
 /**
  * ------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -56,6 +79,8 @@
 
 namespace tasy{
     struct rendering_backend_ogre{
+		//friend struct rendering_frontend;
+
         HWND window_handler{ nullptr };
         /**
          * Constructor vacio, crea el nodo root de ogre
@@ -105,7 +130,7 @@ namespace tasy{
         /**
          * creates a light in ogre and attaches it to the given node
          */
-        light_id_t create_light(const node_id_t node_id);
+        light_id_t create_light(const node_id_t node_id, const tasy::light::types type, const float range);
         /**
          * This function destroys the current viewport and creates another one with the camera given. 
          */
@@ -114,6 +139,8 @@ namespace tasy{
          * This function returns the vector3 position of the node we asked for
          */
         vec3_f32 get_node_position(const node_id_t node_id);
+
+		void set_node_orientation(const tasy::quaternion_f32 new_orientation, const node_id_t node_id);
         /**
          * This functions sets to new_pos the vector3 position of the ogre node given.
          */
@@ -129,7 +156,7 @@ namespace tasy{
         /**
          * This function sets the current scale of the node to new_scale
          */
-        void set_scale_node(const vec3_f32 new_scale, const node_id_t node_id);
+        void set_node_scale(const vec3_f32 new_scale, const node_id_t node_id);
         /**
          * This function sets the quaternion orientation of the ogre node, so that it looks towards the point given in look_at_point. 
          * Specially useful in nodes with cameras.
@@ -137,13 +164,24 @@ namespace tasy{
         void node_look_at(const vec3_f32 look_at_point, const node_id_t node_id);
 
         inline bool is_close_requested() const{return data.close_requested;}
+
+        /**
+         * Return the scene id of the scene "node" lives in
+         */
+        scene_id_t find_node_scene(node_id_t node);
     private:
         inline Ogre::Vector3 tasy_to_ogre_vector(tasy::vec3_f32 v) {
             return Ogre::Vector3(v.x(), v.y(), v.z());
         }
         inline tasy::vec3_f32 ogre_to_tasy_vector(Ogre::Vector3 v) {
-            return tasy::vec3_f32(float(v.x), float(v.y), float(v.z));
+            return tasy::vec3_f32{float(v.x), float(v.y), float(v.z)};
 		}
+        inline Ogre::Quaternion tasy_to_ogre_quaternion(tasy::quaternion_f32 q) {
+            return Ogre::Quaternion(q.r, q.i, q.j, q.k);
+		}
+        inline tasy::quaternion_f32 tasy_to_ogre_quaternion(Ogre::Quaternion q) {
+            return tasy::quaternion_f32(q.x,q.y,q.z,q.w);
+        }
         long long unsigned int number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping = 0;
         //--------------------------------------------------------------------------------------------------------------------------------------------
         // This functions are needed to initialize ogre, but are no useful to the user
@@ -182,16 +220,10 @@ namespace tasy{
          * So that only the last added scene can be erased, and new scenes can only go on top
          */
         std::vector<Ogre::SceneManager*> scene_storage{};
-        
-        /**
-         * Return the scene id of the scene "node" lives in
-         */
-        scene_id_t find_node_scene(node_id_t node);
 
         // FIXME: RAII!
         // FIXME: provide window via another methods. This is just for testing
         Ogre::RenderWindow* window{nullptr};
-    public:
     };
 }
 

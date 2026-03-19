@@ -1,15 +1,41 @@
 #include "tasy_engine.hpp"
 #include "tasy_error.hpp"
 #include <components/tasy_position.hpp>
+#include <components/tasy_orientation.hpp>
+#include <components/tasy_scale.hpp>
 #include <climits>
 
+#include <tasy_lua_binder.hpp>
+
+#include <hamilton/tasy_spatial.hpp>
+
+
+//Componentes que incluimos a Lua:
+#include <backend/components/tasy_node.hpp>
+#include <tasy_speaker.hpp>
 namespace tasy{
     void engine::init(){
         engine_ecs_system.init();
         engine_rendering_system.init(engine_ecs_system);
-        engine_audio.init();
+
+        //// TODO: Inicializamos el OverlaySystem (esto es lo que estaba en ogre_main_loop)
+        //auto overlay_system = std::make_unique<Ogre::OverlaySystem>();
+        //scene_manager->addRenderQueueListener(overlay_system.get());
+
+        engine_audio.init(engine_ecs_system);
         engine_input.init(engine_rendering_system.get_window());
 
+        // LUA
+        //tasy::LuaBinder::init_lua(lua_state); // esto no lo llamamos aqui, borramos lua binder y 
+
+        //// 'new_usertype' es la funcin de Sol3 que usamos para ensear a lua nuestros componentes
+        //lua_state.new_usertype<tasy::node>("Node",
+        //    sol::constructors<tasy::node(), tasy::node(tasy::node_id_t)>(),
+        //    "node_id", &tasy::node::node_id
+        //);
+        // aqui mas new_usertype con el resto de componentes
+        
+        
         //LOAD GAME
         // FIXME: define these (this conditional logic) in helper module
         game_plugin = LoadLibraryA(
@@ -41,11 +67,33 @@ namespace tasy{
         if(update_game) update_game(this);
         //TODO: Call fixed update the amount of times needed each frame
 
+		engine_audio.update();
+
         engine_rendering_system.update(engine_ecs_system);
 
+        // 
+        std::chrono::steady_clock::time_point this_frame_timestamp = std::chrono::steady_clock::now();
+        dt = std::chrono::duration_cast<std::chrono::milliseconds>(this_frame_timestamp - last_frame_time_stamp).count();
+		last_frame_time_stamp = this_frame_timestamp;
+        t += dt;
+		time_since_last_fixed_update += dt;
+		while (time_since_last_fixed_update >= time_between_fixed_updates) {
+            fixed_update();
+        }
+
         //If either ogre or the game demands the close, or the number of scenes on the stack is zero end the game
-        game_should_continue = game_should_continue && !engine_input.input_requested_close;
-        return game_should_continue && engine_rendering_system.demands_close();
+        return game_should_continue && 
+            !engine_rendering_system.demands_close() && 
+            !engine_input.demands_close();
+    }
+    void engine::fixed_update()
+    {
+        if (fixed_update_game) fixed_update_game(this);
+        time_since_last_fixed_update -= time_between_fixed_updates;
+    }
+    void engine::set_target_fps(int fps)
+    {
+        time_between_fixed_updates = 1000/fps;
     }
     void engine::cleanup(){
         //GAME
@@ -70,6 +118,22 @@ namespace tasy{
         return engine_ecs_system.create_entity();
     }
 
+    TASY_API tasy::entity engine::create_entity_with_transform()
+    {
+		tasy::entity new_entity = engine_ecs_system.create_entity();
+        const vec3_f32 vec_zero = vec3_f32({ 0.0f,0.0f,0.0f });
+  //      vec_zero.x() = 0;
+		//vec_zero.y() = 0;
+		//vec_zero.z() = 0;
+        add_component<tasy::position>(new_entity);
+        add_component<tasy::orientation>(new_entity);
+        add_component<tasy::scale>(new_entity);
+        //add_component(engine_ecs_system.get_engine_cmp_id(ecs::POSITION_CMP_ID), new_entity, tasy::position{ vec_zero});
+        //add_component(engine_ecs_system.get_engine_cmp_id(ecs::ORIENTATION_CMP_ID), new_entity, tasy::orientation());
+        //add_component(engine_ecs_system.get_engine_cmp_id(ecs::SCALE_CMP_ID), new_entity, tasy::scale{vec_zero});
+        return new_entity;
+    }
+
     void engine::erase_entity(tasy::entity entity_id){
 		engine_ecs_system.erase_entity(entity_id);
     }
@@ -77,9 +141,31 @@ namespace tasy{
     tasy::component engine::register_component(){
         return engine_ecs_system.register_component();
     }
+    TASY_API tasy::scene engine::get_entity_scene(tasy::entity ent_id)
+    {
+        return engine_rendering_system.get_entity_scene(engine_ecs_system, ent_id);
+    }
+    TASY_API bool engine::has_component(tasy::entity ent_id, tasy::component cmp_id)
+    {
+		return engine_ecs_system.zawarudo.has_component(ent_id, cmp_id);
+    }
     void engine::unregister_component(tasy::component cmp_id){
 		engine_ecs_system.unregister_component(cmp_id);
     }
+
+    TASY_API void engine::look_towards_point(tasy::entity ent, vec3_f32 point, vec3_f32 upwards)
+    {
+        //point.x() *= -1;
+
+        //FAILS IF ENTITY DOES NOT HAVE ORIENTATION OR POSITION
+        tasy::debugbreak_fail_if(!has_component(ent, get_engine_cmp_id(ecs::ORIENTATION_CMP_ID)) || !has_component(ent, get_engine_cmp_id(ecs::POSITION_CMP_ID)), "This entity does not posess either orientation or position");
+		auto& pos = find_component<tasy::position>(get_engine_cmp_id(ecs::POSITION_CMP_ID), ent);
+		auto& orient = find_component<tasy::orientation>(get_engine_cmp_id(ecs::ORIENTATION_CMP_ID), ent);
+		vec3_f32 direction_vec = point - pos.pos;
+        auto versor_pointing_dir = tasy::versor_look_z_up(direction_vec, upwards);
+		orient.orientation = versor_pointing_dir.into();
+    }
+
 
     scene engine::create_and_push_scene(){
         return engine_rendering_system.create_and_push_scene();
@@ -91,14 +177,14 @@ namespace tasy{
         return engine_ecs_system.get_engine_cmp_id(cmp_enum_value);
     }
 
-    void engine::create_sound(const std::string& key)
+    void engine::load_all_sounds()
     {
-        engine_audio.create_sound(key);
+        engine_audio.load_all_sounds();
     }
 
-    bool engine::play_sound(const std::string& key, bool loop)
+    bool engine::play_sound(tasy::entity entID)
     {
-        bool sound_played = engine_audio.play_sound(key, loop);
+        bool sound_played = engine_audio.play_sound(entID);
         return sound_played;
     }
 
@@ -135,13 +221,13 @@ namespace tasy{
     vec2<int> engine::get_mouse_position(void)
     {
         input::screen_position temp = engine_input.get_mouse_position();
-        return vec2<int>(temp.x, temp.y);
+        return vec2<int>{temp.x, temp.y};
     }
 
     vec2<int> engine::get_mouse_delta(void)
     {
         input::screen_position temp = engine_input.get_mouse_delta();
-        return vec2<int>(temp.x, temp.y);
+        return vec2<int>{temp.x, temp.y};
     }
 
     void engine::demand_exit(){
@@ -158,4 +244,40 @@ namespace tasy{
             tasy::debugbreak_fail_message("non valid cmp_id in call to add_component");
         }
     }*/
+
+    bool engine::load(const char resource_name[32], TASY_RESOURCE_TYPE resource_type)
+    {
+        bool load_result = false;
+        switch (resource_type)
+        {
+        case MESH:
+            //load_result = loquesea.load_mesh(resource_name);
+            tasy::unimplemented_fail("Mesh loading is not yet implemented");
+            break;
+        case IMAGE:
+        case MATERIAL:
+            load_result = TasyUI::crearMaterial(resource_name);
+            break;
+        case SOUND:
+            // load_result = engine_audio.load_sound(resource_key);
+            tasy::unimplemented_fail("Sound loading is not yet implemented");
+            break;
+        case MUSIC:
+            // load_result = engine_audio.load_music(resource_key);
+            tasy::unimplemented_fail("Music loading is not yet implemented");
+            break;
+        default:
+            tasy::debugbreak_fail_message("resource_type in call to load is not a valid TASY_RESOURCE_TYPE");
+        }
+
+        if (!load_result) tasy::debugbreak_fail_message("Failed to load resource named \"" + std::string(resource_name) + "\"");
+
+        return load_result;
+    }
+
+    TasyUI engine::createUI(std::string UI_name, int screen_width, int screen_height) {
+        TasyUI ui(screen_width, screen_height);
+        ui.initUI(UI_name);
+        return ui;
+    }
 }

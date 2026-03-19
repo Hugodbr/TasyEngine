@@ -188,6 +188,9 @@
 
 //#include <PxPhysicsAPI.h>
 
+#include <tasy_type_traits.hpp>
+#include "backend/tasy_physics_world.hpp"
+
 namespace tasy 
 {
 	class tasy_physics_engine
@@ -211,15 +214,15 @@ namespace tasy
         // 'Foundation' is the base for all PhysX SDK objects.
         physx::PxFoundation* gFoundation = nullptr;
         // Memory allocator for foundation that PhysX uses internally.
-        physx::PxDefaultAllocator      gAllocator;
+        physx::PxDefaultAllocator gAllocator;
         // Handles warning and error messages from PhysX.
         physx::PxDefaultErrorCallback gErrorCallback;
 
         // PxPhysics: The main physics SDK object.
         // Provides all functions to create physical objects, scenes, materials, etc.
-        physx::PxPhysics* gPhysics = nullptr;
+        tasy_maybe_unused physx::PxPhysics* gPhysics = nullptr;
         // PxMaterial: Define how surfaces interact (static/dynamic friction, restitution)
-        physx::PxMaterial* gMaterial = nullptr;
+        tasy_maybe_unused physx::PxMaterial* gMaterial = nullptr;
 
         // PxCpuDispatcher: Dispatches tasks to CPU worker threads.
         // Run physics tasks in parallel on multiple threads.

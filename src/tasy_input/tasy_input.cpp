@@ -5,7 +5,9 @@
 
 namespace tasy
 {
-
+    bool input::demands_close() {
+		return input_requested_close;
+    }
     // Mapping for mouse buttons to int
     uint8_t input::map_mouse_button(uint8_t mouseButton)
     {

@@ -41,6 +41,7 @@
         * erase<velocity_type>(velocity_id,entity_id);
     * unregister_component(velocity_id);
     * free_component(velocity_id);
+ * 
  * El ciclo normal de uso de resources:
     * int resource_id = allocate_resource();
     * register_resource(resource_id);
@@ -314,6 +315,8 @@ namespace tasy {
         template <typename T>
         auto find_resource_ok(const resource resource_id) const -> std::optional<std::reference_wrapper<const T>>;
 
+		bool has_component(const entity, const component component_id) const;
+
         /**
          * Devuelve el identificador actualizado de una entidad. Es importante llamar a esta función después de registrar o modificar a una entidad
          * Al hacerlo actualizamos el id que nos pudiese haber dado el allocate.
@@ -399,16 +402,52 @@ namespace tasy {
 
     template <typename T>
     inline void world::insert(const component component_id, const entity entity_id, T &&component) {
+        //static_assert(
+        //    std::is_trivially_default_constructible_v<T>,
+        //    "static error: component type must be trivially default constructible"
+        //);
+        //static_assert(
+        //    std::is_trivially_copyable_v<T>,
+        //    "static error: component type must be trivially copyable"
+        //);
+        static_assert(
+            std::is_trivially_destructible_v<T>,
+            "static error: component type must be trivially destructible"
+        );
         const auto stored_entity = get_registered_entity(entity_id);
         auto &storage = find_storage<T>(component_id);
         storage.template insert<T>(stored_entity.read_index(), std::move(component));
     }
     template <typename T>
     inline void world::insert(const component component_id, const entity entity_id, const T &component) {
+        //static_assert(
+        //    std::is_trivially_default_constructible_v<T>,
+        //    "static error: component type must be trivially default constructible"
+        //);
+        //static_assert(
+        //    std::is_trivially_copyable_v<T>,
+        //    "static error: component type must be trivially copyable"
+        //);
+        static_assert(
+            std::is_trivially_destructible_v<T>,
+            "static error: component type must be trivially destructible"
+        );
         insert<T>(component_id, entity_id, T{component});
     }
     template <typename T, typename... Args>
     inline T &world::emplace(const component component_id, const entity entity_id, Args &&...args) {
+        //static_assert(
+        //    std::is_trivially_default_constructible_v<T>,
+        //    "static error: component type must be trivially default constructible"
+        //);
+        //static_assert(
+        //    std::is_trivially_copyable_v<T>,
+        //    "static error: component type must be trivially copyable"
+        //);
+        static_assert(
+            std::is_trivially_destructible_v<T>,
+            "static error: component type must be trivially destructible"
+        );
         const auto stored_entity = get_registered_entity(entity_id);
         auto &storage = find_storage<T>(component_id);
         return storage.template emplace<T>(stored_entity.read_index(), std::forward<Args>(args)...);

@@ -2,6 +2,7 @@
 #define TASY_TYPE_TRAITS_HPP
 
 #include <type_traits>
+#include <utility>
 #include <cstddef>
 
 #ifndef tasy_no_unique_address
@@ -10,10 +11,12 @@
 #ifdef _MSC_VER
 /// @brief Allows marking a non-static data member with [[msvc::no_unique_address]] to indicate that it does not require a unique address, 
 /// enabling empty base optimization for that member. This is a Microsoft-specific extension and is only available when compiling with MSVC in C++20 mode or later.
+/// @todo Move to tasy_attribute.hpp
 #define tasy_no_unique_address [[msvc::no_unique_address]]
 #else 
 /// @brief Allows marking a non-static data member with [[no_unique_address]] to indicate that it does not require a unique address,
 /// enabling empty base optimization for that member. This is a standard C++20 attribute and is available in compliant compilers when compiling in C++20 mode or later.
+/// @todo Move to tasy_attribute.hpp
 #define tasy_no_unique_address [[no_unique_address]]
 #endif
 
@@ -23,7 +26,19 @@
 #define tasy_no_unique_address 
 #endif
 
-#endif 
+#endif
+
+
+#ifndef tasy_maybe_unused
+#if defined(__cplusplus) && (__cplusplus >= 201703L)
+/// @brief Allows marking a variable, function, or type as [[maybe_unused]] to indicate that it may be intentionally unused, preventing compiler warnings about unused entities. This is a standard C++17 attribute and is available in compliant compilers when compiling in C++17 mode or later.
+/// @todo Move to tasy_attribute.hpp
+#define tasy_maybe_unused [[maybe_unused]]
+#else
+/// @brief If the compiler does not support [[maybe_unused]], defines tasy_maybe_unused as empty, effectively disabling the attribute. This allows code to compile without errors on older compilers while sacrificing the ability to suppress warnings about unused entities.
+#define tasy_maybe_unused
+#endif
+#endif
 
 
 namespace tasy {

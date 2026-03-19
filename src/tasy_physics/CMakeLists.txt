@@ -21,7 +21,7 @@ project(tasy_physics)
     # FIXME: WINDOWS ONLY
     # FIXME: x64 ONLY
     set(TASY_PHYSICS_PHYSX_PRESET vc17win64-cpu-only)
-    set(TASY_PHYSICS_PHYSX_QUAD win.x86_64.vc143.mt)
+    set(TASY_PHYSICS_PHYSX_QUAD win.x86_64.vc143.md) # XXX: we need dynamic CRT!!! hence the md instead of mt
     FetchContent_Declare(
         PhysX
         GIT_REPOSITORY https://github.com/NVIDIA-Omniverse/PhysX.git
@@ -32,10 +32,6 @@ project(tasy_physics)
         SOURCE_DIR "physx-src"
         BINARY_DIR "physx-src/physx/compiler/${TASY_PHYSICS_PHYSX_PRESET}"
     )
-
-    set(physx_build_type "")
-    string(TOLOWER $<CONFIG> physx_build_type)
-    set(PHYSX_BUILD_TYPE "${physx_build_type}" CACHE STRING "The build type of PhysX, i.e., one of {debug, checked, profile, release}")
 
     FetchContent_MakeAvailable(
         tasy_compile_options tasy_utility tasy_ecs
@@ -50,17 +46,35 @@ project(tasy_physics)
         BINARY_DIR physx_binary_dir
     )
     
-    set(physx_output_directory "${physx_source_dir}/physx/bin/${TASY_PHYSICS_PHYSX_QUAD}/${PHYSX_BUILD_TYPE}")
-    set(tasy_physics_physx_architecture "")
-    if (${CMAKE_SIZEOF_VOID_P} EQUAL 8)
-        set(tasy_physics_physx_architecture "64")
-    elseif (${CMAKE_SIZEOF_VOID_P} EQUAL 4)
-        set(tasy_physics_physx_architecture "86")
-    else()
-        message(WARNING "Unknown architecture, defaulting to 64. Please set tasy_physics_physx_architecture to the correct value for your architecture.")
-        set(tasy_physics_physx_architecture "64")
-    endif()
+    file(TO_NATIVE_PATH "${physx_source_dir}/packages" pm_packages_root)
+    execute_process(
+        COMMAND setx PM_PACKAGES_ROOT "${pm_packages_root}"
+        COMMAND_ERROR_IS_FATAL ANY        
+    )
+    message(STATUS "Modified PM_PACKAGES_ROOT to '${pm_packages_root}'.")
 
+    file(READ "${physx_source_dir}/physx/buildtools/presets/public/${TASY_PHYSICS_PHYSX_PRESET}.xml" physx_preset_content)
+    # FIXME: We also need to modify if debug CRT on debug builds and release CRT on release builds.
+    string(
+        REGEX REPLACE
+        "name=\"NV_USE_STATIC_WINCRT\" value=\"True\""
+        "name=\"NV_USE_STATIC_WINCRT\" value=\"False\"" # XXX: we need dynamic CRT!!! hence the False instead of True
+        physx_preset_content_output
+        "${physx_preset_content}"
+    )
+    file(WRITE "${physx_source_dir}/physx/buildtools/presets/public/${TASY_PHYSICS_PHYSX_PRESET}.xml" "${physx_preset_content_output}")
+    message(STATUS "Modified PhysX preset to use dynamic CRT. Please check the output for details.")
+    # FIXME: WINDOWS ONLY
+    file(TO_NATIVE_PATH "physx/generate_projects.bat" generate_projects_path)
+    execute_process(
+        COMMAND ${generate_projects_path} ${TASY_PHYSICS_PHYSX_PRESET}
+        WORKING_DIRECTORY ${physx_source_dir}
+        COMMAND_ERROR_IS_FATAL ANY
+    )
+    if (NOT EXISTS ${physx_binary_dir})
+        message(FATAL_ERROR "Failed to generate PhysX projects. Please check the output for errors.")
+    endif()
+    
     set(
         physx_build_types 
         debug
@@ -77,14 +91,28 @@ project(tasy_physics)
             # TRUE OR
             ${physx_config_output_directory_entries_len} EQUAL 0
         )
-            # FIXME: WINDOWS ONLY
             execute_process(
-                COMMAND physx/generate_projects.bat ${TASY_PHYSICS_PHYSX_PRESET}
-                WORKING_DIRECTORY ${physx_source_dir}
+                COMMAND ${CMAKE_COMMAND} --build . --config ${build_type} --target PhysX
+                WORKING_DIRECTORY "${physx_binary_dir}"
                 COMMAND_ERROR_IS_FATAL ANY
             )
             execute_process(
-                COMMAND ${CMAKE_COMMAND} --build . --config ${build_type}
+                COMMAND ${CMAKE_COMMAND} --build . --config ${build_type} --target PhysXCommon
+                WORKING_DIRECTORY "${physx_binary_dir}"
+                COMMAND_ERROR_IS_FATAL ANY
+            )
+            execute_process(
+                COMMAND ${CMAKE_COMMAND} --build . --config ${build_type} --target PhysXFoundation
+                WORKING_DIRECTORY "${physx_binary_dir}"
+                COMMAND_ERROR_IS_FATAL ANY
+            )
+            execute_process(
+                COMMAND ${CMAKE_COMMAND} --build . --config ${build_type} --target PhysXExtensions
+                WORKING_DIRECTORY "${physx_binary_dir}"
+                COMMAND_ERROR_IS_FATAL ANY
+            )
+            execute_process(
+                COMMAND ${CMAKE_COMMAND} --build . --config ${build_type} --target PhysXPvdSDK
                 WORKING_DIRECTORY "${physx_binary_dir}"
                 COMMAND_ERROR_IS_FATAL ANY
             )
@@ -93,21 +121,57 @@ project(tasy_physics)
 
 
     add_library(${PROJECT_NAME})
+    target_compile_definitions(
+        ${PROJECT_NAME}
+        PUBLIC
+        $<IF:$<CONFIG:Debug>,_DEBUG,NDEBUG>
+    )
+
+    set(physx_output_directory "")
+    set(tasy_physics_physx_architecture "")
+    if (${CMAKE_SIZEOF_VOID_P} EQUAL 8)
+        set(tasy_physics_physx_architecture "64")
+    elseif (${CMAKE_SIZEOF_VOID_P} EQUAL 4)
+        set(tasy_physics_physx_architecture "86")
+    else()
+        message(WARNING "Unknown architecture, defaulting to 64. Please set tasy_physics_physx_architecture to the correct value for your architecture.")
+        set(tasy_physics_physx_architecture "64")
+    endif()
+
+
+    cmake_policy(SET CMP0091 NEW)
+    get_property(generator_is_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+    # XXX: we need dynamic CRT!!! hence MultiThreaded[Debug]DLL instead of MultiThreaded[Debug] and the corresponding output directories
+    if (${generator_is_multi_config})
+        message(STATUS "Multi-config generator detected, setting MSVC runtime library to MultiThreaded$<$<CONFIG:Debug>:Debug>")
+        set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL" CACHE STRING "MSVC runtime library" FORCE)
+        set(physx_output_directory "${physx_source_dir}/physx/bin/${TASY_PHYSICS_PHYSX_QUAD}/$<IF:$<CONFIG:Debug>,debug,release>")
+    else()
+        if (${CMAKE_BUILD_TYPE} STREQUAL "Debug")
+            message(STATUS "Single-config generator detected, setting MSVC runtime library to MultiThreadedDebug")
+            set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDebugDLL" CACHE STRING "MSVC runtime library" FORCE)
+            set(physx_output_directory "${physx_source_dir}/physx/bin/${TASY_PHYSICS_PHYSX_QUAD}/debug")
+        else()
+            message(STATUS "Single-config generator detected, setting MSVC runtime library to MultiThreaded")
+            set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL" CACHE STRING "MSVC runtime library" FORCE)
+            set(physx_output_directory "${physx_source_dir}/physx/bin/${TASY_PHYSICS_PHYSX_QUAD}/release")
+        endif()
+    endif()
 
     target_link_directories(
         ${PROJECT_NAME}
-        PRIVATE
+        PUBLIC
         "${physx_output_directory}"
     )
-    target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options tasy_utility tasy_ecs)
+    target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options PUBLIC tasy_utility tasy_ecs)
     target_link_libraries(
         ${PROJECT_NAME}
         LINK_PRIVATE
+            "PhysXCommon_${tasy_physics_physx_architecture}"
+            "PhysX_${tasy_physics_physx_architecture}"
+            "PhysXFoundation_${tasy_physics_physx_architecture}"
             "PhysXExtensions_static_${tasy_physics_physx_architecture}"
-            "PhysX_static_${tasy_physics_physx_architecture}"
             "PhysXPvdSDK_static_${tasy_physics_physx_architecture}"
-            "PhysXCommon_static_${tasy_physics_physx_architecture}"
-            "PhysXFoundation_static_${tasy_physics_physx_architecture}"
 
             # pthread
             # dl
@@ -115,6 +179,7 @@ project(tasy_physics)
 
     target_include_directories(
         ${PROJECT_NAME}
+        SYSTEM
         PUBLIC
         ${physx_source_dir}/physx/include
     )
@@ -131,6 +196,7 @@ project(tasy_physics)
             FILES
                 backend/tasy_physics_world.hpp
                 backend/tasy_physics_callback.hpp
+                backend/tasy_physics_types.hpp
                 frontend/tasy_physics_engine.hpp
     )
 

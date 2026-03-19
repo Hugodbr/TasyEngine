@@ -153,7 +153,10 @@ namespace tasy {
         );
 
         using value_type = traits_main::value_type;
-        value_type value{};
+        // XXX: default member initialization has been removed to make identifier a trivially default constructible type (POD).
+        // Always initialize instances of identifiers.
+        // value_type value{};
+        value_type value;
 
         /**
          * Reads the integer value of this identifier. With its traits and all.

@@ -2,9 +2,26 @@
 setlocal
 
 echo ECStasy solution script
-echo Enter the target architecture: 
-echo   available: x64,   x86   
-set /p architecture_input=":"
+
+where winget >nul 2>&1
+if errorlevel 0 (
+    @REM winget install --id=Microsoft.VisualStudio.2022.BuildTools -e --source=winget
+    @REM winget install --id=Kitware.CMake -e --source=winget
+    @REM winget install --id=Git.Git -e --source=winget
+    @REM winget install --id=Python.Python.3.0 -e --source=winget
+) else (
+    echo Winget is not installed. Please install the required dependencies manually.
+)
+
+set architecture_input=
+
+if "%1" == "" (
+    echo Enter the target architecture: 
+    echo   available: x64,   x86   
+    set /p architecture_input=":"
+) else (
+    set architecture_input=%1
+)
 set architecture=x%architecture_input:~-2%
 
 set SOURCE_DIRECTORY="%~dp0"

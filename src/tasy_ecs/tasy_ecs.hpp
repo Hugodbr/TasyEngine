@@ -7,11 +7,54 @@ namespace tasy {
         // The world, but it's a JOJO reference https://www.youtube.com/watch?v=NRBqnKjJ8AE
         tasy::world zawarudo;
         void init();
+        
 
-        //COMPONENTS
+        /**
+         * @brief COMPONENTS
+         * @note @ChichoRD suggests not to clutter all ids here,
+         * but for each component definition to have its own id variable in static memory
+         * @example these are examples of two different header and source files, each within their own separate project.
+         * No need to mix all component ids in the same file, just have them where they are needed:
+         * 
+         * ```c++
+         * // tasy_position.hpp
+         * 
+         * extern tasy::component component_id_position;
+         * using position = tasy::vec3_f32;
+         * 
+         * 
+         * // tasy_position.cpp
+         * tasy::component component_id_position{};
+         *
+         * 
+         * // tasy_speaker.hpp
+         * extern tasy::component component_id_speaker;
+         * struct speaker {
+         *     char sound_name[32];	//Name of the sound
+         *     bool mute;
+         *     float volumen;
+         *     bool loop;
+         *     bool threeD;
+         *     //3D settings
+         *     float min_dist;
+         *     float max_dist;
+         * };
+         *
+         *
+         * // tasy_speaker.cpp
+         * tasy::component component_id_speaker{};
+         * ```
+         */
         enum engine_cmp_ids {
             NODE_CMP_ID,
+            ENTITY_CMP_ID,
+            CAMERA_CMP_ID,
+            LIGHT_CMP_ID,
             POSITION_CMP_ID,
+            ORIENTATION_CMP_ID,
+            SCALE_CMP_ID,
+            SPEAKER_CMP_ID,
+            BUTTON_CMP_ID,
             //Add here your components
             ENGINE_CMP_COUNT
         };

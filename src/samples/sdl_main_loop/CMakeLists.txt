@@ -1,0 +1,24 @@
+cmake_minimum_required(VERSION 3.30)
+
+project(
+    sdl_main_loop
+    VERSION 0.1.0
+    DESCRIPTION "A sample demonstrating the main loop of a game using SDL for windowing and input."
+    LANGUAGES C CXX
+)
+    set(TASY_SOURCE_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../..)
+    include(FetchContent)
+    FetchContent_Declare(
+        tasy_input
+        SOURCE_DIR ${TASY_SOURCE_DIRECTORY}/src/tasy_input
+    )
+
+    FetchContent_MakeAvailable(tasy_input)
+    add_executable(${PROJECT_NAME})
+    target_link_libraries(${PROJECT_NAME} PRIVATE tasy_input)
+
+    target_sources(
+        ${PROJECT_NAME} 
+        PRIVATE
+            src/main.cpp
+    )

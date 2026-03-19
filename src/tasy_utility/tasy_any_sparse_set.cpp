@@ -14,5 +14,9 @@ namespace tasy {
             indices[i] = UNUSED;
         }
     }
+
+    bool any_sparse_set::contains(const any_sparse_set::key_t key) const {
+        return key < indices.size() && indices[key] != UNUSED;
+    }
 }
 //TODO

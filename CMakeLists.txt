@@ -11,9 +11,34 @@ project(ecstasy)
         game_example
         SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/game_example
     )
-    FetchContent_MakeAvailable(tasy_engine game_example)
+
+    # TODO enable switch to decide if we want to build samples or not
+    FetchContent_Declare(
+        physx_main_loop
+        SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/samples/physx_main_loop
+    )
+    FetchContent_Declare(
+        ogre_main_loop
+        SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/samples/ogre_main_loop
+    )
+    FetchContent_Declare(
+        sdl_main_loop
+        SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/samples/sdl_main_loop
+    )
+    FetchContent_Declare(
+        tasy_music
+        SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/samples/tasy_music
+    )
+    FetchContent_MakeAvailable(
+        tasy_engine
+        game_example
+        physx_main_loop ogre_main_loop sdl_main_loop tasy_music
+    )
 
     add_custom_target(
         ${PROJECT_NAME} ALL
-        DEPENDS tasy_engine game_example
+        DEPENDS
+            tasy_engine
+            game_plugin
+            physx_main_loop ogre_main_loop sdl_main_loop tasy_music
     )
