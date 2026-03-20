@@ -45,7 +45,7 @@ namespace tasy {
          * tasy::component component_id_speaker{};
          * ```
          */
-        enum engine_cmp_ids {
+        enum cmp_ids {
             NODE_CMP_ID,
             ENTITY_CMP_ID,
             CAMERA_CMP_ID,
@@ -62,7 +62,7 @@ namespace tasy {
             //Add here your components
             ENGINE_CMP_COUNT
         };
-        inline tasy::component get_cmp_id(engine_cmp_ids id) const { return component_ids_values[id]; }
+        inline tasy::component get_cmp_id(cmp_ids id) const { return component_ids_values[id]; }
         tasy::component register_component();
 		void unregister_component(tasy::component cmp_id);
 		template<typename T>
@@ -72,11 +72,11 @@ namespace tasy {
         template<typename T, typename ...Params>
         void add_component(tasy::component cmp_id, tasy::entity ent_id, Params&&...);
         template<typename T>
-        void add_component(engine_cmp_ids cmp_id, tasy::entity ent_id, T&& component_value);
+        void add_component(cmp_ids cmp_id, tasy::entity ent_id, T&& component_value);
         template<typename T>
-        void add_component(engine_cmp_ids cmp_id, tasy::entity ent_id, const T& component_value);
+        void add_component(cmp_ids cmp_id, tasy::entity ent_id, const T& component_value);
         template<typename T, typename ...Params>
-        void add_component(engine_cmp_ids cmp_id, tasy::entity ent_id, Params&&...);
+        void add_component(cmp_ids cmp_id, tasy::entity ent_id, Params&&...);
 
         //ENTITIES
         tasy::entity create_entity();
@@ -96,15 +96,23 @@ namespace tasy {
         template <typename T>
         auto find_ok(const component component_id, const entity entity_id) const -> std::optional<std::reference_wrapper<const T>>;
         template<typename T>
-        T& find(const engine_cmp_ids component_id, const entity entity_id);
+        T& find(const cmp_ids component_id, const entity entity_id);
         template <typename T>
-        const T& find(const engine_cmp_ids component_id, const entity entity_id) const;
+        const T& find(const cmp_ids component_id, const entity entity_id) const;
         template <typename T>
-        auto find_ok(const engine_cmp_ids component_id, const entity entity_id) -> std::optional<std::reference_wrapper<T>>;
+        auto find_ok(const cmp_ids component_id, const entity entity_id) -> std::optional<std::reference_wrapper<T>>;
         template <typename T>
-        auto find_ok(const engine_cmp_ids component_id, const entity entity_id) const -> std::optional<std::reference_wrapper<const T>>;
-        const bool has_component(const engine_cmp_ids cmp_id, const entity entity_id)const;
+        auto find_ok(const cmp_ids component_id, const entity entity_id) const -> std::optional<std::reference_wrapper<const T>>;
+        const bool has_component(const cmp_ids cmp_id, const entity entity_id)const;
         const bool has_component(const tasy::component cmp_id, const entity entity_id)const;
+        template <typename T>
+        void erase(const component component_id, const entity entity_id);
+        template <typename T>
+        bool erase_ok(const component component_id, const entity entity_id);
+        template <typename T>
+        void erase(const cmp_ids component_id, const entity entity_id);
+        template <typename T>
+        bool erase_ok(const cmp_ids component_id, const entity entity_id);
     private:
 		tasy::component component_ids_values[ENGINE_CMP_COUNT];
 	};
@@ -124,17 +132,17 @@ namespace tasy {
 		zawarudo.emplace<T>(cmp_id, ent_id, std::forward<Params>(p)...);
     }
     template<typename T>
-    inline void ecs::add_component(engine_cmp_ids cmp_id, tasy::entity ent_id, T&& component_value)
+    inline void ecs::add_component(cmp_ids cmp_id, tasy::entity ent_id, T&& component_value)
     {
         zawarudo.insert(get_cmp_id(cmp_id), ent_id, std::move(component_value));
     }
     template<typename T>
-    inline void ecs::add_component(engine_cmp_ids cmp_id, tasy::entity ent_id, const T& component_value)
+    inline void ecs::add_component(cmp_ids cmp_id, tasy::entity ent_id, const T& component_value)
     {
         zawarudo.insert(get_cmp_id(cmp_id), ent_id, component_value);
     }
     template<typename T, typename ...Params>
-    inline void ecs::add_component(engine_cmp_ids cmp_id, tasy::entity ent_id, Params&& ...p)
+    inline void ecs::add_component(cmp_ids cmp_id, tasy::entity ent_id, Params&& ...p)
     {
         zawarudo.emplace<T>(get_cmp_id(cmp_id), ent_id, std::forward<Params>(p)...);
     }
@@ -169,23 +177,39 @@ namespace tasy {
 		return zawarudo.find_ok<T>(component_id, entity_id);
     }
     template<typename T>
-    inline T& ecs::find(const engine_cmp_ids component_id, const entity entity_id)
+    inline T& ecs::find(const cmp_ids component_id, const entity entity_id)
     {
 		return zawarudo.find<T>(get_cmp_id(component_id), entity_id);
     }
     template<typename T>
-    inline const T& ecs::find(const engine_cmp_ids component_id, const entity entity_id) const
+    inline const T& ecs::find(const cmp_ids component_id, const entity entity_id) const
     {
 		return zawarudo.find<T>(get_cmp_id(component_id), entity_id);
     }
     template<typename T>
-    inline auto ecs::find_ok(const engine_cmp_ids component_id, const entity entity_id) -> std::optional<std::reference_wrapper<T>>
+    inline auto ecs::find_ok(const cmp_ids component_id, const entity entity_id) -> std::optional<std::reference_wrapper<T>>
     {
 		return zawarudo.find_ok<T>(get_cmp_id(component_id), entity_id);
     }
     template<typename T>
-    inline auto ecs::find_ok(const engine_cmp_ids component_id, const entity entity_id) const -> std::optional<std::reference_wrapper<const T>>
+    inline auto ecs::find_ok(const cmp_ids component_id, const entity entity_id) const -> std::optional<std::reference_wrapper<const T>>
     {
 		return zawarudo.find_ok<T>(get_cmp_id(component_id), entity_id);
+    }
+    template <typename T>
+    void ecs::erase(const component component_id, const entity entity_id) {
+        zawarudo.erase(component_id, entity_id);
+    }
+    template <typename T>
+    bool ecs::erase_ok(const component component_id, const entity entity_id) {
+        zawarudo.erase_ok(component_id, entity_id);
+    }
+    template <typename T>
+    void ecs::erase(const cmp_ids component_id, const entity entity_id) {
+        zawarudo.erase(get_cmp_id(component_id), entity_id);
+    }
+    template <typename T>
+    bool ecs::erase_ok(const cmp_ids component_id, const entity entity_id) {
+        zawarudo.erase_ok(get_cmp_id(component_id), entity_id);
     }
 }

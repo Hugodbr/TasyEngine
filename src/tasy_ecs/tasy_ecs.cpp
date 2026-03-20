@@ -27,7 +27,7 @@ namespace tasy {
 		debugbreak_fail_unless(entities_with_this_component_is_zero, "There's still entities with this component attach, but unregister component was called");
 		zawarudo.unregister_component(cmp_id);
 	}
-	const bool ecs::has_component(const engine_cmp_ids cmp_id, const entity entity_id)const {
+	const bool ecs::has_component(const cmp_ids cmp_id, const entity entity_id)const {
 		return zawarudo.has_component(get_cmp_id(cmp_id), entity_id);
 	}
 	const bool ecs::has_component(const tasy::component cmp_id, const entity entity_id)const {

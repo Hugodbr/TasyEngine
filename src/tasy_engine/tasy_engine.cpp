@@ -200,7 +200,7 @@ namespace tasy{
     {
         return engine_rendering_system.get_entity_scene(engine_ecs_system, ent_id);
     }
-    TASY_API bool engine::has_component(tasy::entity ent_id, ecs::engine_cmp_ids cmp_id) const
+    TASY_API bool engine::has_component(tasy::entity ent_id, ecs::cmp_ids cmp_id) const
     {
         return engine_ecs_system.has_component(cmp_id, ent_id);
     }
@@ -234,7 +234,7 @@ namespace tasy{
         physics_api::destroy_world(this->engine_physics_engine);
         return engine_rendering_system.pop_scene();
     }
-    tasy::component engine::get_cmp_id(ecs::engine_cmp_ids cmp_enum_value) {
+    tasy::component engine::get_cmp_id(ecs::cmp_ids cmp_enum_value) {
         return engine_ecs_system.get_cmp_id(cmp_enum_value);
     }
 

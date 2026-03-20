@@ -96,7 +96,7 @@ namespace tasy {
         template <typename T>
         void add_component(tasy::component cmp_id, tasy::entity ent_id, T&& component_value);
         template <typename T>
-        void add_component(ecs::engine_cmp_ids cmp_id, tasy::entity ent_id, T&& component_value);
+        void add_component(ecs::cmp_ids cmp_id, tasy::entity ent_id, T&& component_value);
         /**
          * Adds a component of cmp_id type to ent_id entity.
          * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
@@ -122,17 +122,17 @@ namespace tasy {
         template <typename T, typename ...Params>
         void add_component(tasy::component cmp_id, tasy::entity ent_id, Params&&...);
         template <typename T>
-        void add_component(ecs::engine_cmp_ids cmp_id, tasy::entity ent_id, const T& component_value);
+        void add_component(ecs::cmp_ids cmp_id, tasy::entity ent_id, const T& component_value);
 
         template <typename T, typename ...Params>
-        void add_component(ecs::engine_cmp_ids cmp_id, tasy::entity ent_id, Params&&...);
+        void add_component(ecs::cmp_ids cmp_id, tasy::entity ent_id, Params&&...);
 
         //La idea de esta sobrecarga es que solo se use para sobrecargar los add_component de los componentes del motor
         template <typename T, typename ...Params>
         void add_component(tasy::entity ent_id, Params&&...);
 
         TASY_API bool has_component(tasy::entity ent_id, tasy::component cmp_id) const;
-        TASY_API bool has_component(tasy::entity ent_id, ecs::engine_cmp_ids cmp_id) const;
+        TASY_API bool has_component(tasy::entity ent_id, ecs::cmp_ids cmp_id) const;
         //template <typename T>
         //TASY_API void add_component(tasy::component cmp_id, tasy::entity ent_id, tasy::scene);
         //TASY_API void add_component(tasy::ecs::engine_cmp_ids cmp_id, tasy::entity ent_id, tasy::scene scene_id);
@@ -169,12 +169,20 @@ namespace tasy {
          */
         template <typename T>
         void erase_component(tasy::component cmp_id, tasy::entity ent_id);
+        template <typename T>
+        void erase_component(ecs::cmp_ids cmp_id, tasy::entity ent_id);
         /**
          * Erases the component of cmp_id type of the ent_id entity
          * Return value: returns true if the component was present and erased
          */
         template <typename T>
         bool erase_component_ok(tasy::component cmp_id, tasy::entity ent_id);
+        /**
+         * Erases the component of cmp_id type of the ent_id entity
+         * Return value: returns true if the component was present and erased
+         */
+        template <typename T>
+        bool erase_component_ok(ecs::cmp_ids cmp_id, tasy::entity ent_id);
         /**
          * Use this function when cmp_id component type is no longer needed.
          * This method will throw an exception if there is still any entity with a component of this type attached
@@ -229,7 +237,7 @@ namespace tasy {
          */
         TASY_API void demand_exit();
 
-        TASY_API tasy::component get_cmp_id(ecs::engine_cmp_ids);
+        TASY_API tasy::component get_cmp_id(ecs::cmp_ids);
 
         /**
          * Loads a resource from the path given by resource_name. Returns whether the load was succesful
@@ -401,7 +409,7 @@ namespace tasy {
         engine_ecs_system.add_component(cmp_id, ent_id, std::forward<T>(component_value));
     }
     template<typename T>
-    inline void engine::add_component(ecs::engine_cmp_ids cmp_id, tasy::entity ent_id, T&& component_value)
+    inline void engine::add_component(ecs::cmp_ids cmp_id, tasy::entity ent_id, T&& component_value)
     {
         engine_ecs_system.add_component(cmp_id, ent_id, component_value);
     }
@@ -416,12 +424,12 @@ namespace tasy {
 		engine_ecs_system.add_component<T>(cmp_id, ent_id, std::forward<Params>(args)...);
     }
     template<typename T>
-    inline void engine::add_component(ecs::engine_cmp_ids cmp_id, tasy::entity ent_id, const T& component_value)
+    inline void engine::add_component(ecs::cmp_ids cmp_id, tasy::entity ent_id, const T& component_value)
     {
         engine_ecs_system.add_component(cmp_id, ent_id, component_value);
     }
     template<typename T, typename ...Params>
-    inline void engine::add_component(ecs::engine_cmp_ids cmp_id, tasy::entity ent_id, Params && ... p)
+    inline void engine::add_component(ecs::cmp_ids cmp_id, tasy::entity ent_id, Params && ... p)
     {
         engine_ecs_system.add_component(cmp_id, ent_id, std::forward<Params>(p)...);
     }
@@ -501,6 +509,14 @@ namespace tasy {
     }
     template <typename T>
     bool engine::erase_component_ok(tasy::component cmp_id, tasy::entity ent_id){
+        return engine_ecs_system.zawarudo.erase_ok<T>(cmp_id, ent_id);
+    }
+    template <typename T>
+    void engine::erase_component(ecs::cmp_ids cmp_id, tasy::entity ent_id) {
+        engine_ecs_system.zawarudo.erase<T>(cmp_id, ent_id);
+    }
+    template <typename T>
+    bool engine::erase_component_ok(ecs::cmp_ids cmp_id, tasy::entity ent_id) {
         return engine_ecs_system.zawarudo.erase_ok<T>(cmp_id, ent_id);
     }
 }
