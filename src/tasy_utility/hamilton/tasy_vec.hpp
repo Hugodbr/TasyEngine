@@ -631,7 +631,7 @@ namespace tasy {
         constexpr vec<4ull, scalar_type> wwww() const { return {get<3>(), get<3>(), get<3>(), get<3>()}; }
         
 
-                constexpr scalar_type &r() & { return get<0>(); } 
+        constexpr scalar_type &r() & { return get<0>(); } 
         constexpr scalar_type &g() & { return get<1>(); } 
         constexpr scalar_type &b() & { return get<2>(); } 
         constexpr scalar_type &a() & { return get<3>(); }
@@ -639,10 +639,10 @@ namespace tasy {
         constexpr vec<1ull, scalar_type> g() const & { return {get<1>()}; } 
         constexpr vec<1ull, scalar_type> b() const & { return {get<2>()}; } 
         constexpr vec<1ull, scalar_type> a() const & { return {get<3>()}; }
-        constexpr vec<1ull, scalar_type> r() && { return get<0>(); } 
-        constexpr vec<1ull, scalar_type> g() && { return get<1>(); } 
-        constexpr vec<1ull, scalar_type> b() && { return get<2>(); } 
-        constexpr vec<1ull, scalar_type> a() && { return get<3>(); }
+        constexpr vec<1ull, scalar_type> r()&& { return { get<0>() }; }
+        constexpr vec<1ull, scalar_type> g()&& { return { get<1>() }; }
+        constexpr vec<1ull, scalar_type> b()&& { return { get<2>() }; }
+        constexpr vec<1ull, scalar_type> a()&& { return { get<3>() }; }
 
         constexpr vec<2ull, scalar_type> rr() const { return {get<0>(), get<0>()}; } 
         constexpr vec<2ull, scalar_type> rg() const { return {get<0>(), get<1>()}; } 
