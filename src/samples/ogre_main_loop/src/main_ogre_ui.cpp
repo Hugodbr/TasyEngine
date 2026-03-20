@@ -5,11 +5,11 @@
 #include <OgreFileSystemLayer.h>
 #include <OgreConfigPaths.h>
 #include <OgreRTShaderSystem.h>
-#include <backend/ogre/OgreSGTechniqueResolverListener.hpp>
+#include "backends/ogre/OgreSGTechniqueResolverListener.hpp"
 
-#include <backend/tasy_rendering_backend_ogre.hpp> //Tasy
-#include <tasy_input.hpp> //Tasy
-#include <2d_rendering/tasy_ui.hpp> //Tasy
+#include "backends/tasy_rendering_backend_ogre.hpp" //Tasy
+#include "tasy_input.hpp" //Tasy
+#include "tasy_ui.hpp" //Tasy
 
 
 //Extras

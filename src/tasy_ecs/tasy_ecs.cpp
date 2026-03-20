@@ -6,11 +6,6 @@ namespace tasy {
 			engine_component_ids_values[i] = register_component();
 		}
 	}
-	void ecs::cleanup()
-	{
-		//Debería liberar todos los componentes, recursos y entidades que haya en el mundo
-		tasy::unimplemented_fail("Hasta que no limpies tu cuarto no comes.");
-	}
 	tasy::entity ecs::create_entity() {
 		tasy::entity new_entity = zawarudo.allocate_entity();
 		zawarudo.register_entity(new_entity);
