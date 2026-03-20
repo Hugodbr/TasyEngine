@@ -4,6 +4,7 @@
 #include <cmath>
 
 namespace tasy {
+
     // source: https://github.com/ChichoRD/cecs/blob/dev-graphics/cecs_math/cecs_math/algebra/complex/cecs_quaternion.h
     template <typename S>
     struct quaternion {
@@ -16,6 +17,14 @@ namespace tasy {
         quaternion();
 
         constexpr quaternion(const S i, const S j, const S k, const S r);
+
+        template <typename S>
+        inline static constexpr quaternion<S> identity{
+            static_cast<S>(0),
+            static_cast<S>(0),
+            static_cast<S>(0),
+            static_cast<S>(1)
+        };
         
         /**Returns the queaternion {-i,-j,-k, r}
          * Effectively inversing the rotation this quaternion would apply, only if the quaternion has length==1
@@ -199,7 +208,6 @@ namespace tasy {
     inline quaternion<S>::quaternion()
         : i{ 0 }, j{ 0 }, k{ 0 }, r{ 1 } {
     }
-
 
     template <typename S>
     inline constexpr quaternion<S> quaternion<S>::conjugate() const {
