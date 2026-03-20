@@ -146,6 +146,7 @@ namespace tasy{
 		engine_input.cleanup();
         engine_rendering_system.cleanup(engine_ecs_system);
         engine_audio.close();
+		engine_ecs_system.cleanup();
     }
     scene engine::get_active_scene(){
         return engine_rendering_system.get_current_scene(); 
