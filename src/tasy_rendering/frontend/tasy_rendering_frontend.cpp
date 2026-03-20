@@ -55,7 +55,7 @@ namespace tasy {
 
     scene rendering_frontend::get_entity_scene(tasy::ecs& ecs, tasy::entity ent)
     {
-        return get_node_scene(ecs.zawarudo.find<tasy::node>(ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID), ent));
+        return get_node_scene(ecs.zawarudo.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent));
     }
 
     scene rendering_frontend::get_node_scene(tasy::node node)
@@ -80,19 +80,19 @@ namespace tasy {
 
     void rendering_frontend::update_render_objects_transforms(tasy::ecs& ecs) {
         // COPY POSITIONS
-        auto position_view = ecs.zawarudo.iter_leading<const tasy::node&, const tasy::position&>(ecs.get_engine_cmp_id(ecs::NODE_CMP_ID), ecs.get_engine_cmp_id(ecs::POSITION_CMP_ID));
+        auto position_view = ecs.iter_leading<const tasy::node&, const tasy::position&>(ecs::NODE_CMP_ID, ecs::POSITION_CMP_ID);
         for (auto [entity, comp_node, comp_position] : position_view) {
             backend.set_node_position(comp_position.pos, comp_node.node_id);
             // std::cout << "entity: " << entity << " - updated\n";
         }
 		//COPY ORIENTATIONS
-        auto orientation_view = ecs.zawarudo.iter_leading<const tasy::orientation&, const tasy::node&>(ecs.get_engine_cmp_id(ecs::ORIENTATION_CMP_ID), ecs.get_engine_cmp_id(ecs::NODE_CMP_ID));
+        auto orientation_view = ecs.iter_leading<const tasy::orientation&, const tasy::node&>(ecs::ORIENTATION_CMP_ID, ecs::NODE_CMP_ID);
         for (auto [entity, comp_orientation, comp_node] : orientation_view) {
             backend.set_node_orientation(comp_orientation.orientation, comp_node.node_id);
             // std::cout << "entity: " << entity << " - updated\n";
         }
         //COPY SCALES
-        auto scale_view = ecs.zawarudo.iter_leading<const tasy::scale&, const tasy::node&>(ecs.get_engine_cmp_id(ecs::SCALE_CMP_ID), ecs.get_engine_cmp_id(ecs::NODE_CMP_ID));
+        auto scale_view = ecs.iter_leading<const tasy::scale&, const tasy::node&>(ecs::SCALE_CMP_ID, ecs::NODE_CMP_ID);
         for (auto [entity, comp_scale, comp_node] : scale_view) {
             backend.set_node_scale(comp_scale.scale, comp_node.node_id);
             // std::cout << "entity: " << entity << " - updated\n";
@@ -109,15 +109,15 @@ namespace tasy {
 		if (!ecs.zawarudo.has_component(ent, ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID))) {
             create_node(ecs, ent, scene_id);
         }
-        if (get_node_scene(ecs.zawarudo.find<tasy::node>(ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID), ent)) != scene_id) {
+        if (get_node_scene(ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent)) != scene_id) {
             tasy::debugbreak_fail_message("La escena a la que se intenta añadir la cámara es distinta a la que está el nodo de esta entidad");
         }
 		ecs.add_component(
             ecs.get_engine_cmp_id(tasy::ecs::CAMERA_CMP_ID), 
             ent, 
             backend.create_camera(
-                ecs.zawarudo.find<tasy::node>(
-                    ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID),
+                ecs.find<tasy::node>(
+                    ecs::ecs::NODE_CMP_ID,
                     ent
                 ).node_id
             )
@@ -129,15 +129,15 @@ namespace tasy {
         if (!ecs.zawarudo.has_component(ent, ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID))) {
             create_node(ecs, ent, scene_id);
         }
-        if (get_node_scene(ecs.zawarudo.find<tasy::node>(ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID), ent)) != scene_id) {
+        if (get_node_scene(ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent)) != scene_id) {
             tasy::debugbreak_fail_message("La escena a la que se intenta añadir la cámara es distinta a la que está el nodo de esta entidad");
         }
         ecs.add_component(
-            ecs.get_engine_cmp_id(tasy::ecs::LIGHT_CMP_ID), 
+            tasy::ecs::LIGHT_CMP_ID, 
             ent, 
             backend.create_light(
-                ecs.zawarudo.find<tasy::node>(
-                    ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID),
+                ecs.find<tasy::node>(
+                    ecs::ecs::NODE_CMP_ID,
                     ent
                 ).node_id,
                 light_type,
@@ -151,7 +151,7 @@ namespace tasy {
         if (!ecs.zawarudo.has_component(ent, ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID))) {
             create_node(ecs, ent, scene_id);
         }
-		tasy::node& node = ecs.zawarudo.find<tasy::node>(ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID), ent);
+		tasy::node& node = ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent);
         if (get_node_scene(node) != scene_id) {
             tasy::debugbreak_fail_message("La escena a la que se intenta añadir la cámara es distinta a la que está el nodo de esta entidad");
         }

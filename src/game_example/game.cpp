@@ -65,13 +65,13 @@ namespace game_physics_updated {
             engine->add_component<tasy::rendering_entity>(ogre_ent, scene, "Sinbad.mesh");
 
             //MOVING OGRE
-            auto& ogre_scale = engine->find_component<tasy::scale>(engine->get_engine_cmp_id(tasy::ecs::SCALE_CMP_ID), ogre_ent);
+            auto& ogre_scale = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, ogre_ent);
             ogre_scale.scale = tasy::vec3_f32{ 100, 100, 100 };
-            auto& ogre_pos = engine->find_component<tasy::position>(engine->get_engine_cmp_id(tasy::ecs::POSITION_CMP_ID), ogre_ent);
+            auto& ogre_pos = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
             ogre_pos.pos = tasy::vec3_f32{ 0, 0, -500 };
 
             //MOVING CAMERA
-            auto& cam_pos = engine->find_component<tasy::position>(engine->get_engine_cmp_id(tasy::ecs::POSITION_CMP_ID), camera_ent);
+            auto& cam_pos = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, camera_ent);
             cam_pos.pos = tasy::vec3_f32{ -300, 300, 300 };
             engine->look_towards_point(camera_ent, tasy::vec3_f32{ 0, 0, -500 }, tasy::vec3_f32{ 0, 1, 0 });
         }

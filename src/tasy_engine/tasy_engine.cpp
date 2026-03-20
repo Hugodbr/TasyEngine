@@ -214,8 +214,8 @@ namespace tasy{
 
         //FAILS IF ENTITY DOES NOT HAVE ORIENTATION OR POSITION
         tasy::debugbreak_fail_if(!has_component(ent, get_engine_cmp_id(ecs::ORIENTATION_CMP_ID)) || !has_component(ent, get_engine_cmp_id(ecs::POSITION_CMP_ID)), "This entity does not posess either orientation or position");
-		auto& pos = find_component<tasy::position>(get_engine_cmp_id(ecs::POSITION_CMP_ID), ent);
-		auto& orient = find_component<tasy::orientation>(get_engine_cmp_id(ecs::ORIENTATION_CMP_ID), ent);
+		auto& pos = find_component<tasy::position>(ecs::POSITION_CMP_ID, ent);
+		auto& orient = find_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent);
 		vec3_f32 direction_vec = point - pos.pos;
         auto versor_pointing_dir = tasy::versor_look_z_up(direction_vec, upwards);
 		orient.orientation = versor_pointing_dir.into();
@@ -313,11 +313,9 @@ namespace tasy{
 
     TASY_API void engine::update_button(tasy::entity ent, int screen_w, int screen_h)
     {
-        auto& btn = find_component<tasy::button>(
-            get_engine_cmp_id(tasy::ecs::BUTTON_CMP_ID), ent);
+        auto& btn = find_component<tasy::button>(tasy::ecs::BUTTON_CMP_ID, ent);
 
-        auto& rect = find_component<tasy::rect>(
-            get_engine_cmp_id(tasy::ecs::RECT_CMP_ID), ent);
+        auto& rect = find_component<tasy::rect>(tasy::ecs::RECT_CMP_ID, ent);
 
         engine_input.update_button(btn, rect, screen_w, screen_h);
     }

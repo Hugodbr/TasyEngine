@@ -98,7 +98,7 @@ namespace tasy {
     void audio::load_all_banks()
     {
         //Load all the banks
-        auto view = ecs->zawarudo.iter<tasy::bank>(ecs->get_engine_cmp_id(ecs::BANK_CMP_ID));
+        auto view = ecs->iter<tasy::bank>(ecs::BANK_CMP_ID);
         for (auto [entID, bank] : view)
         {
             load_bank(bank.bank_name, bank.bank_flag);
@@ -214,7 +214,7 @@ namespace tasy {
     void audio::load_all_sounds()
     {
         //Load all the sounds
-        auto view = ecs->zawarudo.iter<speaker>(ecs->get_engine_cmp_id(ecs::SPEAKER_CMP_ID));
+        auto view = ecs->iter<speaker>(ecs::SPEAKER_CMP_ID);
 
         for (auto [entID, speaker] : view)
         {
@@ -268,7 +268,7 @@ namespace tasy {
 
     bool audio::play_sound(tasy::entity ent_ID) {
 
-        auto& spk = ecs->zawarudo.find<speaker>(ecs->get_engine_cmp_id(ecs::SPEAKER_CMP_ID), ent_ID);
+        auto& spk = ecs->find<speaker>(ecs::SPEAKER_CMP_ID, ent_ID);
 
         if (!system) return false;
 
@@ -296,7 +296,7 @@ namespace tasy {
             //If the sound is 3D
             if (curr_mode & FMOD_3D) {
 
-                auto& ent_pos = ecs->zawarudo.find<position>(ecs->get_engine_cmp_id(ecs::POSITION_CMP_ID), ent_ID);
+                auto& ent_pos = ecs->find<position>(ecs::POSITION_CMP_ID, ent_ID);
 
                 FMOD_VECTOR pos = vector_to_Fmod(ent_pos.pos);
                 channel->set3DAttributes(&pos, nullptr);
@@ -359,7 +359,7 @@ namespace tasy {
         if (channel == m_channels.end()) //The channel dont exist
             return;
 
-        auto& ent_pos = ecs->zawarudo.find<position>(ecs->get_engine_cmp_id(ecs::POSITION_CMP_ID), ent_ID);
+        auto& ent_pos = ecs->zawarudo.find<position>(ecs::POSITION_CMP_ID, ent_ID);
 
         FMOD_VECTOR pos = vector_to_Fmod(ent_pos.pos);
 
@@ -368,7 +368,7 @@ namespace tasy {
 
     void audio::set_channel_volume(int num_channel_ID, int entID)
     {
-        auto& spk = ecs->zawarudo.find<speaker>(ecs->get_engine_cmp_id(ecs::SPEAKER_CMP_ID), entID);
+        auto& spk = ecs->find<speaker>(ecs::SPEAKER_CMP_ID, entID);
 
         auto channel = m_channels.find(num_channel_ID);
 
