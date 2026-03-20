@@ -115,7 +115,7 @@ namespace tasy {
         }
     }
 
-    void audio::load_bank(const std::string& bank_name, BANK_FLAGS flags)
+    void audio::load_bank(const std::string& bank_name, tasy::BANK_FLAGS flags)
     {
         
         FMOD::Studio::Bank* fmod_bank;

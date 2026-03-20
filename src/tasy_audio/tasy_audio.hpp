@@ -11,10 +11,11 @@
 #include <unordered_map>
 
 namespace tasy {
+
     class audio
     {
 
-private:
+    private:
     
     tasy::ecs* ecs;
     // FIXME: RAII!
@@ -35,21 +36,7 @@ private:
 
     std::string root;   //Root for the paths of the sounds
 
-        std::unordered_map <std::string, FMOD::Sound*> sound_map;   //map of the sounds that are being used in the game
-        std::unordered_map <int, FMOD::Channel*> channel_map;
-        std::unordered_map <std::string, FMOD::Studio::EventInstance*> event_map;
-        std::string root;   //Root for the paths of the sounds
-
-        int mn_next_channel_ID;
-
     public:
-    enum class BANK_FLAGS : unsigned int {
-        BANK_NORMAL = 0x00000000,
-        BANK_NONBLOKING = 0x00000001,
-        BANK_DECOMPRESS_SAMPLES = 0x00000002,
-        BANK_UNENCRYPTED = 0x00000004
-
-    };
 
     audio();
     ~audio();
@@ -57,9 +44,7 @@ private:
     bool init(tasy::ecs& e);    // Create and init the system
        
     void close();   // Close and free the system
-
-        audio();
-        ~audio();
+    void update();
 
 #pragma region Events
 
