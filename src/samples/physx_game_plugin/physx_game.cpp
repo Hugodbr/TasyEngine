@@ -13,7 +13,7 @@ namespace game {
         }
     };
     static void init_rendering_physics_game(tasy::engine& engine) {
-        engine.create_and_push_scene();
+        const auto scene = engine.create_and_push_scene();
         //const auto camera_entity = engine.create_entity_with_transform();
         //const auto light_entity = engine.create_entity_with_transform();
         //const auto ogre_entity = engine.create_entity_with_transform();

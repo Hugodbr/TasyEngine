@@ -36,13 +36,10 @@ project(
         tasy_rendering
         SOURCE_DIR ${TASY_SOURCE_DIRECTORY}/src/tasy_rendering
     )
-    FetchContent_Declare(
-        tasy_input
-        SOURCE_DIR ${TASY_SOURCE_DIRECTORY}/src/tasy_input
-    )
-    FetchContent_MakeAvailable(tasy_rendering tasy_input)
+
+    FetchContent_MakeAvailable(tasy_rendering)
     add_executable(${PROJECT_NAME})
-    target_link_libraries(${PROJECT_NAME} PRIVATE tasy_rendering tasy_input)
+    target_link_libraries(${PROJECT_NAME} PRIVATE tasy_rendering)
 
     target_sources(
         ${PROJECT_NAME} 

@@ -1,5 +1,4 @@
 local nivel = {}
-
 -- jugador en la coordenada X=500
 nivel["MiJugador"] = {
     components = {
@@ -7,7 +6,7 @@ nivel["MiJugador"] = {
         tag_player = TagPlayer.new(),
         
         -- posicion, usa el Vec3 que le enseñamos
-        position = Position.new(Vec3.new(500.0, 0.0, -100.0))
+        position = Position.new(Vec3(500.0, 0.0, -100.0))
     }
 }
 

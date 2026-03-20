@@ -339,8 +339,8 @@ namespace tasy {
         //*/
         //TASY_API void create_physical_world(scene scene_id);
 
-        //sol::state lua_state;
-        //tasy::ComponentRegistry* lua_component_registry;
+        sol::state lua_state;
+        tasy::ComponentRegistry* lua_component_registry;
 
         long long get_dt() const { return dt; }
         long long get_t() const { return t; }
