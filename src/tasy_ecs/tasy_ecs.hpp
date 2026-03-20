@@ -13,7 +13,7 @@ namespace tasy {
         template <typename T>
         tasy::resource add_resource(const T& resource);
         template <typename T, typename ...Args>
-        tasy::resource add_resource(const T& resource, Args&& ...args);
+        tasy::resource add_resource(Args&& ...args);
         template <typename T>
         T& find_resource(const resource resource_id);
         template <typename T>
@@ -241,7 +241,7 @@ namespace tasy {
         return zawarudo.get_registered_resource(res).raw();
     }
     template<typename T, typename ...Args>
-    tasy::resource ecs::add_resource(const T& resource, Args&&... args) {
+    tasy::resource ecs::add_resource(Args&&... args) {
         tasy::resource res = zawarudo.allocate_resource();
         zawarudo.register_resource(res, args);
         return zawarudo.get_registered_resource(res).raw();

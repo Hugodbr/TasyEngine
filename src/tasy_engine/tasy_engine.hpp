@@ -56,6 +56,24 @@ namespace tasy {
         void set_target_fps(int fps);
 
         void cleanup();
+
+        template <typename T>
+        tasy::resource add_resource(T&& resource);
+        template <typename T>
+        tasy::resource add_resource(const T& resource);
+        template <typename T, typename ...Args>
+        tasy::resource add_resource(Args&& ...args);
+        template <typename T>
+        T& find_resource(const resource resource_id);
+        template <typename T>
+        const T& find_resource(const resource resource_id) const;
+        template <typename T>
+        auto find_resource_ok(const resource resource_id) -> std::optional<std::reference_wrapper<T>>;
+        template <typename T>
+        auto find_resource_ok(const resource resource_id) const -> std::optional<std::reference_wrapper<const T>>;
+        template <typename T>
+        void destroy_resource(tasy::resource);
+
         /**
          * Returns the index of the current active scene (the one in the top of the scene stack)
          */
@@ -505,18 +523,53 @@ namespace tasy {
 
     template <typename T>
     void engine::erase_component(tasy::component cmp_id, tasy::entity ent_id){
-        engine_ecs_system.zawarudo.erase<T>(cmp_id, ent_id);
+        engine_ecs_system.erase<T>(cmp_id, ent_id);
     }
     template <typename T>
     bool engine::erase_component_ok(tasy::component cmp_id, tasy::entity ent_id){
-        return engine_ecs_system.zawarudo.erase_ok<T>(cmp_id, ent_id);
+        return engine_ecs_system.erase_ok<T>(cmp_id, ent_id);
     }
     template <typename T>
     void engine::erase_component(ecs::cmp_ids cmp_id, tasy::entity ent_id) {
-        engine_ecs_system.zawarudo.erase<T>(cmp_id, ent_id);
+        engine_ecs_system.erase<T>(cmp_id, ent_id);
     }
     template <typename T>
     bool engine::erase_component_ok(ecs::cmp_ids cmp_id, tasy::entity ent_id) {
-        return engine_ecs_system.zawarudo.erase_ok<T>(cmp_id, ent_id);
+        return engine_ecs_system.erase_ok<T>(cmp_id, ent_id);
     }
+
+    //RESOURCES
+    template<typename T>
+    tasy::resource engine::add_resource(T&& resource) {
+        return engine_ecs_system.add_resource(resource);
+    }
+    template<typename T>
+    tasy::resource engine::add_resource(const T& resource) {
+        return engine_ecs_system.add_resource(resource);
+    }
+    template<typename T, typename ...Args>
+    tasy::resource engine::add_resource(Args&&... args) {
+        return engine_ecs_system.add_resource(args);
+    }
+    template <typename T>
+    void engine::destroy_resource(tasy::resource res) {
+        engine_ecs_system.destroy_resource(res);
+    }
+    template <typename T>
+    T& engine::find_resource(const resource resource_id) {
+        return engine_ecs_system.find_resource<T>(resource_id);
+    }
+    template <typename T>
+    const T& engine::find_resource(const resource resource_id) const {
+        return engine_ecs_system.find_resource<T>(resource_id);
+    }
+    template <typename T>
+    auto engine::find_resource_ok(const resource resource_id) -> std::optional<std::reference_wrapper<T>> {
+        return engine_ecs_system.find_resource<T>(resource_id);
+    }
+    template <typename T>
+    auto engine::find_resource_ok(const resource resource_id) const -> std::optional<std::reference_wrapper<const T>> {
+        return engine_ecs_system.find_resource<T>(resource_id);
+    }
+
 }
