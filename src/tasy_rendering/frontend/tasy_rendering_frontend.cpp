@@ -106,7 +106,7 @@ namespace tasy {
 
     void rendering_frontend::create_camera(tasy::ecs& ecs, tasy::entity ent, scene scene_id)
     {
-		if (!ecs.zawarudo.has_component(ent, ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID))) {
+		if (!ecs.has_component(ecs::ecs::NODE_CMP_ID, ent)) {
             create_node(ecs, ent, scene_id);
         }
         if (get_node_scene(ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent)) != scene_id) {
@@ -126,7 +126,7 @@ namespace tasy {
 
     void rendering_frontend::create_light(tasy::ecs& ecs, tasy::entity ent, scene scene_id, tasy::light::types light_type = tasy::light::LT_POINT, float range = 1000)
     {
-        if (!ecs.zawarudo.has_component(ent, ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID))) {
+        if (!ecs.has_component(ecs::ecs::NODE_CMP_ID,ent)) {
             create_node(ecs, ent, scene_id);
         }
         if (get_node_scene(ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent)) != scene_id) {
@@ -148,7 +148,7 @@ namespace tasy {
 
     void rendering_frontend::create_rendering_entity(tasy::ecs& ecs, tasy::entity ent, scene scene_id, const std::string& mesh_name)
     {
-        if (!ecs.zawarudo.has_component(ent, ecs.get_engine_cmp_id(ecs::ecs::NODE_CMP_ID))) {
+        if (!ecs.has_component(ecs::ecs::NODE_CMP_ID,ent)) {
             create_node(ecs, ent, scene_id);
         }
 		tasy::node& node = ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent);

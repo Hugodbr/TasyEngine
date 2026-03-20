@@ -200,9 +200,13 @@ namespace tasy{
     {
         return engine_rendering_system.get_entity_scene(engine_ecs_system, ent_id);
     }
-    TASY_API bool engine::has_component(tasy::entity ent_id, tasy::component cmp_id)
+    TASY_API bool engine::has_component(tasy::entity ent_id, ecs::engine_cmp_ids cmp_id) const
     {
-		return engine_ecs_system.zawarudo.has_component(ent_id, cmp_id);
+        return engine_ecs_system.has_component(cmp_id, ent_id);
+    }
+    TASY_API bool engine::has_component(tasy::component cmp_id, tasy::entity ent_id) const
+    {
+		return engine_ecs_system.has_component(cmp_id,ent_id);
     }
     void engine::unregister_component(tasy::component cmp_id){
 		engine_ecs_system.unregister_component(cmp_id);
@@ -213,7 +217,7 @@ namespace tasy{
         //point.x() *= -1;
 
         //FAILS IF ENTITY DOES NOT HAVE ORIENTATION OR POSITION
-        tasy::debugbreak_fail_if(!has_component(ent, get_engine_cmp_id(ecs::ORIENTATION_CMP_ID)) || !has_component(ent, get_engine_cmp_id(ecs::POSITION_CMP_ID)), "This entity does not posess either orientation or position");
+        tasy::debugbreak_fail_if(!has_component(ecs::ORIENTATION_CMP_ID, ent) || !has_component(ecs::POSITION_CMP_ID, ent), "This entity does not posess either orientation or position");
 		auto& pos = find_component<tasy::position>(ecs::POSITION_CMP_ID, ent);
 		auto& orient = find_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent);
 		vec3_f32 direction_vec = point - pos.pos;

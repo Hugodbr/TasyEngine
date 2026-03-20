@@ -62,7 +62,7 @@ namespace tasy {
             //Add here your components
             ENGINE_CMP_COUNT
         };
-        tasy::component get_engine_cmp_id(engine_cmp_ids id){ return engine_component_ids_values[id]; }
+        tasy::component get_engine_cmp_id(engine_cmp_ids id) const { return engine_component_ids_values[id]; }
         tasy::component register_component();
 		void unregister_component(tasy::component cmp_id);
 		template<typename T>
@@ -103,7 +103,8 @@ namespace tasy {
         auto find_ok(const engine_cmp_ids component_id, const entity entity_id) -> std::optional<std::reference_wrapper<T>>;
         template <typename T>
         auto find_ok(const engine_cmp_ids component_id, const entity entity_id) const -> std::optional<std::reference_wrapper<const T>>;
-
+        const bool has_component(const engine_cmp_ids cmp_id, const entity entity_id)const;
+        const bool has_component(const tasy::component cmp_id, const entity entity_id)const;
     private:
 		tasy::component engine_component_ids_values[ENGINE_CMP_COUNT];
 	};

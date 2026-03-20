@@ -124,8 +124,8 @@ namespace tasy {
         template <typename T, typename ...Params>
         void add_component(tasy::entity ent_id, Params&&...);
 
-        TASY_API bool has_component(tasy::component cmp_id, tasy::entity ent_id);
-		
+        TASY_API bool has_component(tasy::entity ent_id, tasy::component cmp_id) const;
+        TASY_API bool has_component(tasy::entity ent_id, ecs::engine_cmp_ids cmp_id) const;
         //template <typename T>
         //TASY_API void add_component(tasy::component cmp_id, tasy::entity ent_id, tasy::scene);
         //TASY_API void add_component(tasy::ecs::engine_cmp_ids cmp_id, tasy::entity ent_id, tasy::scene scene_id);
