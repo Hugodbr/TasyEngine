@@ -166,21 +166,21 @@ namespace tasy {
          * Only enabled for 1-dimensional vectors (Dim == 1). The returned reference
          * refers to the first (and only) component.
          */
-        constexpr operator scalar_type &() &;
+        constexpr operator scalar_type &() & requires(Dim == 1ull);
         /**
          * Implicit conversion to const scalar reference.
          *
          * Only enabled for 1-dimensional vectors (Dim == 1). The returned reference
          * refers to the first (and only) component.
          */
-        constexpr operator const scalar_type &() const &;
+        constexpr operator const scalar_type &() const & requires(Dim == 1ull);
         /**
          * Implicit conversion to scalar value from an rvalue vector.
          *
          * Only enabled for 1-dimensional vectors (Dim == 1). This returns the value
          * of the first (and only) component.
          */
-        constexpr operator scalar_type() &&;
+        constexpr operator scalar_type() && requires(Dim == 1ull);
 
         //returns the first component of the vector
         constexpr scalar_type &x() & { return get<0>(); }
@@ -1251,18 +1251,18 @@ namespace tasy {
     }
 
     template <std::size_t Dim, typename S>
-    inline constexpr vec<Dim, S>::operator scalar_type &() & {
-        static_assert(Dim == 1ull, "static error: conversion to scalar type is only defined for 1-dimensional vectors");
+    inline constexpr vec<Dim, S>::operator scalar_type &() & requires(Dim == 1ull) {
+        //static_assert(Dim == 1ull, "static error: conversion to scalar type is only defined for 1-dimensional vectors");
         return get<0>();
     }
     template <std::size_t Dim, typename S>
-    inline constexpr vec<Dim, S>::operator const scalar_type &() const & {
-        static_assert(Dim == 1ull, "static error: conversion to scalar type is only defined for 1-dimensional vectors");
+    inline constexpr vec<Dim, S>::operator const scalar_type &() const & requires(Dim == 1ull) {
+        //static_assert(Dim == 1ull, "static error: conversion to scalar type is only defined for 1-dimensional vectors");
         return get<0>();
     }
     template <std::size_t Dim, typename S>
-    inline constexpr vec<Dim, S>::operator scalar_type() && {
-        static_assert(Dim == 1ull, "static error: conversion to scalar type is only defined for 1-dimensional vectors");
+    inline constexpr vec<Dim, S>::operator scalar_type() && requires(Dim == 1ull) {
+        //static_assert(Dim == 1ull, "static error: conversion to scalar type is only defined for 1-dimensional vectors");
         return get<0>();
     }
 }
