@@ -14,6 +14,16 @@ namespace tasy {
         tasy::resource add_resource(const T& resource);
         template <typename T, typename ...Args>
         tasy::resource add_resource(const T& resource, Args&& ...args);
+        template <typename T>
+        T& find_resource(const resource resource_id);
+        template <typename T>
+        const T& find_resource(const resource resource_id) const;
+        template <typename T>
+        auto find_resource_ok(const resource resource_id) -> std::optional<std::reference_wrapper<T>>;
+        template <typename T>
+        auto find_resource_ok(const resource resource_id) const -> std::optional<std::reference_wrapper<const T>>;
+        template <typename T>
+        void destroy_resource(tasy::resource);
 
         /**
          * @brief COMPONENTS
@@ -235,5 +245,26 @@ namespace tasy {
         tasy::resource res = zawarudo.allocate_resource();
         zawarudo.register_resource(res, args);
         return zawarudo.get_registered_resource(res).raw();
+    }
+    template <typename T>
+    void ecs::destroy_resource(tasy::resource res) {
+        zawarudo.unregister_resource(res);
+        zawarudo.free_resource(res);
+    }
+    template <typename T>
+    T& ecs::find_resource(const resource resource_id) {
+        return zawarudo.find_resource<T>(resource_id);
+    }
+    template <typename T>
+    const T& ecs::find_resource(const resource resource_id) const {
+        return zawarudo.find_resource<T>(resource_id);
+    }
+    template <typename T>
+    auto ecs::find_resource_ok(const resource resource_id) -> std::optional<std::reference_wrapper<T>> {
+        return zawarudo.find_resource<T>(resource_id);
+    }
+    template <typename T>
+    auto ecs::find_resource_ok(const resource resource_id) const -> std::optional<std::reference_wrapper<const T>> {
+        return zawarudo.find_resource<T>(resource_id);
     }
 }
