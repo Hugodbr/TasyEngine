@@ -195,10 +195,10 @@ namespace tasy {
         constexpr vec<1ull, scalar_type> y() const & { return {get<1>()}; } 
         constexpr vec<1ull, scalar_type> z() const & { return {get<2>()}; } 
         constexpr vec<1ull, scalar_type> w() const & { return {get<3>()}; }
-        constexpr vec<1ull, scalar_type> x() && { return get<0>(); } 
-        constexpr vec<1ull, scalar_type> y() && { return get<1>(); } 
-        constexpr vec<1ull, scalar_type> z() && { return get<2>(); } 
-        constexpr vec<1ull, scalar_type> w() && { return get<3>(); }
+        constexpr vec<1ull, scalar_type> x() && { return { get<0>() }; } 
+        constexpr vec<1ull, scalar_type> y() && { return { get<1>() }; }
+        constexpr vec<1ull, scalar_type> z() && { return { get<2>() }; }
+        constexpr vec<1ull, scalar_type> w() && { return { get<3>() }; }
 
         /**
          * Swizzle helpers.
