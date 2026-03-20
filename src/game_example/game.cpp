@@ -20,40 +20,40 @@ namespace game_physics_updated {
             tasy::log("Hello from the game!");
             auto scene = engine->create_and_push_scene();
 
-            //// LUA -----------
-            //// 1. REGISTRAMOS NUESTRO COMPONENTE DE JUEGO
-            //// Le enseñamos a la máquina de lua cómo es TagPlayer
-            //engine->lua_state.new_usertype<tag_player>("TagPlayer",
-            //    sol::constructors<tag_player()>(),
-            //    "player_id", &tag_player::player_id
-            //);
+            // LUA -----------
+            // 1. REGISTRAMOS NUESTRO COMPONENTE DE JUEGO
+            // Le enseñamos a la máquina de lua cómo es TagPlayer
+            engine->lua_state.new_usertype<tag_player>("TagPlayer",
+                sol::constructors<tag_player()>(),
+                "player_id", &tag_player::player_id
+            );
 
-            //// Lo registramos en la fábrica del ECS usando el nuevo getter
-            //engine->lua_component_registry->register_all<tag_player>();
+            // Lo registramos en la fábrica del ECS usando el nuevo getter
+            engine->lua_component_registry->register_all<tag_player>();
 
-            //// 2. CARGAMOS EL NIVEL DE PRUEBA
-            //try {
-            //    tasy::log("Cargando nivel_1.lua...");
-            //    // Ejecutamos el script y recogemos la tabla
-            //    sol::table nivel_data = engine->lua_state.script_file("../../../src/game_example/assets/scripts/nivel_1.lua"); // de momento lo dejo asi, la ruta es un poco guarra pero es para probar...
+            // 2. CARGAMOS EL NIVEL DE PRUEBA
+            try {
+                tasy::log("Cargando nivel_1.lua...");
+                // Ejecutamos el script y recogemos la tabla
+                sol::table nivel_data = engine->lua_state.script_file("../../src/game_example/assets/nivel_1.lua"); // de momento lo dejo asi, la ruta es un poco guarra pero es para probar...
 
-            //    // Recorremos la tabla creando las entidades
-            //    for (auto& pair : nivel_data) {
-            //        sol::table entity_data = pair.second.as<sol::table>();
-            //        sol::table components_lua = entity_data["components"];
+                // Recorremos la tabla creando las entidades
+                for (auto& pair : nivel_data) {
+                    sol::table entity_data = pair.second.as<sol::table>();
+                    sol::table components_lua = entity_data["components"];
 
-            //        tasy::entity nueva_entidad = engine->create_entity();
+                    tasy::entity nueva_entidad = engine->create_entity();
 
-            //        // Inyectamos los componentes usando la fábrica
-            //        engine->lua_component_registry->parse_lua_components(components_lua, nueva_entidad);
+                    // Inyectamos los componentes usando la fábrica
+                    engine->lua_component_registry->parse_lua_components(components_lua, nueva_entidad);
 
-            //        tasy::log("Entidad cargada desde Lua con exito.");
-            //    }
-            //}
-            //catch (const sol::error& e) {
-            //    tasy::log("ERROR LUA: " + std::string(e.what()));
-            //}
-            //// -----------
+                    tasy::log("Entidad cargada desde Lua con exito.");
+                }
+            }
+            catch (const sol::error& e) {
+                tasy::log("ERROR LUA: " + std::string(e.what()));
+            }
+            // -----------
 
             auto camera_ent = engine->create_entity_with_transform();
             engine->add_component<tasy::camera>(camera_ent, scene);

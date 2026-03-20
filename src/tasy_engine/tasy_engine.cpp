@@ -30,45 +30,45 @@ namespace tasy{
         engine_physics_engine.init();
         engine_physics_system.init(&engine_physics_engine);
 
-        //// LUA
-        //lua_component_registry = new tasy::ComponentRegistry(&engine_ecs_system);
-        //tasy::LuaBinder::init_lua(lua_state);
+        // LUA
+        lua_component_registry = new tasy::ComponentRegistry(&engine_ecs_system);
+        tasy::LuaBinder::init_lua(lua_state);
 
-        //// Enseñamos los tipos a lua
+        // Enseñamos los tipos a lua
 
-        //// Vec3 se complica un poco por como esta creado... las componentes son funciones.
-        //// Enseñamos el Vector a Lua (Con Factories y Properties para esquivar las sobrecargas)
-        //lua_state.new_usertype<tasy::vec3_f32>("Vec3",
+        // Vec3 se complica un poco por como esta creado... las componentes son funciones.
+        // Enseñamos el Vector a Lua (Con Factories y Properties para esquivar las sobrecargas)
+        lua_state.new_usertype<tasy::vec3_f32>("Vec3",
 
-        //    // 1. FACTORY: Le enseñamos cómo construir un Vec3 desde Lua
-        //    sol::call_constructor, sol::factories(
-        //        []() { return tasy::vec3_f32{}; },
-        //        [](float x, float y, float z) { return tasy::vec3_f32{ {x, y, z} }; }
-        //    ),
+            // 1. FACTORY: Le enseñamos cómo construir un Vec3 desde Lua
+            sol::call_constructor, sol::factories(
+                []() { return tasy::vec3_f32{}; },
+                [](float x, float y, float z) { return tasy::vec3_f32{ x, y, z }; }
+            ),
 
-        //    // 2. PROPERTIES: Usamos lambdas para llamar a la función x() correcta
-        //    "x", sol::property(
-        //        [](tasy::vec3_f32& v) -> float { return v.x(); }, // Getter (Leer)
-        //        [](tasy::vec3_f32& v, float val) { v.x() = val; } // Setter (Escribir)
-        //    ),
-        //    "y", sol::property(
-        //        [](tasy::vec3_f32& v) -> float { return v.y(); },
-        //        [](tasy::vec3_f32& v, float val) { v.y() = val; }
-        //    ),
-        //    "z", sol::property(
-        //        [](tasy::vec3_f32& v) -> float { return v.z(); },
-        //        [](tasy::vec3_f32& v, float val) { v.z() = val; }
-        //    )
-        //);
+            // 2. PROPERTIES: Usamos lambdas para llamar a la función x() correcta
+            "x", sol::property(
+                [](const tasy::vec3_f32& v) -> float { return v.x(); }, // Getter (Leer)
+                [](tasy::vec3_f32& v, float val) { v.x() = val; } // Setter (Escribir)
+            ),
+            "y", sol::property(
+                [](const tasy::vec3_f32& v) -> float { return v.y(); },
+                [](tasy::vec3_f32& v, float val) { v.y() = val; }
+            ),
+            "z", sol::property(
+                [](const tasy::vec3_f32& v) -> float { return v.z(); },
+                [](tasy::vec3_f32& v, float val) { v.z() = val; }
+            )
+        );
 
-        //lua_state.new_usertype<tasy::position>("Position",
-        //    sol::constructors<tasy::position(), tasy::position(tasy::vec3_f32)>(),
-        //    "pos", &tasy::position::pos
-        //);
+        lua_state.new_usertype<tasy::position>("Position",
+            sol::constructors<tasy::position(), tasy::position(tasy::vec3_f32)>(),
+            "pos", &tasy::position::pos
+        );
 
-        //// registramos todos los componentes base de nuestro motor:
-        //lua_component_registry->register_all<tasy::position>();
-        ////etc etc
+        // registramos todos los componentes base de nuestro motor:
+        lua_component_registry->register_all<tasy::position>();
+        //etc etc
 
         //LOAD GAME
         // FIXME: define these (this conditional logic) in helper module
@@ -101,7 +101,7 @@ namespace tasy{
         if(update_game) update_game(this);
         //TODO: Call fixed update the amount of times needed each frame
 
-		engine_audio.update();
+		//engine_audio.update();
 
         engine_rendering_system.update(engine_ecs_system);
 
@@ -266,7 +266,7 @@ namespace tasy{
 
     TASY_API void engine::audio_update()
     {
-        engine_audio.update();
+        //engine_audio.update();
     }
 
     bool engine::get_key(tasy::input::Key key)
