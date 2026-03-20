@@ -37,7 +37,7 @@ namespace tasy {
             return;
         }
 
-        //gMaterial = gPhysics->createMaterial(0.5f, 0.5f, 0.6f);
+        gMaterial = gPhysics->createMaterial(0.5f, 0.5f, 0.6f);
 
         //PxSceneDesc sceneDesc(gPhysics->getTolerancesScale());
         //sceneDesc.gravity = PxVec3(0.0f, -9.8f, 0.0f);
@@ -101,6 +101,8 @@ namespace tasy {
         //sceneDesc.filterShader = contactReportFilterShader;
         //sceneDesc.simulationEventCallback = &gContactReportCallback;
         gScene = gPhysics->createScene(sceneDesc);
+
+        
     }
 
     void physics_engine::destroy_scene()

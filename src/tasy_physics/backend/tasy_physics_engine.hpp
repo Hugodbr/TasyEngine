@@ -188,8 +188,17 @@
 
 //#include <PxPhysicsAPI.h>
 
+#include "backend/components/tasy_physics_actor.hpp"
+#include "frontend/types/tasy_physics_force_modes.hpp"
+#include "frontend/types/tasy_physics_geometries.hpp"
+#include "frontend/world/tasy_physics_debug_data.hpp"
+
+#include <hamilton/tasy_vec.hpp>
+#include <hamilton/tasy_quaternion.hpp>
+
+
 #include <tasy_type_traits.hpp>
-#include <unordered_map>
+//#include <unordered_map>
 
 namespace tasy 
 {
@@ -241,6 +250,49 @@ namespace tasy
 
         void create_scene();
         void destroy_scene();
+
+    //    // Rigidbodies
+    //    // 
+    //    bool create_rigid_dynamic(tasy::actor actor);
+    //    bool create_rigid_static(tasy::actor actor);
+    //    bool create_rigid_kinematic(tasy::actor actor);
+
+    //    // Collliders
+    //    bool create_collider_box(tasy::actor actor, tasy::vec3_f32 size);
+    //    bool create_collider_sphere(tasy::actor actor, tasy::vec3_f32 position, tasy::vec3_f32 radius);
+    //    // TODO: check physx parameters for a capsule
+    //    //bool create_collider_capsule(tasy::actor actor, tasy::vec3_f32 position, tasy::vec3_f32 size);
+    //    bool create_collider_plane(tasy::actor actor, tasy::vec3_f32 position, tasy::vec2_f32 size);
+
+    //    // Setters
+    //    // Should not be used for bodies that are dynamic
+    //    void set_position(tasy::actor actor, tasy::vec3_f32 position);
+
+    //    // Velocity will be set. The nature of the body will be evaluated and its velocity set accordingly
+    //    void set_velocity(tasy::actor actor, tasy::vec3_f32 velocity);
+    //    // Acceleration will be set. The nature of the body will be evaluated and its acceleration set accordingly
+    //    void set_acceleration(tasy::actor actor, tasy::vec3_f32 acceleration);
+    //    void set_orientation(tasy::actor actor, tasy::quaternion_f32 orientation);
+    //    void set_scale(tasy::actor actor, tasy::vec3_f32 scale);
+
+    //    // Getters
+    //    tasy::vec3_f32 get_position(tasy::actor actor);
+    //    tasy::vec3_f32 get_velocity(tasy::actor actor);
+    //    tasy::vec3_f32 get_acceleration(tasy::actor actor);
+    //    tasy::quaternion_f32 get_orientation(tasy::actor actor);
+    //    tasy::vec3_f32 get_scale(tasy::actor actor);
+
+    //    void add_force(tasy::actor actor, tasy::force_mode force_mode);
+    //    void add_torque(tasy::actor actor, tasy::force_mode force_mode);
+
+
+    //    // Debug
+    //    void fill_debug_data(physics_debug_data& debug_data);
+
+    //private:
+
+    //    physx::PxRigidActor* create_actor();
+    //    physx::PxRigidActor* destroy_actor();
 	};
 }
 
