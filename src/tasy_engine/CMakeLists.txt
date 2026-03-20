@@ -17,7 +17,7 @@ project(tasy_engine)
     FetchContent_MakeAvailable(
         tasy_compile_options # Tier 1 dependency: all other modules depend on this
         tasy_utility tasy_component # Tier 2 dependencies: depend on compile options, but not on each other 
-        tasy_ecs tasy_input tasy_rendering tasy_physics tasy_scripting # Tier 3 dependencies: depend on tier 1 and 2, but not on each other
+        tasy_ecs tasy_physics tasy_input tasy_rendering tasy_scripting # Tier 3 dependencies: depend on tier 1 and 2, but not on each other
         tasy_audio
     )
 
@@ -33,7 +33,7 @@ project(tasy_engine)
         ${PROJECT_NAME}
         PUBLIC
         tasy_utility tasy_component
-        tasy_ecs tasy_input tasy_rendering tasy_physics tasy_scripting
+        tasy_ecs tasy_physics tasy_input tasy_rendering tasy_scripting
         tasy_audio
     )
 

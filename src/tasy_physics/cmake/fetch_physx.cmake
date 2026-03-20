@@ -62,7 +62,7 @@ function(tasy_fetch_physx)
     set(
         oneValueArgs
         SOURCE_DIR BINARY_DIR
-        PHYSX_PACKMAN_PACKAGES_PATH
+        PACKMAN_PACKAGES_PATH
         OUT_PHYSX_COMPILE_DEFINITIONS OUT_PHYSX_OUTPUT_DIRECTORY OUT_PHYSX_INCLUDE_DIRECTORIES OUT_PHYSX_LIBRARIES
     )
     set(multiValueArgs)
@@ -102,9 +102,12 @@ function(tasy_fetch_physx)
         set(ARG_FETCH_PHYSX_BINARY_DIR "${ARG_FETCH_PHYSX_SOURCE_DIR}/physx/compiler/${TASY_PHYSICS_PHYSX_PRESET}")
         # unset(physx_preset)
     endif()
-    if (NOT ARG_FETCH_PHYSX_PHYSX_PACKMAN_PACKAGES_PATH)
-        set(ARG_FETCH_PHYSX_PHYSX_PACKMAN_PACKAGES_PATH "packages")
+    if (NOT ARG_FETCH_PHYSX_PACKMAN_PACKAGES_PATH)
+        set(ARG_FETCH_PHYSX_PACKMAN_PACKAGES_PATH "packages")
     endif()
+    message(STATUS "Using PhysX source directory: ${ARG_FETCH_PHYSX_SOURCE_DIR}")
+    message(STATUS "Using PhysX binary directory: ${ARG_FETCH_PHYSX_BINARY_DIR}")
+    message(STATUS "Using PhysX PackMan packages path: ${ARG_FETCH_PHYSX_PACKMAN_PACKAGES_PATH}")
 
     FetchContent_Declare(
         PhysX
@@ -126,7 +129,7 @@ function(tasy_fetch_physx)
     )
 
 
-    file(TO_NATIVE_PATH "${physx_source_dir}/${ARG_FETCH_PHYSX_PHYSX_PACKMAN_PACKAGES_PATH}" pm_packages_root)
+    file(TO_NATIVE_PATH "${physx_source_dir}/${ARG_FETCH_PHYSX_PACKMAN_PACKAGES_PATH}" pm_packages_root)
     message(STATUS "Modifying PM_PACKAGES_ROOT to '${pm_packages_root}'.")
     execute_process(
         COMMAND setx PM_PACKAGES_ROOT "${pm_packages_root}"
@@ -154,6 +157,7 @@ function(tasy_fetch_physx)
         message(STATUS "No PhysX solution files found in '${physx_binary_dir}'. Generating projects...")
         
         file(TO_NATIVE_PATH "physx/generate_projects.bat" generate_projects_path)
+        message(STATUS "${generate_projects_path} ${TASY_PHYSICS_PHYSX_PRESET}")
         execute_process(
             COMMAND ${generate_projects_path} ${TASY_PHYSICS_PHYSX_PRESET}
             WORKING_DIRECTORY ${physx_source_dir}
