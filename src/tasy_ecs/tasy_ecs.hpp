@@ -8,6 +8,12 @@ namespace tasy {
         tasy::world zawarudo;
         void init();
         
+        template <typename T>
+        tasy::resource add_resource(T&& resource);
+        template <typename T>
+        tasy::resource add_resource(const T& resource);
+        template <typename T, typename ...Args>
+        tasy::resource add_resource(const T& resource, Args&& ...args);
 
         /**
          * @brief COMPONENTS
@@ -211,5 +217,23 @@ namespace tasy {
     template <typename T>
     bool ecs::erase_ok(const cmp_ids component_id, const entity entity_id) {
         zawarudo.erase_ok(get_cmp_id(component_id), entity_id);
+    }
+    template<typename T>
+    tasy::resource ecs::add_resource(T&& resource) {
+        tasy::resource res = zawarudo.allocate_resource();
+        zawarudo.register_resource(res, resource);
+        return zawarudo.get_registered_resource(res).raw();
+    }
+    template<typename T>
+    tasy::resource ecs::add_resource(const T& resource) {
+        tasy::resource res = zawarudo.allocate_resource();
+        zawarudo.register_resource(res, resource);
+        return zawarudo.get_registered_resource(res).raw();
+    }
+    template<typename T, typename ...Args>
+    tasy::resource ecs::add_resource(const T& resource, Args&&... args) {
+        tasy::resource res = zawarudo.allocate_resource();
+        zawarudo.register_resource(res, args);
+        return zawarudo.get_registered_resource(res).raw();
     }
 }
