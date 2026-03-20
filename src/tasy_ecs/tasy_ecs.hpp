@@ -62,7 +62,7 @@ namespace tasy {
             //Add here your components
             ENGINE_CMP_COUNT
         };
-        tasy::component get_engine_cmp_id(engine_cmp_ids id) const { return engine_component_ids_values[id]; }
+        inline tasy::component get_cmp_id(engine_cmp_ids id) const { return component_ids_values[id]; }
         tasy::component register_component();
 		void unregister_component(tasy::component cmp_id);
 		template<typename T>
@@ -106,7 +106,7 @@ namespace tasy {
         const bool has_component(const engine_cmp_ids cmp_id, const entity entity_id)const;
         const bool has_component(const tasy::component cmp_id, const entity entity_id)const;
     private:
-		tasy::component engine_component_ids_values[ENGINE_CMP_COUNT];
+		tasy::component component_ids_values[ENGINE_CMP_COUNT];
 	};
     template<typename T>
     inline void ecs::add_component(tasy::component cmp_id, tasy::entity ent_id, T&& component_value)
@@ -126,27 +126,27 @@ namespace tasy {
     template<typename T>
     inline void ecs::add_component(engine_cmp_ids cmp_id, tasy::entity ent_id, T&& component_value)
     {
-        zawarudo.insert(get_engine_cmp_id(cmp_id), ent_id, std::move(component_value));
+        zawarudo.insert(get_cmp_id(cmp_id), ent_id, std::move(component_value));
     }
     template<typename T>
     inline void ecs::add_component(engine_cmp_ids cmp_id, tasy::entity ent_id, const T& component_value)
     {
-        zawarudo.insert(get_engine_cmp_id(cmp_id), ent_id, component_value);
+        zawarudo.insert(get_cmp_id(cmp_id), ent_id, component_value);
     }
     template<typename T, typename ...Params>
     inline void ecs::add_component(engine_cmp_ids cmp_id, tasy::entity ent_id, Params&& ...p)
     {
-        zawarudo.emplace<T>(get_engine_cmp_id(cmp_id), ent_id, std::forward<Params>(p)...);
+        zawarudo.emplace<T>(get_cmp_id(cmp_id), ent_id, std::forward<Params>(p)...);
     }
     template<typename ...Ts, typename ...Components>
     inline view_leading<Ts...> ecs::iter_leading(Components ...pools)
     {
-        return zawarudo.iter_leading<Ts...>(get_engine_cmp_id(pools)...);
+        return zawarudo.iter_leading<Ts...>(get_cmp_id(pools)...);
     }
     template<typename ...Ts, typename ...Components>
     inline view<Ts...> ecs::iter(Components ...pools)
     {
-        return zawarudo.iter<Ts...>(get_engine_cmp_id(pools)...);
+        return zawarudo.iter<Ts...>(get_cmp_id(pools)...);
     }
     template<typename T>
     inline T& ecs::find(const component component_id, const entity entity_id)
@@ -171,21 +171,21 @@ namespace tasy {
     template<typename T>
     inline T& ecs::find(const engine_cmp_ids component_id, const entity entity_id)
     {
-		return zawarudo.find<T>(get_engine_cmp_id(component_id), entity_id);
+		return zawarudo.find<T>(get_cmp_id(component_id), entity_id);
     }
     template<typename T>
     inline const T& ecs::find(const engine_cmp_ids component_id, const entity entity_id) const
     {
-		return zawarudo.find<T>(get_engine_cmp_id(component_id), entity_id);
+		return zawarudo.find<T>(get_cmp_id(component_id), entity_id);
     }
     template<typename T>
     inline auto ecs::find_ok(const engine_cmp_ids component_id, const entity entity_id) -> std::optional<std::reference_wrapper<T>>
     {
-		return zawarudo.find_ok<T>(get_engine_cmp_id(component_id), entity_id);
+		return zawarudo.find_ok<T>(get_cmp_id(component_id), entity_id);
     }
     template<typename T>
     inline auto ecs::find_ok(const engine_cmp_ids component_id, const entity entity_id) const -> std::optional<std::reference_wrapper<const T>>
     {
-		return zawarudo.find_ok<T>(get_engine_cmp_id(component_id), entity_id);
+		return zawarudo.find_ok<T>(get_cmp_id(component_id), entity_id);
     }
 }

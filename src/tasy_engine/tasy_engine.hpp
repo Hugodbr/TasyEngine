@@ -95,6 +95,8 @@ namespace tasy {
          */
         template <typename T>
         void add_component(tasy::component cmp_id, tasy::entity ent_id, T&& component_value);
+        template <typename T>
+        void add_component(ecs::engine_cmp_ids cmp_id, tasy::entity ent_id, T&& component_value);
         /**
          * Adds a component of cmp_id type to ent_id entity.
          * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
@@ -119,6 +121,11 @@ namespace tasy {
 
         template <typename T, typename ...Params>
         void add_component(tasy::component cmp_id, tasy::entity ent_id, Params&&...);
+        template <typename T>
+        void add_component(ecs::engine_cmp_ids cmp_id, tasy::entity ent_id, const T& component_value);
+
+        template <typename T, typename ...Params>
+        void add_component(ecs::engine_cmp_ids cmp_id, tasy::entity ent_id, Params&&...);
 
         //La idea de esta sobrecarga es que solo se use para sobrecargar los add_component de los componentes del motor
         template <typename T, typename ...Params>
@@ -222,7 +229,7 @@ namespace tasy {
          */
         TASY_API void demand_exit();
 
-        TASY_API tasy::component get_engine_cmp_id(ecs::engine_cmp_ids);
+        TASY_API tasy::component get_cmp_id(ecs::engine_cmp_ids);
 
         /**
          * Loads a resource from the path given by resource_name. Returns whether the load was succesful
@@ -390,18 +397,33 @@ namespace tasy {
     }
 
     template <typename T>
-    void engine::add_component(tasy::component cmp_id, tasy::entity ent_id, T&& component_value){
+    inline void engine::add_component(tasy::component cmp_id, tasy::entity ent_id, T&& component_value){
         engine_ecs_system.add_component(cmp_id, ent_id, std::forward<T>(component_value));
     }
+    template<typename T>
+    inline void engine::add_component(ecs::engine_cmp_ids cmp_id, tasy::entity ent_id, T&& component_value)
+    {
+        engine_ecs_system.add_component(cmp_id, ent_id, component_value);
+    }
     template <typename T>
-    void engine::add_component(tasy::component cmp_id, tasy::entity ent_id, const T& component_value){
+    inline void engine::add_component(tasy::component cmp_id, tasy::entity ent_id, const T& component_value){
         engine_ecs_system.add_component(cmp_id, ent_id, component_value);
     }
 
     template<typename T, typename ...Params>
-    void engine::add_component(tasy::component cmp_id, tasy::entity ent_id, Params&& ... args)
+    inline void engine::add_component(tasy::component cmp_id, tasy::entity ent_id, Params&& ... args)
     {
 		engine_ecs_system.add_component<T>(cmp_id, ent_id, std::forward<Params>(args)...);
+    }
+    template<typename T>
+    inline void engine::add_component(ecs::engine_cmp_ids cmp_id, tasy::entity ent_id, const T& component_value)
+    {
+        engine_ecs_system.add_component(cmp_id, ent_id, component_value);
+    }
+    template<typename T, typename ...Params>
+    inline void engine::add_component(ecs::engine_cmp_ids cmp_id, tasy::entity ent_id, Params && ... p)
+    {
+        engine_ecs_system.add_component(cmp_id, ent_id, std::forward<Params>(p)...);
     }
     template<typename T, typename ...Params>
     inline void engine::add_component(tasy::entity ent_id, Params && ... p)
@@ -410,13 +432,13 @@ namespace tasy {
         //Además, al ser constexpr, el hecho de que no se cumpla ninguna condición no es un error, sino que simplemente
         //hace que el bloque de código dentro del else final no se compile.
         if constexpr (std::is_same_v<T, tasy::position>) {
-            add_component<tasy::position>(get_engine_cmp_id(ecs::POSITION_CMP_ID), ent_id, std::forward<Params>(p)...);
+            add_component<tasy::position>(ecs::POSITION_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::orientation>) {
-            add_component<tasy::orientation>(get_engine_cmp_id(ecs::ORIENTATION_CMP_ID), ent_id, std::forward<Params>(p)...);
+            add_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::scale>) {
-            add_component<tasy::scale>(get_engine_cmp_id(ecs::SCALE_CMP_ID), ent_id, std::forward<Params>(p)...);
+            add_component<tasy::scale>(ecs::SCALE_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::node>) {
             engine_rendering_system.create_node(engine_ecs_system, ent_id, std::forward<Params>(p)...);
@@ -436,27 +458,27 @@ namespace tasy {
     }
     template <typename T>
     inline T &engine::find_component(tasy::component cmp_id, tasy::entity ent_id) {
-        return engine_ecs_system.zawarudo.find<T>(cmp_id, ent_id);
+        return engine_ecs_system.find<T>(cmp_id, ent_id);
     }
     template <typename T>
     inline const T &engine::find_component(tasy::component cmp_id, tasy::entity ent_id) const {
-        return engine_ecs_system.zawarudo.find<T>(cmp_id, ent_id);
+        return engine_ecs_system.find<T>(cmp_id, ent_id);
     }
     template <typename... Ts, typename... Components>
     inline view<Ts...> engine::iter(Components... pools) {
-        return engine_ecs_system.zawarudo.iter<Ts...>(pools...);
+        return engine_ecs_system.iter<Ts...>(pools...);
     }
     template <typename... Ts, typename... Components>
     inline view_leading<Ts...> engine::iter_leading(Components... pools) {
-        return engine_ecs_system.zawarudo.iter_leading<Ts...>(pools...);
+        return engine_ecs_system.iter_leading<Ts...>(pools...);
     }
     template <typename T>
     inline auto engine::find_component_ok(tasy::component cmp_id, tasy::entity ent_id) -> std::optional<std::reference_wrapper<T>> {
-        return engine_ecs_system.zawarudo.find_ok<T>(cmp_id, ent_id);
+        return engine_ecs_system.find_ok<T>(cmp_id, ent_id);
     }
     template <typename T>
     inline auto engine::find_component_ok(tasy::component cmp_id, tasy::entity ent_id) const -> std::optional<std::reference_wrapper<const T>> {
-        return engine_ecs_system.zawarudo.find_ok<T>(cmp_id, ent_id);
+        return engine_ecs_system.find_ok<T>(cmp_id, ent_id);
     }
 
     // XXX: Removed because it encourages uncertainty to the caller and it is not efficient to implement.

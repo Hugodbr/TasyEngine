@@ -17,7 +17,7 @@ namespace tasy {
         node_id_t new_node{ node_id };
 
         // Adds the tasy::node component to the entity.
-        ecs.add_component(ecs.get_engine_cmp_id(tasy::ecs::NODE_CMP_ID), entity_id, new_node);
+        ecs.add_component(tasy::ecs::NODE_CMP_ID, entity_id, new_node);
     };
 
     void rendering_frontend::init(tasy::ecs& ecs) {
@@ -101,7 +101,7 @@ namespace tasy {
 
     void rendering_frontend::create_node(tasy::ecs& ecs, tasy::entity ent, scene scene_id)
     {
-		ecs.add_component(ecs.get_engine_cmp_id(tasy::ecs::NODE_CMP_ID), ent, tasy::node(backend.create_node(scene_id)));
+		ecs.add_component(tasy::ecs::NODE_CMP_ID, ent, tasy::node(backend.create_node(scene_id)));
     }
 
     void rendering_frontend::create_camera(tasy::ecs& ecs, tasy::entity ent, scene scene_id)
@@ -113,7 +113,7 @@ namespace tasy {
             tasy::debugbreak_fail_message("La escena a la que se intenta añadir la cámara es distinta a la que está el nodo de esta entidad");
         }
 		ecs.add_component(
-            ecs.get_engine_cmp_id(tasy::ecs::CAMERA_CMP_ID), 
+            tasy::ecs::CAMERA_CMP_ID, 
             ent, 
             backend.create_camera(
                 ecs.find<tasy::node>(
@@ -163,7 +163,7 @@ namespace tasy {
         strcpy_s(render_entity.mesh_name, mesh_name.c_str());
         backend.create_entity(node.node_id, mesh_name);
         ecs.add_component(
-            ecs.get_engine_cmp_id(tasy::ecs::ENTITY_CMP_ID),
+            tasy::ecs::ENTITY_CMP_ID,
             ent,
 			render_entity
 		);

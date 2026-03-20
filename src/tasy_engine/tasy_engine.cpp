@@ -234,8 +234,8 @@ namespace tasy{
         physics_api::destroy_world(this->engine_physics_engine);
         return engine_rendering_system.pop_scene();
     }
-    tasy::component engine::get_engine_cmp_id(ecs::engine_cmp_ids cmp_enum_value) {
-        return engine_ecs_system.get_engine_cmp_id(cmp_enum_value);
+    tasy::component engine::get_cmp_id(ecs::engine_cmp_ids cmp_enum_value) {
+        return engine_ecs_system.get_cmp_id(cmp_enum_value);
     }
 
     void engine::load_all_sounds()

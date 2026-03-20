@@ -3,7 +3,7 @@
 namespace tasy {
 	void ecs::init() {
 		for (size_t i = 0; i < ENGINE_CMP_COUNT; ++i) {
-			engine_component_ids_values[i] = register_component();
+			component_ids_values[i] = register_component();
 		}
 	}
 	tasy::entity ecs::create_entity() {
@@ -28,7 +28,7 @@ namespace tasy {
 		zawarudo.unregister_component(cmp_id);
 	}
 	const bool ecs::has_component(const engine_cmp_ids cmp_id, const entity entity_id)const {
-		return zawarudo.has_component(get_engine_cmp_id(cmp_id), entity_id);
+		return zawarudo.has_component(get_cmp_id(cmp_id), entity_id);
 	}
 	const bool ecs::has_component(const tasy::component cmp_id, const entity entity_id)const {
 		return zawarudo.has_component(cmp_id, entity_id);
