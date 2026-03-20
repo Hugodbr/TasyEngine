@@ -89,6 +89,7 @@ project(tasy_scripting)
         ${PROJECT_NAME}
         PUBLIC
         sol2::sol2
+        tasy_ecs
     )
     target_include_directories(
         ${PROJECT_NAME}
