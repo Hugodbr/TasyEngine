@@ -190,7 +190,6 @@
 
 #include "backend/components/tasy_physics_actor.hpp"
 #include "frontend/types/tasy_physics_force_modes.hpp"
-#include "frontend/types/tasy_physics_geometries.hpp"
 #include "frontend/world/tasy_physics_debug_data.hpp"
 
 #include <hamilton/tasy_vec.hpp>
@@ -198,6 +197,7 @@
 
 
 #include <tasy_type_traits.hpp>
+#include <tasy_ecs.hpp>
 //#include <unordered_map>
 
 namespace tasy 
