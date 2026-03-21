@@ -73,6 +73,7 @@ namespace tasy {
 		void process_dirty_acceleration(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_orientation(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_scale(ecs& engine_ecs_system, physics_world &physical_world);
+		void process_dirty_colliders(ecs& engine_ecs_system, physics_world &physical_world);
 		// ....more types of components to check for dirty and produce commands
 
 		// Consume commands

@@ -1,6 +1,7 @@
 #include "tasy_physics_system.hpp"
 
 #include <iostream>
+#include <frontend/components/tasy_physics_colliders.hpp>
 
 
 namespace tasy 
@@ -71,6 +72,7 @@ namespace tasy
 		process_dirty_acceleration(engine_ecs_system, physical_world);
 		process_dirty_orientation(engine_ecs_system, physical_world);
 		process_dirty_scale(engine_ecs_system, physical_world);
+		process_dirty_colliders(engine_ecs_system, physical_world);
     }
 
     void physics_system::consume_commands(physics_world &physical_world)
@@ -180,6 +182,18 @@ namespace tasy
 		// Queries ecs for entities that have physical components and that have dirty scale components
 		// produces command for scale change
     }
+
+	void physics_system::process_dirty_colliders(ecs& engine_ecs_system, physics_world& physical_world)
+	{
+		(void)engine_ecs_system;
+		(void)physical_world;
+		//auto view = engine_ecs_system.iter<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID);
+
+		//for (const auto& [entity, collider] : view) {
+		//	(void)entity;
+
+		//}
+	}
 
 	// =================================================================================================
 	// Consume commands
