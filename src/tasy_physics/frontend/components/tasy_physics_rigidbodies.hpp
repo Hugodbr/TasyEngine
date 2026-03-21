@@ -3,6 +3,7 @@
 namespace tasy {
 
 	struct rigidbody_static {
+
         // rb static data
 	};
 
