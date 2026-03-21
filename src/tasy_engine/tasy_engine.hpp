@@ -9,8 +9,11 @@
 #include <tasy_lua_component_registry.hpp>
 
 #include <backend/tasy_physics_engine.hpp>
+#include <frontend/tasy_physics_api.hpp>
 #include <frontend/tasy_physics_system.hpp>
 #include <frontend/world/tasy_physics_worlds.hpp>
+#include <frontend/components/tasy_physics_rigidbodies.hpp>
+#include <frontend/components/tasy_physics_colliders.hpp>
 
 #include "tasy_api.hpp"
 
@@ -396,7 +399,6 @@ namespace tasy {
         // Physics
         tasy::physics_engine engine_physics_engine {};
         tasy::physics_system engine_physics_system {};
-        //tasy::physics_worlds physical_worlds {};
         tasy::physics_world physical_world {};
 
         /**If this variable is false tasy::engine::update will return false, and in doing so the main loop will break, exiting the application*/
@@ -466,6 +468,27 @@ namespace tasy {
         }
         else if constexpr (std::is_same_v<T, tasy::scale>) {
             add_component<tasy::scale>(ecs::SCALE_CMP_ID, ent_id, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::rigidbody_static>) {
+            physics_api::add_rb_static_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::rigidbody_dynamic>) {
+            //physics_api::add_rb_static_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::rigidbody_kinematic>) {
+            //physics_api::add_rb_static_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::collider_box>) {
+            physics_api::add_box_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::collider_sphere>) {
+            //physics_api::add_collider_cmp(engine_ecs_system, ent_id, &physical_world, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::collider_capsule>) {
+            //physics_api::add_collider_cmp(engine_ecs_system, ent_id, &physical_world, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::collider_plane>) {
+            //physics_api::add_collider_cmp(engine_ecs_system, ent_id, &physical_world, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::node>) {
             engine_rendering_system.create_node(engine_ecs_system, ent_id, std::forward<Params>(p)...);

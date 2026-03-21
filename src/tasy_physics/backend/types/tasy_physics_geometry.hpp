@@ -1,17 +1,9 @@
 #pragma once
 
+#include <frontend/types/tasy_physics_geometries.hpp>
+
 
 namespace tasy {
-
-	/**
-	Defines tasy geometry types.
-	*/
-	enum geometry_type {
-		BOX,
-		SPHERE,
-		CAPSULE,
-		PLANE
-	};
 
 	// Abstract class for geometries
 	class geometry 
