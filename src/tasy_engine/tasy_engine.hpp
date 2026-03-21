@@ -365,6 +365,7 @@ namespace tasy {
         * @returns A new initialized instance of TasyUI
         */
         TASY_API TasyUI createUI(std::string UI_name, int screen_width, int screen_height);
+        TASY_API TasyUI createUI(std::string UI_name);
 
         ///**
         //* Creates a physical world associated to a scene where physical entities can interact

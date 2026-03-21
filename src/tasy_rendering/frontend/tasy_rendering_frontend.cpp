@@ -173,6 +173,24 @@ namespace tasy {
         backend.update();
 	}
 
+    void rendering_frontend::get_window_size(HWND window_handle, LPRECT window_rect)
+    {
+        GetWindowRect(window_handle, window_rect);
+        window_width = (float)window_rect->right - (float)window_rect->left;
+        window_height = (float)window_rect->bottom - (float)window_rect->top;
+    }
+
+    float rendering_frontend::get_window_width()
+    {
+        return window_width;
+    }
+
+    float rendering_frontend::get_window_height()
+    {
+        return window_height;
+    }
+
+
     //tasy::light_id_t create_light(tasy::ecs& ecs, tasy::entity ent, scene scene_id, tasy::light::types light_type, float range) {
     //    
     //}
