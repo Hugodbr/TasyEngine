@@ -102,12 +102,47 @@ namespace tasy {
         //sceneDesc.simulationEventCallback = &gContactReportCallback;
         gScene = gPhysics->createScene(sceneDesc);
 
-        
+        gScene->setVisualizationParameter(PxVisualizationParameter::eSCALE, 1.0f);
+        gScene->setVisualizationParameter(PxVisualizationParameter::eCOLLISION_SHAPES, 1.0f);
+        gScene->setVisualizationParameter(PxVisualizationParameter::eCONTACT_POINT, 1.0f);
+        gScene->setVisualizationParameter(PxVisualizationParameter::eCONTACT_NORMAL, 1.0f);
+        gScene->setVisualizationParameter(PxVisualizationParameter::eBODY_AXES, 1.0f);
+        gScene->setVisualizationParameter(PxVisualizationParameter::eBODY_LIN_VELOCITY, 1.0f);
     }
 
     void physics_engine::destroy_scene()
     {
         PX_RELEASE(gScene);
+    }
+
+    void physics_engine::fill_debug_data(physics_debug_data& debug_data)
+    {
+        const PxRenderBuffer& rb = gScene->getRenderBuffer();
+
+        for (PxU32 i = 0; i < rb.getNbLines(); i++)
+        {
+            const PxDebugLine& line = rb.getLines()[i];
+
+            PxU32 c0 = line.color0;
+
+            uint8_t r0 = (c0 >> 16) & 0xFF;
+            uint8_t g0 = (c0 >> 8) & 0xFF;
+            uint8_t b0 = (c0) & 0xFF;
+
+            PxU32 c1 = line.color1;
+
+            uint8_t r1 = (c1 >> 16) & 0xFF;
+            uint8_t g1 = (c1 >> 8) & 0xFF;
+            uint8_t b1 = (c1) & 0xFF;
+
+            debug_data.debug_data_lines_buffer.push_back(
+                debug_data_line(
+                    vec3_f32{ static_cast<float>(line.pos0.x), static_cast<float>(line.pos0.y), static_cast<float>(line.pos0.z) },
+                    vec3_f32{ static_cast<float>(r0), static_cast<float>(g0), static_cast<float>(b0) },
+                    vec3_f32{ static_cast<float>(line.pos1.x), static_cast<float>(line.pos1.y), static_cast<float>(line.pos1.z) },
+                    vec3_f32{ static_cast<float>(r1), static_cast<float>(g1), static_cast<float>(b1) }
+                ));
+        }
     }
 
 }

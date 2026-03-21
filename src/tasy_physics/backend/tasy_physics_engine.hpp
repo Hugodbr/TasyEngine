@@ -64,7 +64,7 @@
 ////Not physics specific utilities and common code
 //#include "common/PxCoreUtilityTypes.h"
 //#include "common/PxPhysXCommonConfig.h"
-//#include "common/PxRenderBuffer.h"
+#include "common/PxRenderBuffer.h"
 //#include "common/PxBase.h"
 //#include "common/PxTolerancesScale.h"
 //#include "common/PxTypeInfo.h"
@@ -286,8 +286,8 @@ namespace tasy
     //    void add_torque(tasy::actor actor, tasy::force_mode force_mode);
 
 
-    //    // Debug
-    //    void fill_debug_data(physics_debug_data& debug_data);
+        // Debug
+        void fill_debug_data(physics_debug_data& debug_data);
 
     //private:
 
