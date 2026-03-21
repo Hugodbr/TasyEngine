@@ -375,4 +375,11 @@ namespace tasy{
         return ui;
     }
 
+    TASY_API TasyUI engine::createUI(std::string UI_name)
+    {
+        TasyUI ui(engine_rendering_system.get_window_width(), engine_rendering_system.get_window_height());
+        ui.initUI(UI_name);
+        return ui;
+    }
+
 }
