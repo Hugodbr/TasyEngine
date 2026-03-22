@@ -218,6 +218,7 @@ namespace tasy{
 
     TASY_API void engine::look_towards_point(tasy::entity ent, vec3_f32 point, vec3_f32 upwards)
     {
+        (void)upwards;
         //point.x() *= -1;
 
         //FAILS IF ENTITY DOES NOT HAVE ORIENTATION OR POSITION
@@ -226,10 +227,10 @@ namespace tasy{
         auto& orient = find_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent);
         vec3_f32 direction_vec = point - pos.pos;
         auto versor_pointing_dir = tasy::versor_look_negative_z_up(direction_vec, upwards);
-        auto quat_expected = engine_rendering_system.backend.node_look_at(point, find_component<tasy::node>(ecs::NODE_CMP_ID,ent).node_id);
-        (void)orient;//orient.orientation = versor_pointing_dir.into();//quat_expected;
-        std::cout << "expected: " << quat_expected.i << ' ' << quat_expected.j << ' ' << quat_expected.k << ' ' << quat_expected.r<<" --> "
-            << versor_pointing_dir.i << ' ' << versor_pointing_dir.j << ' ' << versor_pointing_dir.k << ' ' << versor_pointing_dir.r<<'\n';
+        //auto quat_expected = engine_rendering_system.backend.node_look_at(point, find_component<tasy::node>(ecs::NODE_CMP_ID,ent).node_id);
+        orient.orientation = versor_pointing_dir.into();//quat_expected;
+        //std::cout << "expected: " << quat_expected.i << ' ' << quat_expected.j << ' ' << quat_expected.k << ' ' << quat_expected.r<<" --> "
+          //  << versor_pointing_dir.i << ' ' << versor_pointing_dir.j << ' ' << versor_pointing_dir.k << ' ' << versor_pointing_dir.r<<'\n';
     }
 
 
