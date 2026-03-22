@@ -42,7 +42,7 @@ namespace tasy {
 
 		void create_node(tasy::ecs& ecs, tasy::entity ent, scene scene_id);
 		void create_camera(tasy::ecs& ecs, tasy::entity ent, scene scene_id);
-		void create_light(tasy::ecs& ecs, tasy::entity ent, scene scene_id, tasy::light::types light_type, float range);
+		void create_light(tasy::ecs& ecs, tasy::entity ent, scene scene_id, tasy::light::types light_type = tasy::light::LT_POINT, vec3_f32 light_color = vec3_f32{ 1,1,1 }, float range=1000);
 		void create_rendering_entity(tasy::ecs& ecs, tasy::entity ent_id, scene scene_id, const std::string& mesh_name);
 	
 		//Getters related to window size

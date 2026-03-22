@@ -225,10 +225,11 @@ namespace tasy{
         auto& pos = find_component<tasy::position>(ecs::POSITION_CMP_ID, ent);
         auto& orient = find_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent);
         vec3_f32 direction_vec = point - pos.pos;
-        auto versor_pointing_dir = tasy::versor_look_z_up(direction_vec, upwards);
-        orient.orientation = versor_pointing_dir.into();
-        auto quat_expected = engine_rendering_system.backend.node_look_at(vec3_f32{0, 0, 500}, find_component<tasy::node>(ecs::NODE_CMP_ID,ent).node_id);
-        std::cout << "expected: " << quat_expected.i << ' ' << quat_expected.j << ' ' << quat_expected.k << ' ' << quat_expected.r<<" --> "<< versor_pointing_dir.i << ' ' << versor_pointing_dir.j << ' ' << versor_pointing_dir.k << ' ' << versor_pointing_dir.r<<'\n';
+        auto versor_pointing_dir = tasy::versor_look_negative_z_up(direction_vec, upwards);
+        auto quat_expected = engine_rendering_system.backend.node_look_at(point, find_component<tasy::node>(ecs::NODE_CMP_ID,ent).node_id);
+        (void)orient;//orient.orientation = versor_pointing_dir.into();//quat_expected;
+        std::cout << "expected: " << quat_expected.i << ' ' << quat_expected.j << ' ' << quat_expected.k << ' ' << quat_expected.r<<" --> "
+            << versor_pointing_dir.i << ' ' << versor_pointing_dir.j << ' ' << versor_pointing_dir.k << ' ' << versor_pointing_dir.r<<'\n';
     }
 
 

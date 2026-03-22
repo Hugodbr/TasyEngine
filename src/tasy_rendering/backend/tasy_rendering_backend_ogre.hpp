@@ -130,7 +130,7 @@ namespace tasy{
         /**
          * creates a light in ogre and attaches it to the given node
          */
-        light_id_t create_light(const node_id_t node_id, const tasy::light::types type, const float range);
+        light_id_t create_light(const node_id_t node_id, const tasy::light::types type, const vec3_f32 light_color, const float range);
         /**
          * This function destroys the current viewport and creates another one with the camera given. 
          */

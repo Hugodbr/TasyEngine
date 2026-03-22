@@ -41,6 +41,8 @@ namespace tasy {
      */
     template <typename S>
     versor<S> versor_look_z(const vec3<S> forward);
+    template <typename S>
+    versor<S> versor_look_negative_z(const vec3<S> forward);
     /**
      * Returns the versor (normalized quaternion) needed to rotate the vector forward, so that it points to the +Z axis.
      * With the extra condition that upwards will end up being as close as possible to the +Y axis.
@@ -49,7 +51,7 @@ namespace tasy {
      * Enemies looking towards the player. But handling that they should be standing up.
      */
     template <typename S>
-    versor<S> versor_look_z_up(const vec3<S> forward, const vec3<S> upwards);
+    versor<S> versor_look_negative_z_up(const vec3<S> forward, const vec3<S> upwards);
     /**
      * Returns the quaternion needed to rotate the vector forward, so that it points to the +Z axis.
      * With the extra condition that upwards will end up being as close as possible to the +Y axis.
@@ -159,6 +161,28 @@ namespace tasy {
             (forward.z() + k) * norm_rcp
         };
     }
+    template <typename S>
+    versor<S> versor_look_negative_z(const vec3<S> forward) {
+        // k_cos_theta = forward.z
+        const vec3<S> backwards = vec3<S>{ -forward.x(),-forward.y(), -forward.z() };
+		const S z_sqr = backwards.z() * backwards.z();
+        const vec3<S> axis_xy = vec3<S>{
+            -backwards.y(),
+            backwards.x(),
+            static_cast<S>(0)
+        };
+
+        const S axis_xy_sqr = axis_xy.x() * axis_xy.x() + axis_xy.y() * axis_xy.y();
+        const S k_sqr = axis_xy_sqr + z_sqr;
+        const S k = std::sqrt(k_sqr);
+        const S norm_rcp = static_cast<S>(1) / std::sqrt(axis_xy_sqr + z_sqr + static_cast<S>(2) * backwards.z() * k + k_sqr);
+        return versor<S>{
+            axis_xy.x()* norm_rcp,
+                axis_xy.y()* norm_rcp,
+                static_cast<S>(0),
+                (backwards.z() + k)* norm_rcp
+        };
+    }
 
     template <typename S>
     versor<S> versor_look_z_up(const vec3<S> forward, const vec3<S> upwards) {
@@ -173,6 +197,22 @@ namespace tasy {
             (front.x() - left.z()) * k4_rcp,
             (left.y() - up.x()) * k4_rcp,
             k
+        };
+    }
+    template <typename S>
+    versor<S> versor_look_negative_z_up(const vec3<S> forward, const vec3<S> upwards) {
+        const vec3<S> backwards = vec3<S>{-forward.x(),-forward.y(), -forward.z()};
+        const vec3<S> front = backwards.normalized();
+        const vec3<S> left = vec3<S>::cross(upwards, front).normalized();
+        const vec3<S> up = vec3<S>::cross(front, left);
+
+        const S k = std::sqrt(static_cast<S>(1) + left.x() + up.y() + front.z()) * static_cast<S>(0.5);
+        const S k4_rcp = static_cast<S>(0.25) / k;
+        return versor<S>{
+            (up.z() - front.y())* k4_rcp,
+                (front.x() - left.z())* k4_rcp,
+                (left.y() - up.x())* k4_rcp,
+                k
         };
     }
 

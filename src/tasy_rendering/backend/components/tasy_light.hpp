@@ -23,6 +23,8 @@ struct light{
      * Light types are found on tasy::light::types
      */
     const types light_type;
+
+	vec3_f32 color;
     /**
      * This is the range in which light has its maximum intensity
      * After changing this parameter tasy will convey it to the render system at the end of the frame

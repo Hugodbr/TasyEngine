@@ -124,7 +124,10 @@ namespace tasy {
         );
     }
 
-    void rendering_frontend::create_light(tasy::ecs& ecs, tasy::entity ent, scene scene_id, tasy::light::types light_type = tasy::light::LT_POINT, float range = 1000)
+    void rendering_frontend::create_light(tasy::ecs& ecs, tasy::entity ent, scene scene_id, 
+        tasy::light::types light_type, 
+        vec3_f32 light_color, 
+        float range)
     {
         if (!ecs.has_component(ecs::ecs::NODE_CMP_ID,ent)) {
             create_node(ecs, ent, scene_id);
@@ -132,17 +135,21 @@ namespace tasy {
         if (get_node_scene(ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent)) != scene_id) {
             tasy::debugbreak_fail_message("La escena a la que se intenta añadir la cámara es distinta a la que está el nodo de esta entidad");
         }
-        ecs.add_component(
-            tasy::ecs::LIGHT_CMP_ID, 
-            ent, 
-            backend.create_light(
+
+        light light_component{ backend.create_light(
                 ecs.find<tasy::node>(
                     ecs::ecs::NODE_CMP_ID,
                     ent
                 ).node_id,
                 light_type,
+                light_color,
                 range
-            )
+			), light_type, light_color, range };
+
+        ecs.add_component(
+            tasy::ecs::LIGHT_CMP_ID, 
+            ent, 
+            light_component
         );
     }
 
