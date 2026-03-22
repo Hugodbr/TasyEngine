@@ -218,9 +218,6 @@ namespace tasy{
 
     TASY_API void engine::look_towards_point(tasy::entity ent, vec3_f32 point, vec3_f32 upwards)
     {
-        (void)upwards;
-        //point.x() *= -1;
-
         //FAILS IF ENTITY DOES NOT HAVE ORIENTATION OR POSITION
         tasy::debugbreak_fail_if(!has_component(ecs::ORIENTATION_CMP_ID, ent) || !has_component(ecs::POSITION_CMP_ID, ent), "This entity does not posess either orientation or position");
         auto& pos = find_component<tasy::position>(ecs::POSITION_CMP_ID, ent);
@@ -231,6 +228,12 @@ namespace tasy{
         orient.orientation = versor_pointing_dir.into();//quat_expected;
         //std::cout << "expected: " << quat_expected.i << ' ' << quat_expected.j << ' ' << quat_expected.k << ' ' << quat_expected.r<<" --> "
           //  << versor_pointing_dir.i << ' ' << versor_pointing_dir.j << ' ' << versor_pointing_dir.k << ' ' << versor_pointing_dir.r<<'\n';
+    }
+
+    TASY_API void engine::look_towards_entity(tasy::entity ent, tasy::entity entity_look_at, vec3_f32 upwards)
+    {
+        tasy::debugbreak_fail_if(!has_component(ecs::POSITION_CMP_ID, entity_look_at), "The entity you are trying to look at has no position");
+        return look_towards_point(ent, find_component<tasy::position>(ecs::POSITION_CMP_ID, entity_look_at).pos, upwards);
     }
 
 

@@ -15,6 +15,7 @@ namespace game_physics_updated {
         int player_id = 1;
     };
     tasy::entity camera_ent;
+	tasy::entity ogre_ent;
     extern "C" {
         __declspec(dllexport) void init_game(tasy::engine* engine) {
             tasy::log("Hello from the game!");
@@ -63,7 +64,7 @@ namespace game_physics_updated {
             auto light_ent = engine->create_entity();
             engine->add_component<tasy::light>(light_ent, scene, tasy::light::types::LT_POINT, tasy::vec3_f32{0.35f, 0.35f, 0.55f}, 1000.0f);
 
-            auto ogre_ent = engine->create_entity_with_transform();
+            ogre_ent = engine->create_entity_with_transform();
             engine->add_component<tasy::rendering_entity>(ogre_ent, scene, "Sinbad.mesh");
 
             //MOVING OGRE
@@ -81,7 +82,8 @@ namespace game_physics_updated {
         }
         __declspec(dllexport) void update_game(tasy::engine* engine) {
             (void)engine;
-            engine->look_towards_point(camera_ent, tasy::vec3_f32{ 0, 0, -500 }, tasy::vec3_f32{ 0, 1, 0 });
+			engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent).pos.x() += 2.0f;
+            engine->look_towards_entity(camera_ent, ogre_ent, tasy::vec3_f32{ 0, 1, 0 });
             //tasy::log("Hello from the game update!");
         }
         __declspec(dllexport) void end_game(tasy::engine* engine) {
