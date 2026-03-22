@@ -224,9 +224,10 @@ namespace tasy{
             on->setPosition(on->getPosition()+tasy_to_ogre_vector(delta_pos));
         }
         
-        void rendering_backend_ogre::node_look_at(const vec3_f32 look_at_point, const node_id_t node_id){
+        tasy::quaternion_f32 rendering_backend_ogre::node_look_at(const vec3_f32 look_at_point, const node_id_t node_id){
             Ogre::SceneNode* oc = node_storage.get_elem(node_id);
             oc->lookAt(tasy_to_ogre_vector(look_at_point), Ogre::Node::TransformSpace::TS_LOCAL);
+            return ogre_to_tasy_quaternion(oc->getOrientation());
         }
         void rendering_backend_ogre::scale_node(const vec3_f32 scale_multiplier, const node_id_t node_id){
             Ogre::SceneNode* oc = node_storage.get_elem(node_id);

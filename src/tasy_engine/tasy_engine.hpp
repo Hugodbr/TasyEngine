@@ -77,6 +77,8 @@ namespace tasy {
         template <typename T>
         void destroy_resource(tasy::resource);
 
+        TASY_API void set_as_main_camera(tasy::entity);
+
         /**
          * Returns the index of the current active scene (the one in the top of the scene stack)
          */
@@ -118,25 +120,7 @@ namespace tasy {
         void add_component(tasy::component cmp_id, tasy::entity ent_id, T&& component_value);
         template <typename T>
         void add_component(ecs::cmp_ids cmp_id, tasy::entity ent_id, T&& component_value);
-        /**
-         * Adds a component of cmp_id type to ent_id entity.
-         * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
-         * Return value: a boolean indicating whether a new component was created (true) or (false) if it did nothing
-         */
-         // template <typename T>
-         // bool add_component_ok(tasy::component cmp_id, tasy::entity ent_id, const T& component_value);
-         /**
-          * Adds a component of cmp_id type to ent_id entity.
-          * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
-          * Return value: a boolean indicating whether a new component was created (true) or (false) if it did nothing
-          */
-          // template <typename T>
-          // bool add_component_ok(tasy::component cmp_id, tasy::entity ent_id, T&& component_value);
-
-          /**
-           * Adds a component of cmp_id type to ent_id entity.
-           * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
-           */
+        
         template <typename T>
         void add_component(tasy::component cmp_id, tasy::entity ent_id, const T& component_value);
 
@@ -418,7 +402,7 @@ namespace tasy {
 	}
     template <>
     inline void engine::add_component<tasy::scale>(tasy::entity ent_id) {
-		add_component<tasy::scale>(ent_id, tasy::vec3_f32{ 0.0f, 0.0f, 0.0f });
+		add_component<tasy::scale>(ent_id, tasy::vec3_f32{ 1.0f, 1.0f, 1.0f });
     }
     template <>
     inline void engine::add_component<tasy::orientation>(tasy::entity ent_id) {

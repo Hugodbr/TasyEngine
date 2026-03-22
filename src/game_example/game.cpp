@@ -18,7 +18,6 @@ namespace game_physics_updated {
     extern "C" {
         __declspec(dllexport) void init_game(tasy::engine* engine) {
             tasy::log("Hello from the game!");
-            auto scene = engine->create_and_push_scene();
 
             // LUA -----------
             // 1. REGISTRAMOS NUESTRO COMPONENTE DE JUEGO
@@ -55,6 +54,9 @@ namespace game_physics_updated {
             }
             // -----------
 
+            // RENDERING
+            auto scene = engine->create_and_push_scene();
+
             auto camera_ent = engine->create_entity_with_transform();
             engine->add_component<tasy::camera>(camera_ent, scene);
 
@@ -73,7 +75,10 @@ namespace game_physics_updated {
             //MOVING CAMERA
             auto& cam_pos = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, camera_ent);
             cam_pos.pos = tasy::vec3_f32{ -300, 300, 300 };
-            engine->look_towards_point(camera_ent, tasy::vec3_f32{ 0, 0, -500 }, tasy::vec3_f32{ 0, 1, 0 });
+            engine->look_towards_point(camera_ent, tasy::vec3_f32{ 0, 0, 500 }, tasy::vec3_f32{ 0, 1, 0 });
+			engine->set_as_main_camera(camera_ent);
+
+            //END RENDERING
         }
         __declspec(dllexport) void update_game(tasy::engine* engine) {
             (void)engine;

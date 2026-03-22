@@ -46,8 +46,10 @@ namespace tasy {
 		void create_rendering_entity(tasy::ecs& ecs, tasy::entity ent_id, scene scene_id, const std::string& mesh_name);
 	
 		//Getters related to window size
-		float get_window_width();
-		float get_window_height();
+		int get_window_width();
+		int get_window_height();
+
+		void set_as_main_camera(tasy::ecs& ecs, tasy::entity ent);
 	
 	private:
 		void update_render_objects_transforms(tasy::ecs& ecs);
@@ -56,8 +58,8 @@ namespace tasy {
 		void create_and_attach_entity(tasy::ecs& ecs, entity entity_id, scene scene_id, const std::string& mesh_name);
 	
 		//Function that gets size of the window rect based on rect and handle.
-		float window_width;
-		float window_height;
+		int window_width;
+		int window_height;
 		void get_window_size(HWND window_handle, LPRECT window_rect);
 
 	};
