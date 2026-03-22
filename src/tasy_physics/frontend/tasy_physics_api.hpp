@@ -9,8 +9,13 @@
 #include <frontend/world/tasy_physics_worlds.hpp>
 #include <backend/tasy_physics_engine.hpp>
 
-
 namespace tasy {
+
+	//enum RigidBodyType {
+	//	STATIC = 0,
+	//	DYNAMIC = 1,
+	//	KINEMATIC = 2
+	//};
 
 	class physics_api {
 
@@ -22,15 +27,66 @@ namespace tasy {
 		// Destoy physical world associated to a scene
 		static void destroy_world(physics_engine& physics_engine);
 
-		// 
 		static void add_rb_static_cmp(ecs& ecs, entity ent, physics_world &pw);
+
+		//SUGERENCIA PARA RECOGER TODOS LOS RBs
+		//static void add_rb_cmp(ecs& ecs, entity ent, physics_world& pw, RigidBodyType rb_type);
+
 		//
 		static void add_box_collider_cmp(ecs& ecs, entity ent, physics_world &pw);
+
+		//Maybe? For the angryballs?
+		static void add_sphere_collider_cmp(ecs& ecs, entity ent, physics_world& pw);
+
+		//static void add_force_cmp(ecs& ecs, entity ent, physics_world &pw);
+
+		//static void add_velocity_cmp(ecs& ecs, entity ent, physics_world &pw);
+
+		//static void add_torque_cmp(ecs& ecs, entity ent, physics_world &pw);
+
+		// --- MOVEMENT METHODS ---
+		// To change position
+		//static void set_position_cmp(ecs& ecs, entity ent, physics_world& pw, Vector3 newPos);
+
+		// To change speed
+		//static void set_speed_cmp(ecs& ecs, entity ent, physics_world& pw, Vector3 newSpeed);
+
+		// To change orientation
+		//static void set_orientation_cmp(ecs& ecs, entity ent, physics_world& pw, Quaternion newOri);
+
+		// --- WORLD CONFIG METHODS --- 
+		// Changes gravity value
+		//static void set_gravity(ecs& ecs, physics_world& pw, Vector3 newGravity);
 
 	private:
 		static void add_actor_cmp(ecs& ecs, ecs::cmp_ids cmp_id, entity ent);
 
 		static bool has_rigidbody(ecs& ecs, entity ent);
+
+		//static bool has_actor(ecs& ecs, entity ent);
+
+		//Posibles metodos que el usuario podria necesitar
+		/*  // GENERAL
+			add_rigidbody (dyn, static, kinematic)
+			add_type_collider (box, sphere(?) O un (add_collider(ecs, entity, physics_world, geometry_type...))
+			add_actor
+
+			// GETTERS Y SETTERS
+			set_position
+			set_velocity
+			set_orientation
+			get_position
+			get_velocity
+			get_orientation
+		    set_mass
+
+			// FUERZAS
+			add_force
+			add_velocity
+			add_torque
+
+		*/
+
 	};
 
 }
