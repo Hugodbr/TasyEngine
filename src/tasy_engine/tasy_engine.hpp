@@ -224,6 +224,7 @@ namespace tasy {
           * //somewhere in the game code
          */
         TASY_API void look_towards_point(tasy::entity ent, vec3_f32 point, vec3_f32 upwards = vec3_f32{ 0.0f,1.0f,0.0f });
+        TASY_API void look_towards_entity(tasy::entity ent, tasy::entity entity, vec3_f32 upwards = vec3_f32{ 0.0f,1.0f,0.0f });
 
         /**
          * Creates a new scene on the engine, only visible objects are assigned to a scene.
