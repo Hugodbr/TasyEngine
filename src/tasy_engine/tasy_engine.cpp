@@ -123,9 +123,9 @@ namespace tasy{
     void engine::fixed_update()
     {
         if (fixed_update_game) fixed_update_game(this);
-        time_since_last_fixed_update -= time_between_fixed_updates;
+        engine_physics_system.update(time_since_last_fixed_update, engine_ecs_system, physical_world);
 
-        //engine_physics_system.update(time_since_last_fixed_update, engine_ecs_system, physical_world);
+        time_since_last_fixed_update -= time_between_fixed_updates;
     }
     void engine::set_target_fps(int fps)
     {

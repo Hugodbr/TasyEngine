@@ -24,6 +24,8 @@ namespace tasy
 
 		// changes
 		std::vector<position_change_cmd> position_change_cmd_buffer {};
+
+		std::vector<collider_change_cmd> collider_change_cmd_buffer {};
 		// ...
 
 		// forces

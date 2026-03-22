@@ -58,12 +58,29 @@ namespace tasy {
     {
         const double h = (double)deltaTime / (double)PHYSICS_SUBSTEPS;
 
-        for (int i = 0; i < PHYSICS_SUBSTEPS; ++i) {
-            if (gScene) {
-                gScene->simulate(physx::PxReal(h));
-                gScene->fetchResults(true);
+#ifdef _DEBUG
+        if (deltaTime == 0.0) {
+            std::cout << "Deltatime at physx == 0" << std::endl;
+            return;
+        }
+#endif // DEBUG
+
+        if (h > 0.0) {
+            for (int i = 0; i < PHYSICS_SUBSTEPS; ++i) {
+                if (gScene) {
+                    gScene->simulate(physx::PxReal(h));
+                    gScene->fetchResults(true);
+                }
             }
         }
+
+#ifdef _DEBUG
+        else {
+            std::cout << "(double)deltaTime / (double)PHYSICS_SUBSTEPS at physx == 0" << std::endl;
+            return;
+        }
+        //std::cout << "simulated physx " << std::endl;
+#endif // DEBUG
     }
 
     void physics_engine::cleanup()
@@ -89,7 +106,7 @@ namespace tasy {
         if (gScene != nullptr) {
             destroy_scene();
         }
-        //gMaterial = gPhysics->createMaterial(0.5f, 0.5f, 0.6f);
+        gMaterial = gPhysics->createMaterial(0.5f, 0.5f, 0.6f);
 
         PxSceneDesc sceneDesc(gPhysics->getTolerancesScale());
         sceneDesc.gravity = PxVec3(0.0f, -9.8f, 0.0f);
@@ -114,6 +131,37 @@ namespace tasy {
     {
         PX_RELEASE(gScene);
     }
+
+    //bool physics_engine::create_collider_box(tasy::actor actor, tasy::collider_box cb)
+    //{
+    //    PxShape* shape = gPhysics->createShape(PxBoxGeometry(cb.half_x, cb.half_y, cb.half_z), *gMaterial);
+    //    if (!shape)
+    //        return false;
+
+    //    if (!actor.rigid_actor)
+    //        shape->userData = actor.rigid_actor;
+    //    else {
+    //        actor.rigid_actor->attachShape(*shape);
+    //        //actor.shapes.push_back(shape);
+    //    }
+    //    // TODO OFFSET
+    //    //shape->setLocalPose(PxTransform(cb.offset, PxQuat()));
+    //}
+
+
+
+    //bool physics_engine::create_rigid_dynamic(tasy::entity entity, tasy::actor actor, tasy::geometry geometry)
+    //{
+    //    // Actor already exists
+    //    if (actor.rigid_actor) {
+    //        actor.rigid_actor->userData = &entity;
+    //    }
+    //    // Register ator in scene
+    //    else {
+
+    //    }
+    //    return false;
+    //}
 
     void physics_engine::fill_debug_data(physics_debug_data& debug_data)
     {

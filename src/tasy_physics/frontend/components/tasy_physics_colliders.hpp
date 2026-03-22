@@ -1,5 +1,7 @@
 #pragma once
 
+#include <frontend/types/tasy_physics_geometries.hpp>
+
 
 namespace tasy {
 
