@@ -72,7 +72,49 @@ namespace tasy {
     //}
 
     void TasyUI::addImage(tasy::image2d image, tasy::rect rect) {
-        addImage(image.name, rect.position.x(), rect.position.y(), rect.scale.x(), rect.scale.y(), rect.center);
+        if (!overlay || !overlay_manager) {
+            std::cerr << "UI no inicializada\n";
+            return;
+        }
+
+        // Convertir de [0–1] a pixeles
+        float x = rect.position.x() * screen_width;
+        float y = rect.position.y() * screen_height;
+        float w = rect.scale.x() * screen_width;
+        float h = rect.scale.y() * screen_height;
+
+        // Crear panel
+        Ogre::PanelOverlayElement* panel =
+            static_cast<Ogre::PanelOverlayElement*>(
+                overlay_manager->createOverlayElement(
+                    "Panel",
+                    "img" + std::to_string(element_counter)
+                )
+                );
+        element_counter++;
+
+        panel->setMetricsMode(Ogre::GMM_PIXELS);
+        panel->setDimensions(w, h);
+
+        // Centrado correcto
+        if (rect.center)
+            panel->setPosition(x - w * 0.5f, y - h * 0.5f);
+        else
+            panel->setPosition(x, y);
+
+        // Material
+        if (!crearMaterial(image.name)) {
+            std::cerr << "Error material: " << image.name << "\n";
+        }
+
+        panel->setMaterialName(image.name);
+
+        // Añadir al overlay
+        overlay->add2D(panel);
+
+        // DEBUG
+        std::cout << "UI Image 2D añadida : " << image.name
+            << " pos(" << x << "," << y << ") size(" << w << "," << h << ")\n";
     }
 
     bool TasyUI::crearMaterial(std::string materialName) {
