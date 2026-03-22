@@ -130,7 +130,7 @@ namespace tasy{
         /**
          * creates a light in ogre and attaches it to the given node
          */
-        light_id_t create_light(const node_id_t node_id, const tasy::light::types type, const float range);
+        light_id_t create_light(const node_id_t node_id, const tasy::light::types type, const vec3_f32 light_color, const float range);
         /**
          * This function destroys the current viewport and creates another one with the camera given. 
          */
@@ -161,7 +161,7 @@ namespace tasy{
          * This function sets the quaternion orientation of the ogre node, so that it looks towards the point given in look_at_point. 
          * Specially useful in nodes with cameras.
          */
-        void node_look_at(const vec3_f32 look_at_point, const node_id_t node_id);
+        quaternion_f32 node_look_at(const vec3_f32 look_at_point, const node_id_t node_id);
 
         inline bool is_close_requested() const{return data.close_requested;}
 
@@ -180,7 +180,7 @@ namespace tasy{
             q = versor_f32::from(q).into();
             return Ogre::Quaternion(q.r, q.i, q.j, q.k);
 		}
-        inline tasy::quaternion_f32 tasy_to_ogre_quaternion(Ogre::Quaternion q) {
+        inline tasy::quaternion_f32 ogre_to_tasy_quaternion(Ogre::Quaternion q) {
             return tasy::quaternion_f32(q.x,q.y,q.z,q.w);
         }
         long long unsigned int number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping = 0;

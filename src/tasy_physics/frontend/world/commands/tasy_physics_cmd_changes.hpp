@@ -3,6 +3,7 @@
 #include <tasy_entity.hpp>
 #include <hamilton/tasy_vec.hpp>
 #include <frontend/types/tasy_physics_geometries.hpp>
+#include <frontend/components/tasy_physics_colliders.hpp>
 
 
 namespace tasy 
@@ -11,7 +12,7 @@ namespace tasy
 	Changes the position of a PhysX entity
 	*/
 	struct position_change_cmd {
-		entity_id entity;
+		entity entity;
 		vec3<float> pos;
 	};
 
@@ -19,17 +20,22 @@ namespace tasy
 	Changes the velocity of a PhysX entity
 	*/
 	struct velocity_change_cmd {
-		entity_id entity;
+		entity entity;
 		vec3<float> vel;
 	};
 
 	/**
 	Changes the collider of a PhysX entity
 	*/
-	struct collider_box_change_cmd {
-		entity_id entity;
-		vec2_f32 half_extents;
-		vec2_f32 offset;
+	struct collider_change_cmd {
+		entity entity;
+		geometry_type type;
+		union {
+			collider_box cb;
+			collider_sphere cs;
+			collider_capsule cc;
+			collider_plane cp;
+		};
 	};
 
 }
