@@ -67,7 +67,7 @@ namespace tasy{
         );
 
         // registramos todos los componentes base de nuestro motor:
-        lua_component_registry->register_all<tasy::position>();
+        lua_component_registry->register_component_type<tasy::position>("position");
         //etc etc
 
         //LOAD GAME
