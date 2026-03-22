@@ -177,6 +177,7 @@ namespace tasy{
             return tasy::vec3_f32{float(v.x), float(v.y), float(v.z)};
 		}
         inline Ogre::Quaternion tasy_to_ogre_quaternion(tasy::quaternion_f32 q) {
+            q = versor_f32::from(q).into();
             return Ogre::Quaternion(q.r, q.i, q.j, q.k);
 		}
         inline tasy::quaternion_f32 tasy_to_ogre_quaternion(Ogre::Quaternion q) {
