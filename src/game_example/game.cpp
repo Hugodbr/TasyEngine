@@ -29,7 +29,7 @@ namespace game_physics_updated {
             );
 
             // Lo registramos en la f�brica del ECS usando el nuevo getter
-            engine->lua_component_registry->register_all<tag_player>();
+            engine->lua_component_registry->register_component_type<tag_player>("tag_player");
 
             // 2. CARGAMOS EL NIVEL DE PRUEBA
             try {
