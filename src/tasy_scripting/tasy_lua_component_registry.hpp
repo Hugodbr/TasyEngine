@@ -10,10 +10,13 @@
 
 namespace tasy {
 
+    // Alias para que el código sea más legible. Es la función que pasaremos desde fuera.
+    // Recibe la entidad y el componente ya parseado.
+    template<typename T>
+    using AddComponentFunc = std::function<void(unsigned int, T)>; // unsigned int es tasy::entity
+
     class ComponentRegistry {
     private:
-        tasy::ecs* my_ecs;
-
         std::unordered_set<std::type_index> registered_types;
 
         // Alias: Un ParserFunc es una variable que guarda una función.
@@ -24,29 +27,30 @@ namespace tasy {
         std::unordered_map<std::string, ParserFunc> parsers;
 
     public:
-        ComponentRegistry(tasy::ecs* ecs_ptr) : my_ecs(ecs_ptr) {}
+        ComponentRegistry() {}
 
-        // registramos uno a uno dándole el nombre exacto de Lua
+        // Recibimos el nombre y la función Lambda que tiene las instrucciones
         template<typename T>
-        void register_component_type(const std::string& lua_name) {
+        void register_component_type(const std::string& lua_name, std::function<void(unsigned int, T)> add_func) {
 
             // Si ya existe ese nombre en el mapa, no hacemos nada
-            if (parsers.find(lua_name) != parsers.end()) return;
-
-            // Pedimos un ID nuevo al ECS
-            tasy::component cmp_id = my_ecs->register_component();
+            if (parsers.find(lua_name) != parsers.end()) return; // MEJOR LANZAR ERROR TASY::ERROR
 
             // Guardamos la funcion lambda directamente en esa "palabra" del mapa
-            parsers[lua_name] = [this, cmp_id](sol::object lua_obj, tasy::entity ent) -> bool {
+            parsers[lua_name] = [add_func](sol::object lua_obj, unsigned int ent) -> bool {
                 if (lua_obj.is<T>()) {
                     T data = lua_obj.as<T>();
-                    my_ecs->add_component<T>(cmp_id, ent, data);
+
+                    // Llamamos a la función que nos han pasado por parámetro
+                    // Esta función será la encargada de llamar al motor.
+                    add_func(ent, data);
                     return true;
                 }
                 return false;
-                };
+            };
         }
 
+        // HACER UNA GENERICA QUE LO HAGA DE TODAS LAS ENTIDADES (llama a parse_lua_componetes)
         void parse_lua_components(sol::table lua_components, tasy::entity ent);
     };
 

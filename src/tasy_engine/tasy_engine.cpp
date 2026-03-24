@@ -34,7 +34,7 @@ namespace tasy{
         engine_physics_system.init(&engine_physics_engine);
 
         // LUA
-        lua_component_registry = new tasy::ComponentRegistry(&engine_ecs_system);
+        lua_component_registry = new tasy::ComponentRegistry();
         tasy::LuaBinder::init_lua(lua_state);
 
         // Enseñamos los tipos a lua
@@ -69,8 +69,13 @@ namespace tasy{
             "pos", &tasy::position::pos
         );
 
-        // registramos todos los componentes base de nuestro motor:
-        lua_component_registry->register_component_type<tasy::position>("position");
+        // Registramos pasándole una Lambda que llama al engine
+        lua_component_registry->register_component_type<tasy::position>("position",
+            [this](tasy::entity ent, tasy::position data) {
+                // Esto llamará a TU función con la lógica especial del motor
+                this->add_component<tasy::position>(ent, data);
+            }
+        );
         //etc etc
 
         //LOAD GAME

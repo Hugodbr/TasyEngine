@@ -22,15 +22,23 @@ namespace game_physics_updated {
             tasy::log("Hello from the game!");
 
             // LUA -----------
-            // 1. REGISTRAMOS NUESTRO COMPONENTE DE JUEGO
-            // Le ense�amos a la m�quina de lua c�mo es TagPlayer
+           // 1. REGISTRAMOS NUESTRO COMPONENTE DE JUEGO (le enseñamos a la maquina de lua como es tag_player)
             engine->lua_state.new_usertype<tag_player>("TagPlayer",
                 sol::constructors<tag_player()>(),
                 "player_id", &tag_player::player_id
             );
 
-            // Lo registramos en la f�brica del ECS usando el nuevo getter
-            engine->lua_component_registry->register_component_type<tag_player>("tag_player");
+            // Pedimos un ID al motor para nuestro componente custom
+            tasy::component cmp_id = engine->register_component();
+
+            // Lo registramos pasándole la Lambda con las instrucciones exactas
+            // (para un tasy node de ogre las instrucciones serán diferentes)
+            engine->lua_component_registry->register_component_type<tag_player>("tag_player",
+                [engine, cmp_id](tasy::entity ent, tag_player data) {
+                    // Llamamos al motor con el ID, la entidad y el dato
+                    engine->add_component<tag_player>(cmp_id, ent, data);
+                }
+            );
 
             // 2. CARGAMOS EL NIVEL DE PRUEBA
             try {
