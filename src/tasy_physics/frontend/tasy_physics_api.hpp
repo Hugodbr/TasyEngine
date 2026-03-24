@@ -6,16 +6,17 @@
 #include <frontend/types/tasy_physics_geometries.hpp>
 #include <frontend/components/tasy_physics_rigidbodies.hpp>
 #include <frontend/components/tasy_physics_colliders.hpp>
+#include <frontend/types/tasy_physics_force_modes.hpp>
 #include <frontend/world/tasy_physics_worlds.hpp>
 #include <backend/tasy_physics_engine.hpp>
 
 namespace tasy {
 
-	//enum RigidBodyType {
-	//	STATIC = 0,
-	//	DYNAMIC = 1,
-	//	KINEMATIC = 2
-	//};
+	enum RigidBodyType {
+		STATIC = 0,
+		DYNAMIC = 1,
+		KINEMATIC = 2
+	};
 
 	class physics_api {
 
@@ -27,24 +28,26 @@ namespace tasy {
 		// Destoy physical world associated to a scene
 		static void destroy_world(physics_engine& physics_engine);
 
+		// --- RIGIDBODY ---
 		static void add_rb_static_cmp(ecs& ecs, entity ent, physics_world &pw);
 
 		//SUGERENCIA PARA RECOGER TODOS LOS RBs
 		//static void add_rb_cmp(ecs& ecs, entity ent, physics_world& pw, RigidBodyType rb_type);
 
-		//
+		// --- COLLIDERS ---
+		//Box shape
 		static void add_box_collider_cmp(ecs& ecs, entity ent, physics_world &pw);
-
-		//Maybe? For the angryballs?
+		//Sphere shape
 		static void add_sphere_collider_cmp(ecs& ecs, entity ent, physics_world& pw);
+		//Capsule shape
+		static void add_capsule_collider_cmp(ecs& ecs, entity ent, physics_world& pw);
+		//Plane shape
+		static void add_plane_collider_cmp(ecs& ecs, entity ent, physics_world& pw);
 
-		//static void add_force_cmp(ecs& ecs, entity ent, physics_world &pw);
+		// --- FORCES ---
+		static void add_force_cmp(ecs& ecs, entity ent, physics_world &pw, tasy::vec3<float> force, tasy::force_mode fm);
 
-		//static void add_velocity_cmp(ecs& ecs, entity ent, physics_world &pw);
-
-		//static void add_torque_cmp(ecs& ecs, entity ent, physics_world &pw);
-
-		// --- MOVEMENT METHODS ---
+		// --- MOVEMENT METHODS FOR KINEMATIC ---
 		// To change position
 		//static void set_position_cmp(ecs& ecs, entity ent, physics_world& pw, Vector3 newPos);
 
@@ -53,10 +56,6 @@ namespace tasy {
 
 		// To change orientation
 		//static void set_orientation_cmp(ecs& ecs, entity ent, physics_world& pw, Quaternion newOri);
-
-		// --- WORLD CONFIG METHODS --- 
-		// Changes gravity value
-		//static void set_gravity(ecs& ecs, physics_world& pw, Vector3 newGravity);
 
 	private:
 		static void add_actor_cmp(ecs& ecs, ecs::cmp_ids cmp_id, entity ent);
