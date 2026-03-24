@@ -24,6 +24,10 @@ namespace tasy
 		vec3<float> vel;
 	};
 
+	/*
+	* Change the orientation of a PhysX entity
+	*/
+
 	/**
 	Changes the collider of a PhysX entity
 	*/
