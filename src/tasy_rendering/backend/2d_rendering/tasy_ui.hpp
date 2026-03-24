@@ -3,8 +3,10 @@
 
 #include <string>
 #include "components/tasy_image2d.hpp"
-#include <tasy_rect.hpp>
+//#include <tasy_rect.hpp>
 #include "tasy_error.hpp"
+#include <tasy_scene_elem_storage.hpp>
+#include <OgrePanelOverlayElement.h> // Si se usan paneles
 
 // Declaración anticipada
 namespace Ogre { class OverlayManager; class Overlay; }
@@ -35,24 +37,31 @@ namespace tasy {
 
     class TasyUI {
     public:
-        TasyUI(int screen_width, int screen_height);
+        //TasyUI(int screen_width, int screen_height);
         ~TasyUI();
-        void initUI(std::string UI_name);
+        void initUI();
         // void addImage(tasy::image2d image);
-        void addImage(tasy::image2d image, tasy::rect rect); 
-        void addImage(const char texture_name[32], float x, float y, float width, float height);
-        void addImage(const char texture_name[32], float x, float y, float width, float height, bool center);
+        //void addImage(const scene image_scene, tasy::image2d image, tasy::rect rect); 
+        image2d addImage(const scene image_scene, const std::string& name, const float x, const float y, const float width, const float height, const bool visible = false, const bool center=false);
 
         void clearUI();
         void showUI();
         void hideUI();
 
+        void set_scene_as_active(const scene s);
+
+        Ogre::Overlay* add_new_scene();
+
         static bool crearMaterial(std::string materialName);
+
+        void set_screen_size(int x, int y);
 
     private:
         Ogre::OverlayManager* overlay_manager = nullptr;
-        Ogre::Overlay* overlay = nullptr;
         int element_counter = 0;
+
+        tasy::scene_element_storage<Ogre::PanelOverlayElement*> ui_elems_storage{};
+        std::vector<Ogre::Overlay*> overlays_per_scene{};
 
         int screen_width = 0;
         int screen_height = 0;

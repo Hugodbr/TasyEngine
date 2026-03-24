@@ -379,7 +379,7 @@ namespace tasy{
 
         return load_result;
     }
-
+    /*
     TasyUI engine::createUI(std::string UI_name, int screen_width, int screen_height) {
         TasyUI ui(screen_width, screen_height);
         ui.initUI(UI_name);
@@ -392,5 +392,5 @@ namespace tasy{
         ui.initUI(UI_name);
         return ui;
     }
-
+    */
 }

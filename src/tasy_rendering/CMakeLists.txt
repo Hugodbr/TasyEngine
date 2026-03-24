@@ -31,7 +31,7 @@ project(tasy_rendering)
         ${PROJECT_NAME}
         PRIVATE
             frontend/tasy_rendering_frontend.cpp
-            2d_rendering/tasy_ui.cpp
+            # 2d_rendering/tasy_ui.cpp
 
         PUBLIC
             FILE_SET ${PROJECT_NAME}_HEADERS
@@ -39,8 +39,8 @@ project(tasy_rendering)
             BASE_DIRS .
             FILES
                 frontend/tasy_rendering_frontend.hpp
-                2d_rendering/tasy_ui.hpp
-                2d_rendering/components/tasy_image2d.hpp
+                # 2d_rendering/tasy_ui.hpp
+                # 2d_rendering/components/tasy_image2d.hpp
 
     )
     source_group(

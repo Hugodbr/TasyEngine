@@ -1,9 +1,6 @@
 #pragma once
 #include <tasy_audio.hpp>
-//#include <backend/tasy_rendering_backend_ogre.hpp>
-//#include <tasy_world.hpp>
 #include <tasy_input.hpp>
-#include <2d_rendering/tasy_ui.hpp>
 
 #include <sol/sol.hpp>
 #include <tasy_lua_component_registry.hpp>
@@ -345,16 +342,6 @@ namespace tasy {
         */
         TASY_API void update_button(tasy::entity ent, int screen_w, int screen_h);
 
-        /**
-        * Creates a new instance of TasyUI and initializes it, so that it is ready to be used
-        * @param UI_name The name of the UI
-        * @param screen_width The width of the screen in pixels
-        * @param screen_height The height of the screen in pixels
-        * @returns A new initialized instance of TasyUI
-        */
-        TASY_API TasyUI createUI(std::string UI_name, int screen_width, int screen_height);
-        TASY_API TasyUI createUI(std::string UI_name);
-
         ///**
         //* Creates a physical world associated to a scene where physical entities can interact
         //* @param the scene associated
@@ -486,6 +473,9 @@ namespace tasy {
 		}
 		else if constexpr (std::is_same_v<T, tasy::rendering_entity>) {
             engine_rendering_system.create_rendering_entity(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::image2d>) {
+            engine_rendering_system.create_image(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }
         else {
             static_assert(tasy::always_false_v<T>, "This overload of add_component is only meant to be used for the components of the engine.");

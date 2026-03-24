@@ -58,6 +58,13 @@ namespace game_physics_updated {
             // RENDERING
             auto scene = engine->create_and_push_scene();
 
+
+            //UI-----------------------------------------------------------------------------
+            auto image_ent = engine->create_entity();
+            engine->add_component<tasy::image2d>(image_ent, scene, "1d_debug.png", tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{0.5f,0.5f}, true);//    ui.addImage({ "pantalla.png", {0, 0}, {1920 / 2, 1080 / 2} });
+            //-------------------------------------------------------------------------------
+
+
             camera_ent = engine->create_entity_with_transform();
             engine->add_component<tasy::camera>(camera_ent, scene);
 

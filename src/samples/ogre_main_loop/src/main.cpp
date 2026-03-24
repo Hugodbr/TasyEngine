@@ -157,7 +157,8 @@ int main(void) {
     scene_manager->addRenderQueueListener(overlay_system.get());
 
     // Creamos una UI
-    tasy::TasyUI ui = tasy::TasyUI(window->getWidth(), window->getHeight());
+    tasy::TasyUI ui = tasy::TasyUI();
+    ui.set_screen_size(1920, 1080);
     ui.initUI("MenuPrincipal");
 
     // Le añadimos una imagen

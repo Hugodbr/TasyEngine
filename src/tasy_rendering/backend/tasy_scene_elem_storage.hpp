@@ -21,6 +21,8 @@
 namespace tasy{
 template<typename T>
 struct scene_element_storage{
+    size_t get_n_elems_in_scene(const scene_id_t);
+
     std::vector<std::vector<T>> nodes_per_scene{};
     // TODO: why dont use the alias? tasy::node_id_t
     std::vector<identifier_allocator<rendering_scene_object_identifier>> id_allocator_per_scene{};
@@ -83,6 +85,11 @@ private:
             exit(EXIT_FAILURE);
         }
         return ogre_node;
+    }
+    template<typename T>
+    inline size_t scene_element_storage<T>::get_n_elems_in_scene(const scene_id_t scene_id)
+    {
+        return nodes_per_scene.at(scene_id).size();
     }
     template <typename T>
     void scene_element_storage<T>::pop_back_scene(){

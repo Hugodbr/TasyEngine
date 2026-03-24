@@ -50,6 +50,10 @@ namespace tasy {
 		int get_window_height();
 
 		void set_as_main_camera(tasy::ecs& ecs, tasy::entity ent);
+
+		// UI-----------------------------------------
+		void create_image(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& image_name, const vec2_f32 pos, const vec2_f32 size, const bool visible = true, const bool center = false);
+		//--------------------------------------------
 	
 	private:
 		void update_render_objects_transforms(tasy::ecs& ecs);
@@ -60,7 +64,7 @@ namespace tasy {
 		//Function that gets size of the window rect based on rect and handle.
 		int window_width;
 		int window_height;
-		void get_window_size(HWND window_handle, LPRECT window_rect);
+		void get_window_size();
 
 	};
 
