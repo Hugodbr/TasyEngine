@@ -34,48 +34,48 @@ namespace tasy{
         engine_physics_system.init(&engine_physics_engine);
 
         // LUA
-        lua_component_registry = new tasy::ComponentRegistry();
-        tasy::LuaBinder::init_lua(lua_state);
+        //lua_component_registry = new tasy::ComponentRegistry();
+        //tasy::LuaBinder::init_lua(lua_state);
 
-        // Enseñamos los tipos a lua
+        //// Enseñamos los tipos a lua
 
-        // Vec3 se complica un poco por como esta creado... las componentes son funciones.
-        // Enseñamos el Vector a Lua (Con Factories y Properties para esquivar las sobrecargas)
-        lua_state.new_usertype<tasy::vec3_f32>("Vec3",
+        //// Vec3 se complica un poco por como esta creado... las componentes son funciones.
+        //// Enseñamos el Vector a Lua (Con Factories y Properties para esquivar las sobrecargas)
+        //lua_state.new_usertype<tasy::vec3_f32>("Vec3",
 
-            // 1. FACTORY: Le enseñamos cómo construir un Vec3 desde Lua
-            sol::call_constructor, sol::factories(
-                []() { return tasy::vec3_f32{}; },
-                [](float x, float y, float z) { return tasy::vec3_f32{ x, y, z }; }
-            ),
+        //    // 1. FACTORY: Le enseñamos cómo construir un Vec3 desde Lua
+        //    sol::call_constructor, sol::factories(
+        //        []() { return tasy::vec3_f32{}; },
+        //        [](float x, float y, float z) { return tasy::vec3_f32{ x, y, z }; }
+        //    ),
 
-            // 2. PROPERTIES: Usamos lambdas para llamar a la función x() correcta
-            "x", sol::property(
-                [](const tasy::vec3_f32& v) -> float { return v.x(); }, // Getter (Leer)
-                [](tasy::vec3_f32& v, float val) { v.x() = val; } // Setter (Escribir)
-            ),
-            "y", sol::property(
-                [](const tasy::vec3_f32& v) -> float { return v.y(); },
-                [](tasy::vec3_f32& v, float val) { v.y() = val; }
-            ),
-            "z", sol::property(
-                [](const tasy::vec3_f32& v) -> float { return v.z(); },
-                [](tasy::vec3_f32& v, float val) { v.z() = val; }
-            )
-        );
+        //    // 2. PROPERTIES: Usamos lambdas para llamar a la función x() correcta
+        //    "x", sol::property(
+        //        [](const tasy::vec3_f32& v) -> float { return v.x(); }, // Getter (Leer)
+        //        [](tasy::vec3_f32& v, float val) { v.x() = val; } // Setter (Escribir)
+        //    ),
+        //    "y", sol::property(
+        //        [](const tasy::vec3_f32& v) -> float { return v.y(); },
+        //        [](tasy::vec3_f32& v, float val) { v.y() = val; }
+        //    ),
+        //    "z", sol::property(
+        //        [](const tasy::vec3_f32& v) -> float { return v.z(); },
+        //        [](tasy::vec3_f32& v, float val) { v.z() = val; }
+        //    )
+        //);
 
-        lua_state.new_usertype<tasy::position>("Position",
-            sol::constructors<tasy::position(), tasy::position(tasy::vec3_f32)>(),
-            "pos", &tasy::position::pos
-        );
+        //lua_state.new_usertype<tasy::position>("Position",
+        //    sol::constructors<tasy::position(), tasy::position(tasy::vec3_f32)>(),
+        //    "pos", &tasy::position::pos
+        //);
 
-        // Registramos pasándole una Lambda que llama al engine
-        lua_component_registry->register_component_type<tasy::position>("position",
-            [this](tasy::entity ent, tasy::position data) {
-                // Esto llamará a TU función con la lógica especial del motor
-                this->add_component<tasy::position>(ent, data);
-            }
-        );
+        //// Registramos pasándole una Lambda que llama al engine
+        //lua_component_registry->register_component_type<tasy::position>("position",
+        //    [this](tasy::entity ent, tasy::position data) {
+        //        // Esto llamará a TU función con la lógica especial del motor
+        //        this->add_component<tasy::position>(ent, data);
+        //    }
+        //);
         //etc etc
 
         //LOAD GAME

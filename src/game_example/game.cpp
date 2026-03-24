@@ -23,45 +23,45 @@ namespace game_physics_updated {
 
             // LUA -----------
            // 1. REGISTRAMOS NUESTRO COMPONENTE DE JUEGO (le enseñamos a la maquina de lua como es tag_player)
-            engine->lua_state.new_usertype<tag_player>("TagPlayer",
-                sol::constructors<tag_player()>(),
-                "player_id", &tag_player::player_id
-            );
+            //engine->lua_state.new_usertype<tag_player>("TagPlayer",
+            //    sol::constructors<tag_player()>(),
+            //    "player_id", &tag_player::player_id
+            //);
 
-            // Pedimos un ID al motor para nuestro componente custom
-            tasy::component cmp_id = engine->register_component();
+            //// Pedimos un ID al motor para nuestro componente custom
+            //tasy::component cmp_id = engine->register_component();
 
-            // Lo registramos pasándole la Lambda con las instrucciones exactas
-            // (para un tasy node de ogre las instrucciones serán diferentes)
-            engine->lua_component_registry->register_component_type<tag_player>("tag_player",
-                [engine, cmp_id](tasy::entity ent, tag_player data) {
-                    // Llamamos al motor con el ID, la entidad y el dato
-                    engine->add_component<tag_player>(cmp_id, ent, data);
-                }
-            );
+            //// Lo registramos pasándole la Lambda con las instrucciones exactas
+            //// (para un tasy node de ogre las instrucciones serán diferentes)
+            //engine->lua_component_registry->register_component_type<tag_player>("tag_player",
+            //    [engine, cmp_id](tasy::entity ent, tag_player data) {
+            //        // Llamamos al motor con el ID, la entidad y el dato
+            //        engine->add_component<tag_player>(cmp_id, ent, data);
+            //    }
+            //);
 
-            // 2. CARGAMOS EL NIVEL DE PRUEBA
-            try {
-                tasy::log("Cargando nivel_1.lua...");
-                // Ejecutamos el script y recogemos la tabla
-                sol::table nivel_data = engine->lua_state.script_file("../../src/game_example/assets/nivel_1.lua"); // de momento lo dejo asi, la ruta es un poco guarra pero es para probar...
+            //// 2. CARGAMOS EL NIVEL DE PRUEBA
+            //try {
+            //    tasy::log("Cargando nivel_1.lua...");
+            //    // Ejecutamos el script y recogemos la tabla
+            //    sol::table nivel_data = engine->lua_state.script_file("../../src/game_example/assets/nivel_1.lua"); // de momento lo dejo asi, la ruta es un poco guarra pero es para probar...
 
-                // Recorremos la tabla creando las entidades
-                for (auto& pair : nivel_data) {
-                    sol::table entity_data = pair.second.as<sol::table>();
-                    sol::table components_lua = entity_data["components"];
+            //    // Recorremos la tabla creando las entidades
+            //    for (auto& pair : nivel_data) {
+            //        sol::table entity_data = pair.second.as<sol::table>();
+            //        sol::table components_lua = entity_data["components"];
 
-                    tasy::entity nueva_entidad = engine->create_entity();
+            //        tasy::entity nueva_entidad = engine->create_entity();
 
-                    // Inyectamos los componentes usando la f�brica
-                    engine->lua_component_registry->parse_lua_components(components_lua, nueva_entidad);
+            //        // Inyectamos los componentes usando la f�brica
+            //        engine->lua_component_registry->parse_lua_components(components_lua, nueva_entidad);
 
-                    tasy::log("Entidad cargada desde Lua con exito.");
-                }
-            }
-            catch (const sol::error& e) {
-                tasy::log("ERROR LUA: " + std::string(e.what()));
-            }
+            //        tasy::log("Entidad cargada desde Lua con exito.");
+            //    }
+            //}
+            //catch (const sol::error& e) {
+            //    tasy::log("ERROR LUA: " + std::string(e.what()));
+            //}
             // -----------
 
             // RENDERING
