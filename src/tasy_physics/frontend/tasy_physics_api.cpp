@@ -140,6 +140,8 @@ namespace tasy {
 
 	void physics_api::add_force_cmp(ecs& ecs, entity ent, physics_world& pw, tasy::vec3<float> force, tasy::force_mode fm)
 	{
+		(void)ecs; //Quitar esto cuando se vaya a usar ecs
+
 		add_force_cmd cmd;
 		cmd.entity = ent;
 		cmd.force = force;

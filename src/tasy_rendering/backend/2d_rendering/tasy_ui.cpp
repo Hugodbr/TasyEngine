@@ -37,6 +37,10 @@ namespace tasy {
         screen_width = x;
         screen_height = y;
     }
+    scene TasyUI::get_image_scene(image2d img)
+    {
+        return scene(img.id.read_meta<scene_id_trait>());
+    }
     void TasyUI::initUI() {
         //if (!Ogre::OverlayManager::getSingletonPtr()) //{
         //    Ogre::OverlayManager();
@@ -57,11 +61,15 @@ namespace tasy {
             (overlay_manager->createOverlayElement("Panel", "img" + std::to_string(image_scene) + "_" + std::to_string(ui_elems_storage.get_n_elems_in_scene(image_scene)))), image_scene);
         Ogre::PanelOverlayElement* panel = ui_elems_storage.get_elem(unique_identifier);
 
+        //CMP CREATE
+        image2d image_struct{};
+        image_struct.id = unique_identifier;
+        image_struct.visible = visible;
+        strncpy_s(image_struct.name, texture_name.c_str(), 32);
+
         // Configurar el panel
         panel->setMetricsMode(Ogre::GMM_PIXELS);
-        panel->setDimensions(width * screen_width, height * screen_height);
-        if (center) panel->setPosition(x * screen_width - width * screen_width / 2, y * screen_height - height * screen_height / 2);
-        else panel->setPosition(x * screen_width, y * screen_height);
+        update_image_pos_n_scale(image_struct, vec2_f32{ x,y }, vec2_f32{width,height}, center);
 
         // Asignar imagen al panel
         crearMaterial(texture_name);
@@ -70,13 +78,33 @@ namespace tasy {
         // Añadir panel al overlay
         overlays_per_scene[image_scene]->add2D(panel);
 
-        image2d image_struct{};
-        image_struct.id = unique_identifier;
-        image_struct.visible = visible;
         panel->setVisible(visible);
-        strncpy_s(image_struct.name, texture_name.c_str(), 32);
 
         return image_struct;
+    }
+
+    void TasyUI::erase_image(image2d img)
+    {
+        auto panel = ui_elems_storage.get_elem(img.id);
+        overlays_per_scene[get_image_scene(img)]->remove2D(panel);
+        overlay_manager->destroyOverlayElement(panel);
+        ui_elems_storage.erase_elem(img.id);
+    }
+
+    void TasyUI::show_image(image2d img, bool is_visible)
+    {
+        auto panel = ui_elems_storage.get_elem(img.id);
+        panel->setVisible(is_visible);
+    }
+
+    void TasyUI::update_image_pos_n_scale(image2d img, vec2_f32 pos, vec2_f32 scale, bool center)
+    {
+        auto panel = ui_elems_storage.get_elem(img.id);
+
+        panel->setDimensions(scale.x() * screen_width, scale.y()* screen_height);
+
+        if (center) panel->setPosition(pos.x() * screen_width - scale.x()* screen_width / 2, pos.y() * screen_height - scale.y() * screen_height / 2);
+        else panel->setPosition(pos.x() * screen_width, pos.y() * screen_height);
     }
 
 /*
@@ -157,7 +185,7 @@ namespace tasy {
 
         return true;
     }
-
+    /*
     void TasyUI::clearUI() {
         //if (overlay) overlay->clear();
         //We reset the count
@@ -171,6 +199,7 @@ namespace tasy {
     void TasyUI::hideUI() {
         //if (overlay) overlay->hide();
     }
+    */
 
     void TasyUI::set_scene_as_active(const scene s)
     {

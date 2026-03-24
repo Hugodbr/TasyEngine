@@ -116,7 +116,7 @@ private:
     void scene_element_storage<T>::erase_elem(const rendering_scene_object_identifier node_id){
         scene_id_t scene_id = find_node_scene(node_id);
         std::vector<T>& v = nodes_per_scene.at(scene_id);
-        Ogre::SceneNode*& ogre_node = v.at(node_id.read_index());
+        T& ogre_node = v.at(node_id.read_index());
         if(ogre_node==nullptr){
             assert(false && "Error: erasing non existing scene node at scene_node_id location in call to tasy::erase_scene_node in tasy_ogre_node_storage line 50");
             exit(EXIT_FAILURE);

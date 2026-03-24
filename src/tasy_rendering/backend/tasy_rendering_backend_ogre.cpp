@@ -261,4 +261,19 @@ namespace tasy{
             int window_height = (int)window_rect.bottom - window_rect.top;
             return { window_width, window_height };
         }
+        void rendering_backend_ogre::set_image_visibility_as(image2d img, bool is_visible)
+        {
+            tasy_ui.show_image(img, is_visible);
+        }
+        void rendering_backend_ogre::erase_image(image2d img)
+        {
+            tasy_ui.erase_image(img);
+        }
+        tasy::image2d rendering_backend_ogre::add_image(const scene image_scene, const std::string& texture_name, const float x, const float y, const float width, const float height, const bool visible, const bool center)
+        {
+            return tasy_ui.addImage(image_scene, texture_name, x,y,width,height,visible,center);
+        }
+        void rendering_backend_ogre::update_image_pos(tasy::image2d img, tasy::rect the_rect) {
+            tasy_ui.update_image_pos_n_scale(img, the_rect.position, the_rect.scale, the_rect.center);
+        }
 }

@@ -111,10 +111,11 @@ namespace tasy{
 
         // 
         std::chrono::steady_clock::time_point this_frame_timestamp = std::chrono::steady_clock::now();
-        dt = std::chrono::duration_cast<std::chrono::milliseconds>(this_frame_timestamp - last_frame_time_stamp).count();
+        auto my_dt = std::chrono::duration_cast<std::chrono::milliseconds>(this_frame_timestamp - last_frame_time_stamp).count();
 		last_frame_time_stamp = this_frame_timestamp;
+        dt = my_dt / 1000.0;
         t += dt;
-		time_since_last_fixed_update += dt;
+		time_since_last_fixed_update += my_dt;
 		while (time_since_last_fixed_update >= time_between_fixed_updates) {
             fixed_update();
         }

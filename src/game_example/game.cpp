@@ -16,6 +16,7 @@ namespace game_physics_updated {
     };
     tasy::entity camera_ent;
 	tasy::entity ogre_ent;
+    tasy::entity image_ent;
     extern "C" {
         __declspec(dllexport) void init_game(tasy::engine* engine) {
             tasy::log("Hello from the game!");
@@ -60,8 +61,8 @@ namespace game_physics_updated {
 
 
             //UI-----------------------------------------------------------------------------
-            auto image_ent = engine->create_entity();
-            engine->add_component<tasy::image2d>(image_ent, scene, "1d_debug.png", tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{0.5f,0.5f}, true);//    ui.addImage({ "pantalla.png", {0, 0}, {1920 / 2, 1080 / 2} });
+            image_ent = engine->create_entity();
+            engine->add_component<tasy::image2d>(image_ent, scene, "1d_debug.png", tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{0.10f,0.10f}, true);//    ui.addImage({ "pantalla.png", {0, 0}, {1920 / 2, 1080 / 2} });
             //-------------------------------------------------------------------------------
 
 
@@ -91,7 +92,11 @@ namespace game_physics_updated {
             (void)engine;
 			engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent).pos.x() += 2.0f;
             engine->look_towards_entity(camera_ent, ogre_ent, tasy::vec3_f32{ 0, 1, 0 });
-            //tasy::log("Hello from the game update!");
+            auto &rect = engine->find_component<tasy::rect>(tasy::ecs::RECT_CMP_ID, image_ent);
+            rect.position.x() += 0.01f * (float)engine->get_dt();
+            rect.position.y() += 0.01f * (float)engine->get_dt();
+
+            tasy::log(std::to_string(engine->get_dt()));
         }
         __declspec(dllexport) void end_game(tasy::engine* engine) {
             (void)engine;

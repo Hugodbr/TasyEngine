@@ -351,17 +351,17 @@ namespace tasy {
         sol::state lua_state;
         tasy::ComponentRegistry* lua_component_registry;
 
-        long long get_dt() const { return dt; }
-        long long get_t() const { return t; }
+        double get_dt() const { return dt; }
+        double get_t() const { return t; }
     private:
         std::chrono::steady_clock::time_point last_frame_time_stamp = std::chrono::steady_clock::now();
 
         long long time_between_fixed_updates = 1000 / 60;
         long long time_since_last_fixed_update = 0;
         //delta time in milliseconds
-        long long dt = 0;
+        double dt = 0;
         //Time since the start of the aplication in milliseconds
-        long long t = 0;
+        double t = 0;
 
         tasy::rendering_frontend engine_rendering_system;
         tasy::ecs engine_ecs_system;
@@ -475,7 +475,7 @@ namespace tasy {
             engine_rendering_system.create_rendering_entity(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::image2d>) {
-            engine_rendering_system.create_image(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+            engine_rendering_system.add_image(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }
         else {
             static_assert(tasy::always_false_v<T>, "This overload of add_component is only meant to be used for the components of the engine.");

@@ -3,6 +3,7 @@
 
 #include <string>
 #include "components/tasy_image2d.hpp"
+#include "../tasy_rendering_types.hpp"
 //#include <tasy_rect.hpp>
 #include "tasy_error.hpp"
 #include <tasy_scene_elem_storage.hpp>
@@ -43,11 +44,15 @@ namespace tasy {
         // void addImage(tasy::image2d image);
         //void addImage(const scene image_scene, tasy::image2d image, tasy::rect rect); 
         image2d addImage(const scene image_scene, const std::string& name, const float x, const float y, const float width, const float height, const bool visible = false, const bool center=false);
+        void erase_image(image2d);
+        void show_image(image2d img, bool is_visible);
+        void update_image_pos_n_scale(image2d, vec2_f32 pos, vec2_f32 scale, bool center);
 
+        /*
         void clearUI();
         void showUI();
         void hideUI();
-
+        */
         void set_scene_as_active(const scene s);
 
         Ogre::Overlay* add_new_scene();
@@ -57,8 +62,9 @@ namespace tasy {
         void set_screen_size(int x, int y);
 
     private:
+        scene get_image_scene(image2d);
         Ogre::OverlayManager* overlay_manager = nullptr;
-        int element_counter = 0;
+        //int element_counter = 0;
 
         tasy::scene_element_storage<Ogre::PanelOverlayElement*> ui_elems_storage{};
         std::vector<Ogre::Overlay*> overlays_per_scene{};

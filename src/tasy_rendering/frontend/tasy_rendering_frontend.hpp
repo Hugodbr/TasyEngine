@@ -52,11 +52,12 @@ namespace tasy {
 		void set_as_main_camera(tasy::ecs& ecs, tasy::entity ent);
 
 		// UI-----------------------------------------
-		void create_image(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& image_name, const vec2_f32 pos, const vec2_f32 size, const bool visible = true, const bool center = false);
+		void add_image(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& image_name, const vec2_f32 pos, const vec2_f32 size, const bool visible = true, const bool center = false);
 		//--------------------------------------------
 	
 	private:
 		void update_render_objects_transforms(tasy::ecs& ecs);
+		void update_image_pos_n_scale(tasy::ecs& ecs);
 		void render_one_frame();
 		//Call this only if the entity had no node prior
 		void create_and_attach_entity(tasy::ecs& ecs, entity entity_id, scene scene_id, const std::string& mesh_name);

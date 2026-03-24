@@ -37,6 +37,7 @@
 #include <components/tasy_light.hpp>
 #include <components/tasy_node.hpp>
 #include <components/tasy_camera.hpp>
+#include <tasy_rect.hpp>
 
 #include "../2d_rendering/tasy_ui.hpp"
 
@@ -89,7 +90,6 @@ namespace tasy{
         void init_ogre();
         void update();
         void end_ogre();
-		//bool demands_close();
 
         inline size_t get_scene_stack_size() {
             return scene_storage.size();
@@ -181,8 +181,13 @@ namespace tasy{
   //{
   //    return window_height;
   //}
-
+        //--------------------UI---------------
         TasyUI tasy_ui;
+        void set_image_visibility_as(image2d img, bool is_visible);
+        void erase_image(image2d img);
+        tasy::image2d add_image(const scene image_scene, const std::string& texture_name, const float x, const float y, const float width, const float height, const bool visible, const bool center);
+        void update_image_pos(tasy::image2d, tasy::rect);
+        //-------------------------------------
     private:
         inline Ogre::Vector3 tasy_to_ogre_vector(tasy::vec3_f32 v) {
             return Ogre::Vector3(v.x(), v.y(), v.z());

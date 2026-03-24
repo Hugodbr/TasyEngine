@@ -7,11 +7,10 @@
 namespace tasy{
     using image_id = rendering_scene_object_identifier;
     struct image2d{
-        char name[31];
+        static const size_t name_size = 32;
+        char name[name_size];
         bool visible = false;
         image_id id;
-
-        static const size_t name_size = 31;
     };
 }
 

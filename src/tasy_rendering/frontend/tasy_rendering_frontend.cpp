@@ -27,6 +27,7 @@ namespace tasy {
     }
     void rendering_frontend::update(tasy::ecs& ecs) {
         update_render_objects_transforms(ecs);
+        update_image_pos_n_scale(ecs);
         render_one_frame();
     }
     void rendering_frontend::cleanup(tasy::ecs& ecs) {
@@ -97,6 +98,23 @@ namespace tasy {
         for (auto [entity, comp_scale, comp_node] : scale_view) {
             backend.set_node_scale(comp_scale.scale, comp_node.node_id);
             // std::cout << "entity: " << entity << " - updated\n";
+        }
+    }
+
+    void rendering_frontend::update_image_pos_n_scale(tasy::ecs& ecs)
+    {
+        //COPY image_data
+        auto image_view = ecs.iter_leading<const tasy::image2d&>(ecs::IMAGE2D_CMP_ID);
+        for (auto [entity, comp_image2d] : image_view) {
+            //backend.set_node_scale(comp_scale.scale, comp_node.node_id);
+            // std::cout << "entity: " << entity << " - updated\n";
+            backend.set_image_visibility_as(comp_image2d, comp_image2d.visible);
+        }
+        auto rect_view = ecs.iter_leading<const tasy::image2d&, const tasy::rect&>(ecs::IMAGE2D_CMP_ID, ecs::RECT_CMP_ID);
+        for (auto [entity, image2d, rect] : rect_view) {
+            //backend.set_node_scale(comp_scale.scale, comp_node.node_id);
+            // std::cout << "entity: " << entity << " - updated\n";
+            backend.update_image_pos(image2d, rect);
         }
     }
 
@@ -202,7 +220,7 @@ namespace tasy {
 		backend.set_as_main_camera(ecs.find<tasy::camera>(ecs.CAMERA_CMP_ID, ent).camera_id);
     }
 
-    void rendering_frontend::create_image(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& image_name, const vec2_f32 pos, const vec2_f32 size, const bool visible, const bool center)
+    void rendering_frontend::add_image(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& image_name, const vec2_f32 pos, const vec2_f32 size, const bool visible, const bool center)
     {
         if (!ecs.has_component(ecs::ecs::RECT_CMP_ID, ent)) {
             ecs.add_component<tasy::rect>(ecs::RECT_CMP_ID, ent, pos, size);
@@ -219,7 +237,7 @@ namespace tasy {
         ecs.add_component<tasy::image2d>(
             ecs::IMAGE2D_CMP_ID,
             ent,
-            backend.tasy_ui.addImage(scene_id, image_name, pos.get<0>(), pos.get<1>(), size.get<0>(), size.get<1>(), visible, center)
+            backend.add_image(scene_id, image_name, pos.get<0>(), pos.get<1>(), size.get<0>(), size.get<1>(), visible, center)
         );
     }
 }
