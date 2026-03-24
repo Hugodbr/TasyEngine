@@ -127,8 +127,8 @@ namespace tasy {
         auto find_ok(const cmp_ids component_id, const entity entity_id) -> std::optional<std::reference_wrapper<T>>;
         template <typename T>
         auto find_ok(const cmp_ids component_id, const entity entity_id) const -> std::optional<std::reference_wrapper<const T>>;
-        const bool has_component(const cmp_ids cmp_id, const entity entity_id)const;
-        const bool has_component(const tasy::component cmp_id, const entity entity_id)const;
+        bool has_component(const cmp_ids cmp_id, const entity entity_id)const;
+        bool has_component(const tasy::component cmp_id, const entity entity_id)const;
         template <typename T>
         void erase(const component component_id, const entity entity_id);
         template <typename T>
@@ -222,19 +222,19 @@ namespace tasy {
     }
     template <typename T>
     void ecs::erase(const component component_id, const entity entity_id) {
-        zawarudo.erase(component_id, entity_id);
+        zawarudo.erase<T>(component_id, entity_id);
     }
     template <typename T>
     bool ecs::erase_ok(const component component_id, const entity entity_id) {
-        zawarudo.erase_ok(component_id, entity_id);
+        return zawarudo.erase_ok<T>(component_id, entity_id);
     }
     template <typename T>
     void ecs::erase(const cmp_ids component_id, const entity entity_id) {
-        zawarudo.erase(get_cmp_id(component_id), entity_id);
+        zawarudo.erase<T>(get_cmp_id(component_id), entity_id);
     }
     template <typename T>
     bool ecs::erase_ok(const cmp_ids component_id, const entity entity_id) {
-        zawarudo.erase_ok(get_cmp_id(component_id), entity_id);
+        return zawarudo.erase_ok<T>(get_cmp_id(component_id), entity_id);
     }
     template<typename T>
     tasy::resource ecs::add_resource(T&& resource) {
@@ -251,7 +251,7 @@ namespace tasy {
     template<typename T, typename ...Args>
     tasy::resource ecs::add_resource(Args&&... args) {
         tasy::resource res = zawarudo.allocate_resource();
-        zawarudo.register_resource(res, args);
+        zawarudo.register_resource(res, std::forward<Args>(args)...);
         return zawarudo.get_registered_resource(res).raw();
     }
     template <typename T>

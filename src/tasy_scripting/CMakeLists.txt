@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.30)
 
-project(tasy_scripting)
+project(
+    tasy_scripting
+    DESCRIPTION "Tasy scripting module"
+    LANGUAGES C CXX
+    VERSION 0.1.0
+)
     set(TASY_SOURCE_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../..)
     set(TASY_UTILITY_SOURCE_DIRECTORY ${TASY_SOURCE_DIRECTORY}/src/tasy_utility)
     set(TASY_COMPILE_OPTIONS_SOURCE_DIRECTORY ${TASY_SOURCE_DIRECTORY}/src/tasy_compile_options)
@@ -22,6 +27,8 @@ project(tasy_scripting)
         GIT_PROGRESS TRUE
         SYSTEM
     )
+    
+    set(BUILD_LUA_AS_DLL OFF CACHE BOOL "Don't build Lua as a DLL since we want to link it statically" FORCE)
     FetchContent_MakeAvailable(tasy_compile_options tasy_utility sol3)
     set(sol3_source_dir "")
     FetchContent_GetProperties(
@@ -72,25 +79,22 @@ project(tasy_scripting)
         message(STATUS "Lua libraries: ${LUA_LIBRARIES}")
         message(STATUS "Lua interpreter: ${LUA_INTERPRETER}")
     endif()
-
     
     add_library(${PROJECT_NAME})
     target_link_libraries(
         ${PROJECT_NAME}
         PRIVATE
-        tasy_compile_options tasy_utility
+        tasy_compile_options
     )
     target_link_libraries(
         ${PROJECT_NAME}
         PUBLIC
+        tasy_utility
+        tasy_ecs
+        sol2::sol2
         ${LUA_LIBRARIES}
     )
-    target_link_libraries(
-        ${PROJECT_NAME}
-        PUBLIC
-        sol2::sol2
-        tasy_ecs
-    )
+
     target_include_directories(
         ${PROJECT_NAME}
         PUBLIC
@@ -101,7 +105,6 @@ project(tasy_scripting)
         PROPERTIES
             FOLDER LuaTargets
     )
-
 
 
     target_sources(

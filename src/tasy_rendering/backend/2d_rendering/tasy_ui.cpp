@@ -18,36 +18,44 @@
 #include <OgreTextureUnitState.h>
 #include <OgreMaterialManager.h>
 
-#include "components/tasy_image2d.hpp"
-
 namespace tasy {
 
-    TasyUI::TasyUI(int screen_width, int screen_height) : screen_width(screen_width), screen_height(screen_height) {}
+    //TasyUI::TasyUI(int screen_width, int screen_height) : screen_width(screen_width), screen_height(screen_height) {}
 
     TasyUI::~TasyUI() {
-        if (overlay) {
-            hideUI();
+        //if (overlay) {
+        //    hideUI();
+        //    overlay_manager->destroy(overlay);
+        //}
+        for (auto& overlay : overlays_per_scene) {
+            overlay->hide();
             overlay_manager->destroy(overlay);
         }
+        overlays_per_scene.clear();
     }
-
-    void TasyUI::initUI(std::string UI_name) {
-        //if (!Ogre::OverlayManager::getSingletonPtr()) {
-        //    singleton = Ogre::OverlayManager();
+    void TasyUI::set_screen_size(int x, int y){
+        screen_width = x;
+        screen_height = y;
+    }
+    void TasyUI::initUI() {
+        //if (!Ogre::OverlayManager::getSingletonPtr()) //{
+        //    Ogre::OverlayManager();
         //}
         overlay_manager = &Ogre::OverlayManager::getSingleton();
-        overlay = overlay_manager->create(UI_name);
-        overlay->show();
+        //overlay = overlay_manager->create(UI_name);
+        //overlay->show();
     }
 
-    void TasyUI::addImage(const char texture_name[32], float x, float y, float width, float height, bool center)
+    image2d TasyUI::addImage(const scene image_scene, const std::string& texture_name, const float x, const float y, const float width, const float height, const bool visible, const bool center)
     {
+        tasy::debugbreak_fail_if(image_scene >= overlays_per_scene.size(), "The scene the image was intended to be added is non existent");
+
         // Panel es contenedor visual que se añade después a un overlay
         // createOverlayElement devuelve un OverlayElement*, y Ogre recomienda
         // hacer un static_cast a PanelOverlayElement* para acceder a sus propiedades 2D
-        Ogre::PanelOverlayElement* panel = static_cast<Ogre::PanelOverlayElement*>
-            (overlay_manager->createOverlayElement("Panel", "img" + std::to_string(element_counter)));
-        element_counter++;
+        auto unique_identifier = ui_elems_storage.insert_element(static_cast<Ogre::PanelOverlayElement*>
+            (overlay_manager->createOverlayElement("Panel", "img" + std::to_string(image_scene) + "_" + std::to_string(ui_elems_storage.get_n_elems_in_scene(image_scene)))), image_scene);
+        Ogre::PanelOverlayElement* panel = ui_elems_storage.get_elem(unique_identifier);
 
         // Configurar el panel
         panel->setMetricsMode(Ogre::GMM_PIXELS);
@@ -60,20 +68,22 @@ namespace tasy {
         panel->setMaterialName(texture_name);
 
         // Añadir panel al overlay
-        overlay->add2D(panel);
+        overlays_per_scene[image_scene]->add2D(panel);
+
+        image2d image_struct{};
+        image_struct.id = unique_identifier;
+        image_struct.visible = visible;
+        panel->setVisible(visible);
+        strncpy_s(image_struct.name, texture_name.c_str(), 32);
+
+        return image_struct;
     }
 
-    void TasyUI::addImage(const char texture_name[32], float x, float y, float width, float height) {
-        addImage(texture_name, x, y, width, height, false);
-    }
-
-    //void TasyUI::addImage(tasy::image2d image) {
-    //    addImage(image.name, image.position.x(), image.position.y(), image.scale.x(), image.scale.y(), image.center);
-    //}
-
+/*
     void TasyUI::addImage(tasy::image2d image, tasy::rect rect) {
         if (!overlay || !overlay_manager) {
             std::cerr << "UI no inicializada\n";
+            tasy::debugbreak_message("UI no inicializada, pero se intento usar TasyUI::addImage(image2d,rect)");
             return;
         }
 
@@ -116,6 +126,8 @@ namespace tasy {
         std::cout << "UI Image 2D añadida : " << image.name
             << " pos(" << x << "," << y << ") size(" << w << "," << h << ")\n";
     }
+*/
+
 
     bool TasyUI::crearMaterial(std::string materialName) {
         Ogre::MaterialManager& matMgr = Ogre::MaterialManager::getSingleton();
@@ -147,17 +159,34 @@ namespace tasy {
     }
 
     void TasyUI::clearUI() {
-        if (overlay) overlay->clear();
+        //if (overlay) overlay->clear();
         //We reset the count
         element_counter = 0;
     }
 
     void TasyUI::showUI() {
-        if (overlay) overlay->show();
+        //if (overlay) overlay->show();
     }
 
     void TasyUI::hideUI() {
-        if (overlay) overlay->hide();
+        //if (overlay) overlay->hide();
     }
 
+    void TasyUI::set_scene_as_active(const scene s)
+    {
+        for (int i = 0; i < s; ++i)
+            overlays_per_scene.at(i)->hide();
+        overlays_per_scene.at(s)->show();
+        for (int i = s + 1; i < overlays_per_scene.size(); ++i)
+            overlays_per_scene.at(i)->hide();
+    }
+
+    Ogre::Overlay* TasyUI::add_new_scene()
+    {
+        Ogre::Overlay* overlay = overlay_manager->create("overlay" + std::to_string(overlays_per_scene.size()));
+        overlays_per_scene.push_back(overlay);
+        ui_elems_storage.push_back_scene();
+
+        return overlay;
+    }
 } // namespace tasy

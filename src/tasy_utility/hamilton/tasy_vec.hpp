@@ -160,27 +160,6 @@ namespace tasy {
          */
         constexpr vec_type &operator/=(const scalar_type s);
 
-        /**
-         * Implicit conversion to scalar reference.
-         *
-         * Only enabled for 1-dimensional vectors (Dim == 1). The returned reference
-         * refers to the first (and only) component.
-         */
-        constexpr operator scalar_type &() & requires(Dim == 1ull);
-        /**
-         * Implicit conversion to const scalar reference.
-         *
-         * Only enabled for 1-dimensional vectors (Dim == 1). The returned reference
-         * refers to the first (and only) component.
-         */
-        constexpr operator const scalar_type &() const & requires(Dim == 1ull);
-        /**
-         * Implicit conversion to scalar value from an rvalue vector.
-         *
-         * Only enabled for 1-dimensional vectors (Dim == 1). This returns the value
-         * of the first (and only) component.
-         */
-        constexpr operator scalar_type() && requires(Dim == 1ull);
 
         //returns the first component of the vector
         constexpr scalar_type &x() & { return get<0>(); }
@@ -191,14 +170,14 @@ namespace tasy {
         //returns the fourth component of the vector
         constexpr scalar_type &w() & { return get<3>(); }
         //returns a vector of 1 dimension with the value of the first dimension
-        constexpr vec<1ull, scalar_type> x() const & { return {get<0>()}; } 
-        constexpr vec<1ull, scalar_type> y() const & { return {get<1>()}; } 
-        constexpr vec<1ull, scalar_type> z() const & { return {get<2>()}; } 
-        constexpr vec<1ull, scalar_type> w() const & { return {get<3>()}; }
-        constexpr vec<1ull, scalar_type> x() && { return { get<0>() }; } 
-        constexpr vec<1ull, scalar_type> y() && { return { get<1>() }; }
-        constexpr vec<1ull, scalar_type> z() && { return { get<2>() }; }
-        constexpr vec<1ull, scalar_type> w() && { return { get<3>() }; }
+        constexpr const scalar_type &x() const & { return get<0>(); } 
+        constexpr const scalar_type &y() const & { return get<1>(); } 
+        constexpr const scalar_type &z() const & { return get<2>(); } 
+        constexpr const scalar_type &w() const & { return get<3>(); }
+        constexpr scalar_type x() && { return get<0>(); } 
+        constexpr scalar_type y() && { return get<1>(); }
+        constexpr scalar_type z() && { return get<2>(); }
+        constexpr scalar_type w() && { return get<3>(); }
 
         /**
          * Swizzle helpers.
@@ -635,14 +614,14 @@ namespace tasy {
         constexpr scalar_type &g() & { return get<1>(); } 
         constexpr scalar_type &b() & { return get<2>(); } 
         constexpr scalar_type &a() & { return get<3>(); }
-        constexpr vec<1ull, scalar_type> r() const & { return {get<0>()}; } 
-        constexpr vec<1ull, scalar_type> g() const & { return {get<1>()}; } 
-        constexpr vec<1ull, scalar_type> b() const & { return {get<2>()}; } 
-        constexpr vec<1ull, scalar_type> a() const & { return {get<3>()}; }
-        constexpr vec<1ull, scalar_type> r()&& { return { get<0>() }; }
-        constexpr vec<1ull, scalar_type> g()&& { return { get<1>() }; }
-        constexpr vec<1ull, scalar_type> b()&& { return { get<2>() }; }
-        constexpr vec<1ull, scalar_type> a()&& { return { get<3>() }; }
+        constexpr const scalar_type &r() const & { return get<0>(); } 
+        constexpr const scalar_type &g() const & { return get<1>(); } 
+        constexpr const scalar_type &b() const & { return get<2>(); } 
+        constexpr const scalar_type &a() const & { return get<3>(); }
+        constexpr scalar_type r()&& { return get<0>(); }
+        constexpr scalar_type g()&& { return get<1>(); }
+        constexpr scalar_type b()&& { return get<2>(); }
+        constexpr scalar_type a()&& { return get<3>(); }
 
         constexpr vec<2ull, scalar_type> rr() const { return {get<0>(), get<0>()}; } 
         constexpr vec<2ull, scalar_type> rg() const { return {get<0>(), get<1>()}; } 
@@ -1248,22 +1227,6 @@ namespace tasy {
     inline constexpr vec<Dim, S>::vec_type &vec<Dim, S>::operator/=(const scalar_type s)
     {
         return div(s, std::make_index_sequence<dimension_type_v>{});
-    }
-
-    template <std::size_t Dim, typename S>
-    inline constexpr vec<Dim, S>::operator scalar_type &() & requires(Dim == 1ull) {
-        //static_assert(Dim == 1ull, "static error: conversion to scalar type is only defined for 1-dimensional vectors");
-        return get<0>();
-    }
-    template <std::size_t Dim, typename S>
-    inline constexpr vec<Dim, S>::operator const scalar_type &() const & requires(Dim == 1ull) {
-        //static_assert(Dim == 1ull, "static error: conversion to scalar type is only defined for 1-dimensional vectors");
-        return get<0>();
-    }
-    template <std::size_t Dim, typename S>
-    inline constexpr vec<Dim, S>::operator scalar_type() && requires(Dim == 1ull) {
-        //static_assert(Dim == 1ull, "static error: conversion to scalar type is only defined for 1-dimensional vectors");
-        return get<0>();
     }
 }
 

@@ -2,6 +2,7 @@
 #include <tasy_position.hpp>
 #include <tasy_orientation.hpp>
 #include <tasy_scale.hpp>
+#include <tasy_rect.hpp>
 
 namespace tasy {
 
@@ -180,11 +181,9 @@ namespace tasy {
         backend.update();
 	}
 
-    void rendering_frontend::get_window_size(HWND window_handle, LPRECT window_rect)
+    void rendering_frontend::get_window_size()
     {
-        GetWindowRect(window_handle, window_rect);
-        window_width = (int)window_rect->right - window_rect->left;
-        window_height = (int)window_rect->bottom - window_rect->top;
+        std::pair<int,int> size = backend.get_window_size();
     }
 
     int rendering_frontend::get_window_width()
@@ -203,8 +202,24 @@ namespace tasy {
 		backend.set_as_main_camera(ecs.find<tasy::camera>(ecs.CAMERA_CMP_ID, ent).camera_id);
     }
 
+    void rendering_frontend::create_image(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& image_name, const vec2_f32 pos, const vec2_f32 size, const bool visible, const bool center)
+    {
+        if (!ecs.has_component(ecs::ecs::RECT_CMP_ID, ent)) {
+            ecs.add_component<tasy::rect>(ecs::RECT_CMP_ID, ent, pos, size);
+        }
+        tasy::rect& rect = ecs.find<tasy::rect>(ecs::ecs::RECT_CMP_ID, ent);
+        rect = tasy::rect{
+            pos,
+            size,
+            center,
+        };
 
-    //tasy::light_id_t create_light(tasy::ecs& ecs, tasy::entity ent, scene scene_id, tasy::light::types light_type, float range) {
-    //    
-    //}
+        debugbreak_fail_if(image_name.size() >= 32, "El nombre de la imagen es demasiado largo, puede ser como mucho de 32 caracteres");
+
+        ecs.add_component<tasy::image2d>(
+            ecs::IMAGE2D_CMP_ID,
+            ent,
+            backend.tasy_ui.addImage(scene_id, image_name, pos.get<0>(), pos.get<1>(), size.get<0>(), size.get<1>(), visible, center)
+        );
+    }
 }

@@ -52,19 +52,25 @@ project(tasy_rendering_ogre)
         ${PROJECT_NAME}
         PRIVATE
             tasy_rendering_backend_ogre.cpp
-            tasy_node_storage.cpp
+            tasy_scene_elem_storage.cpp
+
+            2d_rendering/tasy_ui.cpp
         PUBLIC
             FILE_SET ${PROJECT_NAME}_HEADERS
             TYPE HEADERS
             BASE_DIRS .
             FILES
                 tasy_rendering_backend_ogre.hpp
-                tasy_node_storage.hpp
                 tasy_rendering_types.hpp
+                tasy_scene_elem_storage.hpp
+
                 components/tasy_node.hpp
                 components/tasy_camera.hpp
                 components/tasy_light.hpp
                 components/tasy_rendering_entity.hpp
+
+                2d_rendering/tasy_ui.hpp
+                2d_rendering/components/tasy_image2d.hpp
     )
 
     

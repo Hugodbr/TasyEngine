@@ -22,13 +22,13 @@ namespace game_physics_updated {
 
             // LUA -----------
             // 1. REGISTRAMOS NUESTRO COMPONENTE DE JUEGO
-            // Le enseñamos a la máquina de lua cómo es TagPlayer
+            // Le enseï¿½amos a la mï¿½quina de lua cï¿½mo es TagPlayer
             engine->lua_state.new_usertype<tag_player>("TagPlayer",
                 sol::constructors<tag_player()>(),
                 "player_id", &tag_player::player_id
             );
 
-            // Lo registramos en la fábrica del ECS usando el nuevo getter
+            // Lo registramos en la fï¿½brica del ECS usando el nuevo getter
             engine->lua_component_registry->register_component_type<tag_player>("tag_player");
 
             // 2. CARGAMOS EL NIVEL DE PRUEBA
@@ -44,7 +44,7 @@ namespace game_physics_updated {
 
                     tasy::entity nueva_entidad = engine->create_entity();
 
-                    // Inyectamos los componentes usando la fábrica
+                    // Inyectamos los componentes usando la fï¿½brica
                     engine->lua_component_registry->parse_lua_components(components_lua, nueva_entidad);
 
                     tasy::log("Entidad cargada desde Lua con exito.");
@@ -57,6 +57,13 @@ namespace game_physics_updated {
 
             // RENDERING
             auto scene = engine->create_and_push_scene();
+
+
+            //UI-----------------------------------------------------------------------------
+            auto image_ent = engine->create_entity();
+            engine->add_component<tasy::image2d>(image_ent, scene, "1d_debug.png", tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{0.5f,0.5f}, true);//    ui.addImage({ "pantalla.png", {0, 0}, {1920 / 2, 1080 / 2} });
+            //-------------------------------------------------------------------------------
+
 
             camera_ent = engine->create_entity_with_transform();
             engine->add_component<tasy::camera>(camera_ent, scene);

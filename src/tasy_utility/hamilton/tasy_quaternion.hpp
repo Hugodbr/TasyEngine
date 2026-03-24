@@ -13,18 +13,8 @@ namespace tasy {
         S j;
         S k;
         S r;
-
-        quaternion();
-
-        constexpr quaternion(const S i, const S j, const S k, const S r);
-
-        template <typename S>
-        inline static constexpr quaternion<S> identity{
-            static_cast<S>(0),
-            static_cast<S>(0),
-            static_cast<S>(0),
-            static_cast<S>(1)
-        };
+        
+        static const quaternion identity;
         
         /**Returns the queaternion {-i,-j,-k, r}
          * Effectively inversing the rotation this quaternion would apply, only if the quaternion has length==1
@@ -178,7 +168,8 @@ namespace tasy {
         S k;
         S r;
 
-        constexpr versor(const S i, const S j, const S k, const S r);
+        static const versor identity;
+
         /**
          * norm should be equal to q.norm()
          * In most cases you'd want to use function versor::from() instead
@@ -200,14 +191,44 @@ namespace tasy {
     using versor_f32 = versor<float>;
     using versor_f64 = versor<double>;
 
-    template <typename S>
-    inline constexpr quaternion<S>::quaternion(const S i, const S j, const S k, const S r)
-        : i{i}, j{j}, k{k}, r{r} { }
 
     template <typename S>
-    inline quaternion<S>::quaternion()
-        : i{ 0 }, j{ 0 }, k{ 0 }, r{ 1 } {
+    consteval quaternion<S> define_identity_quaternion() {
+        constexpr quaternion<S> identity{
+            static_cast<S>(0.0),
+            static_cast<S>(0.0),
+            static_cast<S>(0.0),
+            static_cast<S>(1.0)
+        };
+        static_assert(
+            identity.norm_sqr() == static_cast<S>(1.0),
+            "static error: the identity quaternion should have norm_sqr() equal to 1"
+        );
+        return identity;
     }
+    template <typename S>
+    inline constexpr quaternion<S> tasy::quaternion<S>::identity{
+        define_identity_quaternion<S>()
+    };
+
+    template <typename S>
+    consteval versor<S> define_identity_versor() {
+        constexpr versor<S> identity{
+            static_cast<S>(0.0),
+            static_cast<S>(0.0),
+            static_cast<S>(0.0),
+            static_cast<S>(1.0)
+        };
+        static_assert(
+            identity.into().norm_sqr() == static_cast<S>(1.0),
+            "static error: the identity versor should have norm_sqr() equal to 1"
+        );
+        return identity;
+    }
+    template <typename S>
+    inline constexpr versor<S> versor<S>::identity{
+        define_identity_versor<S>()
+    };
 
     template <typename S>
     inline constexpr quaternion<S> quaternion<S>::conjugate() const {
@@ -282,10 +303,6 @@ namespace tasy {
         r = nr;
         return *this;
     }
-
-    template <typename S>
-    inline constexpr versor<S>::versor(const S i, const S j, const S k, const S r)
-        : i{i}, j{j}, k{k}, r{r} { }
 
     template <typename S>
     inline constexpr versor<S> versor<S>::from_norm(const quaternion<S> &q, const S norm)
