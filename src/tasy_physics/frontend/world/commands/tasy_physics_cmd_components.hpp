@@ -1,17 +1,25 @@
 #pragma once
 
 #include <tasy_entity.hpp>
-//#include <hamilton/tasy_vec.hpp>
+
 #include <frontend/types/tasy_physics_geometries.hpp>
 
 
 namespace tasy 
 {
 	/**
-	Command to adds a collider to an entity.
+	Command to add a collider to an entity.
 	*/
 	struct add_collider_cmd {
-		entity_id entity;
-		geometry geo;
+		entity entity;
+		geometry_type geo_type;
 	};
+	/**
+	Command to add a rigidbody static component to an entity.
+	*/
+	struct add_rb_static_cmd {
+		entity entity;
+		// more data
+	};
+
 }

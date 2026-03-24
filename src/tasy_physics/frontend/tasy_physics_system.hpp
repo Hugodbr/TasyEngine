@@ -40,7 +40,7 @@ namespace tasy {
 		// Process all commands from world command buffers
 		// ! Add component commands have already been processed!
 		// Has submethods
-		void consume_commands(physics_world &physical_world);
+		void consume_commands(ecs& engine_ecs_system, physics_world &physical_world);
 
 		// Clear all debug data
 		void clear_debug_data(physics_world &physical_world);
@@ -67,18 +67,20 @@ namespace tasy {
 		void consume_add_collider_commands(physics_world &physical_world);
 		void consume_add_rigidbody_commands(physics_world &physical_world);
 
-		// Process dirty Components and produce commands
+		// Process dirty Components TO PRODUCE commands
 		void process_dirty_position(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_velocity(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_acceleration(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_orientation(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_scale(ecs& engine_ecs_system, physics_world &physical_world);
+		void process_dirty_colliders(ecs& engine_ecs_system, physics_world &physical_world);
 		// ....more types of components to check for dirty and produce commands
 
 		// Consume commands
-		void consume_add_force_commands(physics_world &physical_world);
-		void consume_position_change_commands(physics_world &physical_world);
-		void consume_velocity_change_commands(physics_world &physical_world);
+		void consume_add_force_commands(ecs& engine_ecs_system, physics_world &physical_world);
+		void consume_position_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
+		void consume_velocity_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
+		void consume_collider_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
 		// ....more types of commands to consume
 	};
 }

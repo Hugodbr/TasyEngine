@@ -1,13 +1,16 @@
 #pragma once
 
+
 namespace tasy {
+
 	/**
-	Defines tasy geometry.
+	Defines tasy geometry types.
 	*/
-	enum geometry {
+	enum class geometry_type {
 		BOX,
 		SPHERE,
 		CAPSULE,
 		PLANE
 	};
+
 }

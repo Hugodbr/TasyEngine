@@ -67,7 +67,7 @@ namespace tasy{
         );
 
         // registramos todos los componentes base de nuestro motor:
-        lua_component_registry->register_all<tasy::position>();
+        lua_component_registry->register_component_type<tasy::position>("position");
         //etc etc
 
         //LOAD GAME
@@ -123,9 +123,9 @@ namespace tasy{
     void engine::fixed_update()
     {
         if (fixed_update_game) fixed_update_game(this);
-        time_since_last_fixed_update -= time_between_fixed_updates;
+        engine_physics_system.update(time_since_last_fixed_update, engine_ecs_system, physical_world);
 
-        //engine_physics_system.update(time_since_last_fixed_update, engine_ecs_system, physical_world);
+        time_since_last_fixed_update -= time_between_fixed_updates;
     }
     void engine::set_target_fps(int fps)
     {
@@ -146,6 +146,10 @@ namespace tasy{
 		engine_input.cleanup();
         engine_rendering_system.cleanup(engine_ecs_system);
         engine_audio.close();
+    }
+    TASY_API void engine::set_as_main_camera(tasy::entity ent)
+    {
+		engine_rendering_system.set_as_main_camera(engine_ecs_system, ent);
     }
     scene engine::get_active_scene(){
         return engine_rendering_system.get_current_scene(); 
@@ -214,15 +218,22 @@ namespace tasy{
 
     TASY_API void engine::look_towards_point(tasy::entity ent, vec3_f32 point, vec3_f32 upwards)
     {
-        //point.x() *= -1;
-
         //FAILS IF ENTITY DOES NOT HAVE ORIENTATION OR POSITION
         tasy::debugbreak_fail_if(!has_component(ecs::ORIENTATION_CMP_ID, ent) || !has_component(ecs::POSITION_CMP_ID, ent), "This entity does not posess either orientation or position");
-		auto& pos = find_component<tasy::position>(ecs::POSITION_CMP_ID, ent);
-		auto& orient = find_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent);
-		vec3_f32 direction_vec = point - pos.pos;
-        auto versor_pointing_dir = tasy::versor_look_z_up(direction_vec, upwards);
-		orient.orientation = versor_pointing_dir.into();
+        auto& pos = find_component<tasy::position>(ecs::POSITION_CMP_ID, ent);
+        auto& orient = find_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent);
+        vec3_f32 direction_vec = point - pos.pos;
+        auto versor_pointing_dir = tasy::versor_look_negative_z_up(direction_vec, upwards);
+        //auto quat_expected = engine_rendering_system.backend.node_look_at(point, find_component<tasy::node>(ecs::NODE_CMP_ID,ent).node_id);
+        orient.orientation = versor_pointing_dir.into();//quat_expected;
+        //std::cout << "expected: " << quat_expected.i << ' ' << quat_expected.j << ' ' << quat_expected.k << ' ' << quat_expected.r<<" --> "
+          //  << versor_pointing_dir.i << ' ' << versor_pointing_dir.j << ' ' << versor_pointing_dir.k << ' ' << versor_pointing_dir.r<<'\n';
+    }
+
+    TASY_API void engine::look_towards_entity(tasy::entity ent, tasy::entity entity_look_at, vec3_f32 upwards)
+    {
+        tasy::debugbreak_fail_if(!has_component(ecs::POSITION_CMP_ID, entity_look_at), "The entity you are trying to look at has no position");
+        return look_towards_point(ent, find_component<tasy::position>(ecs::POSITION_CMP_ID, entity_look_at).pos, upwards);
     }
 
 
@@ -371,6 +382,13 @@ namespace tasy{
 
     TasyUI engine::createUI(std::string UI_name, int screen_width, int screen_height) {
         TasyUI ui(screen_width, screen_height);
+        ui.initUI(UI_name);
+        return ui;
+    }
+
+    TASY_API TasyUI engine::createUI(std::string UI_name)
+    {
+        TasyUI ui(engine_rendering_system.get_window_width(), engine_rendering_system.get_window_height());
         ui.initUI(UI_name);
         return ui;
     }

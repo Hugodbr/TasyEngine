@@ -1,6 +1,7 @@
 #include "tasy_physics_system.hpp"
 
 #include <iostream>
+#include <frontend/components/tasy_physics_colliders.hpp>
 
 
 namespace tasy 
@@ -33,13 +34,13 @@ namespace tasy
 
 	void physics_system::update(long long deltatime, ecs& engine_ecs_system, physics_world &physical_world)
 	{
-		std::cout << "updating physics" << std::endl;
-
-		consume_add_components_commands(physical_world);
+		//std::cout << "updating physics" << std::endl;
 
 		process_dirty_components(engine_ecs_system, physical_world);
 
-		consume_commands(physical_world);
+		consume_add_components_commands(physical_world);
+
+		consume_commands(engine_ecs_system, physical_world);
 
 		clear_debug_data(physical_world);
 		clear_collision_components(engine_ecs_system);
@@ -57,12 +58,6 @@ namespace tasy
 	// METHODS
 	// Big methods that are part of the system pipeline. Most of them call submethods that are specialized.
 	// =======================================================================================================
-    void physics_system::consume_add_components_commands(physics_world &physical_world)
-    {
-		consume_add_collider_commands(physical_world);
-		consume_add_rigidbody_commands(physical_world);
-    }
-
     void physics_system::process_dirty_components(ecs &engine_ecs_system, physics_world &physical_world)
     {
 		// Each submethod processes a type of component
@@ -71,14 +66,21 @@ namespace tasy
 		process_dirty_acceleration(engine_ecs_system, physical_world);
 		process_dirty_orientation(engine_ecs_system, physical_world);
 		process_dirty_scale(engine_ecs_system, physical_world);
+		process_dirty_colliders(engine_ecs_system, physical_world);
     }
 
-    void physics_system::consume_commands(physics_world &physical_world)
+	void physics_system::consume_add_components_commands(physics_world& physical_world)
+	{
+		consume_add_rigidbody_commands(physical_world);
+		consume_add_collider_commands(physical_world);
+	}
+
+    void physics_system::consume_commands(ecs& engine_ecs_system, physics_world &physical_world)
     {
 		// consume commands that are not about adding a physics component, for example, adding a force
-		consume_add_force_commands(physical_world);
-		consume_position_change_commands(physical_world);
-		consume_velocity_change_commands(physical_world);
+		consume_add_force_commands(engine_ecs_system, physical_world);
+		consume_position_change_commands(engine_ecs_system, physical_world);
+		consume_velocity_change_commands(engine_ecs_system, physical_world);
     }
 
     void physics_system::clear_debug_data(physics_world &physical_world)
@@ -131,6 +133,7 @@ namespace tasy
 		(void)physical_world;
 		// ignorad de momento
 		// call physics engine to add a collider for an entity
+
     }
 
     void physics_system::consume_add_rigidbody_commands(physics_world &physical_world)
@@ -181,20 +184,65 @@ namespace tasy
 		// produces command for scale change
     }
 
+	void physics_system::process_dirty_colliders(ecs& engine_ecs_system, physics_world& physical_world)
+	{
+		(void)engine_ecs_system;
+		(void)physical_world;
+		//auto view = engine_ecs_system.iter<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID);
+
+		//for (const auto& [entity, collider] : view) {
+		//	(void)entity;
+
+		//}
+	}
+
 	// =================================================================================================
 	// Consume commands
-    void physics_system::consume_add_force_commands(physics_world &physical_world)
+    void physics_system::consume_add_force_commands(ecs& engine_ecs_system, physics_world &physical_world)
     {
+		(void)engine_ecs_system;
 		(void)physical_world;
     }
 	
-    void physics_system::consume_position_change_commands(physics_world &physical_world)
+    void physics_system::consume_position_change_commands(ecs& engine_ecs_system, physics_world &physical_world)
     {
+		(void)engine_ecs_system;
 		(void)physical_world;
     }
 
-    void physics_system::consume_velocity_change_commands(physics_world &physical_world)
+    void physics_system::consume_velocity_change_commands(ecs& engine_ecs_system, physics_world &physical_world)
     {
+		(void)engine_ecs_system;
 		(void)physical_world;
     }
+	void physics_system::consume_collider_change_commands(ecs& engine_ecs_system, physics_world& physical_world)
+	{
+		bool success = false;
+
+		for (collider_change_cmd cmd : physical_world.collider_change_cmd_buffer) {
+
+			
+			switch (cmd.type)
+			{
+			case geometry_type::BOX: {
+				tasy::actor a_cmp = engine_ecs_system.find<tasy::actor>(tasy::ecs::ACTOR_CMP_ID, cmd.entity);
+				//success = m_physics_engine->create_collider_box(a_cmp, cmd.cb);
+				break;
+			}
+				
+			case geometry_type::SPHERE:
+				break;
+			case geometry_type::CAPSULE:
+				break;
+			case geometry_type::PLANE:
+				break;
+			default:
+				break;
+			}
+		}
+
+		if (!success) {
+			std::cout << "Something went wrong when consuming a collider change command" << std::endl;
+		}
+	}
 }

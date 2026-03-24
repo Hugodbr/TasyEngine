@@ -75,6 +75,14 @@ namespace tasy {
             BUTTON_CMP_ID,
             IMAGE2D_CMP_ID,
             RECT_CMP_ID,
+            ACTOR_CMP_ID, // INTERNAL USE! -- physics
+            RB_STATIC_CMP_ID,
+            RB_DYNAMIC_CMP_ID,
+            RB_KINEMATIC_CMP_ID,
+            BOX_COLLIDER_CMP_ID, 
+            SPHERE_COLLIDER_CMP_ID, 
+            CAPSULE_COLLIDER_CMP_ID, 
+            PLANE_COLLIDER_CMP_ID, // -- end physics
             //Add here your components
             ENGINE_CMP_COUNT
         };

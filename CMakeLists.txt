@@ -38,7 +38,7 @@ project(ecstasy)
         tasy_engine
         game_example
         physx_main_loop ogre_main_loop sdl_main_loop tasy_music
-        # physx_game_plugin
+        physx_game_plugin
     )
 
     add_custom_target(
@@ -47,5 +47,5 @@ project(ecstasy)
             tasy_engine
             game_plugin
             physx_main_loop ogre_main_loop sdl_main_loop tasy_music
-            # physx_game_plugin
+            physx_game_plugin
     )

@@ -64,7 +64,7 @@
 ////Not physics specific utilities and common code
 //#include "common/PxCoreUtilityTypes.h"
 //#include "common/PxPhysXCommonConfig.h"
-//#include "common/PxRenderBuffer.h"
+#include "common/PxRenderBuffer.h"
 //#include "common/PxBase.h"
 //#include "common/PxTolerancesScale.h"
 //#include "common/PxTypeInfo.h"
@@ -190,14 +190,15 @@
 
 #include "backend/components/tasy_physics_actor.hpp"
 #include "frontend/types/tasy_physics_force_modes.hpp"
-#include "frontend/types/tasy_physics_geometries.hpp"
 #include "frontend/world/tasy_physics_debug_data.hpp"
+#include "frontend/components/tasy_physics_colliders.hpp"
 
 #include <hamilton/tasy_vec.hpp>
 #include <hamilton/tasy_quaternion.hpp>
 
 
 #include <tasy_type_traits.hpp>
+#include <tasy_ecs.hpp>
 //#include <unordered_map>
 
 namespace tasy 
@@ -207,7 +208,7 @@ namespace tasy
     private:
         bool m_initialized;
 
-        static constexpr int PHYSICS_SUBSTEPS = 3;
+        static constexpr int PHYSICS_SUBSTEPS = 2;
 
         // TODO investigate razonable number of worker threads
         static constexpr int NUM_THREADS = 3;
@@ -251,14 +252,14 @@ namespace tasy
         void create_scene();
         void destroy_scene();
 
-    //    // Rigidbodies
-    //    // 
-    //    bool create_rigid_dynamic(tasy::actor actor);
+        // Rigidbodies
+        // 
+        //bool create_rigid_dynamic(tasy::entity entity, tasy::actor actor, tasy::geometry geometry);
     //    bool create_rigid_static(tasy::actor actor);
     //    bool create_rigid_kinematic(tasy::actor actor);
 
     //    // Collliders
-    //    bool create_collider_box(tasy::actor actor, tasy::vec3_f32 size);
+        //bool create_collider_box(tasy::actor actor, tasy::collider_box cb);
     //    bool create_collider_sphere(tasy::actor actor, tasy::vec3_f32 position, tasy::vec3_f32 radius);
     //    // TODO: check physx parameters for a capsule
     //    //bool create_collider_capsule(tasy::actor actor, tasy::vec3_f32 position, tasy::vec3_f32 size);
@@ -286,8 +287,8 @@ namespace tasy
     //    void add_torque(tasy::actor actor, tasy::force_mode force_mode);
 
 
-    //    // Debug
-    //    void fill_debug_data(physics_debug_data& debug_data);
+        // Debug
+        void fill_debug_data(physics_debug_data& debug_data);
 
     //private:
 

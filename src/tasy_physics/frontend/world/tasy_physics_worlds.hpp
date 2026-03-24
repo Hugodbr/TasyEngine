@@ -19,10 +19,13 @@ namespace tasy
 		// ========================================================================
 		// components
 		std::vector<add_collider_cmd> add_collider_cmd_buffer {};
+		std::vector<add_rb_static_cmd> add_rb_static_cmd_buffer {};
 		// ...
 
 		// changes
 		std::vector<position_change_cmd> position_change_cmd_buffer {};
+
+		std::vector<collider_change_cmd> collider_change_cmd_buffer {};
 		// ...
 
 		// forces

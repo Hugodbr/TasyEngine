@@ -14,11 +14,11 @@ namespace game_physics_updated {
     struct tag_player {
         int player_id = 1;
     };
-
+    tasy::entity camera_ent;
+	tasy::entity ogre_ent;
     extern "C" {
         __declspec(dllexport) void init_game(tasy::engine* engine) {
             tasy::log("Hello from the game!");
-            auto scene = engine->create_and_push_scene();
 
             // LUA -----------
             // 1. REGISTRAMOS NUESTRO COMPONENTE DE JUEGO
@@ -55,13 +55,16 @@ namespace game_physics_updated {
             }
             // -----------
 
-            auto camera_ent = engine->create_entity_with_transform();
+            // RENDERING
+            auto scene = engine->create_and_push_scene();
+
+            camera_ent = engine->create_entity_with_transform();
             engine->add_component<tasy::camera>(camera_ent, scene);
 
             auto light_ent = engine->create_entity();
-            engine->add_component<tasy::light>(light_ent, scene, tasy::light::types::LT_POINT, 1000.0f);
+            engine->add_component<tasy::light>(light_ent, scene, tasy::light::types::LT_POINT, tasy::vec3_f32{0.35f, 0.35f, 0.55f}, 1000.0f);
 
-            auto ogre_ent = engine->create_entity_with_transform();
+            ogre_ent = engine->create_entity_with_transform();
             engine->add_component<tasy::rendering_entity>(ogre_ent, scene, "Sinbad.mesh");
 
             //MOVING OGRE
@@ -73,10 +76,14 @@ namespace game_physics_updated {
             //MOVING CAMERA
             auto& cam_pos = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, camera_ent);
             cam_pos.pos = tasy::vec3_f32{ -300, 300, 300 };
-            engine->look_towards_point(camera_ent, tasy::vec3_f32{ 0, 0, -500 }, tasy::vec3_f32{ 0, 1, 0 });
+			engine->set_as_main_camera(camera_ent);
+
+            //END RENDERING
         }
         __declspec(dllexport) void update_game(tasy::engine* engine) {
             (void)engine;
+			engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent).pos.x() += 2.0f;
+            engine->look_towards_entity(camera_ent, ogre_ent, tasy::vec3_f32{ 0, 1, 0 });
             //tasy::log("Hello from the game update!");
         }
         __declspec(dllexport) void end_game(tasy::engine* engine) {
