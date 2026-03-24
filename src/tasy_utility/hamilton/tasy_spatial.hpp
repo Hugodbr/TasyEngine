@@ -165,14 +165,14 @@ namespace tasy {
     versor<S> versor_look_negative_z(const vec3<S> forward) {
         // k_cos_theta = forward.z
         const vec3<S> backwards = vec3<S>{ -forward.x(),-forward.y(), -forward.z() };
-		const S z_sqr = backwards.get<2>() * backwards.get<2>();
+		const S z_sqr = backwards.z() * backwards.z();
         const vec3<S> axis_xy = vec3<S>{
             -backwards.y(),
             backwards.x(),
             static_cast<S>(0)
         };
 
-        const S axis_xy_sqr = axis_xy.get<0>() * axis_xy.get<0>() + axis_xy.get<1>() * axis_xy.get<1>();
+        const S axis_xy_sqr = axis_xy.x() * axis_xy.x() + axis_xy.y() * axis_xy.y();
         const S k_sqr = axis_xy_sqr + z_sqr;
         const S k = std::sqrt(k_sqr);
         const S norm_rcp = static_cast<S>(1) / std::sqrt(axis_xy_sqr + z_sqr + static_cast<S>(2) * backwards.z() * k + k_sqr);

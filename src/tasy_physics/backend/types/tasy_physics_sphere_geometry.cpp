@@ -1,5 +1,3 @@
-#pragma once
-
 #include "tasy_physics_sphere_geometry.hpp"
 
 

@@ -16,7 +16,8 @@ namespace tasy {
 	public:
 		geometry_type get_type() const { return m_type; };
 
-		void operator=(const geometry& that) { m_type = that.m_type; }
+		// definition of implicit copy constructor for 'geometry' is deprecated because it has a user-provided copy assignment operator [-Werror,-Wdeprecated-copy-with-user-provided-copy]
+		// void operator=(const geometry& that) { m_type = that.m_type; }
 
 		virtual bool is_valid() const = 0;
 	};
