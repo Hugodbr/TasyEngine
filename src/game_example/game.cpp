@@ -22,14 +22,14 @@ namespace game_physics_updated {
 
             // LUA -----------
             // 1. REGISTRAMOS NUESTRO COMPONENTE DE JUEGO
-            // Le enseñamos a la máquina de lua cómo es TagPlayer
+            // Le enseï¿½amos a la mï¿½quina de lua cï¿½mo es TagPlayer
             engine->lua_state.new_usertype<tag_player>("TagPlayer",
                 sol::constructors<tag_player()>(),
                 "player_id", &tag_player::player_id
             );
 
-            // Lo registramos en la fábrica del ECS usando el nuevo getter
-            engine->lua_component_registry->register_component_type<tag_player>("tag_player");
+            // Lo registramos en la fï¿½brica del ECS usando el nuevo getter
+            engine->lua_component_registry->register_all<tag_player>();
 
             // 2. CARGAMOS EL NIVEL DE PRUEBA
             try {
@@ -44,7 +44,7 @@ namespace game_physics_updated {
 
                     tasy::entity nueva_entidad = engine->create_entity();
 
-                    // Inyectamos los componentes usando la fábrica
+                    // Inyectamos los componentes usando la fï¿½brica
                     engine->lua_component_registry->parse_lua_components(components_lua, nueva_entidad);
 
                     tasy::log("Entidad cargada desde Lua con exito.");
