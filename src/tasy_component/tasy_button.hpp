@@ -1,10 +1,9 @@
 #ifndef TASY_BUTTON
 #define TASY_BUTTON
 
-#include <hamilton/tasy_vec.hpp>
-
 namespace tasy{
     struct button{
+        const static size_t texture_name_size = 32; 
 
         //States 
         enum ButtonState
@@ -14,9 +13,9 @@ namespace tasy{
             Pressed = 2     //In button, and pressed
         };
 
-        char idle_texture[32];
-        char hover_texture[32];
-        char pressed_texture[32];
+        char idle_texture[texture_name_size];
+        char hover_texture[texture_name_size];
+        char pressed_texture[texture_name_size];
         
         //Current state
         ButtonState state = ButtonState::Idle; 

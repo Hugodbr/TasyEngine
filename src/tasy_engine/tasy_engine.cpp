@@ -103,12 +103,14 @@ namespace tasy{
     }
 
     bool engine::update(){
-        //ENGINE
+        //ENGINE--------------------------
+        
+        //INPUT
         engine_input.update();
+        update_all_buttons();
 
         //GAME
         if(update_game) update_game(this);
-        //TODO: Call fixed update the amount of times needed each frame
 
 		//engine_audio.update();
 
@@ -137,6 +139,10 @@ namespace tasy{
         engine_physics_system.update(time_since_last_fixed_update, engine_ecs_system, physical_world);
 
         time_since_last_fixed_update -= time_between_fixed_updates;
+    }
+
+    std::pair<int,int> engine::get_screen_size() {
+        return engine_rendering_system.get_window_size();
     }
 
     void engine::set_target_fps(int fps)
@@ -422,14 +428,23 @@ namespace tasy{
         return vec2<int>{temp.x, temp.y};
     }
 
-    TASY_API void engine::update_button(tasy::entity ent, int screen_w, int screen_h)
+    void engine::update_all_buttons()
+    {
+        std::pair<int, int> screen_size = get_screen_size();
+        auto buttons_view = engine_ecs_system.iter_leading<tasy::button&, const tasy::rect&>(ecs::BUTTON_CMP_ID, ecs::RECT_CMP_ID);
+        for (auto [entity_id, button, rect] : buttons_view) {
+            engine_input.update_button(button, rect, screen_size.first, screen_size.second);
+        }
+    }
+
+    /*TASY_API void engine::update_button(tasy::entity ent, int screen_w, int screen_h)
     {
         auto& btn = find_component<tasy::button>(tasy::ecs::BUTTON_CMP_ID, ent);
 
         auto& rect = find_component<tasy::rect>(tasy::ecs::RECT_CMP_ID, ent);
 
         engine_input.update_button(btn, rect, screen_w, screen_h);
-    }
+    }*/
 
 #pragma endregion
 

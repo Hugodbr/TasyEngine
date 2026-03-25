@@ -8,6 +8,7 @@
 #include "tasy_error.hpp"
 #include <tasy_scene_elem_storage.hpp>
 #include <OgrePanelOverlayElement.h> // Si se usan paneles
+#include <tasy_rect.hpp>
 
 // Declaración anticipada
 namespace Ogre { class OverlayManager; class Overlay; }
@@ -47,6 +48,10 @@ namespace tasy {
         void erase_image(image2d);
         void show_image(image2d img, bool is_visible);
         void update_image_pos_n_scale(image2d, vec2_f32 pos, vec2_f32 scale, bool center);
+
+        void change_image(image2d img, const std::string& new_texture_name);
+
+        //bool inside_rect(const tasy::rect& rect, const int x_pixel, const int y_pixel);
 
         /*
         void clearUI();

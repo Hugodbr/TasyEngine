@@ -15,6 +15,10 @@ project(tasy_input)
         SOURCE_DIR ${TASY_UTILITY_SOURCE_DIRECTORY}
     )
     FetchContent_Declare(
+        tasy_ecs
+        SOURCE_DIR ${TASY_SOURCE_DIRECTORY}/src/tasy_ecs
+    )
+    FetchContent_Declare(
         tasy_component
         SOURCE_DIR ${TASY_SOURCE_DIRECTORY}/src/tasy_component
     )
@@ -22,7 +26,7 @@ project(tasy_input)
 
     include(cmake/fetch_sdl.cmake)
     add_library(${PROJECT_NAME})
-    target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options tasy_utility PUBLIC tasy_component)
+    target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options tasy_utility PUBLIC tasy_component tasy_ecs)
     target_link_libraries(${PROJECT_NAME} PUBLIC SDL3::SDL3)
     set_target_properties(
         SDL3-shared SDL3_test SDL_uclibc
@@ -42,7 +46,7 @@ project(tasy_input)
             BASE_DIRS .
             FILES
                 tasy_input.hpp
-                component/tasy_button.hpp
+                # component/tasy_button.hpp
     )
     source_group(
         TREE ${CMAKE_CURRENT_SOURCE_DIR}
@@ -50,5 +54,5 @@ project(tasy_input)
             tasy_input.cpp
             
             tasy_input.hpp
-            component/tasy_button.hpp
+            # component/tasy_button.hpp
     )

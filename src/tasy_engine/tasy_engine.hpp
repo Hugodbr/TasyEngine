@@ -50,8 +50,9 @@ namespace tasy {
         /**
          * Called once at the end of the main, right before closing.
          */
-
         void fixed_update();
+
+        std::pair<int,int> get_screen_size();
 
         void set_target_fps(int fps);
 
@@ -337,11 +338,6 @@ namespace tasy {
         */
         TASY_API vec2<int> get_mouse_delta(void);
 
-        /**
-        * Updates button state
-        */
-        TASY_API void update_button(tasy::entity ent, int screen_w, int screen_h);
-
         ///**
         //* Creates a physical world associated to a scene where physical entities can interact
         //* @param the scene associated
@@ -382,6 +378,8 @@ namespace tasy {
         game_function* update_game=nullptr;
         game_function* end_game=nullptr;
         game_function* fixed_update_game=nullptr;
+
+        void update_all_buttons();
     };
 	//-----------------------------TASY ECS OVERLOADS--------------------------------
     template <>

@@ -3,6 +3,7 @@
 #include <tasy_orientation.hpp>
 #include <tasy_scale.hpp>
 #include <tasy_rect.hpp>
+#include <tasy_button.hpp>
 
 namespace tasy {
 
@@ -28,6 +29,7 @@ namespace tasy {
     void rendering_frontend::update(tasy::ecs& ecs) {
         update_render_objects_transforms(ecs);
         update_image_pos_n_scale(ecs);
+        update_buttons_images(ecs);
         render_one_frame();
     }
     void rendering_frontend::cleanup(tasy::ecs& ecs) {
@@ -118,6 +120,28 @@ namespace tasy {
         }
     }
 
+    void rendering_frontend::update_buttons_images(tasy::ecs& ecs)
+    {
+        auto image_view = ecs.iter_leading<const tasy::button&, tasy::image2d&>(ecs::BUTTON_CMP_ID, ecs::IMAGE2D_CMP_ID);
+        for (auto [entity, button, image] : image_view) {
+            switch (button.state) {
+            case tasy::button::Hovered: {
+                strcpy_s(image.name, button.hover_texture);
+                break;
+            }
+            case tasy::button::Idle: {
+                strcpy_s(image.name, button.idle_texture);
+                break;
+            }
+            case tasy::button::Pressed: {
+                strcpy_s(image.name, button.pressed_texture);
+                break;
+            }
+            }
+            backend.tasy_ui.change_image(image, image.name);
+        }
+    }
+
     void rendering_frontend::create_node(tasy::ecs& ecs, tasy::entity ent, scene scene_id)
     {
 		ecs.add_component(tasy::ecs::NODE_CMP_ID, ent, tasy::node(backend.create_node(scene_id)));
@@ -199,9 +223,10 @@ namespace tasy {
         backend.update();
 	}
 
-    void rendering_frontend::get_window_size()
+    std::pair<int,int> rendering_frontend::get_window_size()
     {
         std::pair<int,int> size = backend.get_window_size();
+        return size;
     }
 
     int rendering_frontend::get_window_width()

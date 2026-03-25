@@ -225,6 +225,18 @@ namespace tasy
             my >= y && my <= y + h);
     }
 
+    /*
+    void input::update_all_buttons(tasy::ecs& ecs, int screen_w, int screen_h)
+    {
+        
+        auto buttons_view = ecs.iter_leading<tasy::button&, const tasy::rect&>(ecs::BUTTON_CMP_ID, ecs::RECT_CMP_ID);
+        for (auto [entity_id, button, rect] : buttons_view) {
+            update_button(button, rect, screen_w, screen_h);
+        }
+        
+    }
+    */
+
     void input::update_button(button& button, const rect& r, int screen_w, int screen_h)
     {
         //Checks if inside
