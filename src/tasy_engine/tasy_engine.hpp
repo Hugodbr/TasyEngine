@@ -107,7 +107,8 @@ namespace tasy {
          */
         TASY_API tasy::component register_component();
 
-        TASY_API tasy::scene get_entity_scene(tasy::entity ent_id);
+        TASY_API tasy::scene get_3d_object_scene(tasy::entity ent_id);
+        TASY_API tasy::scene get_image_scene(tasy::entity ent_id);
 
         /**
          * Adds a component of cmp_id type to ent_id entity.

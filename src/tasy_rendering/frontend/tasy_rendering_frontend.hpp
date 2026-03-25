@@ -34,7 +34,9 @@ namespace tasy {
 		scene pop_scene();
 
 		scene get_entity_scene(tasy::ecs& ecs, tasy::entity);
+		scene get_image_scene(tasy::ecs& ecs, tasy::entity);
 
+		scene get_image_scene(tasy::image2d node);
 		scene get_node_scene(tasy::node node);
 		scene get_camera_scene(tasy::camera cam);
 		scene get_light_scene(tasy::light light);

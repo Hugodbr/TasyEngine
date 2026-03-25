@@ -297,9 +297,14 @@ namespace tasy{
         return look_towards_point(ent, find_component<tasy::position>(ecs::POSITION_CMP_ID, entity_look_at).pos, upwards);
     }
 
-    TASY_API tasy::scene engine::get_entity_scene(tasy::entity ent_id)
+    TASY_API tasy::scene engine::get_3d_object_scene(tasy::entity ent_id)
     {
         return engine_rendering_system.get_entity_scene(engine_ecs_system, ent_id);
+    }
+
+    TASY_API tasy::scene engine::get_image_scene(tasy::entity ent_id)
+    {
+        return engine_rendering_system.get_image_scene(engine_ecs_system, ent_id);
     }
 
 #pragma endregion
@@ -431,8 +436,11 @@ namespace tasy{
     void engine::update_all_buttons()
     {
         std::pair<int, int> screen_size = get_screen_size();
-        auto buttons_view = engine_ecs_system.iter_leading<tasy::button&, const tasy::rect&>(ecs::BUTTON_CMP_ID, ecs::RECT_CMP_ID);
-        for (auto [entity_id, button, rect] : buttons_view) {
+        auto buttons_view = engine_ecs_system.iter_leading<tasy::button&, const tasy::image2d&, const tasy::rect&>(ecs::BUTTON_CMP_ID, ecs::IMAGE2D_CMP_ID, ecs::RECT_CMP_ID);
+        for (auto [entity_id, button, image, rect] : buttons_view) {
+            //Si el botón no es visible no se puede pulsar
+            button.clicked = false;
+            if (!image.visible || get_image_scene(entity_id) != get_active_scene()) continue;
             engine_input.update_button(button, rect, screen_size.first, screen_size.second);
         }
     }
