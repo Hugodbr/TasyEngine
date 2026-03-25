@@ -185,8 +185,8 @@ namespace tasy{
         TasyUI tasy_ui;
         void set_image_visibility_as(image2d img, bool is_visible);
         void erase_image(image2d img);
-        tasy::image2d add_image(const scene image_scene, const std::string& texture_name, const float x, const float y, const float width, const float height, const bool visible, const bool center);
-        void update_image_pos(tasy::image2d, tasy::rect);
+        tasy::image2d add_image(const scene image_scene, const std::string& texture_name, const tasy::rect&, const bool visible);
+        void update_image_pos(const tasy::image2d&, const tasy::rect&);
         //-------------------------------------
     private:
         inline Ogre::Vector3 tasy_to_ogre_vector(tasy::vec3_f32 v) {

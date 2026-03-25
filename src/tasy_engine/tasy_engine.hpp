@@ -475,6 +475,9 @@ namespace tasy {
         else if constexpr (std::is_same_v<T, tasy::image2d>) {
             engine_rendering_system.add_image(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }
+        else if constexpr (std::is_same_v<T, tasy::button>) {
+            engine_rendering_system.add_button(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+        }
         else {
             static_assert(tasy::always_false_v<T>, "This overload of add_component is only meant to be used for the components of the engine.");
 		}

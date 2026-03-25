@@ -269,11 +269,11 @@ namespace tasy{
         {
             tasy_ui.erase_image(img);
         }
-        tasy::image2d rendering_backend_ogre::add_image(const scene image_scene, const std::string& texture_name, const float x, const float y, const float width, const float height, const bool visible, const bool center)
-        {
-            return tasy_ui.addImage(image_scene, texture_name, x,y,width,height,visible,center);
+        tasy::image2d rendering_backend_ogre::add_image(const scene image_scene, const std::string& texture_name, const tasy::rect& rect, const bool visible)
+        { 
+            return tasy_ui.addImage(image_scene, texture_name, rect.position.x(), rect.position.y(), rect.scale.x(), rect.scale.y(), visible, rect.center);
         }
-        void rendering_backend_ogre::update_image_pos(tasy::image2d img, tasy::rect the_rect) {
+        void rendering_backend_ogre::update_image_pos(const tasy::image2d& img, const tasy::rect& the_rect) {
             tasy_ui.update_image_pos_n_scale(img, the_rect.position, the_rect.scale, the_rect.center);
         }
 }

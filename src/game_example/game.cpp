@@ -70,7 +70,10 @@ namespace game_physics_updated {
 
             //UI-----------------------------------------------------------------------------
             image_ent = engine->create_entity();
-            engine->add_component<tasy::image2d>(image_ent, scene, "1d_debug.png", tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{0.10f,0.10f}, true);//    ui.addImage({ "pantalla.png", {0, 0}, {1920 / 2, 1080 / 2} });
+            engine->add_component<tasy::image2d>(image_ent, scene, "1d_debug.png", tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{0.10f,0.10f}, true, true);//    ui.addImage({ "pantalla.png", {0, 0}, {1920 / 2, 1080 / 2} });
+            
+            auto button_ent = engine->create_entity();
+            engine->add_component<tasy::button>(button_ent, scene, "spotlight_image.png", "spheremap.png", "ogrelogo-small.jpg", tasy::vec2_f32{ 0.0f,0.75f }, tasy::vec2_f32{ 0.25f,0.25f }, true, false);
             //-------------------------------------------------------------------------------
 
 

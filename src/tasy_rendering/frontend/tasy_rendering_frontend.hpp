@@ -52,7 +52,18 @@ namespace tasy {
 		void set_as_main_camera(tasy::ecs& ecs, tasy::entity ent);
 
 		// UI-----------------------------------------
-		void add_image(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& image_name, const vec2_f32 pos, const vec2_f32 size, const bool visible = true, const bool center = false);
+		void add_image(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& image_name, 
+			const bool visible=false);
+		void add_image(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& image_name, 
+			const vec2_f32 pos, const vec2_f32 size, 
+			const bool visible = false, const bool center = false);
+		void add_button(tasy::ecs& ecs, tasy::entity ent, const scene scene_id,
+			const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image,
+			const bool visible=false);
+		void add_button(tasy::ecs& ecs, tasy::entity ent, const scene scene_id,
+			const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image,
+			const vec2_f32 pos, const vec2_f32 size,
+			const bool visible = false, const bool center = false);
 		//--------------------------------------------
 		std::pair<int,int> get_window_size();
 
