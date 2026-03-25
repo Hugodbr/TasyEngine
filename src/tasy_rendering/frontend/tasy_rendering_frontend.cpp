@@ -122,8 +122,8 @@ namespace tasy {
 
     void rendering_frontend::update_buttons_images(tasy::ecs& ecs)
     {
-        auto image_view = ecs.iter_leading<const tasy::button&, tasy::image2d&>(ecs::BUTTON_CMP_ID, ecs::IMAGE2D_CMP_ID);
-        for (auto [entity, button, image] : image_view) {
+        auto button_view = ecs.iter_leading<const tasy::button&, tasy::image2d&>(ecs::BUTTON_CMP_ID, ecs::IMAGE2D_CMP_ID);
+        for (auto [entity, button, image] : button_view) {
             switch (button.state) {
             case tasy::button::Hovered: {
                 strcpy_s(image.name, button.hover_texture);
@@ -138,7 +138,11 @@ namespace tasy {
                 break;
             }
             }
-            backend.tasy_ui.change_image(image, image.name);
+        }
+
+        auto only_image_view = ecs.iter_leading<const tasy::image2d&>(ecs::IMAGE2D_CMP_ID);
+        for (auto [entity, image] : only_image_view) {
+            backend.tasy_ui.change_image(image);
         }
     }
 
@@ -243,6 +247,8 @@ namespace tasy {
     {
         debugbreak_fail_if(!ecs.has_component(ecs.CAMERA_CMP_ID, ent), "Esta entidad no tiene una camara");
 		backend.set_as_main_camera(ecs.find<tasy::camera>(ecs.CAMERA_CMP_ID, ent).camera_id);
+
+        
     }
 
     void rendering_frontend::add_image(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& image_name, const bool visible)

@@ -50,6 +50,7 @@ namespace tasy {
         void update_image_pos_n_scale(image2d, vec2_f32 pos, vec2_f32 scale, bool center);
 
         void change_image(image2d img, const std::string& new_texture_name);
+        void change_image(image2d img);
 
         //bool inside_rect(const tasy::rect& rect, const int x_pixel, const int y_pixel);
 

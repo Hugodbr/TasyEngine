@@ -112,6 +112,10 @@ namespace tasy {
         crearMaterial(new_texture_name);
         panel->setMaterialName(new_texture_name);
     }
+    void TasyUI::change_image(image2d img)
+    {
+        change_image(img, img.name);
+    }
     /*
     bool TasyUI::inside_rect(const tasy::rect& rect, const int x_pixel, const int y_pixel)
     {
