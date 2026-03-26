@@ -147,6 +147,50 @@ function(tasy_fetch_physx)
         file(COPY "${preset_file}" DESTINATION "${presets_destination}")
     endforeach()
 
+    
+    # XXX: PhysX can be built from source with FetchContent but needs to have freeglut dependencies built at configure-time
+    # NOTE:
+    # FetchContent_Declare(
+    #     PhysX
+    #     GIT_REPOSITORY https://github.com/NVIDIA-Omniverse/PhysX.git
+    #     GIT_TAG 107.3-physx-5.6.1
+    #     GIT_SHALLOW TRUE
+    #     GIT_PROGRESS TRUE
+    #     SYSTEM
+    #     # SOURCE_DIR "physx-src"
+    #     # BINARY_DIR "${ARG_FETCH_PHYSX_BINARY_DIR}"
+    #     # SOURCE_SUBDIR "physx/source/compiler/cmake"
+    #     SOURCE_SUBDIR "physx/compiler/public"
+    # )
+    # set(PHYSX_ROOT_DIR "${FETCHCONTENT_BASE_DIR}/physx-src/physx" CACHE PATH "Path to the root of the PhysX SDK" FORCE)
+    # set(PX_OUTPUT_LIB_DIR ${CMAKE_LIBRARY_OUTPUT_DIRECTORY} CACHE PATH "Path to output PhysX libraries" FORCE)
+    # set(PX_OUTPUT_BIN_DIR ${CMAKE_RUNTIME_OUTPUT_DIRECTORY} CACHE PATH "Path to output PhysX binaries" FORCE)
+    # set(TARGET_BUILD_PLATFORM "windows" CACHE STRING "The platform to build PhysX for (e.g., windows, linux, mac, switch)" FORCE)
+
+
+
+    # file(GLOB destination_preset_files "${presets_destination}/*.xml")
+    # foreach(destination_preset_file IN LISTS destination_preset_files)
+    #     file(READ "${destination_preset_file}" preset_content)
+    #     string(REGEX REPLACE "compiler=\"[^\"]+\"" "compiler=\"vc17\"" preset_content "${preset_content}")
+    #     if (${CMAKE_CXX_COMPILER_ID} STREQUAL "Clang")
+    #         string(REGEX REPLACE "compiler=\"vc17\"" "compiler=\"clang++\"" preset_content "${preset_content}")
+    #     endif()
+    #     file(WRITE "${destination_preset_file}" "${preset_content}")
+    # endforeach()
+
+    # file(GLOB destination_preset_files "${presets_destination}/*.xml")
+    # foreach(destination_preset_file IN LISTS destination_preset_files)
+    #     file(READ "${destination_preset_file}" preset_content)
+    #     if (${CMAKE_CXX_COMPILER_ID} STREQUAL "Clang")
+    #         string(REGEX REPLACE "([^\n]*)(</CMakeParams>)" "<cmakeParam name=\"CMAKE_CXX_COMPILER\" value=\"clang++\" comment=\"Force clang++ compiler\" />\n\\2" preset_content "${preset_content}")
+    #     else()
+    #         string(REGEX REPLACE "([^\n]*)(</CMakeParams>)" "<cmakeParam name=\"CMAKE_CXX_COMPILER\" value=\"cl.exe\" comment=\"Force cl.exe compiler\" />\n\\2" preset_content "${preset_content}")
+    #     endif()
+    #     file(WRITE "${destination_preset_file}" "${preset_content}")
+    # endforeach()
+
+
 
     get_property(generator_is_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
         
