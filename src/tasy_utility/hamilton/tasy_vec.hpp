@@ -160,6 +160,10 @@ namespace tasy {
          */
         constexpr vec_type &operator/=(const scalar_type s);
 
+        template <std::size_t ...Is>
+        constexpr vec_type &neg(std::index_sequence<Is...>);
+        constexpr vec_type &neg();
+
 
         //returns the first component of the vector
         constexpr scalar_type &x() & { return get<0>(); }
@@ -1078,6 +1082,11 @@ namespace tasy {
             u /= s;
             return u;
         }
+
+        friend constexpr vec_type operator-(vec_type u) {
+            u.neg();
+            return u;
+        }
     };
 
     template <typename S, typename = std::enable_if_t<std::is_arithmetic_v<S>>>
@@ -1227,6 +1236,16 @@ namespace tasy {
     inline constexpr vec<Dim, S>::vec_type &vec<Dim, S>::operator/=(const scalar_type s)
     {
         return div(s, std::make_index_sequence<dimension_type_v>{});
+    }
+    template <std::size_t Dim, typename S>
+    template <std::size_t... Is>
+    inline constexpr vec<Dim, S>::vec_type &vec<Dim, S>::neg(std::index_sequence<Is...>) {
+        ((get<Is>() = -get<Is>()), ...);
+        return *this;
+    }
+    template <std::size_t Dim, typename S>
+    inline constexpr vec<Dim, S>::vec_type &vec<Dim, S>::neg() {
+        return neg(std::make_index_sequence<dimension_type_v>{});
     }
 }
 
