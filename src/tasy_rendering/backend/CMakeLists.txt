@@ -4,10 +4,15 @@ project(tasy_rendering_ogre)
     set(TASY_SOURCE_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../..)
     set(TASY_UTILITY_SOURCE_DIRECTORY ${TASY_SOURCE_DIRECTORY}/src/tasy_utility)
     set(TASY_COMPILE_OPTIONS_SOURCE_DIRECTORY ${TASY_SOURCE_DIRECTORY}/src/tasy_compile_options)
+    set(TASY_COMPONENT_SOURCE_DIRECTORY ${TASY_SOURCE_DIRECTORY}/src/tasy_component)
     include(FetchContent)
     FetchContent_Declare(
         tasy_utility
         SOURCE_DIR ${TASY_UTILITY_SOURCE_DIRECTORY}
+    )
+    FetchContent_Declare(
+        tasy_component
+        SOURCE_DIR ${TASY_COMPONENT_SOURCE_DIRECTORY}
     )
     FetchContent_Declare(
         tasy_compile_options
@@ -17,7 +22,7 @@ project(tasy_rendering_ogre)
         ogre_shader_generator
         SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/ogre
     ) # We make this one available after we create our target
-    FetchContent_MakeAvailable(tasy_compile_options tasy_utility)
+    FetchContent_MakeAvailable(tasy_compile_options tasy_utility tasy_component)
 
     set(OGRE_BIN_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY} CACHE PATH "Directory where Ogre DLLs will be copied to")
     set(OGRE_LIB_DIRECTORY ${CMAKE_LIBRARY_OUTPUT_DIRECTORY} CACHE PATH "Directory where Ogre libraries will be copied to")
@@ -36,6 +41,7 @@ project(tasy_rendering_ogre)
             RenderSystem_GL RenderSystem_GL3Plus
             Codec_STBI
             OgreOverlay
+            tasy_component
     )
     add_dependencies(${PROJECT_NAME} OgreBites OgreVolume DefaultSamples SampleBrowser)
     target_link_libraries(${PROJECT_NAME} PUBLIC tasy_utility)
@@ -52,19 +58,25 @@ project(tasy_rendering_ogre)
         ${PROJECT_NAME}
         PRIVATE
             tasy_rendering_backend_ogre.cpp
-            tasy_node_storage.cpp
+            tasy_scene_elem_storage.cpp
+
+            2d_rendering/tasy_ui.cpp
         PUBLIC
             FILE_SET ${PROJECT_NAME}_HEADERS
             TYPE HEADERS
             BASE_DIRS .
             FILES
                 tasy_rendering_backend_ogre.hpp
-                tasy_node_storage.hpp
                 tasy_rendering_types.hpp
+                tasy_scene_elem_storage.hpp
+
                 components/tasy_node.hpp
                 components/tasy_camera.hpp
                 components/tasy_light.hpp
                 components/tasy_rendering_entity.hpp
+
+                2d_rendering/tasy_ui.hpp
+                2d_rendering/components/tasy_image2d.hpp
     )
 
     

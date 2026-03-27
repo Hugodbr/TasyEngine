@@ -34,7 +34,9 @@ namespace tasy {
 		scene pop_scene();
 
 		scene get_entity_scene(tasy::ecs& ecs, tasy::entity);
+		scene get_image_scene(tasy::ecs& ecs, tasy::entity);
 
+		scene get_image_scene(tasy::image2d node);
 		scene get_node_scene(tasy::node node);
 		scene get_camera_scene(tasy::camera cam);
 		scene get_light_scene(tasy::light light);
@@ -50,9 +52,27 @@ namespace tasy {
 		int get_window_height();
 
 		void set_as_main_camera(tasy::ecs& ecs, tasy::entity ent);
-	
+
+		// UI-----------------------------------------
+		void add_image(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& image_name, 
+			const bool visible=false);
+		void add_image(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& image_name, 
+			const vec2_f32 pos, const vec2_f32 size, 
+			const bool visible = false, const bool center = false);
+		void add_button(tasy::ecs& ecs, tasy::entity ent, const scene scene_id,
+			const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image,
+			const bool visible=false);
+		void add_button(tasy::ecs& ecs, tasy::entity ent, const scene scene_id,
+			const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image,
+			const vec2_f32 pos, const vec2_f32 size,
+			const bool visible = false, const bool center = false);
+		//--------------------------------------------
+		std::pair<int,int> get_window_size();
+
 	private:
 		void update_render_objects_transforms(tasy::ecs& ecs);
+		void update_image_pos_n_scale(tasy::ecs& ecs);
+		void update_buttons_images(tasy::ecs& ecs);
 		void render_one_frame();
 		//Call this only if the entity had no node prior
 		void create_and_attach_entity(tasy::ecs& ecs, entity entity_id, scene scene_id, const std::string& mesh_name);
@@ -60,8 +80,6 @@ namespace tasy {
 		//Function that gets size of the window rect based on rect and handle.
 		int window_width;
 		int window_height;
-		void get_window_size(HWND window_handle, LPRECT window_rect);
-
 	};
 
 	//component_value is not taken into account when calling this function, it will simply create a node

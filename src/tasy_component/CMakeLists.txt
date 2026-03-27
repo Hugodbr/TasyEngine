@@ -30,4 +30,5 @@ project(tasy_component)
                 tasy_rect.hpp
                 tasy_scale.hpp
                 tasy_velocity.hpp
+                tasy_button.hpp
     )

@@ -22,4 +22,22 @@ namespace tasy
 		// more data
 	};
 
+	/*
+	* Command to add a rigidbody dynamic to an entity
+	*/
+	struct add_rb_dynamic_cmd {
+		entity entity;
+		float mass;
+		
+	};
+
+	/*
+	* Command to add a rigidbody kinematic to an entity
+	*/
+	struct add_rb_kinematic_cmd {
+		entity entity;
+		tasy::vec3<float> position;
+		tasy::vec3<float> rotation;
+	};
+
 }

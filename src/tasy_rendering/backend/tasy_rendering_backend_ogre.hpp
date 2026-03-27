@@ -1,7 +1,7 @@
 #ifndef TASY_RENDERING_BACKEND_HPP
 #define TASY_RENDERING_BACKEND_HPP
 
-#include "tasy_node_storage.hpp"
+#include <tasy_scene_elem_storage.hpp>
 #include <Ogre.h>
 #include <OgreRoot.h>
 #include <OgreResource.h>
@@ -37,8 +37,9 @@
 #include <components/tasy_light.hpp>
 #include <components/tasy_node.hpp>
 #include <components/tasy_camera.hpp>
+#include <tasy_rect.hpp>
 
-
+#include "../2d_rendering/tasy_ui.hpp"
 
 /**
  * ------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -89,7 +90,6 @@ namespace tasy{
         void init_ogre();
         void update();
         void end_ogre();
-		//bool demands_close();
 
         inline size_t get_scene_stack_size() {
             return scene_storage.size();
@@ -169,6 +169,25 @@ namespace tasy{
          * Return the scene id of the scene "node" lives in
          */
         scene_id_t find_node_scene(node_id_t node);
+
+        std::pair<int,int> get_window_size();
+
+  //float rendering_frontend::get_window_width()
+  //{
+  //    return window_width;
+  //}
+
+  //float rendering_frontend::get_window_height()
+  //{
+  //    return window_height;
+  //}
+        //--------------------UI---------------
+        TasyUI tasy_ui;
+        void set_image_visibility_as(image2d img, bool is_visible);
+        void erase_image(image2d img);
+        tasy::image2d add_image(const scene image_scene, const std::string& texture_name, const tasy::rect&, const bool visible);
+        void update_image_pos(const tasy::image2d&, const tasy::rect&);
+        //-------------------------------------
     private:
         inline Ogre::Vector3 tasy_to_ogre_vector(tasy::vec3_f32 v) {
             return Ogre::Vector3(v.x(), v.y(), v.z());
@@ -204,6 +223,11 @@ namespace tasy{
          * Stores the pointers to the ogre::SceneNodes that have been created and are still alive in tasy
          * Its practically a vector<vector<Ogre::SceneNode*>> so that each vector is a scene. And then each element is a node_ptr
          */
+
+        //UI-----------------------------------------------------------------------------------------
+        Ogre::OverlaySystem* overlay_system = nullptr;
+        //-------------------------------------------------------------------------------------------
+
         scene_element_storage<Ogre::SceneNode*> node_storage{};
         /**
          * Stores the pointers to the ogre::Cameras that have been created and are still alive in tasy

@@ -84,6 +84,13 @@ namespace tasy{
         SetWindowLongPtr(window_handler, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&data));
         SetWindowLongPtr(window_handler, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(window_procedure));
         Ogre::ResourceGroupManager::getSingleton().initialiseAllResourceGroups();
+
+        //UI----------------------------------------------------
+        overlay_system = new Ogre::OverlaySystem();
+        tasy_ui.initUI();
+        auto size = get_window_size();
+        tasy_ui.set_screen_size(size.first, size.second);
+        //------------------------------------------------------
     }
 
     void rendering_backend_ogre::update(){
@@ -131,11 +138,14 @@ namespace tasy{
 
             scene_storage.push_back(root.createSceneManager());
             auto new_scene = scene_storage.at(new_scene_id);
+            new_scene->addRenderQueueListener(overlay_system);
             Ogre::RTShader::ShaderGenerator::getSingleton().addSceneManager(new_scene);
 
             node_storage.push_back_scene();
             camera_storage.push_back_scene();
             light_storage.push_back_scene();
+            
+            tasy_ui.add_new_scene();// tasy_ui.add_new_scene();
 
             return static_cast<scene_id_t>(new_scene_id);
         }
@@ -206,6 +216,9 @@ namespace tasy{
         void rendering_backend_ogre::set_as_main_camera(const camera_id_t cam_id){
             window->removeAllViewports();
             window->addViewport(camera_storage.get_elem(cam_id))->setMaterialScheme(Ogre::RTShader::ShaderGenerator::DEFAULT_SCHEME_NAME);
+            
+            scene s = find_node_scene(cam_id);
+            tasy_ui.set_scene_as_active(s);
         }
         vec3_f32 rendering_backend_ogre::get_node_position(const node_id_t node_id){
             Ogre::Node* on = node_storage.get_elem(node_id);
@@ -240,5 +253,27 @@ namespace tasy{
         }
         scene_id_t rendering_backend_ogre::find_node_scene(node_id_t node){
             return (scene_id_t) node.read_meta<scene_id_trait>();
+        }
+        std::pair<int, int> rendering_backend_ogre::get_window_size() {
+            RECT window_rect;
+            GetWindowRect(window_handler, &window_rect);
+            int window_width = (int)window_rect.right - window_rect.left;
+            int window_height = (int)window_rect.bottom - window_rect.top;
+            return { window_width, window_height };
+        }
+        void rendering_backend_ogre::set_image_visibility_as(image2d img, bool is_visible)
+        {
+            tasy_ui.show_image(img, is_visible);
+        }
+        void rendering_backend_ogre::erase_image(image2d img)
+        {
+            tasy_ui.erase_image(img);
+        }
+        tasy::image2d rendering_backend_ogre::add_image(const scene image_scene, const std::string& texture_name, const tasy::rect& rect, const bool visible)
+        { 
+            return tasy_ui.addImage(image_scene, texture_name, rect.position.x(), rect.position.y(), rect.scale.x(), rect.scale.y(), visible, rect.center);
+        }
+        void rendering_backend_ogre::update_image_pos(const tasy::image2d& img, const tasy::rect& the_rect) {
+            tasy_ui.update_image_pos_n_scale(img, the_rect.position, the_rect.scale, the_rect.center);
         }
 }

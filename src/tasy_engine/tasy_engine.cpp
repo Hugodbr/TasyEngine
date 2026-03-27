@@ -15,7 +15,10 @@
 #include <backend/components/tasy_node.hpp>
 #include <tasy_speaker.hpp>
 namespace tasy{
+
     void engine::init(){
+
+        //Initialize all the modules and systems
         engine_ecs_system.init();
         engine_rendering_system.init(engine_ecs_system);
 
@@ -31,43 +34,48 @@ namespace tasy{
         engine_physics_system.init(&engine_physics_engine);
 
         // LUA
-        lua_component_registry = new tasy::ComponentRegistry(&engine_ecs_system);
-        tasy::LuaBinder::init_lua(lua_state);
+        //lua_component_registry = new tasy::ComponentRegistry();
+        //tasy::LuaBinder::init_lua(lua_state);
 
-        // Enseñamos los tipos a lua
+        //// Enseñamos los tipos a lua
 
-        // Vec3 se complica un poco por como esta creado... las componentes son funciones.
-        // Enseñamos el Vector a Lua (Con Factories y Properties para esquivar las sobrecargas)
-        lua_state.new_usertype<tasy::vec3_f32>("Vec3",
+        //// Vec3 se complica un poco por como esta creado... las componentes son funciones.
+        //// Enseñamos el Vector a Lua (Con Factories y Properties para esquivar las sobrecargas)
+        //lua_state.new_usertype<tasy::vec3_f32>("Vec3",
 
-            // 1. FACTORY: Le enseñamos cómo construir un Vec3 desde Lua
-            sol::call_constructor, sol::factories(
-                []() { return tasy::vec3_f32{}; },
-                [](float x, float y, float z) { return tasy::vec3_f32{ x, y, z }; }
-            ),
+        //    // 1. FACTORY: Le enseñamos cómo construir un Vec3 desde Lua
+        //    sol::call_constructor, sol::factories(
+        //        []() { return tasy::vec3_f32{}; },
+        //        [](float x, float y, float z) { return tasy::vec3_f32{ x, y, z }; }
+        //    ),
 
-            // 2. PROPERTIES: Usamos lambdas para llamar a la función x() correcta
-            "x", sol::property(
-                [](const tasy::vec3_f32& v) -> float { return v.x(); }, // Getter (Leer)
-                [](tasy::vec3_f32& v, float val) { v.x() = val; } // Setter (Escribir)
-            ),
-            "y", sol::property(
-                [](const tasy::vec3_f32& v) -> float { return v.y(); },
-                [](tasy::vec3_f32& v, float val) { v.y() = val; }
-            ),
-            "z", sol::property(
-                [](const tasy::vec3_f32& v) -> float { return v.z(); },
-                [](tasy::vec3_f32& v, float val) { v.z() = val; }
-            )
-        );
+        //    // 2. PROPERTIES: Usamos lambdas para llamar a la función x() correcta
+        //    "x", sol::property(
+        //        [](const tasy::vec3_f32& v) -> float { return v.x(); }, // Getter (Leer)
+        //        [](tasy::vec3_f32& v, float val) { v.x() = val; } // Setter (Escribir)
+        //    ),
+        //    "y", sol::property(
+        //        [](const tasy::vec3_f32& v) -> float { return v.y(); },
+        //        [](tasy::vec3_f32& v, float val) { v.y() = val; }
+        //    ),
+        //    "z", sol::property(
+        //        [](const tasy::vec3_f32& v) -> float { return v.z(); },
+        //        [](tasy::vec3_f32& v, float val) { v.z() = val; }
+        //    )
+        //);
 
-        lua_state.new_usertype<tasy::position>("Position",
-            sol::constructors<tasy::position(), tasy::position(tasy::vec3_f32)>(),
-            "pos", &tasy::position::pos
-        );
+        //lua_state.new_usertype<tasy::position>("Position",
+        //    sol::constructors<tasy::position(), tasy::position(tasy::vec3_f32)>(),
+        //    "pos", &tasy::position::pos
+        //);
 
-        // registramos todos los componentes base de nuestro motor:
-        lua_component_registry->register_component_type<tasy::position>("position");
+        //// Registramos pasándole una Lambda que llama al engine
+        //lua_component_registry->register_component_type<tasy::position>("position",
+        //    [this](tasy::entity ent, tasy::position data) {
+        //        // Esto llamará a TU función con la lógica especial del motor
+        //        this->add_component<tasy::position>(ent, data);
+        //    }
+        //);
         //etc etc
 
         //LOAD GAME
@@ -93,13 +101,16 @@ namespace tasy{
             init_game(this);
         }
     }
+
     bool engine::update(){
-        //ENGINE
+        //ENGINE--------------------------
+        
+        //INPUT
         engine_input.update();
+        update_all_buttons();
 
         //GAME
         if(update_game) update_game(this);
-        //TODO: Call fixed update the amount of times needed each frame
 
 		//engine_audio.update();
 
@@ -107,10 +118,11 @@ namespace tasy{
 
         // 
         std::chrono::steady_clock::time_point this_frame_timestamp = std::chrono::steady_clock::now();
-        dt = std::chrono::duration_cast<std::chrono::milliseconds>(this_frame_timestamp - last_frame_time_stamp).count();
+        auto my_dt = std::chrono::duration_cast<std::chrono::milliseconds>(this_frame_timestamp - last_frame_time_stamp).count();
 		last_frame_time_stamp = this_frame_timestamp;
+        dt = my_dt / 1000.0;
         t += dt;
-		time_since_last_fixed_update += dt;
+		time_since_last_fixed_update += my_dt;
 		while (time_since_last_fixed_update >= time_between_fixed_updates) {
             fixed_update();
         }
@@ -120,6 +132,7 @@ namespace tasy{
             !engine_rendering_system.demands_close() && 
             !engine_input.demands_close();
     }
+
     void engine::fixed_update()
     {
         if (fixed_update_game) fixed_update_game(this);
@@ -127,10 +140,16 @@ namespace tasy{
 
         time_since_last_fixed_update -= time_between_fixed_updates;
     }
+
+    std::pair<int,int> engine::get_screen_size() {
+        return engine_rendering_system.get_window_size();
+    }
+
     void engine::set_target_fps(int fps)
     {
         time_between_fixed_updates = 1000/fps;
     }
+
     void engine::cleanup(){
         //GAME
         if(end_game) end_game(this);
@@ -147,201 +166,13 @@ namespace tasy{
         engine_rendering_system.cleanup(engine_ecs_system);
         engine_audio.close();
     }
+
     TASY_API void engine::set_as_main_camera(tasy::entity ent)
     {
-		engine_rendering_system.set_as_main_camera(engine_ecs_system, ent);
-    }
-    scene engine::get_active_scene(){
-        return engine_rendering_system.get_current_scene(); 
+        engine_rendering_system.set_as_main_camera(engine_ecs_system, ent);
     }
 
-    TASY_API tasy::entity engine::create_entity()
-    {
-        return engine_ecs_system.create_entity();
-    }
-
-    TASY_API tasy::entity engine::create_entity_with_transform()
-    {
-		tasy::entity new_entity = engine_ecs_system.create_entity();
-        /**
-         * @note @ChichoRD quisiera que estas tres variables globales existieran ya de por si cada una en su unidad de tradducción
-         * accesibles desde todo el que enlace.
-         * Con la propuesta de @ChichoRD estas tres y todos los demas cmp_ids existirian siempre cuando se necesiten
-         * SIN NECESIDAD DE HACER OVERLOADS MAGICOS QUE DETECTEN QUE COMPONENTE HAS METIDO
-         * y quedaria el codigo de añadir todo igual como en el comentario de abajo.
-         * @Eric11195 mi mas sincero pesame por hacer 50 overlods a mano
-         */
-        // static const auto position_cmp_id = get_engine_cmp_id(tasy::ecs::POSITION_CMP_ID);
-        // static const auto orientation_cmp_id = get_engine_cmp_id(tasy::ecs::ORIENTATION_CMP_ID);
-        // static const auto scale_cmp_id = get_engine_cmp_id(tasy::ecs::SCALE_CMP_ID);
-        
-        /**
-         * @note @ChichoRD: Se tiene que hacer en dos pasos,
-         * pegarse con el infierno de `Overload Resolution` de c++ para tener que
-         * escribir una línea menos de código como usuario no merece la pena
-         * @example
-         * ```c++
-         * // step 1.
-         * const auto complex_component = engine.create_complex_component(args...);
-         * // step 2.
-         * engine.add_component(cmp_id, ent_id, complex_component);
-         * ```
-         */
-        add_component<tasy::position>(new_entity);
-        add_component<tasy::orientation>(new_entity);
-        add_component<tasy::scale>(new_entity);
-        return new_entity;
-    }
-
-    void engine::erase_entity(tasy::entity entity_id){
-		engine_ecs_system.erase_entity(entity_id);
-    }
-
-    tasy::component engine::register_component(){
-        return engine_ecs_system.register_component();
-    }
-    TASY_API tasy::scene engine::get_entity_scene(tasy::entity ent_id)
-    {
-        return engine_rendering_system.get_entity_scene(engine_ecs_system, ent_id);
-    }
-    TASY_API bool engine::has_component(tasy::entity ent_id, ecs::cmp_ids cmp_id) const
-    {
-        return engine_ecs_system.has_component(cmp_id, ent_id);
-    }
-    TASY_API bool engine::has_component(tasy::component cmp_id, tasy::entity ent_id) const
-    {
-		return engine_ecs_system.has_component(cmp_id,ent_id);
-    }
-    void engine::unregister_component(tasy::component cmp_id){
-		engine_ecs_system.unregister_component(cmp_id);
-    }
-
-    TASY_API void engine::look_towards_point(tasy::entity ent, vec3_f32 point, vec3_f32 upwards)
-    {
-        //FAILS IF ENTITY DOES NOT HAVE ORIENTATION OR POSITION
-        tasy::debugbreak_fail_if(!has_component(ecs::ORIENTATION_CMP_ID, ent) || !has_component(ecs::POSITION_CMP_ID, ent), "This entity does not posess either orientation or position");
-        auto& pos = find_component<tasy::position>(ecs::POSITION_CMP_ID, ent);
-        auto& orient = find_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent);
-        vec3_f32 direction_vec = point - pos.pos;
-        const auto versor_pointing_dir = tasy::versor_look_z_up(
-            // XXX: Ogre's local coordinate systems are right-handed, thus resulting in a backwards forward vector for objects.
-            // Therefore, the local direction of an object's 'forward' direction is the negative z direction.
-            // So we pass the vector which we want to be our forward looking direction to this function. For that we negate the direction. 
-            -direction_vec,
-            upwards
-        );
-        //auto quat_expected = engine_rendering_system.backend.node_look_at(point, find_component<tasy::node>(ecs::NODE_CMP_ID,ent).node_id);
-        orient.orientation = versor_pointing_dir.into();//quat_expected;
-        //std::cout << "expected: " << quat_expected.i << ' ' << quat_expected.j << ' ' << quat_expected.k << ' ' << quat_expected.r<<" --> "
-          //  << versor_pointing_dir.i << ' ' << versor_pointing_dir.j << ' ' << versor_pointing_dir.k << ' ' << versor_pointing_dir.r<<'\n';
-    }
-
-    TASY_API void engine::look_towards_entity(tasy::entity ent, tasy::entity entity_look_at, vec3_f32 upwards)
-    {
-        tasy::debugbreak_fail_if(!has_component(ecs::POSITION_CMP_ID, entity_look_at), "The entity you are trying to look at has no position");
-        return look_towards_point(ent, find_component<tasy::position>(ecs::POSITION_CMP_ID, entity_look_at).pos, upwards);
-    }
-
-
-    scene engine::create_and_push_scene(){
-        physics_api::create_world(this->engine_physics_engine);
-        return engine_rendering_system.create_and_push_scene();
-    }
-    scene engine::pop_scene(){
-        physics_api::destroy_world(this->engine_physics_engine);
-        return engine_rendering_system.pop_scene();
-    }
-    tasy::component engine::get_cmp_id(ecs::cmp_ids cmp_enum_value) {
-        return engine_ecs_system.get_cmp_id(cmp_enum_value);
-    }
-
-    void engine::load_all_sounds()
-    {
-        engine_audio.load_all_sounds(engine_ecs_system);
-        engine_audio.load_all_banks(engine_ecs_system);
-    }
-
-    bool engine::play_sound(tasy::entity entID)
-    {
-        bool sound_played = engine_audio.play_sound(engine_ecs_system, entID);
-        return sound_played;
-    }
-
-    TASY_API bool engine::play_event(std::string event_name)
-    {
-        bool event_played = engine_audio.play_event(event_name);
-        return event_played;
-    }
-
-    TASY_API bool engine::set_event_parameter(const std::string& event_name, const std::string& parameter_name, float f_value) {
-
-        bool parameter_changed = engine_audio.set_event_parameter(event_name, parameter_name, f_value);
-        return parameter_changed;
-    }
-
-    TASY_API bool engine::get_event_parameter(const std::string& event_name, const std::string& parameter_name, float& f_value) {
-
-        bool parameter_changed = engine_audio.get_event_parameter(event_name, parameter_name, f_value);
-        return parameter_changed;
-    }
-
-    TASY_API void engine::audio_update()
-    {
-        //engine_audio.update();
-    }
-
-    bool engine::get_key(tasy::input::Key key)
-    {
-        return engine_input.get_key(key);
-    }
-
-    bool engine::get_key_down(tasy::input::Key key)
-    {
-        return engine_input.get_key_down(key);
-    }
-
-    bool engine::get_key_up(tasy::input::Key key)
-    {
-        return engine_input.get_key_up(key);
-    }
-
-    bool engine::get_mouse(tasy::input::mouse_button button)
-    {
-        return engine_input.get_mouse(button);
-    }
-
-    bool engine::get_mouse_down(tasy::input::mouse_button button)
-    {
-        return engine_input.get_mouse_down(button);
-    }
-
-    bool engine::get_mouse_up(tasy::input::mouse_button button)
-    {
-        return engine_input.get_mouse_up(button);
-    }
-
-    vec2<int> engine::get_mouse_position(void)
-    {
-        input::screen_position temp = engine_input.get_mouse_position();
-        return vec2<int>{temp.x, temp.y};
-    }
-
-    vec2<int> engine::get_mouse_delta(void)
-    {
-        input::screen_position temp = engine_input.get_mouse_delta();
-        return vec2<int>{temp.x, temp.y};
-    }
-
-    TASY_API void engine::update_button(tasy::entity ent, int screen_w, int screen_h)
-    {
-        auto& btn = find_component<tasy::button>(tasy::ecs::BUTTON_CMP_ID, ent);
-
-        auto& rect = find_component<tasy::rect>(tasy::ecs::RECT_CMP_ID, ent);
-
-        engine_input.update_button(btn, rect, screen_w, screen_h);
-    }
-
-    void engine::demand_exit(){
+    void engine::demand_exit() {
         game_should_continue = false;
     }
     /*
@@ -385,7 +216,7 @@ namespace tasy{
 
         return load_result;
     }
-
+    /*
     TasyUI engine::createUI(std::string UI_name, int screen_width, int screen_height) {
         TasyUI ui(screen_width, screen_height);
         ui.initUI(UI_name);
@@ -398,5 +229,238 @@ namespace tasy{
         ui.initUI(UI_name);
         return ui;
     }
+    */
+    
+    
 
+#pragma region Entities
+
+    TASY_API tasy::entity engine::create_entity()
+    {
+        return engine_ecs_system.create_entity();
+    }
+
+    TASY_API tasy::entity engine::create_entity_with_transform()
+    {
+        tasy::entity new_entity = engine_ecs_system.create_entity();
+        /**
+         * @note @ChichoRD quisiera que estas tres variables globales existieran ya de por si cada una en su unidad de tradducción
+         * accesibles desde todo el que enlace.
+         * Con la propuesta de @ChichoRD estas tres y todos los demas cmp_ids existirian siempre cuando se necesiten
+         * SIN NECESIDAD DE HACER OVERLOADS MAGICOS QUE DETECTEN QUE COMPONENTE HAS METIDO
+         * y quedaria el codigo de añadir todo igual como en el comentario de abajo.
+         * @Eric11195 mi mas sincero pesame por hacer 50 overlods a mano
+         */
+         // static const auto position_cmp_id = get_engine_cmp_id(tasy::ecs::POSITION_CMP_ID);
+         // static const auto orientation_cmp_id = get_engine_cmp_id(tasy::ecs::ORIENTATION_CMP_ID);
+         // static const auto scale_cmp_id = get_engine_cmp_id(tasy::ecs::SCALE_CMP_ID);
+
+         /**
+          * @note @ChichoRD: Se tiene que hacer en dos pasos,
+          * pegarse con el infierno de `Overload Resolution` de c++ para tener que
+          * escribir una línea menos de código como usuario no merece la pena
+          * @example
+          * ```c++
+          * // step 1.
+          * const auto complex_component = engine.create_complex_component(args...);
+          * // step 2.
+          * engine.add_component(cmp_id, ent_id, complex_component);
+          * ```
+          */
+        add_component<tasy::position>(new_entity);
+        add_component<tasy::orientation>(new_entity);
+        add_component<tasy::scale>(new_entity);
+        return new_entity;
+    }
+
+    void engine::erase_entity(tasy::entity entity_id) {
+        engine_ecs_system.erase_entity(entity_id);
+    }
+
+    TASY_API void engine::look_towards_point(tasy::entity ent, vec3_f32 point, vec3_f32 upwards)
+    {
+        //FAILS IF ENTITY DOES NOT HAVE ORIENTATION OR POSITION
+        tasy::debugbreak_fail_if(!has_component(ecs::ORIENTATION_CMP_ID, ent) || !has_component(ecs::POSITION_CMP_ID, ent), "This entity does not posess either orientation or position");
+        auto& pos = find_component<tasy::position>(ecs::POSITION_CMP_ID, ent);
+        auto& orient = find_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent);
+        vec3_f32 direction_vec = point - pos.pos;
+        const auto versor_pointing_dir = tasy::versor_look_z_up(
+            // XXX: Ogre's local coordinate systems are right-handed, thus resulting in a backwards forward vector for objects.
+            // Therefore, the local direction of an object's 'forward' direction is the negative z direction.
+            // So we pass the vector which we want to be our forward looking direction to this function. For that we negate the direction. 
+            -direction_vec,
+            upwards
+        );
+        //auto quat_expected = engine_rendering_system.backend.node_look_at(point, find_component<tasy::node>(ecs::NODE_CMP_ID,ent).node_id);
+        orient.orientation = versor_pointing_dir.into();//quat_expected;
+        //std::cout << "expected: " << quat_expected.i << ' ' << quat_expected.j << ' ' << quat_expected.k << ' ' << quat_expected.r<<" --> "
+          //  << versor_pointing_dir.i << ' ' << versor_pointing_dir.j << ' ' << versor_pointing_dir.k << ' ' << versor_pointing_dir.r<<'\n';
+    }
+
+    TASY_API void engine::look_towards_entity(tasy::entity ent, tasy::entity entity_look_at, vec3_f32 upwards)
+    {
+        tasy::debugbreak_fail_if(!has_component(ecs::POSITION_CMP_ID, entity_look_at), "The entity you are trying to look at has no position");
+        return look_towards_point(ent, find_component<tasy::position>(ecs::POSITION_CMP_ID, entity_look_at).pos, upwards);
+    }
+
+    TASY_API tasy::scene engine::get_3d_object_scene(tasy::entity ent_id)
+    {
+        return engine_rendering_system.get_entity_scene(engine_ecs_system, ent_id);
+    }
+
+    TASY_API tasy::scene engine::get_image_scene(tasy::entity ent_id)
+    {
+        return engine_rendering_system.get_image_scene(engine_ecs_system, ent_id);
+    }
+
+#pragma endregion
+
+#pragma region Scenes
+
+    scene engine::get_active_scene() {
+        return engine_rendering_system.get_current_scene();
+    }
+
+    scene engine::create_and_push_scene() {
+        physics_api::create_world(this->engine_physics_engine);
+        return engine_rendering_system.create_and_push_scene();
+    }
+
+    scene engine::pop_scene() {
+        physics_api::destroy_world(this->engine_physics_engine);
+        return engine_rendering_system.pop_scene();
+    }
+
+#pragma endregion
+
+#pragma region Components
+
+    tasy::component engine::register_component() {
+        return engine_ecs_system.register_component();
+    }
+
+    TASY_API bool engine::has_component(tasy::entity ent_id, ecs::cmp_ids cmp_id) const
+    {
+        return engine_ecs_system.has_component(cmp_id, ent_id);
+    }
+    TASY_API bool engine::has_component(tasy::component cmp_id, tasy::entity ent_id) const
+    {
+        return engine_ecs_system.has_component(cmp_id, ent_id);
+    }
+
+    void engine::unregister_component(tasy::component cmp_id) {
+        engine_ecs_system.unregister_component(cmp_id);
+    }
+
+    tasy::component engine::get_cmp_id(ecs::cmp_ids cmp_enum_value) {
+        return engine_ecs_system.get_cmp_id(cmp_enum_value);
+    }
+
+#pragma endregion
+
+#pragma region Audio
+    void engine::load_all_sounds()
+    {
+        engine_audio.load_all_sounds(engine_ecs_system);
+        engine_audio.load_all_banks(engine_ecs_system);
+    }
+
+    bool engine::play_sound(tasy::entity entID)
+    {
+        bool sound_played = engine_audio.play_sound(engine_ecs_system, entID);
+        return sound_played;
+    }
+
+    TASY_API bool engine::play_event(std::string event_name)
+    {
+        bool event_played = engine_audio.play_event(event_name);
+        return event_played;
+    }
+
+    TASY_API bool engine::set_event_parameter(const std::string& event_name, const std::string& parameter_name, float f_value) {
+
+        bool parameter_changed = engine_audio.set_event_parameter(event_name, parameter_name, f_value);
+        return parameter_changed;
+    }
+
+    TASY_API bool engine::get_event_parameter(const std::string& event_name, const std::string& parameter_name, float &f_value) {
+
+        bool parameter_changed = engine_audio.get_event_parameter(event_name, parameter_name, f_value);
+        return parameter_changed;
+    }
+
+    TASY_API void engine::audio_update()
+    {
+        //engine_audio.update();
+    }
+
+#pragma endregion
+
+#pragma region Input
+    bool engine::get_key(tasy::input::Key key)
+    {
+        return engine_input.get_key(key);
+    }
+
+    bool engine::get_key_down(tasy::input::Key key)
+    {
+        return engine_input.get_key_down(key);
+    }
+
+    bool engine::get_key_up(tasy::input::Key key)
+    {
+        return engine_input.get_key_up(key);
+    }
+
+    bool engine::get_mouse(tasy::input::mouse_button button)
+    {
+        return engine_input.get_mouse(button);
+    }
+
+    bool engine::get_mouse_down(tasy::input::mouse_button button)
+    {
+        return engine_input.get_mouse_down(button);
+    }
+
+    bool engine::get_mouse_up(tasy::input::mouse_button button)
+    {
+        return engine_input.get_mouse_up(button);
+    }
+
+    vec2<int> engine::get_mouse_position(void)
+    {
+        input::screen_position temp = engine_input.get_mouse_position();
+        return vec2<int>{temp.x, temp.y};
+    }
+
+    vec2<int> engine::get_mouse_delta(void)
+    {
+        input::screen_position temp = engine_input.get_mouse_delta();
+        return vec2<int>{temp.x, temp.y};
+    }
+
+    void engine::update_all_buttons()
+    {
+        std::pair<int, int> screen_size = get_screen_size();
+        auto buttons_view = engine_ecs_system.iter_leading<tasy::button&, const tasy::image2d&, const tasy::rect&>(ecs::BUTTON_CMP_ID, ecs::IMAGE2D_CMP_ID, ecs::RECT_CMP_ID);
+        for (auto [entity_id, button, image, rect] : buttons_view) {
+            //Si el botón no es visible no se puede pulsar
+            button.clicked = false;
+            if (!image.visible || get_image_scene(entity_id) != get_active_scene()) continue;
+            engine_input.update_button(button, rect, screen_size.first, screen_size.second);
+        }
+    }
+
+    /*TASY_API void engine::update_button(tasy::entity ent, int screen_w, int screen_h)
+    {
+        auto& btn = find_component<tasy::button>(tasy::ecs::BUTTON_CMP_ID, ent);
+
+        auto& rect = find_component<tasy::rect>(tasy::ecs::RECT_CMP_ID, ent);
+
+        engine_input.update_button(btn, rect, screen_w, screen_h);
+    }*/
+
+#pragma endregion
+
+    
 }

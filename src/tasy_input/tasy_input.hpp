@@ -7,7 +7,7 @@
 #include <array>
 #include <windows.h>
 #include <tasy_rect.hpp>
-#include "component/tasy_button.hpp"
+#include <tasy_button.hpp>
 
 namespace tasy {
     struct input{
@@ -179,6 +179,8 @@ namespace tasy {
         */
         bool is_inside_rect(const rect& rect, int screen_w, int screen_h);
 
+
+        //void update_all_buttons(tasy::ecs& ecs, int screen_w, int screen_h);
         /**
         * Updates button state, regarding mouse position
         */

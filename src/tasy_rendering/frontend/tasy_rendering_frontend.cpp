@@ -2,6 +2,8 @@
 #include <tasy_position.hpp>
 #include <tasy_orientation.hpp>
 #include <tasy_scale.hpp>
+#include <tasy_rect.hpp>
+#include <tasy_button.hpp>
 
 namespace tasy {
 
@@ -26,6 +28,8 @@ namespace tasy {
     }
     void rendering_frontend::update(tasy::ecs& ecs) {
         update_render_objects_transforms(ecs);
+        update_image_pos_n_scale(ecs);
+        update_buttons_images(ecs);
         render_one_frame();
     }
     void rendering_frontend::cleanup(tasy::ecs& ecs) {
@@ -56,6 +60,16 @@ namespace tasy {
     scene rendering_frontend::get_entity_scene(tasy::ecs& ecs, tasy::entity ent)
     {
         return get_node_scene(ecs.zawarudo.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent));
+    }
+
+    scene rendering_frontend::get_image_scene(tasy::ecs& ecs, tasy::entity ent)
+    {
+        return get_image_scene(ecs.zawarudo.find<tasy::image2d>(ecs::ecs::IMAGE2D_CMP_ID, ent));
+    }
+
+    scene rendering_frontend::get_image_scene(tasy::image2d node)
+    {
+        return get_node_scene(node.id);
     }
 
     scene rendering_frontend::get_node_scene(tasy::node node)
@@ -96,6 +110,49 @@ namespace tasy {
         for (auto [entity, comp_scale, comp_node] : scale_view) {
             backend.set_node_scale(comp_scale.scale, comp_node.node_id);
             // std::cout << "entity: " << entity << " - updated\n";
+        }
+    }
+
+    void rendering_frontend::update_image_pos_n_scale(tasy::ecs& ecs)
+    {
+        //COPY image_data
+        auto image_view = ecs.iter_leading<const tasy::image2d&>(ecs::IMAGE2D_CMP_ID);
+        for (auto [entity, comp_image2d] : image_view) {
+            //backend.set_node_scale(comp_scale.scale, comp_node.node_id);
+            // std::cout << "entity: " << entity << " - updated\n";
+            backend.set_image_visibility_as(comp_image2d, comp_image2d.visible);
+        }
+        auto rect_view = ecs.iter_leading<const tasy::image2d&, const tasy::rect&>(ecs::IMAGE2D_CMP_ID, ecs::RECT_CMP_ID);
+        for (auto [entity, image2d, rect] : rect_view) {
+            //backend.set_node_scale(comp_scale.scale, comp_node.node_id);
+            // std::cout << "entity: " << entity << " - updated\n";
+            backend.update_image_pos(image2d, rect);
+        }
+    }
+
+    void rendering_frontend::update_buttons_images(tasy::ecs& ecs)
+    {
+        auto button_view = ecs.iter_leading<const tasy::button&, tasy::image2d&>(ecs::BUTTON_CMP_ID, ecs::IMAGE2D_CMP_ID);
+        for (auto [entity, button, image] : button_view) {
+            switch (button.state) {
+            case tasy::button::Hovered: {
+                strcpy_s(image.name, button.hover_texture);
+                break;
+            }
+            case tasy::button::Idle: {
+                strcpy_s(image.name, button.idle_texture);
+                break;
+            }
+            case tasy::button::Pressed: {
+                strcpy_s(image.name, button.pressed_texture);
+                break;
+            }
+            }
+        }
+
+        auto only_image_view = ecs.iter_leading<const tasy::image2d&>(ecs::IMAGE2D_CMP_ID);
+        for (auto [entity, image] : only_image_view) {
+            backend.tasy_ui.change_image(image);
         }
     }
 
@@ -180,11 +237,10 @@ namespace tasy {
         backend.update();
 	}
 
-    void rendering_frontend::get_window_size(HWND window_handle, LPRECT window_rect)
+    std::pair<int,int> rendering_frontend::get_window_size()
     {
-        GetWindowRect(window_handle, window_rect);
-        window_width = (int)window_rect->right - window_rect->left;
-        window_height = (int)window_rect->bottom - window_rect->top;
+        std::pair<int,int> size = backend.get_window_size();
+        return size;
     }
 
     int rendering_frontend::get_window_width()
@@ -201,10 +257,74 @@ namespace tasy {
     {
         debugbreak_fail_if(!ecs.has_component(ecs.CAMERA_CMP_ID, ent), "Esta entidad no tiene una camara");
 		backend.set_as_main_camera(ecs.find<tasy::camera>(ecs.CAMERA_CMP_ID, ent).camera_id);
+
+        
     }
 
+    void rendering_frontend::add_image(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& image_name, const bool visible)
+    {
+        tasy::debugbreak_fail_if(!ecs.has_component(ecs::ecs::RECT_CMP_ID, ent), "Intentando añadir imagen a una entidad sin un componente tasy::rect");
+        tasy::rect& rect = ecs.find<tasy::rect>(ecs::ecs::RECT_CMP_ID, ent);
 
-    //tasy::light_id_t create_light(tasy::ecs& ecs, tasy::entity ent, scene scene_id, tasy::light::types light_type, float range) {
-    //    
-    //}
+        debugbreak_fail_if(image_name.size() >= 32, "El nombre de la imagen es demasiado largo, puede ser como mucho de 32 caracteres");
+
+        ecs.add_component<tasy::image2d>(
+            ecs::IMAGE2D_CMP_ID,
+            ent,
+            backend.add_image(scene_id, image_name, rect, visible)
+        );
+    }
+
+    void rendering_frontend::add_image(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& image_name, const vec2_f32 pos, const vec2_f32 size, const bool visible, const bool center)
+    {
+        if (!ecs.has_component(ecs::ecs::RECT_CMP_ID, ent)) {
+            ecs.add_component<tasy::rect>(ecs::RECT_CMP_ID, ent, pos, size, center);
+        }
+        else {
+            tasy::rect& rect = ecs.find<tasy::rect>(ecs::ecs::RECT_CMP_ID, ent);
+            rect.center = center;
+            rect.position = pos;
+            rect.scale = size;
+        }
+        add_image(ecs, ent, scene_id, image_name, visible);
+    }
+    void rendering_frontend::add_button(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image, bool visible)
+    {
+        if (!ecs.has_component(ecs::ecs::IMAGE2D_CMP_ID, ent)) {
+            add_image(ecs,ent,scene_id, default_image, visible);
+        }
+        else {
+            tasy::image2d& img = ecs.find<tasy::image2d>(ecs::ecs::IMAGE2D_CMP_ID, ent);
+            strcpy_s(img.name, img.name_size, default_image.c_str());
+            img.visible = visible;
+        }
+        
+        tasy::button but = tasy::button{};
+        strcpy_s(but.idle_texture, button::texture_name_size, default_image.c_str());
+        strcpy_s(but.hover_texture, button::texture_name_size, hovering_image.c_str());
+        strcpy_s(but.pressed_texture, button::texture_name_size, clicked_image.c_str());
+        ecs.add_component<tasy::button>(ecs::BUTTON_CMP_ID, ent, but);
+    }
+    void rendering_frontend::add_button(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image, const vec2_f32 pos, const vec2_f32 size, const bool visible, const bool center)
+    {
+        if (!ecs.has_component(ecs::ecs::IMAGE2D_CMP_ID, ent)) {
+            add_image(ecs, ent, scene_id, default_image, pos,size,visible,center);
+        }
+        else {
+            tasy::rect& rect = ecs.find<tasy::rect>(ecs::ecs::RECT_CMP_ID, ent);
+            rect.center = center;
+            rect.position = pos;
+            rect.scale = size;
+
+            tasy::image2d& img = ecs.find<tasy::image2d>(ecs::ecs::IMAGE2D_CMP_ID, ent);
+            strcpy_s(img.name, img.name_size, default_image.c_str());
+            img.visible = visible;
+        }
+
+        tasy::button but = tasy::button{};
+        strcpy_s(but.idle_texture, button::texture_name_size, default_image.c_str());
+        strcpy_s(but.hover_texture, button::texture_name_size, hovering_image.c_str());
+        strcpy_s(but.pressed_texture, button::texture_name_size, clicked_image.c_str());
+        ecs.add_component<tasy::button>(ecs::BUTTON_CMP_ID, ent, but);
+    }
 }

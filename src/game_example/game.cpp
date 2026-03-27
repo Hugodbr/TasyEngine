@@ -16,53 +16,66 @@ namespace game_physics_updated {
     };
     tasy::entity camera_ent;
 	tasy::entity ogre_ent;
+    tasy::entity image_ent;
     extern "C" {
         __declspec(dllexport) void init_game(tasy::engine* engine) {
             tasy::log("Hello from the game!");
 
             // LUA -----------
-            // 1. REGISTRAMOS NUESTRO COMPONENTE DE JUEGO
-            // Le ense�amos a la m�quina de lua c�mo es TagPlayer
-            engine->lua_state.new_usertype<tag_player>("TagPlayer",
-                sol::constructors<tag_player()>(),
-                "player_id", &tag_player::player_id
-            );
+           // 1. REGISTRAMOS NUESTRO COMPONENTE DE JUEGO (le enseñamos a la maquina de lua como es tag_player)
+            //engine->lua_state.new_usertype<tag_player>("TagPlayer",
+            //    sol::constructors<tag_player()>(),
+            //    "player_id", &tag_player::player_id
+            //);
 
-            // Lo registramos en la fabrica del ECS usando el nuevo getter
-            engine->lua_component_registry->register_component_type<tag_player>("tag_player");
+            //// Pedimos un ID al motor para nuestro componente custom
+            //tasy::component cmp_id = engine->register_component();
 
-            // 2. CARGAMOS EL NIVEL DE PRUEBA
-            try {
-                tasy::log("Cargando nivel_1.lua...");
-                // Ejecutamos el script y recogemos la tabla
-                sol::table nivel_data = engine->lua_state.script_file("../../src/game_example/assets/nivel_1.lua"); // de momento lo dejo asi, la ruta es un poco guarra pero es para probar...
+            //// Lo registramos pasándole la Lambda con las instrucciones exactas
+            //// (para un tasy node de ogre las instrucciones serán diferentes)
+            //engine->lua_component_registry->register_component_type<tag_player>("tag_player",
+            //    [engine, cmp_id](tasy::entity ent, tag_player data) {
+            //        // Llamamos al motor con el ID, la entidad y el dato
+            //        engine->add_component<tag_player>(cmp_id, ent, data);
+            //    }
+            //);
 
-                // Recorremos la tabla creando las entidades
-                for (auto& pair : nivel_data) {
-                    sol::table entity_data = pair.second.as<sol::table>();
-                    sol::table components_lua = entity_data["components"];
+            //// 2. CARGAMOS EL NIVEL DE PRUEBA
+            //try {
+            //    tasy::log("Cargando nivel_1.lua...");
+            //    // Ejecutamos el script y recogemos la tabla
+            //    sol::table nivel_data = engine->lua_state.script_file("../../src/game_example/assets/nivel_1.lua"); // de momento lo dejo asi, la ruta es un poco guarra pero es para probar...
 
-                    tasy::entity nueva_entidad = engine->create_entity();
+            //    // Recorremos la tabla creando las entidades
+            //    for (auto& pair : nivel_data) {
+            //        sol::table entity_data = pair.second.as<sol::table>();
+            //        sol::table components_lua = entity_data["components"];
 
-                    // Inyectamos los componentes usando la f�brica
-                    engine->lua_component_registry->parse_lua_components(components_lua, nueva_entidad);
+            //        tasy::entity nueva_entidad = engine->create_entity();
 
-                    tasy::log("Entidad cargada desde Lua con exito.");
-                }
-            }
-            catch (const sol::error& e) {
-                tasy::log("ERROR LUA: " + std::string(e.what()));
-            }
+            //        // Inyectamos los componentes usando la f�brica
+            //        engine->lua_component_registry->parse_lua_components(components_lua, nueva_entidad);
 
-
-            // static const tasy::component my_component = engine->register_component();
-
-            // engine->find_component<tag_player>(my_component)
-
+            //        tasy::log("Entidad cargada desde Lua con exito.");
+            //    }
+            //}
+            //catch (const sol::error& e) {
+            //    tasy::log("ERROR LUA: " + std::string(e.what()));
+            //}
             // -----------
 
             // RENDERING
             auto scene = engine->create_and_push_scene();
+
+
+            //UI-----------------------------------------------------------------------------
+            image_ent = engine->create_entity();
+            engine->add_component<tasy::image2d>(image_ent, scene, "1d_debug.png", tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{0.10f,0.10f}, true, true);//    ui.addImage({ "pantalla.png", {0, 0}, {1920 / 2, 1080 / 2} });
+            
+            auto button_ent = engine->create_entity();
+            engine->add_component<tasy::button>(button_ent, scene, "spotlight_image.png", "spheremap.png", "ogrelogo-small.jpg", tasy::vec2_f32{ 0.0f,0.75f }, tasy::vec2_f32{ 0.25f,0.25f }, true, false);
+            //-------------------------------------------------------------------------------
+
 
             camera_ent = engine->create_entity_with_transform();
             engine->add_component<tasy::camera>(camera_ent, scene);
@@ -90,7 +103,11 @@ namespace game_physics_updated {
             (void)engine;
 			engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent).pos.x() += 2.0f;
             engine->look_towards_entity(camera_ent, ogre_ent, tasy::vec3_f32{ 0, 1, 0 });
-            //tasy::log("Hello from the game update!");
+            auto &rect = engine->find_component<tasy::rect>(tasy::ecs::RECT_CMP_ID, image_ent);
+            rect.position.x() += 0.01f * (float)engine->get_dt();
+            rect.position.y() += 0.01f * (float)engine->get_dt();
+
+            tasy::log(std::to_string(engine->get_dt()));
         }
         __declspec(dllexport) void end_game(tasy::engine* engine) {
             (void)engine;

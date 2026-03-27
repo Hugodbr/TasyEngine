@@ -36,14 +36,14 @@ namespace tasy {
 	//void physics_api::add_rb_cmp(ecs& ecs, entity ent, physics_world& pw, RigidBodyType rb_type)
 	//{
 	//	if (!has_rigidbody(ecs, ent)) {
-	//		if (!has_actor(ecs, ent))
-	//		{
-	//			physics_api::add_actor_cmp(ecs, ecs::ACTOR_CMP_ID, ent);
-	//		}
-	//		else
-	//		{
-	//			std::cout << "Already has Actor" << std::endl;
-	//		}
+	//		//if (!has_actor(ecs, ent))
+	//		//{
+	//		//	physics_api::add_actor_cmp(ecs, ecs::ACTOR_CMP_ID, ent);
+	//		//}
+	//		//else
+	//		//{
+	//		//	std::cout << "Already has Actor" << std::endl;
+	//		//}
 
 	//		switch (rb_type)
 	//		{
@@ -110,6 +110,43 @@ namespace tasy {
 		cmd.entity = ent;
 		cmd.geo_type = geometry_type::SPHERE;
 		pw.add_collider_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::add_capsule_collider_cmp(ecs& ecs, entity ent, physics_world& pw)
+	{
+		physics_api::add_actor_cmp(ecs, ecs::ACTOR_CMP_ID, ent);
+
+		collider_sphere cs;
+		ecs.add_component(ecs::CAPSULE_COLLIDER_CMP_ID, ent, cs);
+
+		add_collider_cmd cmd;
+		cmd.entity = ent;
+		cmd.geo_type = geometry_type::CAPSULE;
+		pw.add_collider_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::add_plane_collider_cmp(ecs& ecs, entity ent, physics_world& pw)
+	{
+		physics_api::add_actor_cmp(ecs, ecs::ACTOR_CMP_ID, ent);
+
+		collider_sphere cs;
+		ecs.add_component(ecs::PLANE_COLLIDER_CMP_ID, ent, cs);
+
+		add_collider_cmd cmd;
+		cmd.entity = ent;
+		cmd.geo_type = geometry_type::PLANE;
+		pw.add_collider_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::add_force_cmp(ecs& ecs, entity ent, physics_world& pw, tasy::vec3<float> force, tasy::force_mode fm)
+	{
+		(void)ecs; //Quitar esto cuando se vaya a usar ecs
+
+		add_force_cmd cmd;
+		cmd.entity = ent;
+		cmd.force = force;
+		cmd.f_m = fm;
+		pw.add_force_cmd_buffer.push_back(cmd);
 	}
 
 	// PRIVATE

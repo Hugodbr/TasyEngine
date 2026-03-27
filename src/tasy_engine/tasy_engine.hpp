@@ -1,9 +1,6 @@
 #pragma once
 #include <tasy_audio.hpp>
-//#include <backend/tasy_rendering_backend_ogre.hpp>
-//#include <tasy_world.hpp>
 #include <tasy_input.hpp>
-#include <2d_rendering/tasy_ui.hpp>
 
 #include <sol/sol.hpp>
 #include <tasy_lua_component_registry.hpp>
@@ -53,8 +50,9 @@ namespace tasy {
         /**
          * Called once at the end of the main, right before closing.
          */
-
         void fixed_update();
+
+        std::pair<int,int> get_screen_size();
 
         void set_target_fps(int fps);
 
@@ -109,7 +107,8 @@ namespace tasy {
          */
         TASY_API tasy::component register_component();
 
-        TASY_API tasy::scene get_entity_scene(tasy::entity ent_id);
+        TASY_API tasy::scene get_3d_object_scene(tasy::entity ent_id);
+        TASY_API tasy::scene get_image_scene(tasy::entity ent_id);
 
         /**
          * Adds a component of cmp_id type to ent_id entity.
@@ -340,21 +339,6 @@ namespace tasy {
         */
         TASY_API vec2<int> get_mouse_delta(void);
 
-        /**
-        * Updates button state
-        */
-        TASY_API void update_button(tasy::entity ent, int screen_w, int screen_h);
-
-        /**
-        * Creates a new instance of TasyUI and initializes it, so that it is ready to be used
-        * @param UI_name The name of the UI
-        * @param screen_width The width of the screen in pixels
-        * @param screen_height The height of the screen in pixels
-        * @returns A new initialized instance of TasyUI
-        */
-        TASY_API TasyUI createUI(std::string UI_name, int screen_width, int screen_height);
-        TASY_API TasyUI createUI(std::string UI_name);
-
         ///**
         //* Creates a physical world associated to a scene where physical entities can interact
         //* @param the scene associated
@@ -364,17 +348,17 @@ namespace tasy {
         sol::state lua_state;
         tasy::ComponentRegistry* lua_component_registry;
 
-        long long get_dt() const { return dt; }
-        long long get_t() const { return t; }
+        double get_dt() const { return dt; }
+        double get_t() const { return t; }
     private:
         std::chrono::steady_clock::time_point last_frame_time_stamp = std::chrono::steady_clock::now();
 
         long long time_between_fixed_updates = 1000 / 60;
         long long time_since_last_fixed_update = 0;
         //delta time in milliseconds
-        long long dt = 0;
+        double dt = 0;
         //Time since the start of the aplication in milliseconds
-        long long t = 0;
+        double t = 0;
 
         tasy::rendering_frontend engine_rendering_system;
         tasy::ecs engine_ecs_system;
@@ -395,6 +379,8 @@ namespace tasy {
         game_function* update_game=nullptr;
         game_function* end_game=nullptr;
         game_function* fixed_update_game=nullptr;
+
+        void update_all_buttons();
     };
 	//-----------------------------TASY ECS OVERLOADS--------------------------------
     template <>
@@ -486,6 +472,12 @@ namespace tasy {
 		}
 		else if constexpr (std::is_same_v<T, tasy::rendering_entity>) {
             engine_rendering_system.create_rendering_entity(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::image2d>) {
+            engine_rendering_system.add_image(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::button>) {
+            engine_rendering_system.add_button(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }
         else {
             static_assert(tasy::always_false_v<T>, "This overload of add_component is only meant to be used for the components of the engine.");
