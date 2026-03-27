@@ -23,7 +23,7 @@ namespace tasy{
         //auto overlay_system = std::make_unique<Ogre::OverlaySystem>();
         //scene_manager->addRenderQueueListener(overlay_system.get());
 
-        engine_audio.init(engine_ecs_system);
+        engine_audio.init();
         engine_input.init(engine_rendering_system.get_window());
 
         // Physics
@@ -257,13 +257,13 @@ namespace tasy{
 
     void engine::load_all_sounds()
     {
-        engine_audio.load_all_sounds();
-        engine_audio.load_all_banks();
+        engine_audio.load_all_sounds(engine_ecs_system);
+        engine_audio.load_all_banks(engine_ecs_system);
     }
 
     bool engine::play_sound(tasy::entity entID)
     {
-        bool sound_played = engine_audio.play_sound(entID);
+        bool sound_played = engine_audio.play_sound(engine_ecs_system, entID);
         return sound_played;
     }
 
@@ -279,7 +279,7 @@ namespace tasy{
         return parameter_changed;
     }
 
-    TASY_API bool engine::get_event_parameter(const std::string& event_name, const std::string& parameter_name, float* f_value) {
+    TASY_API bool engine::get_event_parameter(const std::string& event_name, const std::string& parameter_name, float& f_value) {
 
         bool parameter_changed = engine_audio.get_event_parameter(event_name, parameter_name, f_value);
         return parameter_changed;

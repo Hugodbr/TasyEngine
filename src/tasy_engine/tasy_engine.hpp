@@ -282,7 +282,7 @@ namespace tasy {
         * @param parameter name is the name of the parameter that we want to change
         * @param f_value is the new value that we want to change the parameter
         */
-        TASY_API bool get_event_parameter(const std::string& event_name, const std::string& parameter_name, float* f_value);
+        TASY_API bool get_event_parameter(const std::string& event_name, const std::string& parameter_name, float& f_value);
 
         TASY_API void audio_update();
 

@@ -27,6 +27,21 @@ namespace tasy {
         ptr->release();
     };
 
+    inline static constexpr auto fmod_sound_deleter = [](FMOD::Sound* ptr) {
+        ptr->release();
+    };
+    inline static constexpr auto fmod_channel_deleter = [](FMOD::Channel* ptr) {
+        ptr->stop();
+    };
+    inline static constexpr auto fmod_studio_event_deleter = [](FMOD::Studio::EventInstance* ptr) {
+        ptr->stop(FMOD_STUDIO_STOP_IMMEDIATE);
+    };
+    inline static constexpr auto fmod_studio_bank_deleter = [](FMOD::Studio::Bank* ptr) {
+        (void)ptr;
+        // TODO: review if we need to free the banks!
+        // ptr->unload();
+    };
+
     std::unique_ptr<FMOD::System, decltype(fmod_system_deleter)> system{nullptr, fmod_system_deleter};
     std::unique_ptr<FMOD::Studio::System, decltype(fmod_studio_system_deleter)> S_system{nullptr, fmod_studio_system_deleter};
 
@@ -37,10 +52,10 @@ namespace tasy {
     int next_channel_ID{0};
 
     // NOTE: prefer `using` type-alias over `typedef`
-    using sound_map = std::unordered_map <std::string, FMOD::Sound*>;
-    using channel_map = std::unordered_map <int, FMOD::Channel*>;
-    using event_map = std::unordered_map <std::string, FMOD::Studio::EventInstance*>;
-    using bank_map = std::unordered_map <std::string, FMOD::Studio::Bank*>;
+    using sound_map = std::unordered_map <std::string, std::unique_ptr<FMOD::Sound, decltype(fmod_sound_deleter)>>;
+    using channel_map = std::unordered_map <int, std::unique_ptr<FMOD::Channel, decltype(fmod_channel_deleter)>>;
+    using event_map = std::unordered_map <std::string, std::unique_ptr<FMOD::Studio::EventInstance, decltype(fmod_studio_event_deleter)>>;
+    using bank_map = std::unordered_map <std::string, std::unique_ptr<FMOD::Studio::Bank, decltype(fmod_studio_bank_deleter)>>;
 
 
     // NOTE: remember to always default-member-initialise fields of a type
@@ -54,11 +69,7 @@ namespace tasy {
 
     std::string root{};   //Root for the paths of the sounds
 
-    public:
-
-    ~audio();
-
-    // NOTE: no longer accepts ecs, we request it when we need it
+    public:    // NOTE: no longer accepts ecs, we request it when we need it
     void init();    // Create and init the system
        
     void close();   // Close and free the system
@@ -66,7 +77,7 @@ namespace tasy {
 
 #pragma region Events
 
-    void load_all_banks();
+    void load_all_banks(const tasy::ecs &ecs);
 
     void load_bank(const std::string& bank_name, tasy::BANK_FLAGS flags);
 
@@ -90,7 +101,7 @@ namespace tasy {
 #pragma region Sounds
     
     // Load the sound of all the entities with speaker
-    void load_all_sounds();
+    void load_all_sounds(const tasy::ecs &ecs);
 
     // Load and save a new sound
     void load_sound(const tasy::speaker& spk);
@@ -100,7 +111,7 @@ namespace tasy {
 
     // Play a sound that is must be loaded before with load_sound
     // The key is the name of the sound without the extension
-    bool play_sound(tasy::entity entID);
+    bool play_sound(const tasy::ecs &ecs, tasy::entity entID);
 
     void unload_all_sounds();
 
@@ -112,9 +123,9 @@ namespace tasy {
 
     void stop_all_channels();
 
-    void set_channel_3d_position(int num_channel_ID, int ent_ID);
+    void set_channel_3d_position(const tasy::ecs &ecs, int num_channel_ID, int ent_ID);
 
-    void set_channel_volume(int num_channel_ID, int entID);
+    void set_channel_volume(const tasy::ecs &ecs, int num_channel_ID, int entID);
 
 #pragma endregion
 

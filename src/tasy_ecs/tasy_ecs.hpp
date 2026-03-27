@@ -184,7 +184,7 @@ namespace tasy {
     template <typename... Ts, typename... Components>
     inline view_leading<Ts...> ecs::iter_leading(Components... pools) const
     {
-        return zawarudo.iter_leading<Ts..>(get_cmp_id(pools)...);
+        return zawarudo.iter_leading<Ts...>(get_cmp_id(pools)...);
     }
     template <typename... Ts, typename... Components>
     inline view<Ts...> ecs::iter(Components... pools)
