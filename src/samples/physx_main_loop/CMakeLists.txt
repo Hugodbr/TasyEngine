@@ -1,3 +1,6 @@
+# BUG: DEPRECATED
+message(WARNING "[physx_main_loop] Building this project is deprecated.")
+
 cmake_minimum_required(VERSION 3.30)
 
 project(
