@@ -14,10 +14,10 @@ project(ecstasy)
     )
 
     # TODO enable switch to decide if we want to build samples or not
-    FetchContent_Declare(
-        physx_main_loop
-        SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/samples/physx_main_loop
-    )
+    # FetchContent_Declare(
+    #     physx_main_loop
+    #     SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/samples/physx_main_loop
+    # )
     FetchContent_Declare(
         ogre_main_loop
         SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/samples/ogre_main_loop
@@ -37,7 +37,8 @@ project(ecstasy)
     FetchContent_MakeAvailable(
         tasy_engine
         game_example
-        physx_main_loop ogre_main_loop sdl_main_loop tasy_music
+        ogre_main_loop sdl_main_loop tasy_music
+        # physx_main_loop
         physx_game_plugin
     )
 
@@ -46,6 +47,7 @@ project(ecstasy)
         DEPENDS
             tasy_engine
             game_plugin
-            physx_main_loop ogre_main_loop sdl_main_loop tasy_music
+            ogre_main_loop sdl_main_loop tasy_music
+            # physx_main_loop
             physx_game_plugin
     )
