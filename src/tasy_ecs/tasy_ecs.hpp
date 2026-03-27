@@ -106,8 +106,10 @@ namespace tasy {
         tasy::entity create_entity();
         void erase_entity(tasy::entity ent);
 
+        // BUG: this allows only for components in the tasy::ecs::cmp_id enum to be queried, disallowing user-components
         template <typename ...Ts, typename ...Components>
         view_leading<Ts...> iter_leading(Components ...pools);
+        // BUG: this allows only for components in the tasy::ecs::cmp_id enum to be queried, disallowing user-components
         template <typename ...Ts, typename ...Components>
         view<Ts...> iter(Components ...pools);
 

@@ -216,7 +216,7 @@ namespace tasy {
         current_index += offset;
         bool dereferenciable = false;
         if (offset > 0) {
-            const index_type end = view_iterator_storages<tasy::view, Ts...>(*this).at(leading_storage).get().size();
+            const index_type end = view_iterator_mut_storages<tasy::view, Ts...>(*this).at(leading_storage).get().size();
             while (current_index < end) {
                 dereferenciable = std::get<const typename iterator::key_type *>(
                     view_iterator_gather_dyn_ptr_ok<Ts...>(*this, 0)
