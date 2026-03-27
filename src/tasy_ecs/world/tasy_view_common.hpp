@@ -17,6 +17,16 @@
 
 
 namespace tasy {
+    
+    template <template <typename ...Ts> typename View, typename ...Ts>
+    const auto &view_iterator_acquire_storage(const typename View<Ts...>::storage_type &storage) {
+        return storage.acquire();
+    }
+    template <template <typename ...Ts> typename View, typename ...Ts>
+    auto &view_iterator_acquire_storage(typename View<Ts...>::storage_type &storage) {
+        return storage.acquire_mut();
+    }
+
     template <template <typename ...Ts> typename View, std::size_t I, typename ...Ts>
     bool view_iterator_nonlading_single_ptr_ok(
         std::tuple_element_t<I + 1ull, typename View<Ts...>::iterator::pointer_type> &destination,
@@ -58,13 +68,14 @@ namespace tasy {
         const typename View<Ts...>::iterator::index_type index
     ) -> const typename View<Ts...>::iterator::key_type * {
         auto &&storage = std::get<Leading>(it.storages).get();
+        auto &&container = view_iterator_acquire_storage<View, Ts...>(storage);
         const std::size_t i = std::size_t(index);
         if (i < storage.size()) tasy_likely {
             tasy::expect_always(i < storage.size());
-            destination = &storage.acquire_auto().get_values().template at<
+            destination = &container.get_values().template at<
                 tasy::remove_cvref_t<tasy::parameter_pack_at_t<Leading, Ts...>>
             >(i);
-            return &storage.acquire_auto().get_dense_to_index_vector().at(i);
+            return &container.get_dense_to_index_vector().at(i);
         } else {
             tasy::debugbreak_fail_message(
                 "error: attempt to access leading storage with out-of-bounds index in call to view_iterator_leading_single_ptr_ok<Leading, Ts...>()"
@@ -137,13 +148,14 @@ namespace tasy {
         const typename View<Ts...>::iterator::index_type index
     ) -> const typename View<Ts...>::iterator::key_type & {
         auto &&storage = std::get<Leading>(it.storages).get();
+        auto &&container = view_iterator_acquire_storage<View, Ts...>(storage);
         const std::size_t i = std::size_t(index);
         if (i < storage.size()) tasy_likely {
             tasy::expect_always(i < storage.size());
-            destination = storage.acquire_auto().get_values().template at<
+            destination = container.get_values().template at<
                 tasy::remove_cvref_t<tasy::parameter_pack_at_t<Leading, Ts...>>
             >(i);
-            return storage.acquire_auto().get_dense_to_index_vector().at(i);
+            return container.get_dense_to_index_vector().at(i);
         } else {
             tasy::debugbreak_fail_message(
                 "error: attempt to access leading storage with out-of-bounds index in call to view_iterator_leading_single_ok<Leading, Ts...>()"

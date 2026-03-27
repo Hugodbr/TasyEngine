@@ -38,9 +38,6 @@ namespace tasy {
         const container &acquire() const;
         container &acquire_mut();
 
-        const container &acquire_auto() const;
-        container &acquire_auto();
-        
         template <typename T>
         T &find(const container::key_t entity);
         template <typename T>
