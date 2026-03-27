@@ -355,6 +355,8 @@ namespace tasy {
          */
         template <typename ...Ts, typename ...Components>
         view_leading<Ts...> iter_leading(Components ...pools);
+        template <typename ...Ts, typename ...Components>
+        view_leading<Ts...> iter_leading(Components ...pools) const;
         /**
          * Permite iterar todas las entidades que contengan todos los componentes especificados en la plantilla.
          * Es importante escribir primero el componente que menos entidades tienen para mejorar el rendimiento.
@@ -369,6 +371,8 @@ namespace tasy {
          */
         template <typename ...Ts, typename ...Components>
         view<Ts...> iter(Components ...pools);
+        template <typename ...Ts, typename ...Components>
+        view<Ts...> iter(Components ...pools) const;
     };
 
     template <typename T>
@@ -531,6 +535,20 @@ namespace tasy {
             )
         };
     }
+    template <typename ...Ts, typename ...Components>
+    inline view_leading<Ts...> world::iter_leading(Components ...pools) const {
+        static_assert(
+            std::conjunction_v<std::is_same<Components, component>...>,
+            "error: iter_leading() expects component identifiers as arguments"
+        );
+        return view_leading<Ts...>{
+            std::make_tuple(
+                std::cref<typename std::pair<storage, Ts>::first_type>(
+                    find_storage<Ts>(pools)
+                )...
+            )
+        };
+    }
     template <typename... Ts, typename... Components>
     inline view<Ts...> world::iter(Components... pools) {
         static_assert(
@@ -540,6 +558,21 @@ namespace tasy {
         return view<Ts...>{
             std::make_tuple(
                 std::ref<typename std::pair<storage, Ts>::first_type>(
+                    find_storage<Ts>(pools)
+                )...
+            )
+        };
+    }
+
+    template <typename... Ts, typename... Components>
+    inline view<Ts...> world::iter(Components... pools) const {
+        static_assert(
+            std::conjunction_v<std::is_same<Components, component>...>,
+            "error: iter() expects component identifiers as arguments"
+        );
+        return view<Ts...>{
+            std::make_tuple(
+                std::cref<typename std::pair<storage, Ts>::first_type>(
                     find_storage<Ts>(pools)
                 )...
             )

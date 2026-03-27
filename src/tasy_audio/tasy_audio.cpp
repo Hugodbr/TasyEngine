@@ -7,49 +7,35 @@
 
 namespace tasy {
 
-    audio::audio() {
-        root = "./assets/";
-
-        system = nullptr;
-        S_system = nullptr;
-        ecs = nullptr;
-        next_channel_ID = 0;
-    }
-
     audio::~audio() {
+        static_assert(false, "TODO: review");
         close();
     }
 
    
-    bool audio::init(tasy::ecs& e) {
+    void audio::init() {
+        FMOD::System *fmod{nullptr};
+        if (FMOD::System_Create(&fmod) != FMOD_OK) tasy_unlikely {
+            tasy::debugbreak_fail_message("[tasy_audio] FMOD::System_Create failed");
+        }
+        system.reset(fmod);
 
-        ecs = &e;
-
-
-        if (FMOD::System_Create(&system) != FMOD_OK) {
-            std::cerr << "[tasy_audio] FMOD::System_Create failed\n";
-            return false;
+        if (fmod->init(512, FMOD_INIT_NORMAL, nullptr) != FMOD_OK) {
+            tasy::debugbreak_fail_message("[tasy_audio] fmod->init failed");
         }
 
-        if (system->init(512, FMOD_INIT_NORMAL, nullptr) != FMOD_OK) {
-            std::cerr << "[tasy_audio] system->init failed\n";
-            return false;
+        FMOD::Studio::System *studio{nullptr};
+        if (FMOD::Studio::System::create(&studio) != FMOD_OK) {
+            tasy::debugbreak_fail_message("[tasy_audio] FMOD::System::create failed");
         }
 
-        if (FMOD::Studio::System::create(&S_system) != FMOD_OK) {
-            std::cerr << "[tasy_audio] FMOD::System::create failed\n";
-            return false;
-        }
-       
-        S_system->getCoreSystem(&system);
 
+        S_system.reset(studio);
+        S_system->getCoreSystem(&fmod);
+        system.reset(fmod);
         if (S_system->initialize(32, FMOD_STUDIO_INIT_LIVEUPDATE, FMOD_INIT_PROFILE_ENABLE, NULL) != FMOD_OK) {
-
-            std::cerr << "[tasy_audio] S_system->initialize failed\n";
-            return false;
+            tasy::debugbreak_fail_message("[tasy_audio] S_system->initialize failed");
         }
-
-        return true;
     }
     
     void audio::close() {
@@ -64,10 +50,6 @@ namespace tasy {
 
             // Free all the events
             stop_all_events();
-
-            system->close();
-            system->release();
-            system = nullptr;
         }
     }
 
@@ -95,52 +77,60 @@ namespace tasy {
 
 #pragma region Events
 
-    void audio::load_all_banks()
+    void audio::load_all_banks(const tasy::ecs &ecs)
     {
         //Load all the banks
-        auto view = ecs->iter<tasy::bank>(ecs::BANK_CMP_ID);
-        for (auto [entID, bank] : view)
+        // NOTE: we do not mutate `tasy::bank` in this query. Therefore we ask for a `const tasy::bank&` instead of a tasy::bank&
+        // NOTE: `tasy::bank` is a bit of a big structure (sizeof(tasy::bank) == 36). We ask for a `const tasy::bank&` instead of a copy `const tasy::bank`
+        const auto view = ecs.iter_leading<const tasy::bank&>(ecs::BANK_CMP_ID);
+        for (const auto [entID, bank] : view)
         {
             load_bank(bank.bank_name, bank.bank_flag);
         }
 
         //Finally we need to load the Master:strings.bank
         FMOD::Studio::Bank* fmod_bank;
-        if (S_system->loadBankFile((root + "Master.strings.bank").c_str(), FMOD_STUDIO_LOAD_BANK_NORMAL, &fmod_bank) != FMOD_OK) {
-            std::cerr << "Bank not finded\n";
-            std::cerr << "Route: " + root + "Master.strings.bank" + "\n";
+        if (S_system->loadBankFile((root + "Master.strings.bank").c_str(), FMOD_STUDIO_LOAD_BANK_NORMAL, &fmod_bank) != FMOD_OK) tasy_unlikely {
+            tasy::debugbreak_fail_message(
+                "Bank not found\n"
+                "Route: " + root + "Master.strings.bank"
+            );
         }
-        if (fmod_bank) {
+        if (fmod_bank != nullptr) tasy_likely {
             m_banks["master_strings"] = fmod_bank;
+        } else {
+            tasy::debugbreak_fail_message("fatal error: FMOD::Studio::System::loadBankFile succeded but returned a nullptr bank");
         }
     }
 
-    void audio::load_bank(const std::string& bank_name, tasy::BANK_FLAGS flags)
+    void audio::load_bank(const std::string_view bank_name, tasy::BANK_FLAGS flags)
     {
         
         FMOD::Studio::Bank* fmod_bank;
-        if (S_system->loadBankFile((root + bank_name).c_str(), bank_flags_to_fmod(flags), &fmod_bank) != FMOD_OK) {
-
-            std::cerr << "Bank not finded\n";
-            std::cerr << "Route: " + root + bank_name + "\n";
-            return;
+        const std::string filepath{std::string{root}.append(bank_name)};
+        if (S_system->loadBankFile(filepath.c_str(), bank_flags_to_fmod(flags), &fmod_bank) != FMOD_OK) {
+            tasy::debugbreak_fail_message(
+                "Bank not found\n"
+            "Route: " + filepath
+            );
         }
 
-        if (fmod_bank) {
-            m_banks[bank_name] = fmod_bank;
+        if (fmod_bank != nullptr) tasy_likely {
+            // m_banks[bank_name] = fmod_bank;
+            // FIXME: constructing temporary string COPY!
+            m_banks[std::string{bank_name}] = fmod_bank;
+        } else {
+            tasy::debugbreak_fail_message("fatal error: FMOD::Studio::System::loadBankFile succeded but returned a nullptr bank");
         }
 
     }
 
     void audio::load_event(const std::string& event_name)
     {
-
         FMOD::Studio::EventDescription* event_description = NULL;
 
         if (S_system->getEvent(("event:/" + event_name).c_str(), &event_description) != FMOD_OK) {
-
-            std::cerr << "Event not finded\n";
-            return;
+            tasy::debugbreak_fail_message("Event not found");
         }
             
 
@@ -170,31 +160,40 @@ namespace tasy {
     void audio::stop_event(const std::string& event_name)
     {
         auto event = m_events.find(event_name);
-        if (event == m_events.end())
+        if (event == m_events.end()) tasy_unlikely {
+            // NOTE: consider strengthening the contracts of these functions.
+            // This means that failing to do 'what these functions seem to want to do' should be a hard-failure/fatal error
+            // This way, the caller has the security that if they call `stop_event`, it stops the event! Not 'ahh, maybe it stopped it, maybe not...'
+            // tasy::debugbreak_fail_message("Event not found");
             return;
+        }
 
         FMOD_STUDIO_STOP_MODE e_mode;
         e_mode = FMOD_STUDIO_STOP_ALLOWFADEOUT;
         event->second->stop(e_mode);
     }
 
-    bool audio::get_event_parameter(const std::string& event_name, const std::string& event_parameter, float* parameter)
+    bool audio::get_event_parameter(const std::string& event_name, const std::string& event_parameter, float &parameter)
     {
 
         auto event = m_events.find(event_name);
-        if (event == m_events.end())
+        if (event == m_events.end()) tasy_unlikely {
+            // tasy::debugbreak_fail_message("Event not found");
+            
             return false;
+        }
 
-        event->second->getParameterByName(event_parameter.c_str(), parameter);
+        event->second->getParameterByName(event_parameter.c_str(), &parameter);
         return true;
     }
 
     bool audio::set_event_parameter(const std::string& event_name, const std::string& parameter_name, float f_value)
     {
         auto event = m_events.find(event_name);
-        if (event == m_events.end())
+        if (event == m_events.end()) {
+            // tasy::debugbreak_fail_message("Event not found");
             return false;
-
+        }
         event->second->setParameterByName(parameter_name.c_str(), f_value);
         return true;
     }
@@ -211,12 +210,12 @@ namespace tasy {
 
 #pragma region Sounds
 
-    void audio::load_all_sounds()
+    void audio::load_all_sounds(const tasy::ecs &ecs)
     {
         //Load all the sounds
-        auto view = ecs->iter<speaker>(ecs::SPEAKER_CMP_ID);
+        const auto view = ecs.iter<const speaker&>(ecs::SPEAKER_CMP_ID);
 
-        for (auto [entID, speaker] : view)
+        for (const auto [entID, speaker] : view)
         {
             load_sound(speaker);
         }
@@ -224,7 +223,11 @@ namespace tasy {
 
     void audio::load_sound(const speaker& spk) {
 
-        if (!system) return;
+        // NOTE: how on earth you load a sound without fmod? Why would you allow anyone to call this function without `system` initialized?
+        // SEE: `<./tasy_audio.cpp:164>`
+        if (!system) tasy_unlikely {
+            tasy::debugbreak_fail_message("fatal error: FMOD::System is null in call to tasy::audio::load_sound");
+        }
 
         //If is already loaded, return
         if (m_sounds.contains(spk.sound_name))
@@ -249,28 +252,31 @@ namespace tasy {
 
         //save the sound
         //The key is the name of the sound without the extension
+
+        // FIXME: see if `emplace` does replace the value if it was already present or not. Compare `emplace` with `operator[]`
         m_sounds.emplace(spk.sound_name, sound);
     }
 
     void audio::unload_sound(const std::string& sound_name)
     {
-
         auto sound_to_free = m_sounds.find(sound_name);
         if (sound_to_free == m_sounds.end()) {
-            std::cerr << "Sound " + sound_name + " not finded\n";
-            return;
+            tasy::debugbreak_fail_message("Sound " + sound_name + " not found");
         }
 
         sound_to_free->second->release();
         m_sounds.erase(sound_to_free);
-            
     }
 
-    bool audio::play_sound(tasy::entity ent_ID) {
+    bool audio::play_sound(const tasy::ecs &ecs, tasy::entity ent_ID) {
 
-        auto& spk = ecs->find<speaker>(ecs::SPEAKER_CMP_ID, ent_ID);
+        auto& spk = ecs.find<const speaker&>(ecs::SPEAKER_CMP_ID, ent_ID);
 
-        if (!system) return false;
+        // NOTE: how on earth you play a sound without fmod? Why would you allow anyone to call this function without `system` initialized?
+        // SEE: `<./tasy_audio.cpp:164>`
+        if (!system) tasy_unlikely {
+            tasy::debugbreak_fail_message("fatal error: FMOD::System is null in call to tasy::audio::play_sound");
+        }
 
         int num_channel_ID = next_channel_ID++;
         auto sound = m_sounds.find(spk.sound_name);
@@ -296,7 +302,7 @@ namespace tasy {
             //If the sound is 3D
             if (curr_mode & FMOD_3D) {
 
-                auto& ent_pos = ecs->find<position>(ecs::POSITION_CMP_ID, ent_ID);
+                const auto ent_pos = ecs.find<const position>(ecs::POSITION_CMP_ID, ent_ID);
 
                 FMOD_VECTOR pos = vector_to_Fmod(ent_pos.pos);
                 channel->set3DAttributes(&pos, nullptr);
@@ -326,16 +332,21 @@ namespace tasy {
     void audio::stop_channel(int num_channel_ID)
     {
         auto channel = m_channels.find(num_channel_ID);
-        if (channel == m_channels.end())    //The channel dont exist
-            return;
+
+        // SEE: <./tasy_audio.cpp:164>
+        if (channel == m_channels.end()) tasy_unlikely {
+            tasy::debugbreak_fail_message("Channel does not exist");
+        }
 
         bool playing = false;
 
-        if (channel->second) {
+        if (channel->second) tasy_likely {
             channel->second->isPlaying(&playing);
 
             if (playing)
                 channel->second->stop();
+        } else {
+            tasy::debugbreak_fail_message("fatal error: stored channel mismatch. A null channel was registered inside the map.");
         }
 
         m_channels.erase(channel);
@@ -352,23 +363,25 @@ namespace tasy {
         m_channels.clear();
     }
 
-    void audio::set_channel_3d_position(int num_channel_ID, int ent_ID)
+    void audio::set_channel_3d_position(const tasy::ecs &ecs, int num_channel_ID, int ent_ID)
     {
         auto channel = m_channels.find(num_channel_ID);
 
-        if (channel == m_channels.end()) //The channel dont exist
-            return;
+        // SEE: <./tasy_audio.cpp:164>
+        if (channel == m_channels.end()) {
+            tasy::debugbreak_fail_message("Channel does not exist");
+        }
 
-        auto& ent_pos = ecs->zawarudo.find<position>(ecs::POSITION_CMP_ID, ent_ID);
+        const auto ent_pos = ecs.find<const position>(ecs::POSITION_CMP_ID, ent_ID);
 
         FMOD_VECTOR pos = vector_to_Fmod(ent_pos.pos);
 
         channel->second->set3DAttributes(&pos, NULL);
     }
 
-    void audio::set_channel_volume(int num_channel_ID, int entID)
+    void audio::set_channel_volume(const tasy::ecs &ecs, int num_channel_ID, int entID)
     {
-        auto& spk = ecs->find<speaker>(ecs::SPEAKER_CMP_ID, entID);
+        const auto& spk = ecs.find<const speaker&>(ecs::SPEAKER_CMP_ID, entID);
 
         auto channel = m_channels.find(num_channel_ID);
 

@@ -17,31 +17,49 @@ namespace tasy {
 
     private:
     
-    tasy::ecs* ecs;
-    // FIXME: RAII!
-    FMOD::System* system;
-    FMOD::Studio::System* S_system;
+    inline static constexpr auto fmod_system_deleter = [](FMOD::System *ptr) {
+        ptr->close();
+        ptr->release();
+    };
+    inline static constexpr auto fmod_studio_system_deleter = [](FMOD::Studio::System *ptr) {
+        // XXX: investigate
+        // ptr->unloadAll(); 
+        ptr->release();
+    };
 
-    int next_channel_ID;
+    std::unique_ptr<FMOD::System, decltype(fmod_system_deleter)> system{nullptr, fmod_system_deleter};
+    std::unique_ptr<FMOD::Studio::System, decltype(fmod_studio_system_deleter)> S_system{nullptr, fmod_studio_system_deleter};
 
-    typedef std::unordered_map <std::string, FMOD::Sound*> sound_map;
-    typedef std::unordered_map <int, FMOD::Channel*> channel_map;
-    typedef std::unordered_map <std::string, FMOD::Studio::EventInstance*> event_map;
-    typedef std::unordered_map <std::string, FMOD::Studio::Bank*> bank_map;
+    // FIXME: use a integral type with specific bitwidth and sign: uint32_t, int16_t, size_t, etc.
+    // NOTE: prefer to 'poison' the value if default constructed and not 'properly initalized' yet
+    // int next_channel_ID{(std::numeric_limits<int>::max)()};
+    // NOTE: create an alias for this type as well to add semantics to the type as well. I see that you use it below as well in `channel_map`
+    int next_channel_ID{0};
 
-    sound_map m_sounds;
-    channel_map m_channels;
-    event_map m_events;
-    bank_map m_banks;
+    // NOTE: prefer `using` type-alias over `typedef`
+    using sound_map = std::unordered_map <std::string, FMOD::Sound*>;
+    using channel_map = std::unordered_map <int, FMOD::Channel*>;
+    using event_map = std::unordered_map <std::string, FMOD::Studio::EventInstance*>;
+    using bank_map = std::unordered_map <std::string, FMOD::Studio::Bank*>;
 
-    std::string root;   //Root for the paths of the sounds
+
+    // NOTE: remember to always default-member-initialise fields of a type
+    // with `int my_number = 69; // default value`
+    // or   `int my_field{42}; // default value`
+    // can be empty like here below, thus it will call the type's default constructor
+    sound_map m_sounds{};
+    channel_map m_channels{};
+    event_map m_events{};
+    bank_map m_banks{};
+
+    std::string root{};   //Root for the paths of the sounds
 
     public:
 
-    audio();
     ~audio();
 
-    bool init(tasy::ecs& e);    // Create and init the system
+    // NOTE: no longer accepts ecs, we request it when we need it
+    void init();    // Create and init the system
        
     void close();   // Close and free the system
     void update();
@@ -52,13 +70,16 @@ namespace tasy {
 
     void load_bank(const std::string& bank_name, tasy::BANK_FLAGS flags);
 
+    // NOTE: consider strengthening the contracts of these functions:
+    // SEE: [`tasy_audio.cpp`](./tasy_audio.cpp:164)
     void load_event(const std::string& event_name);
 
     bool play_event(const std::string& event_name);
 
     void stop_event(const std::string& event_name);
 
-    bool get_event_parameter(const std::string& event_name, const std::string& event_parameter, float* parameter);
+    // NOTE: assign with passing a reference not a pointer (that could potentially be null)
+    bool get_event_parameter(const std::string& event_name, const std::string& event_parameter, float &parameter);
 
     bool set_event_parameter(const std::string& event_name, const std::string& parameter_name, float f_value);
 

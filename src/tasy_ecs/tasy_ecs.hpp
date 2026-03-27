@@ -109,10 +109,14 @@ namespace tasy {
         // BUG: this allows only for components in the tasy::ecs::cmp_id enum to be queried, disallowing user-components
         template <typename ...Ts, typename ...Components>
         view_leading<Ts...> iter_leading(Components ...pools);
+        template <typename ...Ts, typename ...Components>
+        view_leading<Ts...> iter_leading(Components ...pools) const;
         // BUG: this allows only for components in the tasy::ecs::cmp_id enum to be queried, disallowing user-components
         template <typename ...Ts, typename ...Components>
         view<Ts...> iter(Components ...pools);
-
+        template <typename ...Ts, typename ...Components>
+        view<Ts...> iter(Components ...pools) const;
+        
         template <typename T>
         T& find(const component component_id, const entity entity_id);
         template <typename T>
@@ -177,8 +181,18 @@ namespace tasy {
     {
         return zawarudo.iter_leading<Ts...>(get_cmp_id(pools)...);
     }
-    template<typename ...Ts, typename ...Components>
-    inline view<Ts...> ecs::iter(Components ...pools)
+    template <typename... Ts, typename... Components>
+    inline view_leading<Ts...> ecs::iter_leading(Components... pools) const
+    {
+        return zawarudo.iter_leading<Ts..>(get_cmp_id(pools)...);
+    }
+    template <typename... Ts, typename... Components>
+    inline view<Ts...> ecs::iter(Components... pools)
+    {
+        return zawarudo.iter<Ts...>(get_cmp_id(pools)...);
+    }
+        template <typename... Ts, typename... Components>
+    inline view<Ts...> ecs::iter(Components... pools) const
     {
         return zawarudo.iter<Ts...>(get_cmp_id(pools)...);
     }
