@@ -303,7 +303,7 @@ namespace tasy{
         return look_towards_point(ent, find_component<tasy::position>(ecs::POSITION_CMP_ID, entity_look_at).pos, upwards);
     }
 
-    TASY_API tasy::panel engine::get_image_scene(tasy::entity ent_id)
+    TASY_API tasy::panel engine::get_image_panel(tasy::entity ent_id)
     {
         return engine_rendering_system.get_image_panel(engine_ecs_system, ent_id);
     }

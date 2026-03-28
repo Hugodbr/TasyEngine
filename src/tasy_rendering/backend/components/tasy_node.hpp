@@ -12,6 +12,7 @@ struct node{
      * Will be accessed during the Game Loop End stage to convey Transform information to tasy rendering system.
      */
     node_id_t node_id;
+    bool visible;
 };
 }
 

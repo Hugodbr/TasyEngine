@@ -103,7 +103,7 @@ namespace tasy {
         TASY_API tasy::component register_component();
 
 #pragma region UI
-        TASY_API tasy::panel get_image_scene(tasy::entity ent_id);
+        TASY_API tasy::panel get_image_panel(tasy::entity ent_id);
         TASY_API tasy::panel add_new_panel(bool initial_state_is_visible = false);
 #pragma endregion
         /**
