@@ -75,6 +75,15 @@ namespace game_physics_updated {
             
             auto button_ent = engine->create_entity();
             engine->add_component<tasy::button>(button_ent, pan, "spotlight_image.png",  "spheremap.png", "ogrelogo-small.jpg", tasy::vec2_f32{ 0.0f,0.75f }, tasy::vec2_f32{ 0.25f,0.25f }, true, false);
+            
+            const tasy::panel pan2 = engine->add_new_panel(true);
+            auto image_ent2 = engine->create_entity();
+            engine->add_component<tasy::image2d>(image_ent2, pan2, "1d_debug.png", tasy::vec2_f32{ 0.5f,0.5f }, tasy::vec2_f32{ 0.10f,0.10f }, true, true);
+
+            auto button_ent2 = engine->create_entity();
+            engine->add_component<tasy::button>(button_ent2, pan2, "spotlight_image.png", "spheremap.png", "ogrelogo-small.jpg", tasy::vec2_f32{ 0.75f,0.75f }, tasy::vec2_f32{ 0.25f,0.25f }, true, false);
+
+            engine->show_only_one_panel(pan2);
             //-------------------------------------------------------------------------------
 
 

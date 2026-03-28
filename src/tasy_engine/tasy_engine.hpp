@@ -105,6 +105,11 @@ namespace tasy {
 #pragma region UI
         TASY_API tasy::panel get_image_panel(tasy::entity ent_id);
         TASY_API tasy::panel add_new_panel(bool initial_state_is_visible = false);
+        TASY_API void set_panel_visible(const tasy::panel, const bool visible);
+        TASY_API void hide_all_panels();
+        TASY_API void show_all_panels();
+        TASY_API void show_only_one_panel(const tasy::panel);
+        TASY_API void erase_panel(tasy::panel);
 #pragma endregion
         /**
          * Adds a component of cmp_id type to ent_id entity.

@@ -311,6 +311,24 @@ namespace tasy{
         return engine_rendering_system.backend.tasy_ui.add_new_panel(initial_state_is_visible);
     }
 
+    TASY_API void engine::set_panel_visible(const tasy::panel pan, const bool visible)
+    {
+        return engine_rendering_system.backend.tasy_ui.set_panel_as_visible(pan,visible);
+    }
+    TASY_API void engine::hide_all_panels() {
+        engine_rendering_system.backend.tasy_ui.hide_all_panels();
+    }
+    TASY_API void engine::show_all_panels() {
+        engine_rendering_system.backend.tasy_ui.show_all_panels();
+    }
+
+    TASY_API void engine::show_only_one_panel(const tasy::panel pan) {
+        engine_rendering_system.backend.tasy_ui.show_only_one_panel(pan);
+    }
+    TASY_API void engine::erase_panel(tasy::panel pan) {
+        engine_rendering_system.backend.tasy_ui.erase_panel(pan);
+    }
+
 #pragma endregion
 
 #pragma region Components
@@ -426,7 +444,7 @@ namespace tasy{
         for (auto [entity_id, button, image, rect] : buttons_view) {
             //Si el botón no es visible no se puede pulsar
             button.clicked = false;
-            if (!image.visible || engine_rendering_system.backend.tasy_ui.is_panel_visible(get_image_scene(entity_id))) continue;
+            if (!image.visible || engine_rendering_system.backend.tasy_ui.is_panel_visible(get_image_panel(entity_id))) continue;
             engine_input.update_button(button, rect, screen_size.first, screen_size.second);
         }
     }

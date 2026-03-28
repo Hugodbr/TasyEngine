@@ -60,6 +60,7 @@ namespace tasy {
         void show_only_one_panel(const panel s);
         void show_panel(const panel s);
         void hide_panel(const panel s);
+        void set_panel_as_visible(const panel s, bool visible = true);
 
         const panel add_new_panel(const bool initial_state_is_shown = false);
         void erase_panel(const panel);

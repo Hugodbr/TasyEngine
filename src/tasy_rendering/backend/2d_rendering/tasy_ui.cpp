@@ -193,7 +193,7 @@ namespace tasy {
     void TasyUI::show_only_one_panel(const panel sus)
     {
         const auto s = sus.read_index();
-        debugbreak_fail_if(s < panels.size(), "El panel escogido no existe");
+        debugbreak_fail_if(s >= panels.size(), "El panel escogido no existe");
 
         for (int i = 0; i < s; ++i) {
             panels.at(i)->hide();
@@ -210,7 +210,7 @@ namespace tasy {
     void TasyUI::show_panel(const panel sus)
     {
         const auto panel = sus.read_index();
-        debugbreak_fail_if(panel < panels.size(), "El panel escogido no existe");
+        debugbreak_fail_if(panel >= panels.size(), "El panel escogido no existe");
         panels.at(panel)->show();
         active_panels.at(panel) = true;
     }
@@ -218,9 +218,17 @@ namespace tasy {
     void TasyUI::hide_panel(const panel sus)
     {
         const auto panel = sus.read_index();
-        debugbreak_fail_if(panel < panels.size(), "El panel escogido no existe");
+        debugbreak_fail_if(panel >= panels.size(), "El panel escogido no existe");
         panels.at(panel)->hide();
         active_panels.at(panel) = false;
+    }
+
+    void TasyUI::set_panel_as_visible(const panel s, bool visible)
+    {
+        const auto panel = s.read_index();
+        debugbreak_fail_if(panel >= panels.size(), "El panel escogido no existe");
+        panels.at(panel)->setVisible(visible);
+        active_panels.at(panel) = visible;
     }
 
     const panel TasyUI::add_new_panel(const bool initial_state_is_visible)
