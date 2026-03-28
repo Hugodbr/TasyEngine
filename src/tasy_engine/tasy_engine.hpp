@@ -78,11 +78,6 @@ namespace tasy {
         TASY_API void set_as_main_camera(tasy::entity);
 
         /**
-         * Returns the index of the current active scene (the one in the top of the scene stack)
-         */
-        TASY_API scene get_active_scene();
-
-        /**
          * Creates an entity and returns its id.
          * The id is needed to add components, or erase it.
          * Return value: id of the new entity
@@ -107,9 +102,10 @@ namespace tasy {
          */
         TASY_API tasy::component register_component();
 
-        TASY_API tasy::scene get_3d_object_scene(tasy::entity ent_id);
-        TASY_API tasy::scene get_image_scene(tasy::entity ent_id);
-
+#pragma region UI
+        TASY_API tasy::panel get_image_scene(tasy::entity ent_id);
+        TASY_API tasy::panel add_new_panel(bool initial_state_is_visible = false);
+#pragma endregion
         /**
          * Adds a component of cmp_id type to ent_id entity.
          * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
@@ -230,12 +226,12 @@ namespace tasy {
          * Scenes are treated like a stack. The one active is the upper one, and the only operations possible are push or pop to the top of the scene stack
          * Return value: the scene identifier
          */
-        TASY_API scene create_and_push_scene();
+        //TASY_API scene create_and_push_scene();
         /**
          * Pops the current scene from the scene stack, the scene directly under this scene on the stack will become the active scene
          * If at the end of a frame the number of scenes on the stack is zero the game will close
          */
-        TASY_API scene pop_scene();
+        //TASY_API scene pop_scene();
 
         /**
          * After this function is called the game loop will cease and cleanup() will be called. Calling end_game() in the process

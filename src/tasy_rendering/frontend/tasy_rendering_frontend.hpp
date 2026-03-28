@@ -28,24 +28,23 @@ namespace tasy {
 		rendering_backend_ogre backend;
 
 		//substitute with add_component<node>
-		scene get_current_scene();
+		//scene get_current_scene();
 
-		scene create_and_push_scene();
-		scene pop_scene();
+		//scene create_and_push_scene();
+		//scene pop_scene();
 
-		scene get_entity_scene(tasy::ecs& ecs, tasy::entity);
-		scene get_image_scene(tasy::ecs& ecs, tasy::entity);
+		//scene get_entity_scene(tasy::ecs& ecs, tasy::entity);
+		panel get_image_panel(tasy::ecs& ecs, tasy::entity);
+		panel get_image_panel(tasy::image2d node);
+		//scene get_node_scene(tasy::node node);
+		//scene get_camera_scene(tasy::camera cam);
+		//scene get_light_scene(tasy::light light);
+		//scene get_node_scene(rendering_scene_object_identifier node_id);
 
-		scene get_image_scene(tasy::image2d node);
-		scene get_node_scene(tasy::node node);
-		scene get_camera_scene(tasy::camera cam);
-		scene get_light_scene(tasy::light light);
-		scene get_node_scene(rendering_scene_object_identifier node_id);
-
-		void create_node(tasy::ecs& ecs, tasy::entity ent, scene scene_id);
-		void create_camera(tasy::ecs& ecs, tasy::entity ent, scene scene_id);
-		void create_light(tasy::ecs& ecs, tasy::entity ent, scene scene_id, tasy::light::types light_type = tasy::light::LT_POINT, vec3_f32 light_color = vec3_f32{ 1,1,1 }, float range=1000);
-		void create_rendering_entity(tasy::ecs& ecs, tasy::entity ent_id, scene scene_id, const std::string& mesh_name);
+		void create_node(tasy::ecs& ecs, tasy::entity ent);
+		void create_camera(tasy::ecs& ecs, tasy::entity ent);
+		void create_light(tasy::ecs& ecs, tasy::entity ent, tasy::light::types light_type = tasy::light::LT_POINT, vec3_f32 light_color = vec3_f32{ 1,1,1 }, float range=1000);
+		void create_rendering_entity(tasy::ecs& ecs, tasy::entity ent_id, const std::string& mesh_name);
 	
 		//Getters related to window size
 		int get_window_width();
@@ -54,15 +53,15 @@ namespace tasy {
 		void set_as_main_camera(tasy::ecs& ecs, tasy::entity ent);
 
 		// UI-----------------------------------------
-		void add_image(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& image_name, 
+		void add_image(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const std::string& image_name,
 			const bool visible=false);
-		void add_image(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& image_name, 
+		void add_image(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const std::string& image_name,
 			const vec2_f32 pos, const vec2_f32 size, 
 			const bool visible = false, const bool center = false);
-		void add_button(tasy::ecs& ecs, tasy::entity ent, const scene scene_id,
+		void add_button(tasy::ecs& ecs, tasy::entity ent, const panel scene_id,
 			const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image,
 			const bool visible=false);
-		void add_button(tasy::ecs& ecs, tasy::entity ent, const scene scene_id,
+		void add_button(tasy::ecs& ecs, tasy::entity ent, const panel scene_id,
 			const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image,
 			const vec2_f32 pos, const vec2_f32 size,
 			const bool visible = false, const bool center = false);
@@ -75,7 +74,7 @@ namespace tasy {
 		void update_buttons_images(tasy::ecs& ecs);
 		void render_one_frame();
 		//Call this only if the entity had no node prior
-		void create_and_attach_entity(tasy::ecs& ecs, entity entity_id, scene scene_id, const std::string& mesh_name);
+		void create_and_attach_entity(tasy::ecs& ecs, entity entity_id, const std::string& mesh_name);
 	
 		//Function that gets size of the window rect based on rect and handle.
 		int window_width;

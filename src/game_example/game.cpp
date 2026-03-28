@@ -65,26 +65,27 @@ namespace game_physics_updated {
             // -----------
 
             // RENDERING
-            auto scene = engine->create_and_push_scene();
+            //auto scene = engine->create_and_push_scene();
 
 
             //UI-----------------------------------------------------------------------------
+            const tasy::panel pan = engine->add_new_panel(true);
             image_ent = engine->create_entity();
-            engine->add_component<tasy::image2d>(image_ent, scene, "1d_debug.png", tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{0.10f,0.10f}, true, true);//    ui.addImage({ "pantalla.png", {0, 0}, {1920 / 2, 1080 / 2} });
+            engine->add_component<tasy::image2d>(image_ent, pan, "1d_debug.png", tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{0.10f,0.10f}, true, true);
             
             auto button_ent = engine->create_entity();
-            engine->add_component<tasy::button>(button_ent, scene, "spotlight_image.png", "spheremap.png", "ogrelogo-small.jpg", tasy::vec2_f32{ 0.0f,0.75f }, tasy::vec2_f32{ 0.25f,0.25f }, true, false);
+            engine->add_component<tasy::button>(button_ent, pan, "spotlight_image.png",  "spheremap.png", "ogrelogo-small.jpg", tasy::vec2_f32{ 0.0f,0.75f }, tasy::vec2_f32{ 0.25f,0.25f }, true, false);
             //-------------------------------------------------------------------------------
 
 
             camera_ent = engine->create_entity_with_transform();
-            engine->add_component<tasy::camera>(camera_ent, scene);
+            engine->add_component<tasy::camera>(camera_ent);
 
             auto light_ent = engine->create_entity();
-            engine->add_component<tasy::light>(light_ent, scene, tasy::light::types::LT_POINT, tasy::vec3_f32{0.35f, 0.35f, 0.55f}, 1000.0f);
+            engine->add_component<tasy::light>(light_ent, tasy::light::types::LT_POINT, tasy::vec3_f32{0.35f, 0.35f, 0.55f}, 1000.0f);
 
             ogre_ent = engine->create_entity_with_transform();
-            engine->add_component<tasy::rendering_entity>(ogre_ent, scene, "Sinbad.mesh");
+            engine->add_component<tasy::rendering_entity>(ogre_ent, "Sinbad.mesh");
 
             //MOVING OGRE
             auto& ogre_scale = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, ogre_ent);

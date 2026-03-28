@@ -36,7 +36,8 @@ namespace Ogre { class OverlayManager; class Overlay; }
 * Para mostrar u ocultar la UI, se pueden usar showUI() y hideUI().
 */
 namespace tasy {
-
+    using panel_underlying_type = uint8_t;
+    using panel = identifier<panel_underlying_type, identifier_traits, validity_traits>;
     class TasyUI {
     public:
         //TasyUI(int screen_width, int screen_height);
@@ -44,36 +45,41 @@ namespace tasy {
         void initUI();
         // void addImage(tasy::image2d image);
         //void addImage(const scene image_scene, tasy::image2d image, tasy::rect rect); 
-        image2d addImage(const scene image_scene, const std::string& name, const float x, const float y, const float width, const float height, const bool visible = false, const bool center=false);
+        image2d addImage(const panel image_scene, const std::string& name, const float x, const float y, const float width, const float height, const bool visible = false, const bool center=false);
         void erase_image(image2d);
         void show_image(image2d img, bool is_visible);
         void update_image_pos_n_scale(image2d, vec2_f32 pos, vec2_f32 scale, bool center);
 
         void change_image(image2d img, const std::string& new_texture_name);
         void change_image(image2d img);
+        
+        //void clearUI();
+        void show_all_panels();
+        void hide_all_panels();
+        
+        void show_only_one_panel(const panel s);
+        void show_panel(const panel s);
+        void hide_panel(const panel s);
 
-        //bool inside_rect(const tasy::rect& rect, const int x_pixel, const int y_pixel);
-
-        /*
-        void clearUI();
-        void showUI();
-        void hideUI();
-        */
-        void set_scene_as_active(const scene s);
-
-        Ogre::Overlay* add_new_scene();
+        const panel add_new_panel(const bool initial_state_is_shown = false);
+        void erase_panel(const panel);
 
         static bool crearMaterial(std::string materialName);
 
         void set_screen_size(int x, int y);
 
+        bool is_panel_visible(const panel s);
+
     private:
-        scene get_image_scene(image2d);
+        panel get_image_panel(const image2d image);
+        panel_underlying_type get_image_panel_idx(const image2d image);
         Ogre::OverlayManager* overlay_manager = nullptr;
         //int element_counter = 0;
 
         tasy::scene_element_storage<Ogre::PanelOverlayElement*> ui_elems_storage{};
-        std::vector<Ogre::Overlay*> overlays_per_scene{};
+        std::vector<Ogre::Overlay*> panels{};
+        std::vector<bool> active_panels{};
+        identifier_allocator<panel> panel_allocator;
 
         int screen_width = 0;
         int screen_height = 0;

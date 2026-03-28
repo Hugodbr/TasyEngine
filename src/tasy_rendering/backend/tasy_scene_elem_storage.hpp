@@ -52,6 +52,9 @@ struct scene_element_storage{
      * Returns pointer to the scene_node with given node_id in scene
      */
     T get_elem(const tasy::identifier<size_t,identifier_traits, validity_traits,scene_id_trait> node_id);
+    inline size_t size() {
+        return nodes_per_scene.size();
+    }
 private:
     /**
      * Returns the scene in which the given element lives

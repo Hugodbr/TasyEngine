@@ -26,8 +26,8 @@ namespace tasy {
     struct identifier_allocator {
         using identifier_type = Identifier;
         std::vector<identifier_type> identifiers{};
-        std::size_t free_count{0ull};
-        std::size_t free_next{(std::numeric_limits<std::size_t>::max)()};
+        identifier_type::value_type free_count{0ull};
+        identifier_type::value_type free_next{(std::numeric_limits<identifier_type::value_type>::max)()};
         
         /**
          * Returns a new valid identifier of the <Identifier> type.
@@ -48,7 +48,10 @@ namespace tasy {
     template <typename Identifier>
     inline identifier_allocator<Identifier>::identifier_type identifier_allocator<Identifier>::allocate() {
         if (free_count == 0) {
-            const identifier_type first{identifiers.size()};
+            if (identifiers.size() >= std::numeric_limits<identifier_type::value_type>::max()) {
+                tasy::debugbreak_fail_message("The identifier exceeded de maximum allowed value for its storage type");
+            }
+            const identifier_type first(static_cast<identifier_type::value_type>(identifiers.size()));
             identifiers.push_back(first);
             return first;
         } else {

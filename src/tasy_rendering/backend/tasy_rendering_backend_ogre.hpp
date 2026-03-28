@@ -91,27 +91,23 @@ namespace tasy{
         void update();
         void end_ogre();
 
-        inline size_t get_scene_stack_size() {
-            return scene_storage.size();
-        };
-
         //NODES AND ENTITIES
         /**
          * Pushes scene to the top of the scene stack, returns the id of the scene just created
          * Will throw if the maximum number of scenes (2^6=64) will be reached with the call to this function
          */
-        scene_id_t push_back_scene();
+        //scene_id_t push_back_scene();
         /**
          * Pops scene at the top of the scene stack, returns the id of the scene directly behind the popped scene
          * The entire scene popped is erased, including nodes, (ogre) entities, cameras and lights
          * Will throw and exception if there's no scenes left to pop
          */
-        scene_id_t pop_back_scene();
+        //scene_id_t pop_back_scene();
         /**
          * Creates a node in ogre in the corresponding scene, and returns the unique identifier of that node.
          * Will throw if scene does nos exist
          */
-        node_id_t create_node(const scene_id_t scene);
+        node_id_t create_node();
         /**
          * Erases a node with given id.
          * Will throw if the node does not exist
@@ -185,7 +181,7 @@ namespace tasy{
         TasyUI tasy_ui;
         void set_image_visibility_as(image2d img, bool is_visible);
         void erase_image(image2d img);
-        tasy::image2d add_image(const scene image_scene, const std::string& texture_name, const tasy::rect&, const bool visible);
+        tasy::image2d add_image(const panel image_scene, const std::string& texture_name, const tasy::rect&, const bool visible);
         void update_image_pos(const tasy::image2d&, const tasy::rect&);
         //-------------------------------------
     private:

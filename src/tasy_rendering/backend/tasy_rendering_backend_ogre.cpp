@@ -91,6 +91,16 @@ namespace tasy{
         auto size = get_window_size();
         tasy_ui.set_screen_size(size.first, size.second);
         //------------------------------------------------------
+
+        //Initialize storages
+        scene_storage.push_back(root.createSceneManager());
+        auto new_scene = scene_storage.at(0);
+        new_scene->addRenderQueueListener(overlay_system);
+        Ogre::RTShader::ShaderGenerator::getSingleton().addSceneManager(new_scene);
+
+        node_storage.push_back_scene();
+        camera_storage.push_back_scene();
+        light_storage.push_back_scene();
     }
 
     void rendering_backend_ogre::update(){
@@ -111,8 +121,22 @@ namespace tasy{
 
         //scene_manager->clearScene();
         //root.destroySceneManager(scene_manager);
-        while(!scene_storage.empty()) pop_back_scene();
+        //while(!scene_storage.empty()) pop_back_scene();
         
+        //DELETE TASY OGRE PTR STORAGES-------------------------------
+        debugbreak_fail_if(scene_storage.size() != 1, "There was more than one scene, that should never happen");
+
+        //ERASE SCENE IN OGRE
+        Ogre::SceneManager* ogre_scene = scene_storage.at(0);
+        scene_storage.pop_back();
+        node_storage.pop_back_scene();
+        camera_storage.pop_back_scene();
+        light_storage.pop_back_scene();
+
+        ogre_scene->clearScene();
+        root.destroySceneManager(ogre_scene);
+        //------------------------------------------------------------
+
         if (error) {
             std::cerr << "Error in message loop" << std::endl;
             exit_failure();
@@ -122,56 +146,10 @@ namespace tasy{
     }
 
     //NODES AND ENTITIES =============================================================================================================
-        scene_id_t rendering_backend_ogre::push_back_scene(){
-            //Peta si hay más escenas de las que soporta nuestro motor 2^6 = 64
-            size_t new_scene_id = scene_storage.size();
-            const bool exceeds_scene_id_bound = new_scene_id >= (
-                scene_id_trait<size_t>::mask_scene_id_type::value
-                >> scene_id_trait<size_t>::offset_scene_id_type::value
-            );
-            if(exceeds_scene_id_bound) tasy_unlikely{
-                tasy::debugbreak_fail_message(
-                    "error: scene index is out of bounds, in call to push_back_scene()."
-                );
-            }
-            tasy::expect_never(exceeds_scene_id_bound);
-
-            scene_storage.push_back(root.createSceneManager());
-            auto new_scene = scene_storage.at(new_scene_id);
-            new_scene->addRenderQueueListener(overlay_system);
-            Ogre::RTShader::ShaderGenerator::getSingleton().addSceneManager(new_scene);
-
-            node_storage.push_back_scene();
-            camera_storage.push_back_scene();
-            light_storage.push_back_scene();
-            
-            tasy_ui.add_new_scene();// tasy_ui.add_new_scene();
-
-            return static_cast<scene_id_t>(new_scene_id);
-        }
-        scene_id_t rendering_backend_ogre::pop_back_scene(){
-            // scene cannot be popped if there is no scene in the first place
-            debugbreak_fail_if(scene_storage.size()==0, "error: trying to pop a scene from an empty scene storage in call to pop_back_scene()");
-            
-            //ERASE SCENE IN OGRE
-            Ogre::SceneManager* ogre_scene = scene_storage.at(scene_storage.size()-1);
-            scene_storage.pop_back();
-            node_storage.pop_back_scene();
-            camera_storage.pop_back_scene();
-            light_storage.pop_back_scene();
-
-            ogre_scene->clearScene();
-            root.destroySceneManager(ogre_scene);
-            return scene_id_t(scene_storage.size()-1);
-        }
-        node_id_t rendering_backend_ogre::create_node(const scene_id_t scene_id){
+        node_id_t rendering_backend_ogre::create_node(){
             //CREATE NODE IN OGRE SCENE
-            if(scene_id >= scene_storage.size()){
-                assert(false && "Error: Trying to create a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::create_node");
-                exit(EXIT_FAILURE);
-            }
-            Ogre::SceneNode* ogre_node = scene_storage.at(scene_id)->getRootSceneNode()->createChildSceneNode();
-            return node_storage.insert_element(ogre_node, scene_id);
+            Ogre::SceneNode* ogre_node = scene_storage.at(0)->getRootSceneNode()->createChildSceneNode();
+            return node_storage.insert_element(ogre_node, 0);
         }
         void rendering_backend_ogre::erase_node(const node_id_t node_id){
             scene_id_t scene_id = find_node_scene(node_id);
@@ -217,8 +195,8 @@ namespace tasy{
             window->removeAllViewports();
             window->addViewport(camera_storage.get_elem(cam_id))->setMaterialScheme(Ogre::RTShader::ShaderGenerator::DEFAULT_SCHEME_NAME);
             
-            scene s = find_node_scene(cam_id);
-            tasy_ui.set_scene_as_active(s);
+            //scene s = find_node_scene(cam_id);
+            //tasy_ui.set_scene_as_active(s);
         }
         vec3_f32 rendering_backend_ogre::get_node_position(const node_id_t node_id){
             Ogre::Node* on = node_storage.get_elem(node_id);
@@ -252,7 +230,7 @@ namespace tasy{
             oc->setScale(tasy_to_ogre_vector(new_scale));
         }
         scene_id_t rendering_backend_ogre::find_node_scene(node_id_t node){
-            return (scene_id_t) node.read_meta<scene_id_trait>();
+            return scene_id_t(node.read_meta<scene_id_trait>());
         }
         std::pair<int, int> rendering_backend_ogre::get_window_size() {
             RECT window_rect;
@@ -269,7 +247,7 @@ namespace tasy{
         {
             tasy_ui.erase_image(img);
         }
-        tasy::image2d rendering_backend_ogre::add_image(const scene image_scene, const std::string& texture_name, const tasy::rect& rect, const bool visible)
+        tasy::image2d rendering_backend_ogre::add_image(const panel image_scene, const std::string& texture_name, const tasy::rect& rect, const bool visible)
         { 
             return tasy_ui.addImage(image_scene, texture_name, rect.position.x(), rect.position.y(), rect.scale.x(), rect.scale.y(), visible, rect.center);
         }

@@ -7,10 +7,10 @@
 
 namespace tasy {
 
-	void rendering_frontend::create_and_attach_entity(tasy::ecs& ecs, entity entity_id, scene scene_id, const std::string& mesh_name)
+	void rendering_frontend::create_and_attach_entity(tasy::ecs& ecs, entity entity_id, const std::string& mesh_name)
     {
         // OGRE node creation.
-        node_id_t node_id = backend.create_node(scene_id);
+        node_id_t node_id = backend.create_node();
 
         // OGRE entity creation
         backend.create_entity(node_id, mesh_name);
@@ -37,61 +37,22 @@ namespace tasy {
 		backend.end_ogre();
     }
     bool rendering_frontend::demands_close() {
-        return backend.is_close_requested() && backend.get_scene_stack_size() > 0;
+        return backend.is_close_requested();
 	}
-    scene rendering_frontend::get_current_scene() {
-		return scene(backend.get_scene_stack_size() - 1);
-    }
 
     HWND rendering_frontend::get_window() {
         return backend.window_handler;
 	}
 
-    scene rendering_frontend::create_and_push_scene()
+    panel rendering_frontend::get_image_panel(tasy::ecs& ecs, tasy::entity ent)
     {
-        return backend.push_back_scene();
+        return get_image_panel(ecs.zawarudo.find<tasy::image2d>(ecs::ecs::IMAGE2D_CMP_ID, ent));
     }
 
-    scene rendering_frontend::pop_scene()
+    panel rendering_frontend::get_image_panel(tasy::image2d node)
     {
-		return backend.pop_back_scene();
+        return panel(backend.find_node_scene(node.id));
     }
-
-    scene rendering_frontend::get_entity_scene(tasy::ecs& ecs, tasy::entity ent)
-    {
-        return get_node_scene(ecs.zawarudo.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent));
-    }
-
-    scene rendering_frontend::get_image_scene(tasy::ecs& ecs, tasy::entity ent)
-    {
-        return get_image_scene(ecs.zawarudo.find<tasy::image2d>(ecs::ecs::IMAGE2D_CMP_ID, ent));
-    }
-
-    scene rendering_frontend::get_image_scene(tasy::image2d node)
-    {
-        return get_node_scene(node.id);
-    }
-
-    scene rendering_frontend::get_node_scene(tasy::node node)
-    {
-        return get_node_scene(node.node_id);
-    }
-
-    scene rendering_frontend::get_camera_scene(tasy::camera cam)
-    {
-        return get_node_scene(cam.camera_id);
-    }
-
-    scene rendering_frontend::get_light_scene(tasy::light light)
-    {
-        return get_node_scene(light.light_id);
-    }
-
-    scene rendering_frontend::get_node_scene(rendering_scene_object_identifier node_id)
-    {
-        return backend.find_node_scene(node_id);
-    }
-
     void rendering_frontend::update_render_objects_transforms(tasy::ecs& ecs) {
         // COPY POSITIONS
         auto position_view = ecs.iter_leading<const tasy::node&, const tasy::position&>(ecs::NODE_CMP_ID, ecs::POSITION_CMP_ID);
@@ -156,18 +117,15 @@ namespace tasy {
         }
     }
 
-    void rendering_frontend::create_node(tasy::ecs& ecs, tasy::entity ent, scene scene_id)
+    void rendering_frontend::create_node(tasy::ecs& ecs, tasy::entity ent)
     {
-		ecs.add_component(tasy::ecs::NODE_CMP_ID, ent, tasy::node(backend.create_node(scene_id)));
+		ecs.add_component(tasy::ecs::NODE_CMP_ID, ent, tasy::node(backend.create_node()));
     }
 
-    void rendering_frontend::create_camera(tasy::ecs& ecs, tasy::entity ent, scene scene_id)
+    void rendering_frontend::create_camera(tasy::ecs& ecs, tasy::entity ent)
     {
 		if (!ecs.has_component(ecs::ecs::NODE_CMP_ID, ent)) {
-            create_node(ecs, ent, scene_id);
-        }
-        if (get_node_scene(ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent)) != scene_id) {
-            tasy::debugbreak_fail_message("La escena a la que se intenta añadir la cámara es distinta a la que está el nodo de esta entidad");
+            create_node(ecs, ent);
         }
 		ecs.add_component(
             tasy::ecs::CAMERA_CMP_ID, 
@@ -181,16 +139,13 @@ namespace tasy {
         );
     }
 
-    void rendering_frontend::create_light(tasy::ecs& ecs, tasy::entity ent, scene scene_id, 
+    void rendering_frontend::create_light(tasy::ecs& ecs, tasy::entity ent, 
         tasy::light::types light_type, 
         vec3_f32 light_color, 
         float range)
     {
         if (!ecs.has_component(ecs::ecs::NODE_CMP_ID,ent)) {
-            create_node(ecs, ent, scene_id);
-        }
-        if (get_node_scene(ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent)) != scene_id) {
-            tasy::debugbreak_fail_message("La escena a la que se intenta añadir la cámara es distinta a la que está el nodo de esta entidad");
+            create_node(ecs, ent);
         }
 
         light light_component{ backend.create_light(
@@ -210,15 +165,12 @@ namespace tasy {
         );
     }
 
-    void rendering_frontend::create_rendering_entity(tasy::ecs& ecs, tasy::entity ent, scene scene_id, const std::string& mesh_name)
+    void rendering_frontend::create_rendering_entity(tasy::ecs& ecs, tasy::entity ent, const std::string& mesh_name)
     {
         if (!ecs.has_component(ecs::ecs::NODE_CMP_ID,ent)) {
-            create_node(ecs, ent, scene_id);
+            create_node(ecs, ent);
         }
 		tasy::node& node = ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent);
-        if (get_node_scene(node) != scene_id) {
-            tasy::debugbreak_fail_message("La escena a la que se intenta añadir la cámara es distinta a la que está el nodo de esta entidad");
-        }
 
         if (mesh_name.size() > tasy::rendering_entity::max_name_size) {
             tasy::debugbreak_fail_message("El nombre de la malla sobrepasa el límite de caracteres establecido por tasy::rendering_entity::max_mesh_name_size");
@@ -261,7 +213,7 @@ namespace tasy {
         
     }
 
-    void rendering_frontend::add_image(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& image_name, const bool visible)
+    void rendering_frontend::add_image(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const std::string& image_name, const bool visible)
     {
         tasy::debugbreak_fail_if(!ecs.has_component(ecs::ecs::RECT_CMP_ID, ent), "Intentando añadir imagen a una entidad sin un componente tasy::rect");
         tasy::rect& rect = ecs.find<tasy::rect>(ecs::ecs::RECT_CMP_ID, ent);
@@ -275,7 +227,7 @@ namespace tasy {
         );
     }
 
-    void rendering_frontend::add_image(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& image_name, const vec2_f32 pos, const vec2_f32 size, const bool visible, const bool center)
+    void rendering_frontend::add_image(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const std::string& image_name, const vec2_f32 pos, const vec2_f32 size, const bool visible, const bool center)
     {
         if (!ecs.has_component(ecs::ecs::RECT_CMP_ID, ent)) {
             ecs.add_component<tasy::rect>(ecs::RECT_CMP_ID, ent, pos, size, center);
@@ -288,7 +240,7 @@ namespace tasy {
         }
         add_image(ecs, ent, scene_id, image_name, visible);
     }
-    void rendering_frontend::add_button(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image, bool visible)
+    void rendering_frontend::add_button(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image, bool visible)
     {
         if (!ecs.has_component(ecs::ecs::IMAGE2D_CMP_ID, ent)) {
             add_image(ecs,ent,scene_id, default_image, visible);
@@ -305,7 +257,7 @@ namespace tasy {
         strcpy_s(but.pressed_texture, button::texture_name_size, clicked_image.c_str());
         ecs.add_component<tasy::button>(ecs::BUTTON_CMP_ID, ent, but);
     }
-    void rendering_frontend::add_button(tasy::ecs& ecs, tasy::entity ent, const scene scene_id, const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image, const vec2_f32 pos, const vec2_f32 size, const bool visible, const bool center)
+    void rendering_frontend::add_button(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image, const vec2_f32 pos, const vec2_f32 size, const bool visible, const bool center)
     {
         if (!ecs.has_component(ecs::ecs::IMAGE2D_CMP_ID, ent)) {
             add_image(ecs, ent, scene_id, default_image, pos,size,visible,center);

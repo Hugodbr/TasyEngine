@@ -303,32 +303,12 @@ namespace tasy{
         return look_towards_point(ent, find_component<tasy::position>(ecs::POSITION_CMP_ID, entity_look_at).pos, upwards);
     }
 
-    TASY_API tasy::scene engine::get_3d_object_scene(tasy::entity ent_id)
+    TASY_API tasy::panel engine::get_image_scene(tasy::entity ent_id)
     {
-        return engine_rendering_system.get_entity_scene(engine_ecs_system, ent_id);
+        return engine_rendering_system.get_image_panel(engine_ecs_system, ent_id);
     }
-
-    TASY_API tasy::scene engine::get_image_scene(tasy::entity ent_id)
-    {
-        return engine_rendering_system.get_image_scene(engine_ecs_system, ent_id);
-    }
-
-#pragma endregion
-
-#pragma region Scenes
-
-    scene engine::get_active_scene() {
-        return engine_rendering_system.get_current_scene();
-    }
-
-    scene engine::create_and_push_scene() {
-        physics_api::create_world(this->engine_physics_engine);
-        return engine_rendering_system.create_and_push_scene();
-    }
-
-    scene engine::pop_scene() {
-        physics_api::destroy_world(this->engine_physics_engine);
-        return engine_rendering_system.pop_scene();
+    TASY_API tasy::panel engine::add_new_panel(bool initial_state_is_visible) {
+        return engine_rendering_system.backend.tasy_ui.add_new_panel(initial_state_is_visible);
     }
 
 #pragma endregion
@@ -446,7 +426,7 @@ namespace tasy{
         for (auto [entity_id, button, image, rect] : buttons_view) {
             //Si el botón no es visible no se puede pulsar
             button.clicked = false;
-            if (!image.visible || get_image_scene(entity_id) != get_active_scene()) continue;
+            if (!image.visible || engine_rendering_system.backend.tasy_ui.is_panel_visible(get_image_scene(entity_id))) continue;
             engine_input.update_button(button, rect, screen_size.first, screen_size.second);
         }
     }
