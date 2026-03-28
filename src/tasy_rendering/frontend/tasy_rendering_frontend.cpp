@@ -7,26 +7,12 @@
 
 namespace tasy {
 
-	void rendering_frontend::create_and_attach_entity(tasy::ecs& ecs, entity entity_id, const std::string& mesh_name)
-    {
-        // OGRE node creation.
-        node_id_t node_id = backend.create_node();
-
-        // OGRE entity creation
-        backend.create_entity(node_id, mesh_name);
-
-        // tasy::node creation
-        node_id_t new_node{ node_id };
-
-        // Adds the tasy::node component to the entity.
-        ecs.add_component(tasy::ecs::NODE_CMP_ID, entity_id, new_node);
-    };
-
     void rendering_frontend::init(tasy::ecs& ecs) {
         (void)ecs;
 		backend.init_ogre();
     }
     void rendering_frontend::update(tasy::ecs& ecs) {
+        update_nodes_visibility(ecs);
         update_render_objects_transforms(ecs);
         update_image_pos_n_scale(ecs);
         update_buttons_images(ecs);
@@ -52,6 +38,14 @@ namespace tasy {
     panel rendering_frontend::get_image_panel(tasy::image2d node)
     {
         return panel(backend.find_node_scene(node.id));
+    }
+    void rendering_frontend::update_nodes_visibility(tasy::ecs& ecs)
+    {
+        auto position_view = ecs.iter_leading<const tasy::node&>(ecs::NODE_CMP_ID);
+        for (auto [entity, node_id] : position_view) {
+            backend.set_entity_visibility(node_id.node_id, node_id.visible);
+            // std::cout << "entity: " << entity << " - updated\n";
+        }
     }
     void rendering_frontend::update_render_objects_transforms(tasy::ecs& ecs) {
         // COPY POSITIONS
@@ -117,9 +111,9 @@ namespace tasy {
         }
     }
 
-    void rendering_frontend::create_node(tasy::ecs& ecs, tasy::entity ent)
+    void rendering_frontend::create_node(tasy::ecs& ecs, tasy::entity ent, bool visible)
     {
-		ecs.add_component(tasy::ecs::NODE_CMP_ID, ent, tasy::node(backend.create_node()));
+		ecs.add_component(tasy::ecs::NODE_CMP_ID, ent, tasy::node(backend.create_node(visible), visible));
     }
 
     void rendering_frontend::create_camera(tasy::ecs& ecs, tasy::entity ent)

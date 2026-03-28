@@ -117,7 +117,11 @@ namespace game_physics_updated {
             rect.position.x() += 0.01f * (float)engine->get_dt();
             rect.position.y() += 0.01f * (float)engine->get_dt();
 
-            tasy::log(std::to_string(engine->get_dt()));
+            if (engine->get_key_down(tasy::input::Space)) {
+                engine->toggle_rendering_entity_visibility(ogre_ent);
+            }
+
+            //tasy::log(std::to_string(engine->get_dt()));
         }
         __declspec(dllexport) void end_game(tasy::engine* engine) {
             (void)engine;

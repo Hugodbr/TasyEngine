@@ -107,7 +107,7 @@ namespace tasy{
          * Creates a node in ogre in the corresponding scene, and returns the unique identifier of that node.
          * Will throw if scene does nos exist
          */
-        node_id_t create_node();
+        node_id_t create_node(bool visible);
         /**
          * Erases a node with given id.
          * Will throw if the node does not exist
@@ -137,6 +137,7 @@ namespace tasy{
         vec3_f32 get_node_position(const node_id_t node_id);
 
 		void set_node_orientation(const tasy::quaternion_f32 new_orientation, const node_id_t node_id);
+        void set_entity_visibility(const node_id_t node_id, const bool set_as_visible);
         /**
          * This functions sets to new_pos the vector3 position of the ogre node given.
          */

@@ -102,6 +102,10 @@ namespace tasy {
          */
         TASY_API tasy::component register_component();
 
+        TASY_API void set_rendering_entity_visibility(const tasy::entity ent, const bool visible);
+        TASY_API bool get_rendering_entity_is_visible(const tasy::entity ent);
+        TASY_API void toggle_rendering_entity_visibility(const tasy::entity ent);
+
 #pragma region UI
         TASY_API tasy::panel get_image_panel(tasy::entity ent_id);
         TASY_API tasy::panel add_new_panel(bool initial_state_is_visible = false);

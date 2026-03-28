@@ -146,9 +146,10 @@ namespace tasy{
     }
 
     //NODES AND ENTITIES =============================================================================================================
-        node_id_t rendering_backend_ogre::create_node(){
+        node_id_t rendering_backend_ogre::create_node(bool visible){
             //CREATE NODE IN OGRE SCENE
             Ogre::SceneNode* ogre_node = scene_storage.at(0)->getRootSceneNode()->createChildSceneNode();
+            ogre_node->setVisible(visible);
             return node_storage.insert_element(ogre_node, 0);
         }
         void rendering_backend_ogre::erase_node(const node_id_t node_id){
@@ -206,6 +207,11 @@ namespace tasy{
         {
 			Ogre::Node* on = node_storage.get_elem(node_id);
 			on->setOrientation(tasy_to_ogre_quaternion(new_orientation));
+        }
+        void rendering_backend_ogre::set_entity_visibility(const node_id_t node_id, const bool set_as_visible)
+        {
+            Ogre::SceneNode* oc = node_storage.get_elem(node_id);
+            oc->setVisible(set_as_visible);
         }
         void rendering_backend_ogre::set_node_position(const vec3_f32 new_pos, const node_id_t node_id){
             Ogre::Node* on = node_storage.get_elem(node_id);

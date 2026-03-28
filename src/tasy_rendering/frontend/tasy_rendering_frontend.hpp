@@ -41,7 +41,7 @@ namespace tasy {
 		//scene get_light_scene(tasy::light light);
 		//scene get_node_scene(rendering_scene_object_identifier node_id);
 
-		void create_node(tasy::ecs& ecs, tasy::entity ent);
+		void create_node(tasy::ecs& ecs, tasy::entity ent, bool visible = true);
 		void create_camera(tasy::ecs& ecs, tasy::entity ent);
 		void create_light(tasy::ecs& ecs, tasy::entity ent, tasy::light::types light_type = tasy::light::LT_POINT, vec3_f32 light_color = vec3_f32{ 1,1,1 }, float range=1000);
 		void create_rendering_entity(tasy::ecs& ecs, tasy::entity ent_id, const std::string& mesh_name);
@@ -69,13 +69,12 @@ namespace tasy {
 		std::pair<int,int> get_window_size();
 
 	private:
+		void update_nodes_visibility(tasy::ecs& ecs);
 		void update_render_objects_transforms(tasy::ecs& ecs);
 		void update_image_pos_n_scale(tasy::ecs& ecs);
 		void update_buttons_images(tasy::ecs& ecs);
 		void render_one_frame();
-		//Call this only if the entity had no node prior
-		void create_and_attach_entity(tasy::ecs& ecs, entity entity_id, const std::string& mesh_name);
-	
+		
 		//Function that gets size of the window rect based on rect and handle.
 		int window_width;
 		int window_height;

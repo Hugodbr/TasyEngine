@@ -175,17 +175,6 @@ namespace tasy{
     void engine::demand_exit() {
         game_should_continue = false;
     }
-    /*
-    void engine::add_component(engine_cmp_ids cmp_id, tasy::entity ent_id, tasy::scene scene_id) {
-        switch (cmp_id)
-        {
-        case NODE_CMP_ID:
-            add_component<tasy::node>(engine_component_ids[cmp_id], ent_id, create_node(scene_id));
-            break;
-        default:
-            tasy::debugbreak_fail_message("non valid cmp_id in call to add_component");
-        }
-    }*/
 
     bool engine::load(const char resource_name[32], TASY_RESOURCE_TYPE resource_type)
     {
@@ -215,22 +204,7 @@ namespace tasy{
         if (!load_result) tasy::debugbreak_fail_message("Failed to load resource named \"" + std::string(resource_name) + "\"");
 
         return load_result;
-    }
-    /*
-    TasyUI engine::createUI(std::string UI_name, int screen_width, int screen_height) {
-        TasyUI ui(screen_width, screen_height);
-        ui.initUI(UI_name);
-        return ui;
-    }
-
-    TASY_API TasyUI engine::createUI(std::string UI_name)
-    {
-        TasyUI ui(engine_rendering_system.get_window_width(), engine_rendering_system.get_window_height());
-        ui.initUI(UI_name);
-        return ui;
-    }
-    */
-    
+    }   
     
 
 #pragma region Entities
@@ -275,6 +249,19 @@ namespace tasy{
 
     void engine::erase_entity(tasy::entity entity_id) {
         engine_ecs_system.erase_entity(entity_id);
+    }
+
+    TASY_API void engine::set_rendering_entity_visibility(const tasy::entity ent, const bool visible) {
+        tasy::node& node = find_component<tasy::node>(ecs::NODE_CMP_ID, ent);
+        node.visible = visible;
+    }
+    TASY_API bool engine::get_rendering_entity_is_visible(const tasy::entity ent) {
+        tasy::node& node = find_component<tasy::node>(ecs::NODE_CMP_ID, ent);
+        return node.visible;
+    }
+    TASY_API void engine::toggle_rendering_entity_visibility(const tasy::entity ent) {
+        tasy::node& node = find_component<tasy::node>(ecs::NODE_CMP_ID, ent);
+        node.visible = !node.visible;
     }
 
     TASY_API void engine::look_towards_point(tasy::entity ent, vec3_f32 point, vec3_f32 upwards)
