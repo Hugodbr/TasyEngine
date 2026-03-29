@@ -2,6 +2,10 @@
 
 #include <iostream>
 #include <frontend/components/tasy_physics_colliders.hpp>
+#include <tasy_position.hpp>
+#include <tasy_velocity.hpp>
+#include <tasy_orientation.hpp>
+#include <tasy_scale.hpp>
 
 
 namespace tasy 
@@ -146,8 +150,8 @@ namespace tasy
 	// Process dirty components to produce commands
     void physics_system::process_dirty_position(ecs &engine_ecs_system, physics_world &physical_world)
     {
-		(void)engine_ecs_system;
 		(void)physical_world;
+		engine_ecs_system.iter<position>(ecs::POSITION_CMP_ID);
 		// Queries ecs for entities that have physical components and that have dirty position components
 		// produces command for position change
     }
@@ -156,6 +160,7 @@ namespace tasy
     {
 		(void)engine_ecs_system;
 		(void)physical_world;
+		//engine_ecs_system.iter<velocity>(ecs::VELOCITY_CMP_ID);
 		// Queries ecs for entities that have physical components and that have dirty velocity components
 		// produces command for velocity change
     }
@@ -164,31 +169,31 @@ namespace tasy
     {
 		(void)engine_ecs_system;
 		(void)physical_world;
+		// engine_ecs_system.iter<acceleration>();
 		// Queries ecs for entities that have physical components and that have dirty acceleration components
 		// produces command for acceleration change
     }
 
     void physics_system::process_dirty_orientation(ecs &engine_ecs_system, physics_world &physical_world)
     {
-		(void)engine_ecs_system;
 		(void)physical_world;
+		engine_ecs_system.iter<orientation>(ecs::ORIENTATION_CMP_ID);
 		// Queries ecs for entities that have physical components and that have dirty orientation components
 		// produces command for orientation change
     }
 
     void physics_system::process_dirty_scale(ecs &engine_ecs_system, physics_world &physical_world)
     {
-		(void)engine_ecs_system;
 		(void)physical_world;
+		engine_ecs_system.iter<scale>(ecs::SCALE_CMP_ID);
 		// Queries ecs for entities that have physical components and that have dirty scale components
 		// produces command for scale change
     }
 
 	void physics_system::process_dirty_colliders(ecs& engine_ecs_system, physics_world& physical_world)
 	{
-		(void)engine_ecs_system;
 		(void)physical_world;
-		//auto view = engine_ecs_system.iter<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID);
+		auto view = engine_ecs_system.iter<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID);
 
 		//for (const auto& [entity, collider] : view) {
 		//	(void)entity;

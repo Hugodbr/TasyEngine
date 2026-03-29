@@ -16,7 +16,11 @@ project(tasy_physics)
         tasy_ecs
         SOURCE_DIR "${TASY_SOURCE_DIRECTORY}/src/tasy_ecs"
     )
-    FetchContent_MakeAvailable(tasy_compile_options tasy_utility tasy_ecs)
+    FetchContent_Declare(
+        tasy_component
+        SOURCE_DIR "${TASY_SOURCE_DIRECTORY}/src/tasy_component"
+    )
+    FetchContent_MakeAvailable(tasy_compile_options tasy_utility tasy_ecs tasy_component)
 
     include(cmake/fetch_physx.cmake)
     tasy_fetch_physx(
@@ -38,7 +42,7 @@ project(tasy_physics)
         PUBLIC
         "${physx_output_directory}"
     )
-    target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options PUBLIC tasy_utility tasy_ecs)
+    target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options PUBLIC tasy_utility tasy_ecs tasy_component)
     target_link_libraries(
         ${PROJECT_NAME}
         LINK_PRIVATE
