@@ -150,8 +150,10 @@ namespace tasy
 	// Process dirty components to produce commands
     void physics_system::process_dirty_position(ecs &engine_ecs_system, physics_world &physical_world)
     {
-		(void)physical_world;
-		engine_ecs_system.iter<position>(ecs::POSITION_CMP_ID);
+		auto positions = engine_ecs_system.iter<position>(ecs::POSITION_CMP_ID);
+		for (auto [entity, pos] : positions) {
+			physical_world.position_change_cmd_buffer.push_back({ entity,pos.pos });
+		}
 		// Queries ecs for entities that have physical components and that have dirty position components
 		// produces command for position change
     }
@@ -177,7 +179,10 @@ namespace tasy
     void physics_system::process_dirty_orientation(ecs &engine_ecs_system, physics_world &physical_world)
     {
 		(void)physical_world;
-		engine_ecs_system.iter<orientation>(ecs::ORIENTATION_CMP_ID);
+		auto orientations = engine_ecs_system.iter<orientation>(ecs::ORIENTATION_CMP_ID);
+		for (auto [entity, ori] : orientations) {
+			//physical_world.orientation_change_cmd_buffer.push_back({ entity,ori.orientation });
+		}
 		// Queries ecs for entities that have physical components and that have dirty orientation components
 		// produces command for orientation change
     }
@@ -185,16 +190,20 @@ namespace tasy
     void physics_system::process_dirty_scale(ecs &engine_ecs_system, physics_world &physical_world)
     {
 		(void)physical_world;
-		engine_ecs_system.iter<scale>(ecs::SCALE_CMP_ID);
+		auto scales = engine_ecs_system.iter<scale>(ecs::SCALE_CMP_ID);
+		for (auto [entity, scl] : scales) {
+			//physical_world.scale_change_cmd_buffer.push_back({ entity,scl.scale });
+		}
 		// Queries ecs for entities that have physical components and that have dirty scale components
 		// produces command for scale change
     }
 
 	void physics_system::process_dirty_colliders(ecs& engine_ecs_system, physics_world& physical_world)
 	{
-		(void)physical_world;
-		auto view = engine_ecs_system.iter<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID);
-
+		auto colliders = engine_ecs_system.iter<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID);
+		for (auto [entity, col] : colliders) {
+			physical_world.collider_change_cmd_buffer.push_back({ entity,col.type });
+		}
 		//for (const auto& [entity, collider] : view) {
 		//	(void)entity;
 
