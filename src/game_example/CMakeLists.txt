@@ -42,6 +42,8 @@ project(game_example)
     )
 
 
+    # ASSETS---------------------------------------------------------------------
+
     install(
         DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/assets
         DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
@@ -55,3 +57,5 @@ project(game_example)
         COMMENT "Installing assets folder"
         USES_TERMINAL
     )
+    
+    #----------------------------------------------------------------------------
