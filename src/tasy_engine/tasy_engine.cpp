@@ -187,7 +187,7 @@ namespace tasy{
             break;
         case IMAGE:
         case MATERIAL:
-            load_result = TasyUI::crearMaterial(resource_name);
+            //load_result = TasyUI::crearMaterial(resource_name);
             break;
         case SOUND:
             // load_result = engine_audio.load_sound(resource_key);
@@ -315,6 +315,12 @@ namespace tasy{
     TASY_API void engine::erase_panel(tasy::panel pan) {
         engine_rendering_system.backend.tasy_ui.erase_panel(pan);
     }
+    /*
+    TASY_API void engine::add_rendering_resource_path(std::string path, bool adding_recursively)
+    {
+        return engine_rendering_system.backend.add_path_to_ogre_resource_loading(path,adding_recursively);
+    }
+    */
 
 #pragma endregion
 

@@ -116,6 +116,11 @@ namespace tasy {
         TASY_API void erase_panel(tasy::panel);
 #pragma endregion
         /**
+        * Adds the path to the rendering module. This way the engine will be able to load meshes, textures, materials, etc from path.
+		 * If adding_recursively is true, all subdirectories of path will also be added
+        */
+        //TASY_API void add_rendering_resource_path(std::string path, bool adding_recursively = false);
+        /**
          * Adds a component of cmp_id type to ent_id entity.
          * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
          * Otherwise, the application will abort with a failure.

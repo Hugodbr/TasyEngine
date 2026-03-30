@@ -17,6 +17,7 @@
 #include <OgrePass.h>
 #include <OgreTextureUnitState.h>
 #include <OgreMaterialManager.h>
+#include <tasy_path_utilities.hpp>
 
 namespace tasy {
 
@@ -119,9 +120,11 @@ namespace tasy {
 
     void TasyUI::change_image(image2d img, const std::string& new_texture_name)
     {
+        //std::cout << "This is current path: " << tasy::get_current_path() << " Trying to load img: " << new_texture_name<<" from there\n";
         Ogre::PanelOverlayElement* panel = ui_elems_storage.get_elem(img.id);
-        crearMaterial(new_texture_name);
-        panel->setMaterialName(new_texture_name);
+		std::string only_image_name = tasy::extract_file_name_from_file_path(new_texture_name);
+        crearMaterial(only_image_name);
+        panel->setMaterialName(only_image_name);
     }
     void TasyUI::change_image(image2d img)
     {

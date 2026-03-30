@@ -91,6 +91,8 @@ namespace tasy{
         void update();
         void end_ogre();
 
+        void add_path_to_ogre_resource_loading(std::string path, bool adding_recursively=false);
+
         //NODES AND ENTITIES
         /**
          * Pushes scene to the top of the scene stack, returns the id of the scene just created
