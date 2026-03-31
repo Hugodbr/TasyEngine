@@ -87,6 +87,7 @@ namespace tasy {
             ENGINE_CMP_COUNT
         };
         inline tasy::component get_cmp_id(cmp_ids id) const { return component_ids_values[id]; }
+        inline tasy::component get_cmp_id(tasy::component id)const { return id; }
         tasy::component register_component();
 		void unregister_component(tasy::component cmp_id);
 		template<typename T>
