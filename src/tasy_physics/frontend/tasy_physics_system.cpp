@@ -98,7 +98,7 @@ namespace tasy
     {
 		auto collisions = engine_ecs_system.iter<collision_data>(ecs::COLLISION_DATA_ID);
 		for (auto [entity, cls] : collisions) {
-			engine_ecs_system.erase_ok<collision_data>(ecs::COLLISION_DATA_ID, entity);
+			engine_ecs_system.erase<collision_data>(ecs::COLLISION_DATA_ID, entity);
 		}
 		// Query ecs and remove all collision components
     }
