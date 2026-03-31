@@ -437,7 +437,7 @@ namespace tasy{
         for (auto [entity_id, button, image, rect] : buttons_view) {
             //Si el botón no es visible no se puede pulsar
             button.clicked = false;
-            if (!image.visible || engine_rendering_system.backend.tasy_ui.is_panel_visible(get_image_panel(entity_id))) continue;
+            if (!image.visible || !engine_rendering_system.backend.tasy_ui.is_panel_visible(get_image_panel(entity_id))) continue;
             engine_input.update_button(button, rect, screen_size.first, screen_size.second);
         }
     }
