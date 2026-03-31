@@ -82,7 +82,8 @@ namespace tasy {
             BOX_COLLIDER_CMP_ID, 
             SPHERE_COLLIDER_CMP_ID, 
             CAPSULE_COLLIDER_CMP_ID, 
-            PLANE_COLLIDER_CMP_ID, // -- end physics
+            PLANE_COLLIDER_CMP_ID,
+            COLLISION_DATA_ID, // -- end physics
             //Add here your components
             ENGINE_CMP_COUNT
         };
