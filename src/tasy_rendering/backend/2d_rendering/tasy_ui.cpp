@@ -10,6 +10,7 @@
 #include <OgreOverlayElement.h>
 #include <OgreTextAreaOverlayElement.h> // Si se usa texto
 #include <OgrePanelOverlayElement.h> // Si se usan paneles
+#include "OgreResourceGroupManager.h"
 
 // Materials
 #include <OgreMaterial.h>
@@ -123,22 +124,24 @@ namespace tasy {
         //std::cout << "This is current path: " << tasy::get_current_path() << " Trying to load img: " << new_texture_name<<" from there\n";
         Ogre::PanelOverlayElement* panel = ui_elems_storage.get_elem(img.id);
 		std::string only_image_name = tasy::extract_file_name_from_file_path(new_texture_name);
-        crearMaterial(only_image_name);
-        panel->setMaterialName(only_image_name);
+        std::string only_path_name = tasy::extract_folder_path_from_file_path(new_texture_name);
+        crearMaterial(only_image_name, only_path_name);
+        panel->setMaterialName(only_image_name, Ogre::ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME);
     }
     void TasyUI::change_image(image2d img)
     {
         change_image(img, img.name);
     }
 
-    bool TasyUI::crearMaterial(std::string materialName) {
+    bool TasyUI::crearMaterial(std::string materialName, const std::string new_resource_grp_name) {
+        (void)new_resource_grp_name;
         Ogre::MaterialManager& matMgr = Ogre::MaterialManager::getSingleton();
 
-        if (matMgr.resourceExists(materialName)) return true; // Comprobamos si existe el material
+        if (matMgr.resourceExists(materialName, Ogre::ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME)) return true; // Comprobamos si existe el material
 
         // Creamos material
         Ogre::MaterialPtr mat = matMgr.create(
-            materialName, Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);
+            materialName, Ogre::ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME);
 
         // Lo configuramos
         Ogre::Pass* pass = mat->getTechnique(0)->getPass(0);

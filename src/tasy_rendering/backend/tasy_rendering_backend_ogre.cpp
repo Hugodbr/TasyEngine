@@ -152,15 +152,21 @@ namespace tasy{
     void rendering_backend_ogre::add_path_to_ogre_resource_loading(std::string path, bool adding_recursively)
     {
 		std::cout << "Current Path is: " << tasy::get_current_path() << " adding "<<path<<" path to tasy rendering mesh and image loading registry" << '\n';
-		auto res_grp_mngr = Ogre::ResourceGroupManager::getSingletonPtr();
-        
-        if (!res_grp_mngr->resourceLocationExists(path, Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME)) {
-            res_grp_mngr->addResourceLocation(
-                path,
-                "FileSystem",
-                Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,   // or your own resource group
-                adding_recursively
-            );
+        auto* rgm = Ogre::ResourceGroupManager::getSingletonPtr();
+        const auto& group = path;//// Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME;
+
+        if (!rgm->resourceGroupExists(group)) {
+            rgm->createResourceGroup(group);
+        }
+
+        if (!rgm->resourceLocationExists(path, group)) {
+            rgm->addResourceLocation(path, "FileSystem", group, adding_recursively);
+        }
+
+        // If the group was already initialised earlier, newly added scripts may not
+        // be available yet unless you initialise the new location / group again.
+        if (!rgm->isResourceGroupInitialised(group)) {
+            rgm->initialiseResourceGroup(group);
         }
     }
 
@@ -184,8 +190,10 @@ namespace tasy{
             add_path_to_ogre_resource_loading(extract_folder_path_from_file_path(mesh_name));
 
             scene_id_t scene_id = find_node_scene(node_id);
-            Ogre::Entity* ogre_entity = scene_storage.at(scene_id)->createEntity(mesh_name);
+            std::string file_name = extract_file_name_from_file_path(mesh_name);
+            Ogre::Entity* ogre_entity = scene_storage.at(scene_id)->createEntity(file_name);
             node_storage.get_elem(node_id)->attachObject(ogre_entity);
+            std::cout << ogre_entity->getSubEntity(0)->getMaterialName() << std::endl;
         }
         void rendering_backend_ogre::destroy_entity(const node_id_t node_id){
             node_storage.get_elem(node_id)->destroyAllObjects();
