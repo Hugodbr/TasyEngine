@@ -5,6 +5,7 @@
 #include <tasy_error.hpp>
 #include <OgreNode.h>
 #include <tasy_path_utilities.hpp>
+#include "utils/tasy_rendering_ogre_path_loading.hpp"
 
 #include <string>
 #include <iostream>
@@ -149,27 +150,6 @@ namespace tasy{
         }
     }
 
-    void rendering_backend_ogre::add_path_to_ogre_resource_loading(std::string path, bool adding_recursively)
-    {
-		std::cout << "Current Path is: " << tasy::get_current_path() << " adding "<<path<<" path to tasy rendering mesh and image loading registry" << '\n';
-        auto* rgm = Ogre::ResourceGroupManager::getSingletonPtr();
-        const auto& group = path;//// Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME;
-
-        if (!rgm->resourceGroupExists(group)) {
-            rgm->createResourceGroup(group);
-        }
-
-        if (!rgm->resourceLocationExists(path, group)) {
-            rgm->addResourceLocation(path, "FileSystem", group, adding_recursively);
-        }
-
-        // If the group was already initialised earlier, newly added scripts may not
-        // be available yet unless you initialise the new location / group again.
-        if (!rgm->isResourceGroupInitialised(group)) {
-            rgm->initialiseResourceGroup(group);
-        }
-    }
-
     //NODES AND ENTITIES =============================================================================================================
         node_id_t rendering_backend_ogre::create_node(bool visible){
             //CREATE NODE IN OGRE SCENE
@@ -187,7 +167,7 @@ namespace tasy{
             node_storage.erase_elem(node_id);
         }
         void rendering_backend_ogre::create_entity(const node_id_t node_id, const std::string& mesh_name){
-            add_path_to_ogre_resource_loading(extract_folder_path_from_file_path(mesh_name));
+            tasy::add_path_to_ogre_resource_loading(mesh_name);
 
             scene_id_t scene_id = find_node_scene(node_id);
             std::string file_name = extract_file_name_from_file_path(mesh_name);
@@ -284,8 +264,8 @@ namespace tasy{
         }
         tasy::image2d rendering_backend_ogre::add_image(const panel image_scene, const std::string& texture_name, const tasy::rect& rect, const bool visible)
         {
-            std::string dir = tasy::extract_folder_path_from_file_path(texture_name);
-			add_path_to_ogre_resource_loading(dir);
+            //std::string dir = tasy::extract_folder_path_from_file_path(texture_name);
+			//add_path_to_ogre_resource_loading(dir);
             return tasy_ui.addImage(image_scene, texture_name, rect.position.x(), rect.position.y(), rect.scale.x(), rect.scale.y(), visible, rect.center);
         }
         void rendering_backend_ogre::update_image_pos(const tasy::image2d& img, const tasy::rect& the_rect) {
