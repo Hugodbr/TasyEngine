@@ -9,5 +9,11 @@ nivel["MiJugador"] = {
         position = Position.new(Vec3(500.0, 0.0, -100.0))
     }
 }
-
+nivel["PokemonLegendario"] = {
+    components = {
+        position = Position.new(Vec3(0.0, 0.0, -500.0)),
+        scale = Scale.new(Vec3(300.0, 300.0, 300.0)),
+        rendering_entity = RenderingEntity.new("assets/3D/BSurfaceMesh.001.mesh")
+    }
+}
 return nivel
