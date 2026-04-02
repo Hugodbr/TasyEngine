@@ -2,8 +2,6 @@
 #define TASY_BANKS_FLAGS
 
 namespace tasy {
-
-    // NOTE: using `uint32_t` instead of `unsingned int`
     // SEE: [`tasy_audio.hpp`](./tasy_audio.hpp:48)
     enum BANK_FLAGS : std::uint32_t {
         BANK_NORMAL = 0x00000000,

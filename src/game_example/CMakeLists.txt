@@ -40,3 +40,22 @@ project(game_example)
         COMMENT "Installing game_plugin dynamic library and PDB files"
         USES_TERMINAL
     )
+
+
+    # ASSETS---------------------------------------------------------------------
+
+    install(
+        DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/assets
+        DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+        COMPONENT game_assets
+    )
+
+    add_custom_command(
+        TARGET game_plugin
+        POST_BUILD
+        COMMAND ${CMAKE_COMMAND} --install ${CMAKE_BINARY_DIR} --config $<CONFIG> --component game_assets
+        COMMENT "Installing assets folder"
+        USES_TERMINAL
+    )
+    
+    #----------------------------------------------------------------------------

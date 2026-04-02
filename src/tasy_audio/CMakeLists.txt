@@ -18,10 +18,10 @@ project(tasy_audio)
         tasy_component
         SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../tasy_component"
     )
-    FetchContent_MakeAvailable(tasy_compile_options tasy_utility tasy_component tasy_ecs)
+    FetchContent_MakeAvailable(tasy_compile_options tasy_utility tasy_ecs tasy_component)
 
     add_library(tasy_audio)
-    target_link_libraries(tasy_audio PRIVATE tasy_compile_options PUBLIC tasy_utility tasy_component tasy_ecs)
+    target_link_libraries(tasy_audio PRIVATE tasy_compile_options PUBLIC tasy_utility tasy_ecs tasy_component)
 
     target_sources(
         tasy_audio

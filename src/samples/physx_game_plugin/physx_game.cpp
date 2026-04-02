@@ -43,7 +43,7 @@ namespace game {
         //    tasy::vec3_f32{ 0.0f, 1.0f, 0.0f }
         //);
 
-       engine->create_and_push_scene();
+        engine->create_and_push_scene();
 
 
         //auto camera_ent = engine->create_entity_with_transform();

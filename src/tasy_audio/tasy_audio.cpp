@@ -1,11 +1,12 @@
 #include "tasy_audio.hpp"
-#include <tasy_position.hpp>
 #include <tasy_error.hpp>
+#include <tasy_position.hpp>
 #include <iostream>
 #include <vector>
 #include <filesystem>
 
 namespace tasy {
+
     void audio::init() {
         FMOD::System *fmod{nullptr};
         if (FMOD::System_Create(&fmod) != FMOD_OK) tasy_unlikely {
@@ -73,8 +74,6 @@ namespace tasy {
     void audio::load_all_banks(const tasy::ecs &ecs)
     {
         //Load all the banks
-        // NOTE: we do not mutate `tasy::bank` in this query. Therefore we ask for a `const tasy::bank&` instead of a tasy::bank&
-        // NOTE: `tasy::bank` is a bit of a big structure (sizeof(tasy::bank) == 36). We ask for a `const tasy::bank&` instead of a copy `const tasy::bank`
         const auto view = ecs.iter_leading<const tasy::bank&>(ecs::BANK_CMP_ID);
         for (const auto [entID, bank] : view)
         {
@@ -98,6 +97,10 @@ namespace tasy {
 
     void audio::load_bank(const std::string &bank_name, tasy::BANK_FLAGS flags)
     {
+        if (!system) tasy_unlikely{
+            tasy::debugbreak_fail_message("fatal error: FMOD::System is null in call to tasy::audio::load_sound");
+        }
+
         FMOD::Studio::Bank* fmod_bank;
         const std::string filepath{std::string{root}.append(bank_name)};
         if (S_system->loadBankFile(filepath.c_str(), bank_flags_to_fmod(flags), &fmod_bank) != FMOD_OK) {
@@ -115,76 +118,52 @@ namespace tasy {
 
     }
 
-    void audio::load_event(const std::string& event_name)
+    audio::event_handle audio::load_event(const std::string& event_name)
     {
+        assert(!event_name.empty());
+
         FMOD::Studio::EventDescription* event_description = NULL;
 
         if (S_system->getEvent(("event:/" + event_name).c_str(), &event_description) != FMOD_OK) {
             tasy::debugbreak_fail_message("Event not found");
         }
-            
 
-        if (event_description) {
-            FMOD::Studio::EventInstance* event_instance = NULL;
-            event_description->createInstance(&event_instance);
+        assert(event_description);
+        
+        FMOD::Studio::EventInstance* event_instance = NULL;
+        event_description->createInstance(&event_instance);
 
-            if (event_instance)
-                m_events[event_name].reset(event_instance);
-        }
+        assert(event_instance);
+
+        m_events[event_name].reset(event_instance);
+        return audio::event_handle{ event_instance };
+                
     }
 
-    bool audio::play_event(const std::string& event_name)
+    void audio::play_event(audio::event_handle event)
     {
-        auto event = m_events.find(event_name);
+        assert(event.instance);
+        event.instance->start();
+    }
 
-        if (event == m_events.end()) {
-            load_event(event_name);
-            event = m_events.find(event_name);
-        }
+    void audio::stop_event(audio::event_handle event)
+    {
+        assert(event.instance);
+        event.instance->stop(FMOD_STUDIO_STOP_ALLOWFADEOUT);
+    }
 
-        event->second->start();
+    bool audio::get_event_parameter(audio::event_handle event, const std::string& event_parameter, float &parameter)
+    {
 
+        assert(event.instance);
+        event.instance->getParameterByName(event_parameter.c_str(), &parameter);
         return true;
     }
 
-    void audio::stop_event(const std::string& event_name)
+    bool audio::set_event_parameter(audio::event_handle event, const std::string& parameter_name, float f_value)
     {
-        auto event = m_events.find(event_name);
-        if (event == m_events.end()) tasy_unlikely {
-            // NOTE: consider strengthening the contracts of these functions.
-            // This means that failing to do 'what these functions seem to want to do' should be a hard-failure/fatal error
-            // This way, the caller has the security that if they call `stop_event`, it stops the event! Not 'ahh, maybe it stopped it, maybe not...'
-            // tasy::debugbreak_fail_message("Event not found");
-            return;
-        }
-
-        FMOD_STUDIO_STOP_MODE e_mode;
-        e_mode = FMOD_STUDIO_STOP_ALLOWFADEOUT;
-        event->second->stop(e_mode);
-    }
-
-    bool audio::get_event_parameter(const std::string& event_name, const std::string& event_parameter, float &parameter)
-    {
-
-        auto event = m_events.find(event_name);
-        if (event == m_events.end()) tasy_unlikely {
-            // tasy::debugbreak_fail_message("Event not found");
-            
-            return false;
-        }
-
-        event->second->getParameterByName(event_parameter.c_str(), &parameter);
-        return true;
-    }
-
-    bool audio::set_event_parameter(const std::string& event_name, const std::string& parameter_name, float f_value)
-    {
-        auto event = m_events.find(event_name);
-        if (event == m_events.end()) {
-            // tasy::debugbreak_fail_message("Event not found");
-            return false;
-        }
-        event->second->setParameterByName(parameter_name.c_str(), f_value);
+        assert(event.instance);
+        event.instance->setParameterByName(parameter_name.c_str(), f_value);
         return true;
     }
 
@@ -212,9 +191,6 @@ namespace tasy {
     }
 
     void audio::load_sound(const speaker& spk) {
-
-        // NOTE: how on earth you load a sound without fmod? Why would you allow anyone to call this function without `system` initialized?
-        // SEE: `<./tasy_audio.cpp:164>`
         if (!system) tasy_unlikely {
             tasy::debugbreak_fail_message("fatal error: FMOD::System is null in call to tasy::audio::load_sound");
         }
@@ -242,8 +218,6 @@ namespace tasy {
 
         //save the sound
         //The key is the name of the sound without the extension
-
-        // FIXME: see if `emplace` does replace the value if it was already present or not. Compare `emplace` with `operator[]`
         m_sounds.emplace(spk.sound_name.data(), sound);
     }
 
@@ -262,13 +236,9 @@ namespace tasy {
 
         auto& spk = ecs.find<speaker>(ecs::SPEAKER_CMP_ID, ent_ID);
 
-        // NOTE: how on earth you play a sound without fmod? Why would you allow anyone to call this function without `system` initialized?
-        // SEE: `<./tasy_audio.cpp:164>`
         if (!system) tasy_unlikely {
             tasy::debugbreak_fail_message("fatal error: FMOD::System is null in call to tasy::audio::play_sound");
         }
-
-        int num_channel_ID = next_channel_ID++;
         auto sound = m_sounds.find(spk.sound_name.data());
 
         if (sound == m_sounds.end()) {  //Sound not finded
@@ -300,7 +270,8 @@ namespace tasy {
                 channel->setVolume(db_to_volume(spk.volume));
                 channel->setPaused(false);
 
-                m_channels[num_channel_ID].reset(channel);
+                m_channels[next_channel_ID++].reset(channel);
+                
             }
         }
 
@@ -353,7 +324,7 @@ namespace tasy {
         m_channels.clear();
     }
 
-    void audio::set_channel_3d_position(const tasy::ecs &ecs, int num_channel_ID, int ent_ID)
+    void audio::set_channel_3d_position(const tasy::ecs& ecs, int num_channel_ID, const int &ent_ID)
     {
         auto channel = m_channels.find(num_channel_ID);
 

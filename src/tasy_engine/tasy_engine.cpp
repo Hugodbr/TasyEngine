@@ -187,7 +187,7 @@ namespace tasy{
             break;
         case IMAGE:
         case MATERIAL:
-            load_result = TasyUI::crearMaterial(resource_name);
+            //load_result = TasyUI::crearMaterial(resource_name);
             break;
         case SOUND:
             // load_result = engine_audio.load_sound(resource_key);
@@ -356,21 +356,20 @@ namespace tasy{
         return sound_played;
     }
 
-    TASY_API bool engine::play_event(std::string event_name)
+    TASY_API void engine::play_event(audio::event_handle event)
     {
-        bool event_played = engine_audio.play_event(event_name);
-        return event_played;
+        engine_audio.play_event(event);
     }
 
-    TASY_API bool engine::set_event_parameter(const std::string& event_name, const std::string& parameter_name, float f_value) {
+    TASY_API bool engine::set_event_parameter(audio::event_handle event, const std::string& parameter_name, float f_value) {
 
-        bool parameter_changed = engine_audio.set_event_parameter(event_name, parameter_name, f_value);
+        bool parameter_changed = engine_audio.set_event_parameter(event, parameter_name, f_value);
         return parameter_changed;
     }
 
-    TASY_API bool engine::get_event_parameter(const std::string& event_name, const std::string& parameter_name, float &f_value) {
+    TASY_API bool engine::get_event_parameter(audio::event_handle event, const std::string& parameter_name, float &f_value) {
 
-        bool parameter_changed = engine_audio.get_event_parameter(event_name, parameter_name, f_value);
+        bool parameter_changed = engine_audio.get_event_parameter(event, parameter_name, f_value);
         return parameter_changed;
     }
 
@@ -434,6 +433,7 @@ namespace tasy{
         );
         for (auto [entity_id, button, image, rect] : buttons_view) {
             if (!image.visible || engine_rendering_system.backend.tasy_ui.is_panel_visible(get_image_panel(entity_id))) continue;
+            // FIXME: choose
             engine_input.update_button_centered(button, rect, screen_size.first, screen_size.second);
         }
     }

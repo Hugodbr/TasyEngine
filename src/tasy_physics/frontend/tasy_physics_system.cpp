@@ -6,6 +6,8 @@
 #include <tasy_velocity.hpp>
 #include <tasy_orientation.hpp>
 #include <tasy_scale.hpp>
+#include <tasy_error.hpp>
+#include "frontend/components/tasy_physics_collision_data.hpp"
 
 
 namespace tasy 
@@ -94,7 +96,10 @@ namespace tasy
 
     void physics_system::clear_collision_components(ecs &engine_ecs_system)
     {
-		(void)engine_ecs_system;
+		auto collisions = engine_ecs_system.iter<collision_data>(ecs::COLLISION_DATA_ID);
+		for (auto [entity, cls] : collisions) {
+			engine_ecs_system.erase<collision_data>(ecs::COLLISION_DATA_ID, entity);
+		}
 		// Query ecs and remove all collision components
     }
 
@@ -123,6 +128,15 @@ namespace tasy
     void physics_system::clear_world_cmd_buffers(physics_world &physical_world)
     {
 		(void)physical_world;
+		physical_world.add_collider_cmd_buffer.clear();
+		physical_world.add_rb_static_cmd_buffer.clear();
+		physical_world.add_rb_dynamic_cmd_buffer.clear();
+		physical_world.add_rb_kinematic_cmd_buffer.clear();
+		physical_world.position_change_cmd_buffer.clear();
+		physical_world.scale_change_cmd_buffer.clear();
+		physical_world.orientation_change_cmd_buffer.clear();
+		physical_world.collider_change_cmd_buffer.clear();
+		physical_world.add_force_cmd_buffer.clear();
 		// clear all wold command buffers. All was processed but physics system at this point for this frame
     }
 
@@ -150,8 +164,10 @@ namespace tasy
 	// Process dirty components to produce commands
     void physics_system::process_dirty_position(ecs &engine_ecs_system, physics_world &physical_world)
     {
-		(void)physical_world;
-		engine_ecs_system.iter<position>(ecs::POSITION_CMP_ID);
+		auto positions = engine_ecs_system.iter<position>(ecs::POSITION_CMP_ID);
+		for (auto [entity, pos] : positions) {
+			physical_world.position_change_cmd_buffer.push_back({ entity,pos.pos });
+		}
 		// Queries ecs for entities that have physical components and that have dirty position components
 		// produces command for position change
     }
@@ -160,7 +176,7 @@ namespace tasy
     {
 		(void)engine_ecs_system;
 		(void)physical_world;
-		//engine_ecs_system.iter<velocity>(ecs::VELOCITY_CMP_ID);
+		// engine_ecs_system.iter<velocity>(ecs::VELOCITY_CMP_ID);
 		// Queries ecs for entities that have physical components and that have dirty velocity components
 		// produces command for velocity change
     }
@@ -176,30 +192,30 @@ namespace tasy
 
     void physics_system::process_dirty_orientation(ecs &engine_ecs_system, physics_world &physical_world)
     {
-		(void)physical_world;
-		engine_ecs_system.iter<orientation>(ecs::ORIENTATION_CMP_ID);
+		auto orientations = engine_ecs_system.iter<orientation>(ecs::ORIENTATION_CMP_ID);
+		for (auto [entity, ori] : orientations) {
+			physical_world.orientation_change_cmd_buffer.push_back({ entity,ori.orientation });
+		}
 		// Queries ecs for entities that have physical components and that have dirty orientation components
 		// produces command for orientation change
     }
 
     void physics_system::process_dirty_scale(ecs &engine_ecs_system, physics_world &physical_world)
     {
-		(void)physical_world;
-		engine_ecs_system.iter<scale>(ecs::SCALE_CMP_ID);
+		auto scales = engine_ecs_system.iter<scale>(ecs::SCALE_CMP_ID);
+		for (auto [entity, scl] : scales) {
+			physical_world.scale_change_cmd_buffer.push_back({ entity,scl.scale });
+		}
 		// Queries ecs for entities that have physical components and that have dirty scale components
 		// produces command for scale change
     }
 
 	void physics_system::process_dirty_colliders(ecs& engine_ecs_system, physics_world& physical_world)
 	{
-		(void)physical_world;
-		auto view = engine_ecs_system.iter<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID);
-		(void)view;
-		
-		//for (const auto& [entity, collider] : view) {
-		//	(void)entity;
-
-		//}
+		auto colliders = engine_ecs_system.iter<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID);
+		for (auto [entity, col] : colliders) {
+			physical_world.collider_change_cmd_buffer.push_back({ entity,col.type, /* FIXME: zero-initialization placeholder */ {{0}} });
+		}
 	}
 
 	// =================================================================================================
@@ -239,12 +255,16 @@ namespace tasy
 			}
 				
 			case geometry_type::SPHERE:
+				// TODO
 				break;
 			case geometry_type::CAPSULE:
+				// TODO
 				break;
 			case geometry_type::PLANE:
+				// TODO
 				break;
 			default:
+				// TODO
 				break;
 			}
 		}

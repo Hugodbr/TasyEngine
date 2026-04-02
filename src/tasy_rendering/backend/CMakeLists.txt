@@ -74,9 +74,12 @@ project(tasy_rendering_ogre)
                 components/tasy_camera.hpp
                 components/tasy_light.hpp
                 components/tasy_rendering_entity.hpp
+                components/tasy_particle_generator.hpp
 
                 2d_rendering/tasy_ui.hpp
                 2d_rendering/components/tasy_image2d.hpp
+
+                utils/tasy_rendering_ogre_path_loading.hpp
     )
 
     

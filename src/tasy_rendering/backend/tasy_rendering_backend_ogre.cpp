@@ -4,6 +4,11 @@
 #include <filesystem>
 #include <tasy_error.hpp>
 #include <OgreNode.h>
+#include <tasy_path_utilities.hpp>
+#include "utils/tasy_rendering_ogre_path_loading.hpp"
+
+#include <string>
+#include <iostream>
 
 namespace tasy{
     rendering_backend_ogre::rendering_backend_ogre()
@@ -162,9 +167,13 @@ namespace tasy{
             node_storage.erase_elem(node_id);
         }
         void rendering_backend_ogre::create_entity(const node_id_t node_id, const std::string& mesh_name){
+            tasy::add_path_to_ogre_resource_loading(mesh_name);
+
             scene_id_t scene_id = find_node_scene(node_id);
-            Ogre::Entity* ogre_entity = scene_storage.at(scene_id)->createEntity(mesh_name);
+            std::string file_name = extract_file_name_from_file_path(mesh_name);
+            Ogre::Entity* ogre_entity = scene_storage.at(scene_id)->createEntity(file_name);
             node_storage.get_elem(node_id)->attachObject(ogre_entity);
+            std::cout << ogre_entity->getSubEntity(0)->getMaterialName() << std::endl;
         }
         void rendering_backend_ogre::destroy_entity(const node_id_t node_id){
             node_storage.get_elem(node_id)->destroyAllObjects();
@@ -254,7 +263,9 @@ namespace tasy{
             tasy_ui.erase_image(img);
         }
         tasy::image2d rendering_backend_ogre::add_image(const panel image_scene, const std::string& texture_name, const tasy::rect& rect, const bool visible)
-        { 
+        {
+            //std::string dir = tasy::extract_folder_path_from_file_path(texture_name);
+			//add_path_to_ogre_resource_loading(dir);
             return tasy_ui.addImage(image_scene, texture_name, rect.position.x(), rect.position.y(), rect.scale.x(), rect.scale.y(), visible, rect.center);
         }
         void rendering_backend_ogre::update_image_pos(const tasy::image2d& img, const tasy::rect& the_rect) {

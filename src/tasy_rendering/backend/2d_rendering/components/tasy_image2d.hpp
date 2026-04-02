@@ -8,7 +8,7 @@
 namespace tasy{
     using image_id = rendering_scene_object_identifier;
     struct image2d{
-        static inline constexpr std::size_t name_capacity = 22;
+        static inline constexpr std::size_t name_capacity = 32;
         tasy::inplace_string<name_capacity> name;
         bool visible = false;
         image_id id;
