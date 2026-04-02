@@ -10,4 +10,35 @@ nivel["MiJugador"] = {
     }
 }
 
+-- GENERAMOS UNOS CUANTOS POKEMON PARA PROBAR
+local filas = 5
+local columnas = 5
+local separacion = 500.0
+
+-- Desplazamiento inicial para que no aparezcan encima de la cámara
+local origen_X = -1000.0
+local origen_Z = -1500.0 
+
+for i = 0, filas - 1 do
+    for j = 0, columnas - 1 do
+        
+        -- 1. Creamos un nombre único para la tabla (ej: "Pokemon_2_3")
+        local nombre_entidad = "Pokemon_" .. tostring(i) .. "_" .. tostring(j)
+        
+        -- 2. Calculamos sus coordenadas X y Z exactas en la cuadrícula
+        local pos_X = origen_X + (i * separacion)
+        local pos_Y = 0.0 -- A ras de suelo
+        local pos_Z = origen_Z + (j * separacion)
+        
+        -- 3. Lo inyectamos en la tabla del nivel
+        nivel[nombre_entidad] = {
+            components = {
+                position = Position.new(Vec3(pos_X, pos_Y, pos_Z)),
+                scale = Scale.new(Vec3(300.0, 300.0, 300.0)),
+                rendering_entity = RenderingEntity.new("assets/3D/BSurfaceMesh.001.mesh")
+            }
+        }
+        
+    end
+end
 return nivel
