@@ -83,6 +83,7 @@ namespace tasy {
         }
     };
 
+    // TODO: reserve API
     template<typename T, std::size_t Capacity, std::align_val_t Alignment = std::align_val_t(alignof(T))>
     struct inplace_vector {
         using storage_type = aligned_storage<T, Capacity, Alignment>;
