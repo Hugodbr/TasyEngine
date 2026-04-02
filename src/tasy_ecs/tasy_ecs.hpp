@@ -66,6 +66,7 @@ namespace tasy {
             ENTITY_CMP_ID,
             CAMERA_CMP_ID,
             LIGHT_CMP_ID,
+			PARTICLE_GENERATOR_CMP_ID,
             POSITION_CMP_ID,
             ORIENTATION_CMP_ID,
             SCALE_CMP_ID,
