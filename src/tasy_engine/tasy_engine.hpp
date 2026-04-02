@@ -336,13 +336,13 @@ namespace tasy {
         * Returns the current position of the mouse pointer on the screen.
         * @returns The position as a vec2<int> value.
         */
-        TASY_API vec2<int> get_mouse_position(void);
+        TASY_API input::screen_position get_mouse_position(void);
 
         /**
         * Returns the distance traversed by the mouse pointer on the screen since the previous frame.
         * @returns The distance as a vec2<int> value.
         */
-        TASY_API vec2<int> get_mouse_delta(void);
+        TASY_API input::screen_position get_mouse_delta(void);
 
         ///**
         //* Creates a physical world associated to a scene where physical entities can interact

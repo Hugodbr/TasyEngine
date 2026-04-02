@@ -5,15 +5,24 @@
 #include <SDL3/SDL.h>
 #include <bitset>
 #include <array>
-#include <windows.h>
 #include <tasy_rect.hpp>
 #include <tasy_button.hpp>
+#include <memory>
+#include <utility>
+
+
+#ifndef _WINDEF_
+struct HINSTANCE__;
+using HINSTANCE = HINSTANCE__*;
+
+struct HWND__;
+using HWND = HWND__*;
+#endif
+
 
 namespace tasy {
     struct input{
-        SDL_Window* win = nullptr;
-
-        enum Key : uint16_t {
+        enum Key : uint8_t {
             Invalid = SDL_SCANCODE_UNKNOWN,
         
             // Leters
@@ -81,10 +90,10 @@ namespace tasy {
             Space = SDL_SCANCODE_SPACE,
             Enter = SDL_SCANCODE_RETURN,
             LControl = SDL_SCANCODE_LCTRL,
-            RControl = SDL_SCANCODE_RCTRL
+            RControl = SDL_SCANCODE_RCTRL,
         
             // Iteration and size
-            // Count
+            KeyEnd
         };
 
         enum mouse_button : uint8_t
@@ -93,16 +102,13 @@ namespace tasy {
             Mouse_M = 1, // Middle (wheel)
             Mouse_R = 2, // Right click
             Mouse_X1 = 3, // Side button 1
-            Mouse_X2 = 4  // Side button 2
+            Mouse_X2 = 4,  // Side button 2
+            
+            mouse_button_end
         };
 
-        // Forward declaration for mouse position
-        struct screen_position
-        {
-            int x;
-            int y;
-        };
-        
+        using screen_position = vec2<std::ptrdiff_t>;
+
         /**
          * Initializes input with external window
         */
@@ -131,17 +137,17 @@ namespace tasy {
          * Gets key while pressed.
          * True if key found, false if not
         */
-        bool get_key(Key key);    
+        bool get_key(Key key) const;    
         /**
          * Gets key when pressed. Once per frame
          * True if key found, false if not
         */
-        bool get_key_down(Key key);    
+        bool get_key_down(Key key) const;    
         /**
          * Gets key when released. Once per frame
          * True if key found, false if not
         */
-        bool get_key_up(Key key);
+        bool get_key_up(Key key) const;
 
         // MOUSE RELATED METHODS
 
@@ -149,58 +155,69 @@ namespace tasy {
          * Gets button while pressed
          * True if button found, false if not
         */
-        bool get_mouse(mouse_button button);
+        bool get_mouse(mouse_button button) const;
         /**
          * Gets button when pressed. Once per frame
          * True if button found, false if not
         */
-        bool get_mouse_down(mouse_button button);
+        bool get_mouse_down(mouse_button button) const;
         /**
          * Gets button when released. Once per frame
          * True if button found, false if not
         */
-        bool get_mouse_up(mouse_button button);
+        bool get_mouse_up(mouse_button button) const;
         /**
          * Gets current mouse position
         */
-        screen_position get_mouse_position(void);     
+        screen_position get_mouse_position(void) const;     
         /**
          * Gets difference between current mouse position and previous mouse position
         */
-        screen_position get_mouse_delta(void); 
+        screen_position get_mouse_delta(void) const; 
 
         /**
          * Gets if player wants to close the game by input
         */
-        bool demands_close();
+        bool demands_close() const;
 
         /**
          * Checks if mouse pointer is inside rect of a button
         */
-        bool is_inside_rect(const rect& rect, int screen_w, int screen_h);
+        bool is_inside_rect_centered(const rect_centered rectangle, const screen_position point, const screen_position screen_size) const;
+        bool is_inside_rect_corner(const rect_corner rectangle, const screen_position point, const screen_position screen_size) const;
 
 
         //void update_all_buttons(tasy::ecs& ecs, int screen_w, int screen_h);
         /**
         * Updates button state, regarding mouse position
         */
-        void update_button(button& button, const rect& r, int screen_w, int screen_h);
+        void update_button_centered(button& button, const rect_centered r, int screen_w, int screen_h) const;
+        void update_button_corner(button& button, const rect_corner r, int screen_w, int screen_h) const;
 
 
     private:
-        bool input_requested_close = false;
+        // NOTE: `SDL_Window *win` becomes `std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> window`
+        // `SDL_DestroyWindow` is the 'destructor' function to de-initialize the SDL_Window when the unique_ptr goes out of scope
+        std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> window{nullptr, &SDL_DestroyWindow};
+        
+        
+        // NOTE: introduced `Key::KeyEnd` as the size of the bitset, and changed the underlying type of the enum to `uint8_t` to save memory, since SDL_Scancode values fit in 8 bits.
+        // Before it was set to the magical number of 256, which we do not know if it fits all the keys defined in the enumeration.
+		std::bitset<Key::KeyEnd> current_frame{0};
+        std::bitset<Key::KeyEnd> previous_frame{0};
 
-		// FIXME: this should be checked exhaustively against all values of SDL_Scancode and input::Key, but for now we will assume that 256 is enough to cover all keys
-        std::bitset<256> current_frame;
-        std::bitset<256> previous_frame;
 
-        std::array<uint8_t, 5> mouseButtons = {0};
-        std::array<uint8_t, 5> mouseLastButtons = {0};
-
+        // NOTE: `mouseButtons` and `mouseLastButtons` are now `std::bitset` with size `mouse_button::mouse_button_end`.
+        // Before it used full uint8_t range despite only holding binary values {0, 1}. A bit(set) suffices. 
+        std::bitset<mouse_button::mouse_button_end> mouseButtons{0};
+        std::bitset<mouse_button::mouse_button_end> mouseLastButtons{0};
+        
         screen_position mousePos = {0,0};
         screen_position mouseLastPos = {0,0};
-        uint8_t map_mouse_button(uint8_t mouseButton);
-        Key map_keyboard(SDL_Scancode scancode);
+        bool input_requested_close = false;
+        
+        uint8_t map_mouse_button(uint8_t mouseButton) const;
+        Key map_keyboard(SDL_Scancode scancode) const;
     };
 }
 

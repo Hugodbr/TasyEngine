@@ -194,7 +194,8 @@ namespace tasy
 	{
 		(void)physical_world;
 		auto view = engine_ecs_system.iter<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID);
-
+		(void)view;
+		
 		//for (const auto& [entity, collider] : view) {
 		//	(void)entity;
 

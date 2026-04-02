@@ -412,27 +412,29 @@ namespace tasy{
         return engine_input.get_mouse_up(button);
     }
 
-    vec2<int> engine::get_mouse_position(void)
+    input::screen_position engine::get_mouse_position(void)
     {
         input::screen_position temp = engine_input.get_mouse_position();
-        return vec2<int>{temp.x, temp.y};
+        return temp;
     }
 
-    vec2<int> engine::get_mouse_delta(void)
+    input::screen_position engine::get_mouse_delta(void)
     {
         input::screen_position temp = engine_input.get_mouse_delta();
-        return vec2<int>{temp.x, temp.y};
+        return temp;
     }
 
     void engine::update_all_buttons()
     {
         std::pair<int, int> screen_size = get_screen_size();
-        auto buttons_view = engine_ecs_system.iter_leading<tasy::button&, const tasy::image2d&, const tasy::rect&>(ecs::BUTTON_CMP_ID, ecs::IMAGE2D_CMP_ID, ecs::RECT_CMP_ID);
+        auto buttons_view = engine_ecs_system.iter_leading<tasy::button&, const tasy::image2d&, const tasy::rect_centered&>(
+            ecs::BUTTON_CMP_ID,
+            ecs::IMAGE2D_CMP_ID,
+            ecs::RECT_CMP_ID
+        );
         for (auto [entity_id, button, image, rect] : buttons_view) {
-            //Si el botón no es visible no se puede pulsar
-            button.clicked = false;
             if (!image.visible || engine_rendering_system.backend.tasy_ui.is_panel_visible(get_image_panel(entity_id))) continue;
-            engine_input.update_button(button, rect, screen_size.first, screen_size.second);
+            engine_input.update_button_centered(button, rect, screen_size.first, screen_size.second);
         }
     }
 

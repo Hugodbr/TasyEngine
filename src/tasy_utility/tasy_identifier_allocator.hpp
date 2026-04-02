@@ -6,6 +6,7 @@
 #include <cassert>
 #include <cstdlib>
 
+#include "tasy_type_list.hpp"
 #include "tasy_error.hpp"
 
 /**-------------------------------------------------------------------------------------------------------------------------------------------------
@@ -26,8 +27,8 @@ namespace tasy {
     struct identifier_allocator {
         using identifier_type = Identifier;
         std::vector<identifier_type> identifiers{};
-        identifier_type::value_type free_count{0ull};
-        identifier_type::value_type free_next{(std::numeric_limits<identifier_type::value_type>::max)()};
+        std::size_t free_count{0ul};
+        std::size_t free_next{(std::numeric_limits<std::size_t>::max)()};
         
         /**
          * Returns a new valid identifier of the <Identifier> type.
@@ -48,10 +49,21 @@ namespace tasy {
     template <typename Identifier>
     inline identifier_allocator<Identifier>::identifier_type identifier_allocator<Identifier>::allocate() {
         if (free_count == 0) {
-            if (identifiers.size() >= std::numeric_limits<identifier_type::value_type>::max()) {
-                tasy::debugbreak_fail_message("The identifier exceeded de maximum allowed value for its storage type");
+            const std::size_t first_raw = identifiers.size();
+            static_assert(
+                !tasy::type_list_empty_v<typename identifier_type::traits_list>,
+                "static error: identifier type must have at least one trait"
+            );
+            static constexpr typename identifier_type::value_type max_index{
+                tasy::type_list_back_t<typename identifier_type::traits_list>::mask_index_type::value
+            };
+            if (static_cast<std::size_t>(max_index) <= first_raw) tasy_unlikely {
+                tasy::debugbreak_fail_message(
+                    "fatal error: all possible identifiers of this type are already in use, cannot allocate more."
+                );
             }
-            const identifier_type first(static_cast<identifier_type::value_type>(identifiers.size()));
+
+            const identifier_type first{static_cast<identifier_type::value_type>(first_raw)};
             identifiers.push_back(first);
             return first;
         } else {

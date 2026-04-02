@@ -76,7 +76,7 @@ namespace tasy {
         image2d image_struct{};
         image_struct.id = unique_identifier;
         image_struct.visible = visible;
-        strncpy_s(image_struct.name, texture_name.c_str(), 32);
+        image_struct.name = texture_name;
 
         // Configurar el panel
         panel->setMetricsMode(Ogre::GMM_PIXELS);
@@ -125,10 +125,11 @@ namespace tasy {
     }
     void TasyUI::change_image(image2d img)
     {
-        change_image(img, img.name);
+
+        change_image(img, tasy::make_string(img.name));
     }
 
-    bool TasyUI::crearMaterial(std::string materialName) {
+    bool TasyUI::crearMaterial(const std::string &materialName) {
         Ogre::MaterialManager& matMgr = Ogre::MaterialManager::getSingleton();
 
         if (matMgr.resourceExists(materialName)) return true; // Comprobamos si existe el material
@@ -201,7 +202,7 @@ namespace tasy {
         }
         panels.at(s)->show();
         active_panels.at(s) = true;
-        for (int i = s + 1; i < panels.size(); ++i) {
+        for (std::size_t i = s + 1; i < panels.size(); ++i) {
             panels.at(i)->hide();
             active_panels.at(i) = false;
         }

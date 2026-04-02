@@ -1,28 +1,38 @@
 #ifndef TASY_BUTTON
 #define TASY_BUTTON
 
+#include <cstdint>
+#include <type_traits>
+#include <tasy_inplace_string.hpp>
+
 namespace tasy{
     struct button{
         const static size_t texture_name_size = 32; 
 
-        //States 
-        enum ButtonState
+        // Current State 
+        enum ButtonState : std::uint8_t
         {
-            Idle = 0,       //Out of button
-            Hovered = 1,    //In button, but not pressed
-            Pressed = 2     //In button, and pressed
+            None = 0,       //Out of button
+            Idle = None,    //In button, but not hovered or pressed
+            
+            Hovered = 1 << 0,    //In button, but not pressed
+            Pressed = 1 << 1,     //In button, and pressed
+
+            //If it was clicked or not on this frame (First frame of state pressed = true)
+            //This can be used to send events. If clicked we do... x (change a scene, for example)
+            Clicked = 1 << 2     //In button, and first frame of pressed (can be used to trigger events)
         };
-
-        char idle_texture[texture_name_size];
-        char hover_texture[texture_name_size];
-        char pressed_texture[texture_name_size];
         
-        //Current state
-        ButtonState state = ButtonState::Idle; 
+        std::underlying_type_t<ButtonState> state = ButtonState::Idle;
+        // static_assert(false);
+        // char idle_texture[texture_name_size];
+        // char hover_texture[texture_name_size];
+        // char pressed_texture[texture_name_size];
 
-        //If it was clicked or not on this frame (First frame of state pressed = true)
-        //This can be used to send events. If clicked we do... x (change a scene, for example)
-        bool clicked = false;
+        // FIXME: REMOVE
+        tasy::inplace_string<texture_name_size> idle_texture;
+        tasy::inplace_string<texture_name_size> hover_texture;
+        tasy::inplace_string<texture_name_size> pressed_texture;
     };
 }
 
