@@ -356,21 +356,20 @@ namespace tasy{
         return sound_played;
     }
 
-    TASY_API bool engine::play_event(std::string event_name)
+    TASY_API void engine::play_event(audio::event_handle event)
     {
-        bool event_played = engine_audio.play_event(event_name);
-        return event_played;
+        engine_audio.play_event(event);
     }
 
-    TASY_API bool engine::set_event_parameter(const std::string& event_name, const std::string& parameter_name, float f_value) {
+    TASY_API bool engine::set_event_parameter(audio::event_handle event, const std::string& parameter_name, float f_value) {
 
-        bool parameter_changed = engine_audio.set_event_parameter(event_name, parameter_name, f_value);
+        bool parameter_changed = engine_audio.set_event_parameter(event, parameter_name, f_value);
         return parameter_changed;
     }
 
-    TASY_API bool engine::get_event_parameter(const std::string& event_name, const std::string& parameter_name, float &f_value) {
+    TASY_API bool engine::get_event_parameter(audio::event_handle event, const std::string& parameter_name, float &f_value) {
 
-        bool parameter_changed = engine_audio.get_event_parameter(event_name, parameter_name, f_value);
+        bool parameter_changed = engine_audio.get_event_parameter(event, parameter_name, f_value);
         return parameter_changed;
     }
 

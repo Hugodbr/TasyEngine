@@ -58,6 +58,8 @@ namespace tasy {
 
         void cleanup();
 
+#pragma region resources
+
         template <typename T>
         tasy::resource add_resource(T&& resource);
         template <typename T>
@@ -75,7 +77,18 @@ namespace tasy {
         template <typename T>
         void destroy_resource(tasy::resource);
 
+        /**
+         * Loads a resource from the path given by resource_name. Returns whether the load was succesful
+         */
+        TASY_API bool load(const char resource_name[32], TASY_RESOURCE_TYPE resource_type);
+
+#pragma endregion
+        
+
         TASY_API void set_as_main_camera(tasy::entity);
+
+
+#pragma region entities
 
         /**
          * Creates an entity and returns its id.
@@ -95,6 +108,16 @@ namespace tasy {
          * In doing so, all its components will be erased or invalidated
          */
         TASY_API void erase_entity(tasy::entity);
+
+
+        TASY_API void set_rendering_entity_visibility(const tasy::entity ent, const bool visible);
+        TASY_API bool get_rendering_entity_is_visible(const tasy::entity ent);
+        TASY_API void toggle_rendering_entity_visibility(const tasy::entity ent);
+
+#pragma endregion
+
+#pragma region components
+
         /**
          * Before being able to attach any component to an entity its nedeed to register that type of component
          * Several componentes may have the same underlying type. Different components are only differenced by its id
@@ -102,19 +125,6 @@ namespace tasy {
          */
         TASY_API tasy::component register_component();
 
-        TASY_API void set_rendering_entity_visibility(const tasy::entity ent, const bool visible);
-        TASY_API bool get_rendering_entity_is_visible(const tasy::entity ent);
-        TASY_API void toggle_rendering_entity_visibility(const tasy::entity ent);
-
-#pragma region UI
-        TASY_API tasy::panel get_image_panel(tasy::entity ent_id);
-        TASY_API tasy::panel add_new_panel(bool initial_state_is_visible = false);
-        TASY_API void set_panel_visible(const tasy::panel, const bool visible);
-        TASY_API void hide_all_panels();
-        TASY_API void show_all_panels();
-        TASY_API void show_only_one_panel(const tasy::panel);
-        TASY_API void erase_panel(tasy::panel);
-#pragma endregion
         /**
          * Adds a component of cmp_id type to ent_id entity.
          * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
@@ -124,7 +134,7 @@ namespace tasy {
         void add_component(tasy::component cmp_id, tasy::entity ent_id, T&& component_value);
         template <typename T>
         void add_component(ecs::cmp_ids cmp_id, tasy::entity ent_id, T&& component_value);
-        
+
         template <typename T>
         void add_component(tasy::component cmp_id, tasy::entity ent_id, const T& component_value);
 
@@ -151,6 +161,7 @@ namespace tasy {
          */
         template <typename T>
         T& find_component(tasy::component cmp_id, tasy::entity ent_id);
+
         /**
          * returns a const reference to the component of cmp_id type of the entity ent_id.
          * If neither of those is registered, or the entity has not such component, this function will throw an error.
@@ -192,6 +203,7 @@ namespace tasy {
          */
         template <typename T>
         bool erase_component_ok(ecs::cmp_ids cmp_id, tasy::entity ent_id);
+
         /**
          * Use this function when cmp_id component type is no longer needed.
          * This method will throw an exception if there is still any entity with a component of this type attached
@@ -203,6 +215,21 @@ namespace tasy {
         view<Ts...> iter(Components ...pools);
         template <typename ...Ts, typename ...Components>
         view_leading<Ts...> iter_leading(Components ...pools);
+
+        TASY_API tasy::component get_cmp_id(ecs::cmp_ids);
+
+
+#pragma endregion
+
+#pragma region UI
+        TASY_API tasy::panel get_image_panel(tasy::entity ent_id);
+        TASY_API tasy::panel add_new_panel(bool initial_state_is_visible = false);
+        TASY_API void set_panel_visible(const tasy::panel, const bool visible);
+        TASY_API void hide_all_panels();
+        TASY_API void show_all_panels();
+        TASY_API void show_only_one_panel(const tasy::panel);
+        TASY_API void erase_panel(tasy::panel);
+#pragma endregion
         
         /**
          * @note utility functions can be sourced OUTSIDE of engine struct, it is already pretty cluttered
@@ -235,7 +262,7 @@ namespace tasy {
          * Scenes are treated like a stack. The one active is the upper one, and the only operations possible are push or pop to the top of the scene stack
          * Return value: the scene identifier
          */
-        //TASY_API scene create_and_push_scene();
+        TASY_API scene create_and_push_scene();
         /**
          * Pops the current scene from the scene stack, the scene directly under this scene on the stack will become the active scene
          * If at the end of a frame the number of scenes on the stack is zero the game will close
@@ -247,12 +274,7 @@ namespace tasy {
          */
         TASY_API void demand_exit();
 
-        TASY_API tasy::component get_cmp_id(ecs::cmp_ids);
-
-        /**
-         * Loads a resource from the path given by resource_name. Returns whether the load was succesful
-         */
-        TASY_API bool load(const char resource_name[32], TASY_RESOURCE_TYPE resource_type);
+#pragma region Audio
 
         /**
         * Creates and stores a new sound effect from a given text key.
@@ -271,7 +293,7 @@ namespace tasy {
         * Plays a previously created Event.
         * @param event_name is the name of the event that we want to play
         */
-        TASY_API bool play_event(const std::string event_name);
+        TASY_API void play_event(audio::event_handle event);
 
         /*
         * Set a event parameter.
@@ -279,16 +301,20 @@ namespace tasy {
         * @param parameter name is the name of the parameter that we want to change
         * @param f_value is the new value that we want to change the parameter
         */
-        TASY_API bool set_event_parameter(const std::string& event_name, const std::string& parameter_name, float f_value);
+        TASY_API bool set_event_parameter(audio::event_handle event, const std::string& parameter_name, float f_value);
         /*
         * Get a event parameter.
         * @param event_name is the name of the event
         * @param parameter name is the name of the parameter that we want to change
         * @param f_value is the new value that we want to change the parameter
         */
-        TASY_API bool get_event_parameter(const std::string& event_name, const std::string& parameter_name, float& f_value);
+        TASY_API bool get_event_parameter(audio::event_handle event, const std::string& parameter_name, float& f_value);
 
         TASY_API void audio_update();
+
+#pragma endregion
+
+#pragma region Input
 
         /**
         * Returns whether a specific key is being held down.
@@ -344,6 +370,8 @@ namespace tasy {
         */
         TASY_API vec2<int> get_mouse_delta(void);
 
+#pragma endregion
+
         ///**
         //* Creates a physical world associated to a scene where physical entities can interact
         //* @param the scene associated
@@ -388,13 +416,16 @@ namespace tasy {
         void update_all_buttons();
     };
 	//-----------------------------TASY ECS OVERLOADS--------------------------------
+
+#pragma region Tasy ECS Overloads components
+
     template <>
     inline void engine::add_component<tasy::position>(tasy::entity ent_id) {
         add_component<tasy::position>(ent_id, tasy::vec3_f32{ 0.0f, 0.0f, 0.0f });
-	}
+    }
     template <>
     inline void engine::add_component<tasy::scale>(tasy::entity ent_id) {
-		add_component<tasy::scale>(ent_id, tasy::vec3_f32{ 1.0f, 1.0f, 1.0f });
+        add_component<tasy::scale>(ent_id, tasy::vec3_f32{ 1.0f, 1.0f, 1.0f });
     }
     template <>
     inline void engine::add_component<tasy::orientation>(tasy::entity ent_id) {
@@ -402,7 +433,7 @@ namespace tasy {
     }
 
     template <typename T>
-    inline void engine::add_component(tasy::component cmp_id, tasy::entity ent_id, T&& component_value){
+    inline void engine::add_component(tasy::component cmp_id, tasy::entity ent_id, T&& component_value) {
         engine_ecs_system.add_component(cmp_id, ent_id, std::forward<T>(component_value));
     }
     template<typename T>
@@ -411,14 +442,14 @@ namespace tasy {
         engine_ecs_system.add_component(cmp_id, ent_id, component_value);
     }
     template <typename T>
-    inline void engine::add_component(tasy::component cmp_id, tasy::entity ent_id, const T& component_value){
+    inline void engine::add_component(tasy::component cmp_id, tasy::entity ent_id, const T& component_value) {
         engine_ecs_system.add_component(cmp_id, ent_id, component_value);
     }
 
     template<typename T, typename ...Params>
     inline void engine::add_component(tasy::component cmp_id, tasy::entity ent_id, Params&& ... args)
     {
-		engine_ecs_system.add_component<T>(cmp_id, ent_id, std::forward<Params>(args)...);
+        engine_ecs_system.add_component<T>(cmp_id, ent_id, std::forward<Params>(args)...);
     }
     template<typename T>
     inline void engine::add_component(ecs::cmp_ids cmp_id, tasy::entity ent_id, const T& component_value)
@@ -433,7 +464,7 @@ namespace tasy {
     template<typename T, typename ...Params>
     inline void engine::add_component(tasy::entity ent_id, Params && ... p)
     {
-		//Estos ifs se comprueban en tiempo de compilación, por lo que no suponen ningún coste en tiempo de ejecución. 
+        //Estos ifs se comprueban en tiempo de compilación, por lo que no suponen ningún coste en tiempo de ejecución. 
         //Además, al ser constexpr, el hecho de que no se cumpla ninguna condición no es un error, sino que simplemente
         //hace que el bloque de código dentro del else final no se compile.
         if constexpr (std::is_same_v<T, tasy::position>) {
@@ -474,8 +505,8 @@ namespace tasy {
         }
         else if constexpr (std::is_same_v<T, tasy::light>) {
             engine_rendering_system.create_light(engine_ecs_system, ent_id, std::forward<Params>(p)...);
-		}
-		else if constexpr (std::is_same_v<T, tasy::rendering_entity>) {
+        }
+        else if constexpr (std::is_same_v<T, tasy::rendering_entity>) {
             engine_rendering_system.create_rendering_entity(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::image2d>) {
@@ -486,14 +517,15 @@ namespace tasy {
         }
         else {
             static_assert(tasy::always_false_v<T>, "This overload of add_component is only meant to be used for the components of the engine.");
-		}
+        }
     }
+
     template <typename T>
-    inline T &engine::find_component(tasy::component cmp_id, tasy::entity ent_id) {
+    inline T& engine::find_component(tasy::component cmp_id, tasy::entity ent_id) {
         return engine_ecs_system.find<T>(cmp_id, ent_id);
     }
     template <typename T>
-    inline const T &engine::find_component(tasy::component cmp_id, tasy::entity ent_id) const {
+    inline const T& engine::find_component(tasy::component cmp_id, tasy::entity ent_id) const {
         return engine_ecs_system.find<T>(cmp_id, ent_id);
     }
     template <typename... Ts, typename... Components>
@@ -528,11 +560,11 @@ namespace tasy {
     // }
 
     template <typename T>
-    void engine::erase_component(tasy::component cmp_id, tasy::entity ent_id){
+    void engine::erase_component(tasy::component cmp_id, tasy::entity ent_id) {
         engine_ecs_system.erase<T>(cmp_id, ent_id);
     }
     template <typename T>
-    bool engine::erase_component_ok(tasy::component cmp_id, tasy::entity ent_id){
+    bool engine::erase_component_ok(tasy::component cmp_id, tasy::entity ent_id) {
         return engine_ecs_system.erase_ok<T>(cmp_id, ent_id);
     }
     template <typename T>
@@ -544,7 +576,11 @@ namespace tasy {
         return engine_ecs_system.erase_ok<T>(cmp_id, ent_id);
     }
 
+#pragma endregion
+
     //RESOURCES
+#pragma region Resources
+
     template<typename T>
     tasy::resource engine::add_resource(T&& resource) {
         return engine_ecs_system.add_resource(std::move(resource));
@@ -577,5 +613,9 @@ namespace tasy {
     auto engine::find_resource_ok(const resource resource_id) const -> std::optional<std::reference_wrapper<const T>> {
         return engine_ecs_system.find_resource<T>(resource_id);
     }
+
+#pragma endregion
+
+    
 
 }

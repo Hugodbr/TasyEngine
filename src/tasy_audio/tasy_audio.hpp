@@ -2,6 +2,7 @@
 #include "tasy_speaker.hpp"
 #include "tasy_bank.hpp"
 
+//#include <tasy_position.hpp>
 #include <tasy_ecs.hpp>
 #include <hamilton/tasy_vec.hpp>
 
@@ -55,7 +56,7 @@ namespace tasy {
 
         using channel_ID = int16_t;
 
-        channel_ID next_channel_ID{ (std::numeric_limits<int>::max)() };
+        channel_ID next_channel_ID{ (std::numeric_limits<channel_ID>::max)() };
     
         using sound_map = std::unordered_map <std::string, std::unique_ptr<FMOD::Sound, decltype(fmod_sound_deleter)>>;
         using channel_map = std::unordered_map <int, std::unique_ptr<FMOD::Channel, decltype(fmod_channel_deleter)>>;
@@ -134,7 +135,7 @@ namespace tasy {
 
     void stop_all_channels();
 
-    void set_channel_3d_position(const tasy::ecs &ecs, int num_channel_ID, int ent_ID);
+    void set_channel_3d_position(const tasy::ecs &ecs, int num_channel_ID, const int &ent_ID);
 
     void set_channel_volume(const tasy::ecs &ecs, int num_channel_ID, int entID);
 

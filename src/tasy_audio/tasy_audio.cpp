@@ -1,5 +1,6 @@
 #include "tasy_audio.hpp"
 #include <tasy_error.hpp>
+#include <tasy_position.hpp>
 #include <iostream>
 #include <vector>
 #include <filesystem>
@@ -238,8 +239,6 @@ namespace tasy {
         if (!system) tasy_unlikely {
             tasy::debugbreak_fail_message("fatal error: FMOD::System is null in call to tasy::audio::play_sound");
         }
-
-        int num_channel_ID = next_channel_ID++;
         auto sound = m_sounds.find(spk.sound_name.data());
 
         if (sound == m_sounds.end()) {  //Sound not finded
@@ -263,7 +262,6 @@ namespace tasy {
             //If the sound is 3D
             if (curr_mode & FMOD_3D) {
 
-                /*
                 const auto ent_pos = ecs.find<const position>(ecs::POSITION_CMP_ID, ent_ID);
 
                 FMOD_VECTOR pos = vector_to_Fmod(ent_pos.pos);
@@ -272,8 +270,8 @@ namespace tasy {
                 channel->setVolume(db_to_volume(spk.volume));
                 channel->setPaused(false);
 
-                m_channels[num_channel_ID].reset(channel);
-                */
+                m_channels[next_channel_ID++].reset(channel);
+                
             }
         }
 
@@ -326,7 +324,7 @@ namespace tasy {
         m_channels.clear();
     }
 
-    void audio::set_channel_3d_position(const tasy::ecs &ecs, int num_channel_ID, int ent_ID)
+    void audio::set_channel_3d_position(const tasy::ecs& ecs, int num_channel_ID, const int &ent_ID)
     {
         auto channel = m_channels.find(num_channel_ID);
 
@@ -335,13 +333,11 @@ namespace tasy {
             tasy::debugbreak_fail_message("Channel does not exist");
         }
 
-        /*
         const auto ent_pos = ecs.find<const position>(ecs::POSITION_CMP_ID, ent_ID);
 
         FMOD_VECTOR pos = vector_to_Fmod(ent_pos.pos);
 
         channel->second->set3DAttributes(&pos, NULL);
-        */
     }
 
     void audio::set_channel_volume(const tasy::ecs &ecs, int num_channel_ID, int entID)
