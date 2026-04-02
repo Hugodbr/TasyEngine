@@ -208,6 +208,8 @@ namespace tasy
     private:
         bool m_initialized;
 
+        double m_fixed_delta_time;
+
         static constexpr int PHYSICS_SUBSTEPS = 2;
 
         // TODO investigate razonable number of worker threads
@@ -245,8 +247,8 @@ namespace tasy
         physics_engine();
         ~physics_engine() = default;
 
-        void init();
-        void step_simulation(long long deltaTime);
+        void init(double fixed_delta_time);
+        void step_simulation();
         void cleanup();
 
         void create_scene();

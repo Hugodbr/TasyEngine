@@ -12,11 +12,13 @@ namespace tasy {
     {
     }
 
-    void physics_engine::init()
+    void physics_engine::init(double fixed_delta_time)
     {
         if (m_initialized) {
             return; // already initialized
         }
+
+        m_fixed_delta_time = fixed_delta_time;
 
         gFoundation = PxCreateFoundation(PX_PHYSICS_VERSION, gAllocator, gErrorCallback);
         if (!gFoundation) {
@@ -54,13 +56,14 @@ namespace tasy {
 #endif // DEBUG
     }
 
-    void physics_engine::step_simulation(long long deltaTime)
+    void physics_engine::step_simulation()
     {
-        const double h = (double)deltaTime / (double)PHYSICS_SUBSTEPS;
+
+        const double h = m_fixed_delta_time / (double)PHYSICS_SUBSTEPS;
 
 #ifdef _DEBUG
-        if (deltaTime == 0.0) {
-            std::cout << "Deltatime at physx == 0" << std::endl;
+        if (m_fixed_delta_time == 0.0) {
+            std::cout << "m_fixed_delta_time at physx == 0" << std::endl;
             return;
         }
 #endif // DEBUG
@@ -76,7 +79,7 @@ namespace tasy {
 
 #ifdef _DEBUG
         else {
-            std::cout << "(double)deltaTime / (double)PHYSICS_SUBSTEPS at physx == 0" << std::endl;
+            std::cout << "m_fixed_delta_time / (double)PHYSICS_SUBSTEPS at physx == 0" << std::endl;
             return;
         }
         //std::cout << "simulated physx " << std::endl;

@@ -21,7 +21,8 @@ namespace tasy {
 		~physics_system();
 
 		bool init(physics_engine* physics_engine);
-		void update(long long deltatime, ecs& engine_ecs_system, physics_world &physical_world);
+		// On Fixed update
+		void fixed_update(ecs& engine_ecs_system, physics_world &physical_world);
 
 	private:
 		// =======================================================================================================
@@ -49,7 +50,7 @@ namespace tasy {
 		void clear_collision_components(ecs& engine_ecs_system);
 		
 		// Calls step simulation for physics engine
-		void step_simulation(long long deltatime);
+		void step_simulation();
 		
 		// Get physx debug data to be rendered by rendering system later
 		void fill_debug_buffer(physics_world &physical_world);

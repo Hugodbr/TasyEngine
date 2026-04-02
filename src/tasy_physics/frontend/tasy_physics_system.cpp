@@ -36,7 +36,7 @@ namespace tasy
 		return success;
 	}
 
-	void physics_system::update(long long deltatime, ecs& engine_ecs_system, physics_world &physical_world)
+	void physics_system::fixed_update(ecs& engine_ecs_system, physics_world &physical_world)
 	{
 		//std::cout << "updating physics" << std::endl;
 
@@ -49,7 +49,7 @@ namespace tasy
 		clear_debug_data(physical_world);
 		clear_collision_components(engine_ecs_system);
 		
-		step_simulation(deltatime);
+		step_simulation();
 		
 		fill_debug_buffer(physical_world);
 
@@ -98,9 +98,9 @@ namespace tasy
 		// Query ecs and remove all collision components
     }
 
-    void physics_system::step_simulation(long long deltatime)
+    void physics_system::step_simulation()
     {
-		m_physics_engine->step_simulation(deltatime);
+		m_physics_engine->step_simulation();
     }
 
     void physics_system::fill_debug_buffer(physics_world &physical_world)

@@ -361,10 +361,10 @@ namespace tasy {
         double get_dt() const { return dt; }
         double get_t() const { return t; }
     private:
-        std::chrono::steady_clock::time_point last_frame_time_stamp = std::chrono::steady_clock::now();
+        std::chrono::steady_clock::time_point last_frame_time_stamp;
 
-        long long time_between_fixed_updates = 1000 / 60;
-        long long time_since_last_fixed_update = 0;
+        double time_between_fixed_updates = 1.0 / 60.0;
+        double time_since_last_fixed_update = 0.0;
         //delta time in milliseconds
         double dt = 0;
         //Time since the start of the aplication in milliseconds

@@ -30,7 +30,7 @@ namespace tasy{
         engine_input.init(engine_rendering_system.get_window());
 
         // Physics
-        engine_physics_engine.init();
+        engine_physics_engine.init(time_between_fixed_updates);
         engine_physics_system.init(&engine_physics_engine);
 
         // LUA
@@ -100,32 +100,40 @@ namespace tasy{
         {   
             init_game(this);
         }
+
+        last_frame_time_stamp = std::chrono::steady_clock::now();
     }
 
     bool engine::update(){
         //ENGINE--------------------------
-        
+        auto this_frame_timestamp = std::chrono::steady_clock::now();
+        auto frame_dt = std::chrono::duration<double>(this_frame_timestamp - last_frame_time_stamp).count();
+        last_frame_time_stamp = this_frame_timestamp;
+
+        // Clamp dt
+        if (frame_dt > 0.25)
+            frame_dt = 0.25;
+
+        dt = frame_dt;
+        t += dt;
+        time_since_last_fixed_update += dt;
+
         //INPUT
         engine_input.update();
         update_all_buttons();
 
         //GAME
-        if(update_game) update_game(this);
+        if(update_game) 
+            update_game(this);
 
 		//engine_audio.update();
 
-        engine_rendering_system.update(engine_ecs_system);
-
-        // 
-        std::chrono::steady_clock::time_point this_frame_timestamp = std::chrono::steady_clock::now();
-        auto my_dt = std::chrono::duration_cast<std::chrono::milliseconds>(this_frame_timestamp - last_frame_time_stamp).count();
-		last_frame_time_stamp = this_frame_timestamp;
-        dt = my_dt / 1000.0;
-        t += dt;
-		time_since_last_fixed_update += my_dt;
 		while (time_since_last_fixed_update >= time_between_fixed_updates) {
             fixed_update();
+            time_since_last_fixed_update -= time_between_fixed_updates;
         }
+
+        engine_rendering_system.update(engine_ecs_system);
 
         //If either ogre or the game demands the close, or the number of scenes on the stack is zero end the game
         return game_should_continue && 
@@ -135,10 +143,9 @@ namespace tasy{
 
     void engine::fixed_update()
     {
-        if (fixed_update_game) fixed_update_game(this);
-        engine_physics_system.update(time_since_last_fixed_update, engine_ecs_system, physical_world);
-
-        time_since_last_fixed_update -= time_between_fixed_updates;
+        if (fixed_update_game) 
+            fixed_update_game(this);
+        engine_physics_system.fixed_update(engine_ecs_system, physical_world);
     }
 
     std::pair<int,int> engine::get_screen_size() {
