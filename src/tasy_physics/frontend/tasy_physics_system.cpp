@@ -64,6 +64,25 @@ namespace tasy
 		clear_world_cmd_buffers(physical_world);
 	}
 
+	void physics_system::force_update(ecs& engine_ecs_system, physics_world& physical_world)
+	{
+		consume_add_components_commands(physical_world);
+
+		process_dirty_components(engine_ecs_system, physical_world);
+
+		consume_commands(engine_ecs_system, physical_world);
+
+		// Force update skips the commented methods:
+		// 
+		//clear_debug_data(physical_world);
+		//clear_collision_components(engine_ecs_system);
+		//step_simulation();
+		//fill_debug_buffer(physical_world);
+		//sync_components(engine_ecs_system);
+
+		clear_world_cmd_buffers(physical_world);
+	}
+
 	// =======================================================================================================
 	// METHODS
 	// Big methods that are part of the system pipeline. Most of them call submethods that are specialized.

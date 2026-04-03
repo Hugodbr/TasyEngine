@@ -21,6 +21,7 @@ namespace tasy {
 
 		// Destoy physical world associated to a scene
 		static void destroy_world(physics_engine& physics_engine);
+		static void update_now(ecs& ecs, physics_world& pw, physics_system& physics_system);
 
 		// --- RIGIDBODY ---
 		// User adds the rb component with default configuration and maybe configuring next after adding to the entity.

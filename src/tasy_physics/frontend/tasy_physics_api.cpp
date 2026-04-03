@@ -14,6 +14,10 @@ namespace tasy {
 	{
 		physics_engine.destroy_scene();
 	}
+	void physics_api::update_now(ecs& ecs, physics_world& pw, physics_system& physics_system)
+	{
+		physics_system.force_update(ecs, pw);
+	}
 
 	void physics_api::add_rb_cmp(ecs& ecs, entity ent, physics_world& pw, RigidBodyType rb_type)
 	{

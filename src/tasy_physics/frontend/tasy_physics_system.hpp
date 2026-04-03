@@ -23,6 +23,7 @@ namespace tasy {
 		bool init(physics_engine* physics_engine);
 		// On Fixed update
 		void fixed_update(ecs& engine_ecs_system, physics_world &physical_world);
+		void force_update(ecs& engine_ecs_system, physics_world& physical_world);
 
 	private:
 		// =======================================================================================================

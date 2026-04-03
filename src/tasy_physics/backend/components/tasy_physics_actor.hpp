@@ -8,7 +8,7 @@
 
 namespace tasy
 {
-	enum RigidBodyType {
+	enum class RigidBodyType {
 		NONE = 0,
 		STATIC = 1,
 		DYNAMIC = 2,

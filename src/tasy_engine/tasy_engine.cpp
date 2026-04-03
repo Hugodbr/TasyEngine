@@ -514,6 +514,10 @@ namespace tasy{
         physics_api::add_torque(engine_ecs_system, entity, physical_world, torque, mode);
     }
 
+    void engine::update_physics() {
+        physics_api::update_now(engine_ecs_system, physical_world, engine_physics_system);
+    }
+
 
 #pragma endregion
 
