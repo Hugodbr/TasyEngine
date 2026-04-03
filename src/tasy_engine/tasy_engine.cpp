@@ -245,9 +245,10 @@ namespace tasy{
             // load_result = engine_audio.load_sound(resource_key);
             tasy::unimplemented_fail("Sound loading is not yet implemented");
             break;
-        case MUSIC:
+        case BANK:
             // load_result = engine_audio.load_music(resource_key);
-            tasy::unimplemented_fail("Music loading is not yet implemented");
+            tasy::unimplemented_fail("Music BANK is not yet implemented");
+            //engine_audio.load_bank(resource_name, )
             break;
         default:
             tasy::debugbreak_fail_message("resource_type in call to load is not a valid TASY_RESOURCE_TYPE");

@@ -32,7 +32,7 @@ namespace tasy {
         MATERIAL, // Render2D
         BUTTON, // Render2D
         SOUND, // Sound
-        MUSIC, // Music
+        BANK, // Music
     };
 
     struct engine {
