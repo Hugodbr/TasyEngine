@@ -1,13 +1,13 @@
-#ifndef TASY_BUTTON
-#define TASY_BUTTON
+#ifndef TASY_BUTTON_HPP
+#define TASY_BUTTON_HPP
 
 #include <cstdint>
 #include <type_traits>
 #include <tasy_inplace_string.hpp>
 
-namespace tasy{
-    struct button{
-        const static size_t texture_name_size = 32; 
+namespace tasy {
+    struct button {
+        static inline constexpr size_t texture_name_size = 32; 
 
         // Current State 
         enum ButtonState : std::uint8_t
