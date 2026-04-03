@@ -5,11 +5,19 @@
 
 
 namespace tasy {
+
+    enum ContactType {
+        CONTACT,
+        TRIGGER_ENTER,
+        TRIGGER_EXIT
+        // 
+    };
     /**
      * Collision data stored in the collision component
      */
 	struct collision_data {
         entity_id other_entity;
+        ContactType contact_type;
         // more data
 	};
     /**

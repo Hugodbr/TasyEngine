@@ -84,6 +84,7 @@ namespace tasy {
 		void consume_position_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
 		void consume_velocity_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
 		void consume_collider_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
+		void consume_entity_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
 		// ....more types of commands to consume
 	};
 }

@@ -1,6 +1,8 @@
 #include "tasy_physics_system.hpp"
 
 #include <iostream>
+#include <algorithm>
+
 #include <frontend/components/tasy_physics_colliders.hpp>
 #include <backend/types/tasy_physics_box_geometry.hpp>
 #include <backend/types/tasy_physics_sphere_geometry.hpp>
@@ -112,6 +114,10 @@ namespace tasy
 		consume_add_force_commands(engine_ecs_system, physical_world);
 		consume_position_change_commands(engine_ecs_system, physical_world);
 		consume_velocity_change_commands(engine_ecs_system, physical_world);
+
+
+		// Must be last
+		consume_entity_change_commands(engine_ecs_system, physical_world);
     }
 
     void physics_system::clear_debug_data(physics_world &physical_world)
@@ -361,4 +367,32 @@ namespace tasy
 			std::cout << "Something went wrong when consuming a collider change command" << std::endl;
 		}
 	}
+
+	void physics_system::consume_entity_change_commands(ecs& engine_ecs_system, physics_world& physical_world)
+	{
+		(void)engine_ecs_system; // probably not necesary
+
+		std::sort(
+			physical_world.entity_change_cmd_buffer.begin(), 
+			physical_world.entity_change_cmd_buffer.end(),
+			[](const entity_change_cmd& a, const entity_change_cmd& b) {
+				return a.action < b.action;
+			});
+
+		for (auto& cmd : physical_world.entity_change_cmd_buffer) {
+			switch (cmd.action)
+			{
+			case EntityChangeType::ADD:
+				m_physics_engine->add_entity_actor_to_scene(cmd.entity);
+				break;
+			case EntityChangeType::REMOVE:
+				m_physics_engine->remove_entity_actor_from_scene(cmd.entity);
+				break;
+			case EntityChangeType::DESTROY:
+				m_physics_engine->destroy_entity_actor(cmd.entity);
+				break;
+			}
+		}
+	}
+
 }

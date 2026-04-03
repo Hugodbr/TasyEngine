@@ -4,7 +4,6 @@
 
 namespace tasy {
 
-	// PUBLIC
 	void physics_api::create_world(physics_engine& physics_engine)
 	{
 		physics_engine.create_scene();
@@ -14,6 +13,31 @@ namespace tasy {
 	{
 		physics_engine.destroy_scene();
 	}
+
+	void physics_api::mark_to_destroy_physical_entity(entity entity, physics_world& pw)
+	{
+		entity_change_cmd cmd;
+		cmd.entity = entity;
+		cmd.action = EntityChangeType::DESTROY;
+		pw.entity_change_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::mark_to_remove_physical_entity_from_world(entity entity, physics_world& pw)
+	{
+		entity_change_cmd cmd;
+		cmd.entity = entity;
+		cmd.action = EntityChangeType::REMOVE;
+		pw.entity_change_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::mark_to_add_physical_entity_to_world(entity entity, physics_world& pw)
+	{
+		entity_change_cmd cmd;
+		cmd.entity = entity;
+		cmd.action = EntityChangeType::ADD;
+		pw.entity_change_cmd_buffer.push_back(cmd);
+	}
+
 	void physics_api::update_now(ecs& ecs, physics_world& pw, physics_system& physics_system)
 	{
 		physics_system.force_update(ecs, pw);
@@ -69,61 +93,6 @@ namespace tasy {
 		cmd.entity = ent;
 		pw.add_rb_kinematic_cmd_buffer.push_back(cmd);
 	}
-
-
-
-	//void physics_api::add_rb_cmp(ecs& ecs, entity ent, physics_world& pw, RigidBodyType rb_type)
-	//{
-	//	if (!has_rigidbody(ecs, ent)) {
-	//		//if (!has_actor(ecs, ent))
-	//		//{
-	//		//	physics_api::add_actor_cmp(ecs, ecs::ACTOR_CMP_ID, ent);
-	//		//}
-	//		//else
-	//		//{
-	//		//	std::cout << "Already has Actor" << std::endl;
-	//		//}
-
-	//		switch (rb_type)
-	//		{
-	//		case tasy::STATIC:
-	//			rigidbody_static rs;
-	//			ecs.add_component(ecs::RB_STATIC_CMP_ID, ent, rs);
-
-	//			add_rb_static_cmd cmd;
-	//			cmd.entity = ent;
-	//			// TODO other data
-	//			pw.add_rb_static_cmd_buffer.push_back(cmd);
-
-	//			break;
-	//		case tasy::DYNAMIC:
-	//			rigidbody_dynamic rd,
-	//			ecs.add_component(ecs::RB_DYNAMIC_CMP_ID, ent, rd);
-
-	//			add_rb_dynamic_cmd cmd;
-	//			cmd.entity = ent;
-	//			// TODO other data
-	//			pw.add_rb_dynamic_cmd_buffer.push_back(cmd);
-
-	//			break;
-	//		case tasy::KINEMATIC:
-	//			rigidbody_kinematic rk,
-	//			ecs.add_component(ecs::RB_KINEMATIC_CMP_ID, ent, rk);
-
-	//			add_rb_kinematic_cmd cmd;
-	//			cmd.entity = ent;
-	//			// TODO other data
-	//			pw.add_rb_kinematic_cmd_buffer.push_back(cmd);
-
-	//			break;
-	//		default:
-	//			break;
-	//		}
-	//	}
-	//	else {
-	//		std::cout << "Already has RB" << std::endl;
-	//	}
-	//}
 
 	void physics_api::add_collider_cmp(ecs& ecs, entity ent, physics_world& pw, geometry_type geo_type)
 	{
@@ -209,17 +178,4 @@ namespace tasy {
 		pw.add_torque_cmd_buffer.push_back(cmd);
 	}
 
-	// PRIVATE
-
-	//bool physics_api::has_rigidbody(ecs& ecs, entity ent)
-	//{
-	//	return (ecs.has_component(ecs::RB_STATIC_CMP_ID   , ent)
-	//		 || ecs.has_component(ecs::RB_DYNAMIC_CMP_ID  , ent)
-	//		 || ecs.has_component(ecs::RB_KINEMATIC_CMP_ID, ent));
-	//}
-
-	//bool physics_api::has_actor(ecs& ecs, entity ent)
-	//{
-	//	return (ecs.has_component(ecs::ACTOR_CMP_ID, ent));
-	//}
 }
