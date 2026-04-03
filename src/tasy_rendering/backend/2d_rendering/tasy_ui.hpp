@@ -69,8 +69,8 @@ namespace tasy {
 
         bool is_panel_visible(const panel s);
 
+        static bool crearMaterial(const std::string materialName);
     private:
-        static bool crearMaterial(const std::string &materialName);
         panel get_image_panel(const image2d image);
         panel_underlying_type get_image_panel_idx(const image2d image);
         Ogre::OverlayManager* overlay_manager = nullptr;

@@ -201,6 +201,31 @@ namespace tasy{
             node_storage.get_elem(node_id)->attachObject(light);
             return light_storage.insert_element(light,scene_id);
         }
+        void rendering_backend_ogre::create_particle_generator(const node_id_t node_id, particle_generator& generator)
+        {
+            scene_id_t scene_id = find_node_scene(node_id);
+            if (scene_id >= scene_storage.size()) {
+                assert(false && "Error: Trying to create a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::create_node");
+                exit(EXIT_FAILURE);
+            }
+			particle_generator_data& pgdata = *new particle_generator_data;
+			pgdata.ogre_particle_system = scene_storage.at(scene_id)->createParticleSystem(std::to_string(number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping), generator.quota);
+			
+            pgdata.ogre_emitter = pgdata.ogre_particle_system->addEmitter(particle_generator::emitter_type_name[generator.type]);
+            pgdata.ogre_emitter->setPosition(Ogre::Vector3(0, 0, 0));
+
+			pgdata.color_affector = pgdata.ogre_particle_system->addAffector("ColourFader");
+
+			pgdata.force_affector = pgdata.ogre_particle_system->addAffector("LinearForce");
+            pgdata.force_affector->setParameter("force_application", "add");
+
+			pgdata.scale_affector = pgdata.ogre_particle_system->addAffector("Scaler");
+
+            node_storage.get_elem(node_id)->attachObject(pgdata.ogre_particle_system);
+            
+            generator.particle_generator_id = particle_generator_storage.insert_element(&pgdata, scene_id);
+            update_particle_generator_data(generator);
+        }
         void rendering_backend_ogre::set_as_main_camera(const camera_id_t cam_id){
             window->removeAllViewports();
             window->addViewport(camera_storage.get_elem(cam_id))->setMaterialScheme(Ogre::RTShader::ShaderGenerator::DEFAULT_SCHEME_NAME);
@@ -270,5 +295,54 @@ namespace tasy{
         }
         void rendering_backend_ogre::update_image_pos(const tasy::image2d& img, const tasy::rect& the_rect) {
             tasy_ui.update_image_pos_n_scale(img, the_rect.position, the_rect.scale, the_rect.center);
+        }
+
+
+
+
+        //PARTICLE GENERATORS--------------------------------------------------------------------------------------------------------------------------------
+        void rendering_backend_ogre::update_particle_generator_data(const particle_generator& component_data) {
+			const auto& pgdata = *particle_generator_storage.get_elem(component_data.particle_generator_id);
+            pgdata.ogre_particle_system->setDefaultDimensions(component_data.particle_size.x(), component_data.particle_size.y());
+            //Texture
+            add_path_to_ogre_resource_loading(component_data.texture_name);
+            std::string only_image_name = tasy::extract_file_name_from_file_path(component_data.texture_name);
+            tasy_ui.crearMaterial(only_image_name);
+            pgdata.ogre_particle_system->setMaterialName(only_image_name, Ogre::ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME);
+
+            update_particle_generator_emitter_data(pgdata.ogre_emitter, component_data);
+			update_particle_generator_color_affector_data(pgdata.color_affector, component_data);
+			update_particle_generator_force_affector_data(pgdata.force_affector, component_data);
+			update_particle_generator_scale_affector_data(pgdata.scale_affector, component_data);
+        }
+        void rendering_backend_ogre::update_particle_generator_emitter_data(Ogre::ParticleEmitter* emitter, const particle_generator& component_data) {
+            emitter->setEmissionRate(component_data.particles_per_second);
+            emitter->setDirection(tasy_to_ogre_vector(component_data.emision_direction));
+            emitter->setAngle(Ogre::Radian(component_data.angle));
+			emitter->setTimeToLive(component_data.time_to_live);
+			emitter->setParticleVelocity(component_data.particles_initial_velocity);
+			emitter->setColour(
+                Ogre::ColourValue(component_data.start_color.x(), component_data.start_color.y(), component_data.start_color.z(), component_data.start_color.w()),
+                Ogre::ColourValue(component_data.end_color.x(), component_data.end_color.y(), component_data.end_color.z(), component_data.end_color.w())
+            );
+        }
+        void rendering_backend_ogre::update_particle_generator_scale_affector_data(Ogre::ParticleAffector* scale, const particle_generator& component_data) {
+			scale->setParameter("rate", std::to_string(component_data.particle_scale_per_tick));
+        }
+        void rendering_backend_ogre::update_particle_generator_force_affector_data(Ogre::ParticleAffector* force, const particle_generator& component_data) {
+            auto& force_mod = component_data.force_for_particles_per_tick;
+            force->setParameter(
+                "force_vector", 
+                std::to_string(force_mod.x())+" "+
+                std::to_string(force_mod.y())+" "+
+                std::to_string(force_mod.z())
+            );
+        }
+        void rendering_backend_ogre::update_particle_generator_color_affector_data(Ogre::ParticleAffector* color, const particle_generator& component_data) {
+			auto& color_mod = component_data.colour_change_per_tick;
+            color->setParameter("red", std::to_string(color_mod.x()));
+            color->setParameter("green", std::to_string(color_mod.y()));
+            color->setParameter("blue", std::to_string(color_mod.z()));
+            color->setParameter("alpha", std::to_string(color_mod.w()));
         }
 }

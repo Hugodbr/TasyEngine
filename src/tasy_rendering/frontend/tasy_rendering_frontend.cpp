@@ -16,6 +16,7 @@ namespace tasy {
         update_render_objects_transforms(ecs);
         update_image_pos_n_scale(ecs);
         update_buttons_images(ecs);
+		update_particle_generators(ecs);
         render_one_frame();
     }
     void rendering_frontend::cleanup(tasy::ecs& ecs) {
@@ -182,6 +183,14 @@ namespace tasy {
     void rendering_frontend::render_one_frame() {
         backend.update();
 	}
+
+    void rendering_frontend::update_particle_generators(tasy::ecs& ecs)
+    {
+		const auto& view = ecs.iter_leading<const tasy::particle_generator&>(ecs::PARTICLE_GENERATOR_CMP_ID);
+        for (auto [entity_id, generator_cmp] : view) {
+			backend.update_particle_generator_data(generator_cmp);
+        }
+    }
 
     std::pair<int,int> rendering_frontend::get_window_size()
     {

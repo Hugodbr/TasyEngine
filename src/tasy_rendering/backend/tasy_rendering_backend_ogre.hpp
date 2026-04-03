@@ -37,6 +37,7 @@
 #include <components/tasy_light.hpp>
 #include <components/tasy_node.hpp>
 #include <components/tasy_camera.hpp>
+#include "components/tasy_particle_generator.hpp"
 #include <tasy_rect.hpp>
 
 #include "../2d_rendering/tasy_ui.hpp"
@@ -127,6 +128,8 @@ namespace tasy{
          * creates a light in ogre and attaches it to the given node
          */
         light_id_t create_light(const node_id_t node_id, const tasy::light::types type, const vec3_f32 light_color, const float range);
+
+		void create_particle_generator(const node_id_t node_id, particle_generator& generator);
         /**
          * This function destroys the current viewport and creates another one with the camera given. 
          */
@@ -185,6 +188,7 @@ namespace tasy{
         tasy::image2d add_image(const panel image_scene, const std::string& texture_name, const tasy::rect&, const bool visible);
         void update_image_pos(const tasy::image2d&, const tasy::rect&);
         //-------------------------------------
+        void update_particle_generator_data(const particle_generator& component_data);
     private:
         inline Ogre::Vector3 tasy_to_ogre_vector(tasy::vec3_f32 v) {
             return Ogre::Vector3(v.x(), v.y(), v.z());
@@ -236,6 +240,15 @@ namespace tasy{
          * Its practically a vector<vector<Ogre::SceneNode*>> so that each vector is a scene. And then each element is a node_ptr
          */
         scene_element_storage<Ogre::Light*> light_storage{};
+
+        struct particle_generator_data{
+            Ogre::ParticleSystem* ogre_particle_system;
+			Ogre::ParticleEmitter* ogre_emitter;
+			Ogre::ParticleAffector* force_affector;
+			Ogre::ParticleAffector* color_affector;
+			Ogre::ParticleAffector* scale_affector;
+		};
+		scene_element_storage<particle_generator_data*> particle_generator_storage{};
         //Maybe another scene_element_storage is needed for entities
         /**
          * Stores in a stack-like vector the scenes. We may access any of the scenes in this vector. But the only possible public operations are push and pop. 
@@ -246,6 +259,13 @@ namespace tasy{
         // FIXME: RAII!
         // FIXME: provide window via another methods. This is just for testing
         Ogre::RenderWindow* window{nullptr};
+
+
+        //PARTICLE GENERATORS
+        void update_particle_generator_emitter_data(Ogre::ParticleEmitter* emitter, const particle_generator& component_data);
+        void update_particle_generator_scale_affector_data(Ogre::ParticleAffector* scale, const particle_generator& component_data);
+        void update_particle_generator_force_affector_data(Ogre::ParticleAffector* force, const particle_generator& component_data);
+        void update_particle_generator_color_affector_data(Ogre::ParticleAffector* color, const particle_generator& component_data);
     };
 }
 

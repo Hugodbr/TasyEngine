@@ -74,6 +74,7 @@ namespace tasy {
 		void update_image_pos_n_scale(tasy::ecs& ecs);
 		void update_buttons_images(tasy::ecs& ecs);
 		void render_one_frame();
+		void update_particle_generators(tasy::ecs& ecs);
 		
 		//Function that gets size of the window rect based on rect and handle.
 		int window_width;
