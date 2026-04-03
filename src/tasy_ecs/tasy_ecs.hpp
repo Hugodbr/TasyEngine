@@ -70,6 +70,7 @@ namespace tasy {
             POSITION_CMP_ID,
             ORIENTATION_CMP_ID,
             SCALE_CMP_ID,
+            VELOCITY_CMP_ID,
             SPEAKER_CMP_ID,
             BANK_CMP_ID,
             LISTENER_CMP_ID,
