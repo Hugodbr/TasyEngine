@@ -3,14 +3,17 @@
 #include <tasy_error.hpp>
 #include <sstream>
 
+// FIXME: Windows only!
+#include <windows.h>
+
 namespace tasy
 {
-    bool input::demands_close() {
+    bool input::demands_close() const {
 		return input_requested_close;
     }
 
     // Mapping for mouse buttons to int
-    uint8_t input::map_mouse_button(uint8_t mouseButton)
+    uint8_t input::map_mouse_button(uint8_t mouseButton) const
     {
         switch (mouseButton)
         {
@@ -24,7 +27,7 @@ namespace tasy
     }
 
     // Mapping for keyboard from SDL to tasy::Key
-    input::Key input::map_keyboard(SDL_Scancode scancode) {
+    input::Key input::map_keyboard(SDL_Scancode scancode) const {
         return static_cast<Key>(scancode);
     }
 
@@ -45,8 +48,7 @@ namespace tasy
     {
         //Initialize SDL
         SDL_Init(SDL_INIT_EVENTS);
-        
-        win = SDL_CreateWindow("Input Test", 500, 500, SDL_WINDOW_RESIZABLE);
+        window.reset(SDL_CreateWindow("Input Test", 500, 500, SDL_WINDOW_RESIZABLE));
     
         //Reset and empty inputs
         current_frame.reset();
@@ -63,10 +65,10 @@ namespace tasy
         // External src owns the window, SDL must not try to manage it:
         SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_EXTERNAL_GRAPHICS_CONTEXT_BOOLEAN, true);
 
-        win = SDL_CreateWindowWithProperties(props);
+        window.reset(SDL_CreateWindowWithProperties(props));
         SDL_DestroyProperties(props);
 
-        if (!win) {
+        if (!window) {
             //SDL_Log("SDL_CreateWindowWithProperties failed: %s", SDL_GetError());
             tasy::debugbreak_fail_message("Window could not be initilized in SDL"+ std::string(SDL_GetError()));
         }
@@ -103,14 +105,14 @@ namespace tasy
             case SDL_EVENT_MOUSE_BUTTON_DOWN:
             {
                 uint16_t button = map_mouse_button(event.button.button);
-                if (button < 5) mouseButtons[button] = 1;
+                if (button < 5) mouseButtons.set(button);
                     
                 break;
             }
             case SDL_EVENT_MOUSE_BUTTON_UP:
             {
                 uint16_t button = map_mouse_button(event.button.button);
-                if (button < 5) mouseButtons[button] = 0;
+                if (button < 5) mouseButtons.reset(button);
                     
                 break;
             }
@@ -133,17 +135,14 @@ namespace tasy
         float x, y;
         SDL_GetMouseState(&x, &y);
 
-        mousePos.x = (int) x;
-        mousePos.y = (int) y;
+        mousePos.x() = static_cast<screen_position::scalar_type>(x);
+        mousePos.y() = static_cast<screen_position::scalar_type>(y);
 
     }
 
     void input::cleanup()
     {
-        if (win) {
-            SDL_DestroyWindow(win);
-            win = nullptr;
-        }
+        window.reset();
         SDL_Quit();
 
         // Reset keyboard states
@@ -151,8 +150,8 @@ namespace tasy
         previous_frame.reset();
 
         // Reset mouse buttons
-        mouseButtons.fill(0);
-        mouseLastButtons.fill(0);
+        mouseButtons.reset();
+        mouseLastButtons.reset();
 
         // Reset mouse position
         mousePos = { 0, 0 };
@@ -161,68 +160,92 @@ namespace tasy
         input_requested_close = false;
     }
 
-    bool input::get_key(Key key)
+    bool input::get_key(Key key) const
     {
-        return current_frame[(uint16_t)key];
+        return current_frame.test(static_cast<uint8_t>(key));
     }
 
-    bool input::get_key_down(Key key)
+    bool input::get_key_down(Key key) const
     {
-        return current_frame[(uint16_t)key]
-            && !previous_frame[(uint16_t)key];
+        return current_frame.test(static_cast<uint8_t>(key))
+            && !previous_frame.test(static_cast<uint8_t>(key));
     }
 
-    bool input::get_key_up(Key key)
+    bool input::get_key_up(Key key) const
     {
-        return !current_frame[(uint16_t)key]
-            && previous_frame[(uint16_t)key];
+        return !current_frame.test(static_cast<uint8_t>(key))
+            && previous_frame.test(static_cast<uint8_t>(key));
     }
 
-    bool input::get_mouse(mouse_button button)
+    bool input::get_mouse(mouse_button button) const
     {
-        return mouseButtons[(uint8_t)button];
+        return mouseButtons.test(static_cast<uint8_t>(button));
     }
 
-    bool input::get_mouse_down(mouse_button button)
+    bool input::get_mouse_down(mouse_button button) const
     {
-        return mouseButtons[(uint8_t)button] && !mouseLastButtons[(uint8_t)button];
+        return mouseButtons.test(static_cast<uint8_t>(button)) && !mouseLastButtons.test(static_cast<uint8_t>(button));
     }
 
-    bool input::get_mouse_up(mouse_button button)
+    bool input::get_mouse_up(mouse_button button) const
     {
-        return !mouseButtons[(uint8_t)button] && mouseLastButtons[(uint8_t)button];
+        return !mouseButtons.test(static_cast<uint8_t>(button)) && mouseLastButtons.test(static_cast<uint8_t>(button));
     }
 
-    input::screen_position input::get_mouse_position(void)
+    input::screen_position input::get_mouse_position(void) const
     {
         return mousePos;
     }
 
-    input::screen_position input::get_mouse_delta(void)
+    input::screen_position input::get_mouse_delta(void) const
     {
-        return {mousePos.x - mouseLastPos.x, mousePos.y - mouseLastPos.y};
+        return {mousePos.x() - mouseLastPos.x(), mousePos.y() - mouseLastPos.y()};
     }
 
-    bool input::is_inside_rect(const rect& rect, int screen_w, int screen_h)
+    static inline constexpr bool is_inside_rect(const tasy::vec4_f32 xywh, const tasy::vec2_f32 mouse_position) {
+        return
+            (mouse_position.x() >= xywh.x()
+            && mouse_position.x() <= xywh.x() + xywh.z()
+            && mouse_position.y() >= xywh.y()
+            && mouse_position.y() <= xywh.y() + xywh.w()
+        );
+    }
+    static inline constexpr vec4_f32 rect_to_pixel_xywh(const tasy::rect r, const tasy::vec2_f32 screen_size) {
+        // Rect en pixeles (convertido desde [0–1]) 
+        float x = r.position.x() * screen_size.x();
+        float y = r.position.y() * screen_size.y();
+        float w = r.scale.x() * screen_size.x();
+        float h = r.scale.y() * screen_size.y();
+        return {x, y, w, h};
+    }
+
+    bool input::is_inside_rect_corner(const rect_corner rectangle, const screen_position point, const screen_position screen_size) const
     {
         // Mouse en pixeles
-        float mx = (float)mousePos.x;
-        float my = (float)mousePos.y;
+        float mx = static_cast<float>(point.x());
+        float my = static_cast<float>(point.y());
+
+        const vec4_f32 xywh = rect_to_pixel_xywh(rectangle, vec2_f32{
+            static_cast<float>(screen_size.x()),
+            static_cast<float>(screen_size.y())
+        });
+        return is_inside_rect(xywh, {mx, my});
+    }
+    bool input::is_inside_rect_centered(const rect_centered rectangle, const screen_position point, const screen_position screen_size) const
+    {
+        // Mouse en pixeles
+        float mx = static_cast<float>(point.x());
+        float my = static_cast<float>(point.y());
 
         // Rect en pixeles (convertido desde [0–1]) 
-        float x = rect.position.x() * (float)screen_w;
-        float y = rect.position.y() * (float)screen_h;
-        float w = rect.scale.x() * (float)screen_w;
-        float h = rect.scale.y() * (float)screen_h;
+        vec4_f32 xywh = rect_to_pixel_xywh(rectangle, vec2_f32{
+            static_cast<float>(screen_size.x()),
+            static_cast<float>(screen_size.y())
+        });
 
-        if (rect.center) {
-            x -= w * 0.5f;
-            y -= h * 0.5f;
-        }
-
-        //Return if mouse position is inside the rect data
-        return (mx >= x && mx <= x + w &&
-            my >= y && my <= y + h);
+        xywh.x() -= xywh.z() * 0.5f;
+        xywh.y() -= xywh.w() * 0.5f;
+        return is_inside_rect(xywh, {mx, my});
     }
 
     /*
@@ -237,39 +260,64 @@ namespace tasy
     }
     */
 
-    void input::update_button(button& button, const rect& r, int screen_w, int screen_h)
+    static void update_button_inside(const input &in, button &b) {
+        if (in.get_mouse_down(input::Mouse_L)) {
+            b.state |= button::Pressed;
+            b.state |= button::Clicked;
+        } else if (in.get_mouse(input::Mouse_L)) {
+            b.state |= button::Pressed;
+        } else {
+            b.state |= button::Hovered;
+        }
+    }
+    static inline void update_button_outside(button &b) {
+        b.state = button::Idle;
+    }
+
+    void input::update_button_centered(button& button, const rect_centered r, int screen_w, int screen_h) const
     {
         //Checks if inside
-        bool inside = is_inside_rect(r, screen_w, screen_h);
+        const bool inside = is_inside_rect_centered(r, get_mouse_position(), screen_position{
+            static_cast<screen_position::scalar_type>(screen_w),
+            static_cast<screen_position::scalar_type>(screen_h)
+        });
 
         //Reset click each frame
-        button.clicked = false;
+        button.state &= ~button::Clicked;
+        // button.state = button::Idle;
 
         //If inside
         if (inside)
         {
-            //And pressed on this frame (first pressing frame)
-            if (get_mouse_down(Mouse_L))
-            {
-                button.state = button::Pressed;
-                button.clicked = true;
-            }
-            //If pressed (but not first frame)
-            else if (get_mouse(Mouse_L))
-            {
-                button.state = button::Pressed;
-            }
-            //If over, but no pressed
-            else
-            {
-                button.state = button::Hovered;
-            }
+            update_button_inside(*this, button);
         }
         //If not inside button
         else
         {
-            button.state = button::Idle;
+            update_button_outside(button);
         }
     }
+    void input::update_button_corner(button& button, const rect_corner r, int screen_w, int screen_h) const
+    {
+        //Checks if inside
+        const bool inside = is_inside_rect_corner(r, get_mouse_position(), screen_position{
+            static_cast<screen_position::scalar_type>(screen_w),
+            static_cast<screen_position::scalar_type>(screen_h)
+        });
 
+        //Reset click each frame
+        button.state &= ~button::Clicked;
+        // button.state = button::Idle;
+
+        //If inside
+        if (inside)
+        {
+            update_button_inside(*this, button);
+        }
+        //If not inside button
+        else
+        {
+            update_button_outside(button);
+        }
+    }
 }

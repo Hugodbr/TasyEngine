@@ -4,6 +4,7 @@
 #include <type_traits>
 #include <utility>
 #include <cstddef>
+#include <limits>
 
 #ifndef tasy_no_unique_address
 #if defined(__cplusplus) && (__cplusplus >= 202002L)
@@ -91,10 +92,10 @@ namespace tasy {
         decltype(make_index_sequence_offset_impl.template operator()<Offset>(std::make_index_sequence<N>{}));
 
 
-    template <typename T>
+    template <typename T, std::size_t Capacity = 1ul, std::align_val_t Alignment = std::align_val_t(alignof(T))>
     struct uninit {
         struct type {
-            alignas(T) std::byte buffer[sizeof(T)] = {std::byte{0}};
+            alignas(std::size_t(Alignment)) std::byte buffer[sizeof(T) * Capacity];
     
             inline const T* ptr() const;
             inline T* ptr_mut();
@@ -103,23 +104,23 @@ namespace tasy {
             inline T &ref_mut();
         };
     };
-    template <typename T>
-    using uninit_t = typename uninit<T>::type;
+    template <typename T, std::size_t Capacity = 1, std::align_val_t Alignment = std::align_val_t(alignof(T))>
+    using uninit_t = typename uninit<T, Capacity, Alignment>::type;
 
-    template <typename T>
-    inline const T *uninit<T>::type::ptr() const {
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    inline const T *uninit<T, Capacity, Alignment>::type::ptr() const {
         return std::launder(reinterpret_cast<const T*>(buffer));
     }
-    template <typename T>
-    inline T *uninit<T>::type::ptr_mut() {
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    inline T *uninit<T, Capacity, Alignment>::type::ptr_mut() {
         return std::launder(reinterpret_cast<T*>(buffer));
     }
-    template <typename T>
-    inline const T &uninit<T>::type::ref() const {
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    inline const T &uninit<T, Capacity, Alignment>::type::ref() const {
         return *ptr();
     }
-    template <typename T>
-    inline T &uninit<T>::type::ref_mut() {
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    inline T &uninit<T, Capacity, Alignment>::type::ref_mut() {
         return *ptr_mut();
     }
 
@@ -163,5 +164,31 @@ namespace tasy {
     using always_false = std::false_type;
     template <typename T>
     inline constexpr bool always_false_v = always_false<T>::value;
+
+
+    // source: https://www.boost.org/doc/libs/1_80_0/libs/integer/doc/html/boost_integer/integer.html#boost_integer.integer.synopsis
+    template <std::uint64_t MaxValue>
+    struct uint_value_t {
+        using least = std::conditional_t<
+            MaxValue <= (std::numeric_limits<std::uint8_t>::max)(), std::uint8_t,
+            std::conditional_t<
+                MaxValue <= (std::numeric_limits<std::uint16_t>::max)(), std::uint16_t,
+                std::conditional_t<
+                    MaxValue <= (std::numeric_limits<std::uint32_t>::max)(), std::uint32_t,
+                    std::uint64_t
+                >
+            >
+        >;
+        using fast = std::conditional_t<
+            MaxValue <= (std::numeric_limits<std::uint8_t>::max)(), std::uint_fast8_t,
+            std::conditional_t<
+                MaxValue <= (std::numeric_limits<std::uint16_t>::max)(), std::uint_fast16_t,
+                std::conditional_t<
+                    MaxValue <= (std::numeric_limits<std::uint32_t>::max)(), std::uint_fast32_t,
+                    std::uint_fast64_t
+                >
+            >
+        >;
+    };
 }
 #endif

@@ -35,6 +35,8 @@ project(tasy_utility)
                 tasy_sparse_set.hpp
                 tasy_identifier.hpp
                 tasy_identifier_allocator.hpp
+                tasy_inplace_vector.hpp
+                tasy_inplace_string.hpp
                 tasy_error.hpp
                 tasy_path_utilities.hpp
 
@@ -59,6 +61,8 @@ project(tasy_utility)
             tasy_sparse_set.hpp
             tasy_identifier.hpp
             tasy_identifier_allocator.hpp
+            tasy_inplace_vector.hpp
+            tasy_inplace_string.hpp
             tasy_error.hpp
 
             tasy_type_list.hpp

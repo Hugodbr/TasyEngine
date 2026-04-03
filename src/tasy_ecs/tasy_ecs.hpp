@@ -66,6 +66,7 @@ namespace tasy {
             ENTITY_CMP_ID,
             CAMERA_CMP_ID,
             LIGHT_CMP_ID,
+			PARTICLE_GENERATOR_CMP_ID,
             POSITION_CMP_ID,
             ORIENTATION_CMP_ID,
             SCALE_CMP_ID,
@@ -81,7 +82,8 @@ namespace tasy {
             BOX_COLLIDER_CMP_ID, 
             SPHERE_COLLIDER_CMP_ID, 
             CAPSULE_COLLIDER_CMP_ID, 
-            PLANE_COLLIDER_CMP_ID, // -- end physics
+            PLANE_COLLIDER_CMP_ID,
+            COLLISION_DATA_ID, // -- end physics
             //Add here your components
             ENGINE_CMP_COUNT
         };

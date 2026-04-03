@@ -49,49 +49,76 @@ namespace tasy{
 
 
         // LUA
-        //lua_component_registry = new tasy::ComponentRegistry();
-        //tasy::LuaBinder::init_lua(lua_state);
+        lua_component_registry = new tasy::ComponentRegistry();
+        tasy::LuaBinder::init_lua(lua_state);
 
-        //// Enseñamos los tipos a lua
+        // Enseñamos los tipos a lua
 
-        //// Vec3 se complica un poco por como esta creado... las componentes son funciones.
-        //// Enseñamos el Vector a Lua (Con Factories y Properties para esquivar las sobrecargas)
-        //lua_state.new_usertype<tasy::vec3_f32>("Vec3",
+        // Vec3 se complica un poco por como esta creado... las componentes son funciones.
+        // Enseñamos el Vector a Lua (Con Factories y Properties para esquivar las sobrecargas)
+        lua_state.new_usertype<tasy::vec3_f32>("Vec3",
 
-        //    // 1. FACTORY: Le enseñamos cómo construir un Vec3 desde Lua
-        //    sol::call_constructor, sol::factories(
-        //        []() { return tasy::vec3_f32{}; },
-        //        [](float x, float y, float z) { return tasy::vec3_f32{ x, y, z }; }
-        //    ),
+            // 1. FACTORY: Le enseñamos cómo construir un Vec3 desde Lua
+            sol::call_constructor, sol::factories(
+                []() { return tasy::vec3_f32{}; },
+                [](float x, float y, float z) { return tasy::vec3_f32{ x, y, z }; }
+            ),
 
-        //    // 2. PROPERTIES: Usamos lambdas para llamar a la función x() correcta
-        //    "x", sol::property(
-        //        [](const tasy::vec3_f32& v) -> float { return v.x(); }, // Getter (Leer)
-        //        [](tasy::vec3_f32& v, float val) { v.x() = val; } // Setter (Escribir)
-        //    ),
-        //    "y", sol::property(
-        //        [](const tasy::vec3_f32& v) -> float { return v.y(); },
-        //        [](tasy::vec3_f32& v, float val) { v.y() = val; }
-        //    ),
-        //    "z", sol::property(
-        //        [](const tasy::vec3_f32& v) -> float { return v.z(); },
-        //        [](tasy::vec3_f32& v, float val) { v.z() = val; }
-        //    )
-        //);
+            // 2. PROPERTIES: Usamos lambdas para llamar a la función x() correcta
+            "x", sol::property(
+                [](const tasy::vec3_f32& v) -> float { return v.x(); }, // Getter (Leer)
+                [](tasy::vec3_f32& v, float val) { v.x() = val; } // Setter (Escribir)
+            ),
+            "y", sol::property(
+                [](const tasy::vec3_f32& v) -> float { return v.y(); },
+                [](tasy::vec3_f32& v, float val) { v.y() = val; }
+            ),
+            "z", sol::property(
+                [](const tasy::vec3_f32& v) -> float { return v.z(); },
+                [](tasy::vec3_f32& v, float val) { v.z() = val; }
+            )
+        );
 
-        //lua_state.new_usertype<tasy::position>("Position",
-        //    sol::constructors<tasy::position(), tasy::position(tasy::vec3_f32)>(),
-        //    "pos", &tasy::position::pos
-        //);
+        lua_state.new_usertype<tasy::position>("Position",
+            sol::constructors<tasy::position(), tasy::position(tasy::vec3_f32)>(),
+            "pos", &tasy::position::pos
+        );
 
-        //// Registramos pasándole una Lambda que llama al engine
-        //lua_component_registry->register_component_type<tasy::position>("position",
-        //    [this](tasy::entity ent, tasy::position data) {
-        //        // Esto llamará a TU función con la lógica especial del motor
-        //        this->add_component<tasy::position>(ent, data);
-        //    }
-        //);
-        //etc etc
+        // Registramos pasándole una Lambda que llama al engine
+        lua_component_registry->register_component_type<tasy::position>("position",
+            [this](tasy::entity ent, tasy::position data) {
+                // Esto llamará a TU función con la lógica especial del motor
+                this->add_component<tasy::position>(ent, data);
+            }
+        );
+
+        // Registramos scale
+        lua_state.new_usertype<tasy::scale>("Scale",
+            sol::constructors<tasy::scale(), tasy::scale(tasy::vec3_f32)>(),
+            "scale", &tasy::scale::scale
+        );
+
+        lua_component_registry->register_component_type<tasy::scale>("scale",
+            [this](tasy::entity ent, tasy::scale data) {
+                this->add_component<tasy::scale>(ent, data);
+            }
+        );
+
+        // 2. Registramos RenderingEntity (Usando un struct Puente)
+        // Definimos un struct temporal solo para poder leer el string de Lua cómodamente
+        struct LuaRenderingProxy { std::string mesh_name; };
+
+        lua_state.new_usertype<LuaRenderingProxy>("RenderingEntity",
+            sol::constructors<LuaRenderingProxy(std::string)>(),
+            "mesh_name", &LuaRenderingProxy::mesh_name
+        );
+
+        lua_component_registry->register_component_type<LuaRenderingProxy>("rendering_entity",
+            [this](tasy::entity ent, LuaRenderingProxy data) {
+                // Aquí usamos el string que viene de Lua para llamar a la función de Ogre
+                this->add_component<tasy::rendering_entity>(ent, data.mesh_name);
+            }
+        );
 
         //LOAD GAME
         // FIXME: define these (this conditional logic) in helper module
@@ -340,12 +367,6 @@ namespace tasy{
     TASY_API void engine::erase_panel(tasy::panel pan) {
         engine_rendering_system.backend.tasy_ui.erase_panel(pan);
     }
-    /*
-    TASY_API void engine::add_rendering_resource_path(std::string path, bool adding_recursively)
-    {
-        return engine_rendering_system.backend.add_path_to_ogre_resource_loading(path,adding_recursively);
-    }
-    */
 
 #pragma endregion
 
@@ -387,21 +408,20 @@ namespace tasy{
         return sound_played;
     }
 
-    TASY_API bool engine::play_event(std::string event_name)
+    TASY_API void engine::play_event(audio::event_handle event)
     {
-        bool event_played = engine_audio.play_event(event_name);
-        return event_played;
+        engine_audio.play_event(event);
     }
 
-    TASY_API bool engine::set_event_parameter(const std::string& event_name, const std::string& parameter_name, float f_value) {
+    TASY_API bool engine::set_event_parameter(audio::event_handle event, const std::string& parameter_name, float f_value) {
 
-        bool parameter_changed = engine_audio.set_event_parameter(event_name, parameter_name, f_value);
+        bool parameter_changed = engine_audio.set_event_parameter(event, parameter_name, f_value);
         return parameter_changed;
     }
 
-    TASY_API bool engine::get_event_parameter(const std::string& event_name, const std::string& parameter_name, float &f_value) {
+    TASY_API bool engine::get_event_parameter(audio::event_handle event, const std::string& parameter_name, float &f_value) {
 
-        bool parameter_changed = engine_audio.get_event_parameter(event_name, parameter_name, f_value);
+        bool parameter_changed = engine_audio.get_event_parameter(event, parameter_name, f_value);
         return parameter_changed;
     }
 
@@ -443,27 +463,30 @@ namespace tasy{
         return engine_input.get_mouse_up(button);
     }
 
-    vec2<int> engine::get_mouse_position(void)
+    input::screen_position engine::get_mouse_position(void)
     {
         input::screen_position temp = engine_input.get_mouse_position();
-        return vec2<int>{temp.x, temp.y};
+        return temp;
     }
 
-    vec2<int> engine::get_mouse_delta(void)
+    input::screen_position engine::get_mouse_delta(void)
     {
         input::screen_position temp = engine_input.get_mouse_delta();
-        return vec2<int>{temp.x, temp.y};
+        return temp;
     }
 
     void engine::update_all_buttons()
     {
         std::pair<int, int> screen_size = get_screen_size();
-        auto buttons_view = engine_ecs_system.iter_leading<tasy::button&, const tasy::image2d&, const tasy::rect&>(ecs::BUTTON_CMP_ID, ecs::IMAGE2D_CMP_ID, ecs::RECT_CMP_ID);
+        auto buttons_view = engine_ecs_system.iter_leading<tasy::button&, const tasy::image2d&, const tasy::rect_centered&>(
+            ecs::BUTTON_CMP_ID,
+            ecs::IMAGE2D_CMP_ID,
+            ecs::RECT_CMP_ID
+        );
         for (auto [entity_id, button, image, rect] : buttons_view) {
-            //Si el botón no es visible no se puede pulsar
-            button.clicked = false;
             if (!image.visible || engine_rendering_system.backend.tasy_ui.is_panel_visible(get_image_panel(entity_id))) continue;
-            engine_input.update_button(button, rect, screen_size.first, screen_size.second);
+            // FIXME: choose
+            engine_input.update_button_centered(button, rect, screen_size.first, screen_size.second);
         }
     }
 

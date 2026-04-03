@@ -13,7 +13,7 @@ namespace tasy {
     // Alias para que el código sea más legible. Es la función que pasaremos desde fuera.
     // Recibe la entidad y el componente ya parseado.
     template<typename T>
-    using AddComponentFunc = std::function<void(unsigned int, T)>; // unsigned int es tasy::entity
+    using AddComponentFunc = std::function<void(tasy::entity, T)>;
 
     class ComponentRegistry {
     private:
@@ -31,13 +31,13 @@ namespace tasy {
 
         // Recibimos el nombre y la función Lambda que tiene las instrucciones
         template<typename T>
-        void register_component_type(const std::string& lua_name, std::function<void(unsigned int, T)> add_func) {
+        void register_component_type(const std::string& lua_name, std::function<void(tasy::entity, T)> add_func) {
 
             // Si ya existe ese nombre en el mapa, no hacemos nada
             if (parsers.find(lua_name) != parsers.end()) return; // MEJOR LANZAR ERROR TASY::ERROR
 
             // Guardamos la funcion lambda directamente en esa "palabra" del mapa
-            parsers[lua_name] = [add_func](sol::object lua_obj, unsigned int ent) -> bool {
+            parsers[lua_name] = [add_func](sol::object lua_obj, tasy::entity ent) -> bool {
                 if (lua_obj.is<T>()) {
                     T data = lua_obj.as<T>();
 
@@ -47,7 +47,7 @@ namespace tasy {
                     return true;
                 }
                 return false;
-            };
+                };
         }
 
         // HACER UNA GENERICA QUE LO HAGA DE TODAS LAS ENTIDADES (llama a parse_lua_componetes)

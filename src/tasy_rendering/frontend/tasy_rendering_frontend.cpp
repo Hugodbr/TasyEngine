@@ -91,15 +91,15 @@ namespace tasy {
         for (auto [entity, button, image] : button_view) {
             switch (button.state) {
             case tasy::button::Hovered: {
-                strcpy_s(image.name, button.hover_texture);
+                image.name = button.hover_texture;
                 break;
             }
             case tasy::button::Idle: {
-                strcpy_s(image.name, button.idle_texture);
+                image.name = button.idle_texture;
                 break;
             }
             case tasy::button::Pressed: {
-                strcpy_s(image.name, button.pressed_texture);
+                image.name = button.pressed_texture;
                 break;
             }
             }
@@ -241,14 +241,14 @@ namespace tasy {
         }
         else {
             tasy::image2d& img = ecs.find<tasy::image2d>(ecs::ecs::IMAGE2D_CMP_ID, ent);
-            strcpy_s(img.name, img.name_size, default_image.c_str());
+            img.name = default_image;
             img.visible = visible;
         }
         
         tasy::button but = tasy::button{};
-        strcpy_s(but.idle_texture, button::texture_name_size, default_image.c_str());
-        strcpy_s(but.hover_texture, button::texture_name_size, hovering_image.c_str());
-        strcpy_s(but.pressed_texture, button::texture_name_size, clicked_image.c_str());
+        but.idle_texture = default_image;
+        but.hover_texture = hovering_image;
+        but.pressed_texture = clicked_image;
         ecs.add_component<tasy::button>(ecs::BUTTON_CMP_ID, ent, but);
     }
     void rendering_frontend::add_button(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image, const vec2_f32 pos, const vec2_f32 size, const bool visible, const bool center)
@@ -263,14 +263,14 @@ namespace tasy {
             rect.scale = size;
 
             tasy::image2d& img = ecs.find<tasy::image2d>(ecs::ecs::IMAGE2D_CMP_ID, ent);
-            strcpy_s(img.name, img.name_size, default_image.c_str());
+            img.name = default_image;
             img.visible = visible;
         }
 
         tasy::button but = tasy::button{};
-        strcpy_s(but.idle_texture, button::texture_name_size, default_image.c_str());
-        strcpy_s(but.hover_texture, button::texture_name_size, hovering_image.c_str());
-        strcpy_s(but.pressed_texture, button::texture_name_size, clicked_image.c_str());
+        but.idle_texture = default_image;
+        but.hover_texture = hovering_image;
+        but.pressed_texture = clicked_image;
         ecs.add_component<tasy::button>(ecs::BUTTON_CMP_ID, ent, but);
     }
 }
