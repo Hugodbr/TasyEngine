@@ -39,7 +39,7 @@ namespace tasy {
 		static void add_rb_kinematic_cmp(ecs& ecs, entity ent, physics_world &pw, rigidbody_kinematic& rk_cmp);
 
 		// --- COLLIDERS ---
-		static void add_collider_cmp(ecs& ecs, entity ent, physics_world &pw, geometry_type geo_type);
+		//static void add_collider_cmp(ecs& ecs, entity ent, physics_world &pw, geometry_type geo_type);
 		//Box shape
 		static void add_box_collider_cmp(ecs& ecs, entity ent, physics_world &pw, collider_box cb_cmp);
 		//Sphere shape

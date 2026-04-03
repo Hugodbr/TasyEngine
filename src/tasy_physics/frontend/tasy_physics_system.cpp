@@ -229,8 +229,17 @@ namespace tasy
 
     void physics_system::consume_add_rigidbody_commands(physics_world &physical_world)
     {
-		(void)physical_world;
-		// ignorad de momento
+		for (auto& cmd : physical_world.add_rb_static_cmd_buffer) {
+			m_physics_engine->create_rigid_static(cmd.entity);
+		}
+
+		for (auto& cmd : physical_world.add_rb_dynamic_cmd_buffer) {
+			m_physics_engine->create_rigid_dynamic(cmd.entity);
+		}
+
+		for (auto& cmd : physical_world.add_rb_kinematic_cmd_buffer) {
+			m_physics_engine->create_rigid_kinematic(cmd.entity);
+		}
     }
 
 	// =================================================================================================
