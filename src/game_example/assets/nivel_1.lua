@@ -1,5 +1,16 @@
 local nivel = {}
 
+-- Camara con su tag
+nivel["CamaraPrincipal"] = {
+    components = {
+        tag_camera = TagCamera.new(),
+        position = Position.new(Vec3(-300.0, 300.0, 300.0)),
+        orientation = Orientation.new(),
+        scale = Scale.new(Vec3(1.0, 1.0, 1.0)),
+        camera = Camera.new()
+    }
+}
+
 nivel["LuzPrincipal"] = {
     components = {
         -- tipo 0 (LT_POINT), color (0.35, 0.35, 0.55), distancia 1000.0

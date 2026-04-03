@@ -149,6 +149,17 @@ namespace tasy{
             }
         );
 
+        // registramos la camara (Proxy vacío, no necesita parámetros por ahora)
+        struct LuaCameraProxy {};
+        lua_state.new_usertype<LuaCameraProxy>("Camera",
+            sol::constructors<LuaCameraProxy()>()
+        );
+        lua_component_registry->register_component_type<LuaCameraProxy>("camera",
+            [this](tasy::entity ent, LuaCameraProxy /*data*/) {
+                this->add_component<tasy::camera>(ent);
+            }
+        );
+
         //LOAD GAME
         // FIXME: define these (this conditional logic) in helper module
         game_plugin = LoadLibraryA(
