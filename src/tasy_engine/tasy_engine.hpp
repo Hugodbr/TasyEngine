@@ -477,25 +477,81 @@ namespace tasy {
             add_component<tasy::scale>(ecs::SCALE_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::rigidbody_static>) {
-            physics_api::add_rb_static_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
+            static_assert(
+                (sizeof...(Params) == 0) ||
+                (sizeof...(Params) == 1  && (std::is_same_v<std::decay_t<Params>, tasy::rigidbody_static> && ...)),
+                "rigidbody_static expects zero args or one rigidbody_static!"
+                );
+            if(sizeof...(Params) == 0)
+                physics_api::add_rb_cmp(engine_ecs_system, ent_id, physical_world, RigidBodyType::STATIC);
+            else
+                physics_api::add_rb_static_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::rigidbody_dynamic>) {
-            //physics_api::add_rb_static_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
+            static_assert(
+                (sizeof...(Params) == 0) ||
+                (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::rigidbody_dynamic> && ...)),
+                "rigidbody_dynamic expects zero args or one rigidbody_dynamic!"
+                );
+            if (sizeof...(Params) == 0)
+                physics_api::add_rb_cmp(engine_ecs_system, ent_id, physical_world, RigidBodyType::DYNAMIC);
+            else
+                physics_api::add_rb_dynamic_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::rigidbody_kinematic>) {
-            //physics_api::add_rb_static_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
+            static_assert(
+                (sizeof...(Params) == 0) ||
+                (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::rigidbody_kinematic> && ...)),
+                "rigidbody_kinematic expects zero args or one rigidbody_kinematic!"
+                );
+            if (sizeof...(Params) == 0)
+                physics_api::add_rb_cmp(engine_ecs_system, ent_id, physical_world, RigidBodyType::KINEMATIC);
+            else
+                physics_api::add_rb_kinematic_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::collider_box>) {
-            physics_api::add_box_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
+            static_assert(
+                (sizeof...(Params) == 0) ||
+                (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::collider_box> && ...)),
+                "collider_box expects zero args or one collider_box!"
+                );
+            if (sizeof...(Params) == 0)
+                physics_api::add_collider_cmp(engine_ecs_system, ent_id, physical_world, geometry_type::BOX);
+            else
+                physics_api::add_box_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::collider_sphere>) {
-            //physics_api::add_collider_cmp(engine_ecs_system, ent_id, &physical_world, std::forward<Params>(p)...);
+            static_assert(
+                (sizeof...(Params) == 0) ||
+                (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::collider_sphere> && ...)),
+                "collider_sphere expects zero args or one collider_sphere!"
+                );
+            if (sizeof...(Params) == 0)
+                physics_api::add_collider_cmp(engine_ecs_system, ent_id, physical_world, geometry_type::SPHERE);
+            else
+                physics_api::add_sphere_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::collider_capsule>) {
-            //physics_api::add_collider_cmp(engine_ecs_system, ent_id, &physical_world, std::forward<Params>(p)...);
+            static_assert(
+                (sizeof...(Params) == 0) ||
+                (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::collider_capsule> && ...)),
+                "collider_capsule expects zero args or one collider_capsule!"
+                );
+            if (sizeof...(Params) == 0)
+                physics_api::add_collider_cmp(engine_ecs_system, ent_id, physical_world, geometry_type::CAPSULE);
+            else
+                physics_api::add_capsule_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::collider_plane>) {
-            //physics_api::add_collider_cmp(engine_ecs_system, ent_id, &physical_world, std::forward<Params>(p)...);
+            static_assert(
+                (sizeof...(Params) == 0) ||
+                (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::collider_plane> && ...)),
+                "collider_plane expects zero args or one collider_plane!"
+                );
+            if (sizeof...(Params) == 0)
+                physics_api::add_collider_cmp(engine_ecs_system, ent_id, physical_world, geometry_type::PLANE);
+            else
+                physics_api::add_plane_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::node>) {
             engine_rendering_system.create_node(engine_ecs_system, ent_id, std::forward<Params>(p)...);

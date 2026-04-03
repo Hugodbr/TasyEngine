@@ -23,20 +23,26 @@ namespace tasy {
 		static void destroy_world(physics_engine& physics_engine);
 
 		// --- RIGIDBODY ---
-		static void add_rb_static_cmp(ecs& ecs, entity ent, physics_world &pw);
+		// User adds the rb component with default configuration and maybe configuring next after adding to the entity.
+		static void add_rb_cmp(ecs& ecs, entity ent, physics_world &pw, RigidBodyType rb_type);
+		// If the component is created and configured, and THEN passed as parameter when adding the rb component.
+		static void add_rb_static_cmp(ecs& ecs, entity ent, physics_world &pw, rigidbody_static& rs_cmp);
+		static void add_rb_dynamic_cmp(ecs& ecs, entity ent, physics_world &pw, rigidbody_dynamic& rd_cmp);
+		static void add_rb_kinematic_cmp(ecs& ecs, entity ent, physics_world &pw, rigidbody_kinematic& rk_cmp);
 
 		//SUGERENCIA PARA RECOGER TODOS LOS RBs
 		//static void add_rb_cmp(ecs& ecs, entity ent, physics_world& pw, RigidBodyType rb_type);
 
 		// --- COLLIDERS ---
+		static void add_collider_cmp(ecs& ecs, entity ent, physics_world &pw, geometry_type geo_type);
 		//Box shape
-		static void add_box_collider_cmp(ecs& ecs, entity ent, physics_world &pw);
+		static void add_box_collider_cmp(ecs& ecs, entity ent, physics_world &pw, collider_box cb_cmp);
 		//Sphere shape
-		static void add_sphere_collider_cmp(ecs& ecs, entity ent, physics_world& pw);
+		static void add_sphere_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_sphere cs_cmp);
 		//Capsule shape
-		static void add_capsule_collider_cmp(ecs& ecs, entity ent, physics_world& pw);
+		static void add_capsule_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_capsule cc_cmp);
 		//Plane shape
-		static void add_plane_collider_cmp(ecs& ecs, entity ent, physics_world& pw);
+		static void add_plane_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_plane cp_cmp);
 
 		// --- FORCES ---
 		static void add_force_cmp(ecs& ecs, entity ent, physics_world &pw, tasy::vec3<float> force, tasy::force_mode fm);

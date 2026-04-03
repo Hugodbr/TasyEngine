@@ -15,16 +15,58 @@ namespace tasy {
 		physics_engine.destroy_scene();
 	}
 
-	void physics_api::add_rb_static_cmp(ecs& ecs, entity ent, physics_world &pw)
+	void physics_api::add_rb_cmp(ecs& ecs, entity ent, physics_world& pw, RigidBodyType rb_type)
 	{
-		rigidbody_static rs;
-		ecs.add_component(ecs::RB_STATIC_CMP_ID, ent, rs);
+		switch (rb_type) {
+		case RigidBodyType::STATIC:
+		{
+			rigidbody_static rs_cmp;
+			add_rb_static_cmp(ecs, ent, pw, rs_cmp);
+			break;
+		}
+		case RigidBodyType::DYNAMIC:
+		{
+			rigidbody_dynamic rd_cmp;
+			add_rb_dynamic_cmp(ecs, ent, pw, rd_cmp);
+			break;
+		}
+		case RigidBodyType::KINEMATIC:
+		{
+			rigidbody_kinematic rk_cmp;
+			add_rb_kinematic_cmp(ecs, ent, pw, rk_cmp);
+			break;
+		}
+		}
+	}
+
+	void physics_api::add_rb_static_cmp(ecs& ecs, entity ent, physics_world& pw, rigidbody_static& rs_cmp)
+	{
+		ecs.add_component(ecs::RB_STATIC_CMP_ID, ent, rs_cmp);
 
 		add_rb_static_cmd cmd;
 		cmd.entity = ent;
-		// TODO other data
 		pw.add_rb_static_cmd_buffer.push_back(cmd);
 	}
+
+	void physics_api::add_rb_dynamic_cmp(ecs& ecs, entity ent, physics_world& pw, rigidbody_dynamic& rd_cmp)
+	{
+		ecs.add_component(ecs::RB_DYNAMIC_CMP_ID, ent, rd_cmp);
+
+		add_rb_dynamic_cmd cmd;
+		cmd.entity = ent;
+		pw.add_rb_dynamic_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::add_rb_kinematic_cmp(ecs& ecs, entity ent, physics_world& pw, rigidbody_kinematic& rk_cmp)
+	{
+		ecs.add_component(ecs::RB_KINEMATIC_CMP_ID, ent, rk_cmp);
+
+		add_rb_kinematic_cmd cmd;
+		cmd.entity = ent;
+		pw.add_rb_kinematic_cmd_buffer.push_back(cmd);
+	}
+
+
 
 	//void physics_api::add_rb_cmp(ecs& ecs, entity ent, physics_world& pw, RigidBodyType rb_type)
 	//{
@@ -79,10 +121,22 @@ namespace tasy {
 	//	}
 	//}
 
-	void physics_api::add_box_collider_cmp(ecs& ecs, entity ent, physics_world &pw)
+	void physics_api::add_collider_cmp(ecs& ecs, entity ent, physics_world& pw, geometry_type geo_type)
 	{
-		collider_box cb;
-		ecs.add_component(ecs::BOX_COLLIDER_CMP_ID, ent, cb);
+		switch (geo_type) {
+		case geometry_type::BOX:
+		{
+			collider_box cb_cmp;
+			add_box_collider_cmp(ecs, ent, pw, cb_cmp);
+			break;
+		}
+
+		}
+	}
+
+	void physics_api::add_box_collider_cmp(ecs& ecs, entity ent, physics_world &pw, collider_box cb_cmp)
+	{
+		ecs.add_component(ecs::BOX_COLLIDER_CMP_ID, ent, cb_cmp);
 
 		add_collider_cmd cmd;
 		cmd.entity = ent;
@@ -90,10 +144,9 @@ namespace tasy {
 		pw.add_collider_cmd_buffer.push_back(cmd);
 	}
 
-	void physics_api::add_sphere_collider_cmp(ecs& ecs, entity ent, physics_world& pw)
+	void physics_api::add_sphere_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_sphere cs_cmp)
 	{
-		collider_sphere cs;
-		ecs.add_component(ecs::SPHERE_COLLIDER_CMP_ID, ent, cs);
+		ecs.add_component(ecs::SPHERE_COLLIDER_CMP_ID, ent, cs_cmp);
 
 		add_collider_cmd cmd;
 		cmd.entity = ent;
@@ -101,10 +154,9 @@ namespace tasy {
 		pw.add_collider_cmd_buffer.push_back(cmd);
 	}
 
-	void physics_api::add_capsule_collider_cmp(ecs& ecs, entity ent, physics_world& pw)
+	void physics_api::add_capsule_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_capsule cc_cmp)
 	{
-		collider_sphere cs;
-		ecs.add_component(ecs::CAPSULE_COLLIDER_CMP_ID, ent, cs);
+		ecs.add_component(ecs::CAPSULE_COLLIDER_CMP_ID, ent, cc_cmp);
 
 		add_collider_cmd cmd;
 		cmd.entity = ent;
@@ -112,10 +164,9 @@ namespace tasy {
 		pw.add_collider_cmd_buffer.push_back(cmd);
 	}
 
-	void physics_api::add_plane_collider_cmp(ecs& ecs, entity ent, physics_world& pw)
+	void physics_api::add_plane_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_plane cp_cmp)
 	{
-		collider_sphere cs;
-		ecs.add_component(ecs::PLANE_COLLIDER_CMP_ID, ent, cs);
+		ecs.add_component(ecs::PLANE_COLLIDER_CMP_ID, ent, cp_cmp);
 
 		add_collider_cmd cmd;
 		cmd.entity = ent;
