@@ -92,9 +92,6 @@ namespace game_physics_updated {
             camera_ent = engine->create_entity_with_transform();
             engine->add_component<tasy::camera>(camera_ent);
 
-            auto light_ent = engine->create_entity();
-            engine->add_component<tasy::light>(light_ent, tasy::light::types::LT_POINT, tasy::vec3_f32{0.35f, 0.35f, 0.55f}, 1000.0f);
-
             ogre_ent = engine->create_entity_with_transform();
             engine->add_component<tasy::rendering_entity>(ogre_ent, "Sinbad.mesh");
 
@@ -108,14 +105,6 @@ namespace game_physics_updated {
             auto& cam_pos = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, camera_ent);
             cam_pos.pos = tasy::vec3_f32{ -300, 300, 300 };
 			engine->set_as_main_camera(camera_ent);
-
-            // POKEMON
-            /*auto pokimon_ent = engine->create_entity_with_transform();
-            engine->add_component<tasy::rendering_entity>(pokimon_ent, "assets/3D/BSurfaceMesh.001.mesh");
-            auto& pokimon_scale = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, pokimon_ent);
-            pokimon_scale.scale = tasy::vec3_f32{ 300, 300, 300 };
-            auto& pokimon_pos = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, pokimon_ent);
-            pokimon_pos.pos = tasy::vec3_f32{ 0, 0, -500 };*/
         }
         __declspec(dllexport) void update_game(tasy::engine* engine) {
             (void)engine;

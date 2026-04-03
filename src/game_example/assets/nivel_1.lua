@@ -1,4 +1,12 @@
 local nivel = {}
+
+nivel["LuzPrincipal"] = {
+    components = {
+        -- tipo 0 (LT_POINT), color (0.35, 0.35, 0.55), distancia 1000.0
+        light = Light.new(0, Vec3(0.35, 0.35, 0.55), 1000.0)
+    }
+}
+
 -- jugador en la coordenada X=500
 nivel["MiJugador"] = {
     components = {
