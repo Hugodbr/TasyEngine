@@ -104,7 +104,7 @@ namespace tasy{
             }
         );
 
-        // 2. Registramos RenderingEntity (Usando un struct Puente)
+        // Registramos RenderingEntity (Usando un struct Puente)
         // Definimos un struct temporal solo para poder leer el string de Lua cómodamente
         struct LuaRenderingProxy { std::string mesh_name; };
 
@@ -117,6 +117,46 @@ namespace tasy{
             [this](tasy::entity ent, LuaRenderingProxy data) {
                 // Aquí usamos el string que viene de Lua para llamar a la función de Ogre
                 this->add_component<tasy::rendering_entity>(ent, data.mesh_name);
+            }
+        );
+
+        // registramos la luz (Proxy para el color, la distancia y el tipo)
+        struct LuaLightProxy {
+            int type; // 0 para LT_POINT
+            tasy::vec3_f32 color;
+            float distance;
+        };
+        lua_state.new_usertype<LuaLightProxy>("Light",
+            sol::constructors<LuaLightProxy(int, tasy::vec3_f32, float)>(),
+            "type", &LuaLightProxy::type,
+            "color", &LuaLightProxy::color,
+            "distance", &LuaLightProxy::distance
+        );
+        lua_component_registry->register_component_type<LuaLightProxy>("light",
+            [this](tasy::entity ent, LuaLightProxy data) {
+                // Casteamos el int de Lua al enum estricto de C++
+                this->add_component<tasy::light>(ent, (tasy::light::types)data.type, data.color, data.distance);
+            }
+        );
+
+        // registramos la orientacion (Por defecto, sin parámetros complejos)
+        lua_state.new_usertype<tasy::orientation>("Orientation",
+            sol::constructors<tasy::orientation()>()
+        );
+        lua_component_registry->register_component_type<tasy::orientation>("orientation",
+            [this](tasy::entity ent, tasy::orientation data) {
+                this->add_component<tasy::orientation>(ent, data);
+            }
+        );
+
+        // registramos la camara (Proxy vacío, no necesita parámetros por ahora)
+        struct LuaCameraProxy {};
+        lua_state.new_usertype<LuaCameraProxy>("Camera",
+            sol::constructors<LuaCameraProxy()>()
+        );
+        lua_component_registry->register_component_type<LuaCameraProxy>("camera",
+            [this](tasy::entity ent, LuaCameraProxy /*data*/) {
+                this->add_component<tasy::camera>(ent);
             }
         );
 

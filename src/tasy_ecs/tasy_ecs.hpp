@@ -79,6 +79,7 @@ namespace tasy {
             IMAGE2D_CMP_ID,
             RECT_CMP_ID,
             RB_STATIC_CMP_ID, // --physics
+            VELOCITY_CMP_ID,
             RB_DYNAMIC_CMP_ID,
             RB_KINEMATIC_CMP_ID,
             BOX_COLLIDER_CMP_ID, 

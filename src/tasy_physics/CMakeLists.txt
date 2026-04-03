@@ -59,6 +59,7 @@ project(tasy_physics)
     target_sources(${PROJECT_NAME}
         PRIVATE
             backend/tasy_physics_engine.cpp
+            backend/tasy_physics_callbacks.cpp
             frontend/tasy_physics_system.cpp
             frontend/tasy_physics_api.cpp
 	        backend/types/tasy_physics_box_geometry.cpp
@@ -71,6 +72,7 @@ project(tasy_physics)
             BASE_DIRS .
             FILES
                 backend/tasy_physics_engine.hpp
+                backend/tasy_physics_callbacks.hpp
                 backend/components/tasy_physics_actor.hpp
                 backend/types/tasy_physics_geometry.hpp
                 backend/types/tasy_physics_box_geometry.hpp
