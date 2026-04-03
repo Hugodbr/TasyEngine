@@ -10,11 +10,36 @@
 
 namespace game_physics_updated {
 
+    tasy::entity spk_ent;
+
+    void prueba_Audio(tasy::engine* engine) {
+
+        tasy::log("____________________Pruebas de audio_______________________");
+        (void)engine;
+        
+
+        //Le ponemos los diferentes componentes que debe tener
+        //primero el que indica el resource
+        //El core se añade automaticamente y se carga el sonido automaticamente justo despues
+
+        //Supuestamente con esto hace el resto de cosas solo
+        tasy::speaker spk("sound.wav"); // Construimos primero el objeto
+        engine->add_component<tasy::speaker>
+            (spk_ent, spk);
+
+    }
+
+
     // Nuestro componente de juego personalizado
     struct tag_player {
         int player_id = 1;
     };
-    tasy::entity camera_ent;
+    struct tag_camera {};
+
+    // Variables globales
+    tasy::component tag_player_id;
+    tasy::component tag_camera_id;
+
 	tasy::entity ogre_ent;
     tasy::entity image_ent;
     extern "C" {
@@ -22,10 +47,21 @@ namespace game_physics_updated {
             tasy::log("Hello from the game!");
 
             // LUA -----------
-            // 1. REGISTRAMOS NUESTRO COMPONENTE DE JUEGO (le enseñamos a la maquina de lua como es tag_player)
+            // registramos el tag player (le enseñamos a la maquina de lua como es tag_player)
             engine->lua_state.new_usertype<tag_player>("TagPlayer",
                 sol::constructors<tag_player()>(),
                 "player_id", &tag_player::player_id
+            );
+
+            // registramos el tag camera
+            engine->lua_state.new_usertype<tag_camera>("TagCamera",
+                sol::constructors<tag_camera()>()
+            );
+            tag_camera_id = engine->register_component(); // Lo guardamos en la global
+            engine->lua_component_registry->register_component_type<tag_camera>("tag_camera",
+                [engine](tasy::entity ent, tag_camera data) {
+                    engine->add_component<tag_camera>(tag_camera_id, ent, data);
+                }
             );
 
             // Pedimos un ID al motor para nuestro componente custom
@@ -88,13 +124,6 @@ namespace game_physics_updated {
             */
             //-------------------------------------------------------------------------------
 
-
-            camera_ent = engine->create_entity_with_transform();
-            engine->add_component<tasy::camera>(camera_ent);
-
-            auto light_ent = engine->create_entity();
-            engine->add_component<tasy::light>(light_ent, tasy::light::types::LT_POINT, tasy::vec3_f32{0.35f, 0.35f, 0.55f}, 1000.0f);
-
             ogre_ent = engine->create_entity_with_transform();
             engine->add_component<tasy::rendering_entity>(ogre_ent, "Sinbad.mesh");
 
@@ -105,22 +134,28 @@ namespace game_physics_updated {
             ogre_pos.pos = tasy::vec3_f32{ 0, 0, -500 };
 
             //MOVING CAMERA
-            auto& cam_pos = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, camera_ent);
-            cam_pos.pos = tasy::vec3_f32{ -300, 300, 300 };
-			engine->set_as_main_camera(camera_ent);
+            auto vista_camara_init = engine->iter<tag_camera>(tag_camera_id);
+            for (auto [cam_ent_id, tag] : vista_camara_init) {
+                // Le decimos al motor de render que use esta entidad como cámara principal
+                engine->set_as_main_camera(cam_ent_id);
+            }
 
-            // POKEMON
-            /*auto pokimon_ent = engine->create_entity_with_transform();
-            engine->add_component<tasy::rendering_entity>(pokimon_ent, "assets/3D/BSurfaceMesh.001.mesh");
-            auto& pokimon_scale = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, pokimon_ent);
-            pokimon_scale.scale = tasy::vec3_f32{ 300, 300, 300 };
-            auto& pokimon_pos = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, pokimon_ent);
-            pokimon_pos.pos = tasy::vec3_f32{ 0, 0, -500 };*/
+            /*
+                -----------------------AUDIO-----------------------            
+            */
+            prueba_Audio(engine);
+            engine->play_sound(spk_ent);
         }
         __declspec(dllexport) void update_game(tasy::engine* engine) {
             (void)engine;
 			engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent).pos.x() += 2.0f;
-            engine->look_towards_entity(camera_ent, ogre_ent, tasy::vec3_f32{ 0, 1, 0 });
+
+            auto vista_camara = engine->iter<tag_camera, tasy::position>(tag_camera_id, tasy::ecs::POSITION_CMP_ID);
+            for (auto [cam_ent_id, tag, cam_pos] : vista_camara) {
+                // ¡LA HEMOS ENCONTRADO! 'cam_ent_id' es el ID de la cámara creada por Lua.
+                engine->look_towards_entity(cam_ent_id, ogre_ent, tasy::vec3_f32{ 0, 1, 0 });
+            }
+
             auto &rect = engine->find_component<tasy::rect>(tasy::ecs::RECT_CMP_ID, image_ent);
             rect.position.x() += 0.01f * (float)engine->get_dt();
             rect.position.y() += 0.01f * (float)engine->get_dt();

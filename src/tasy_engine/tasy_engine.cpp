@@ -104,7 +104,7 @@ namespace tasy{
             }
         );
 
-        // 2. Registramos RenderingEntity (Usando un struct Puente)
+        // Registramos RenderingEntity (Usando un struct Puente)
         // Definimos un struct temporal solo para poder leer el string de Lua cómodamente
         struct LuaRenderingProxy { std::string mesh_name; };
 
@@ -117,6 +117,46 @@ namespace tasy{
             [this](tasy::entity ent, LuaRenderingProxy data) {
                 // Aquí usamos el string que viene de Lua para llamar a la función de Ogre
                 this->add_component<tasy::rendering_entity>(ent, data.mesh_name);
+            }
+        );
+
+        // registramos la luz (Proxy para el color, la distancia y el tipo)
+        struct LuaLightProxy {
+            int type; // 0 para LT_POINT
+            tasy::vec3_f32 color;
+            float distance;
+        };
+        lua_state.new_usertype<LuaLightProxy>("Light",
+            sol::constructors<LuaLightProxy(int, tasy::vec3_f32, float)>(),
+            "type", &LuaLightProxy::type,
+            "color", &LuaLightProxy::color,
+            "distance", &LuaLightProxy::distance
+        );
+        lua_component_registry->register_component_type<LuaLightProxy>("light",
+            [this](tasy::entity ent, LuaLightProxy data) {
+                // Casteamos el int de Lua al enum estricto de C++
+                this->add_component<tasy::light>(ent, (tasy::light::types)data.type, data.color, data.distance);
+            }
+        );
+
+        // registramos la orientacion (Por defecto, sin parámetros complejos)
+        lua_state.new_usertype<tasy::orientation>("Orientation",
+            sol::constructors<tasy::orientation()>()
+        );
+        lua_component_registry->register_component_type<tasy::orientation>("orientation",
+            [this](tasy::entity ent, tasy::orientation data) {
+                this->add_component<tasy::orientation>(ent, data);
+            }
+        );
+
+        // registramos la camara (Proxy vacío, no necesita parámetros por ahora)
+        struct LuaCameraProxy {};
+        lua_state.new_usertype<LuaCameraProxy>("Camera",
+            sol::constructors<LuaCameraProxy()>()
+        );
+        lua_component_registry->register_component_type<LuaCameraProxy>("camera",
+            [this](tasy::entity ent, LuaCameraProxy /*data*/) {
+                this->add_component<tasy::camera>(ent);
             }
         );
 
@@ -227,37 +267,6 @@ namespace tasy{
     void engine::demand_exit() {
         game_should_continue = false;
     }
-
-    bool engine::load(const char resource_name[32], TASY_RESOURCE_TYPE resource_type)
-    {
-        bool load_result = false;
-        switch (resource_type)
-        {
-        case MESH:
-            //load_result = loquesea.load_mesh(resource_name);
-            tasy::unimplemented_fail("Mesh loading is not yet implemented");
-            break;
-        case IMAGE:
-        case MATERIAL:
-            //load_result = TasyUI::crearMaterial(resource_name);
-            break;
-        case SOUND:
-            // load_result = engine_audio.load_sound(resource_key);
-            tasy::unimplemented_fail("Sound loading is not yet implemented");
-            break;
-        case BANK:
-            // load_result = engine_audio.load_music(resource_key);
-            tasy::unimplemented_fail("Music BANK is not yet implemented");
-            //engine_audio.load_bank(resource_name, )
-            break;
-        default:
-            tasy::debugbreak_fail_message("resource_type in call to load is not a valid TASY_RESOURCE_TYPE");
-        }
-
-        if (!load_result) tasy::debugbreak_fail_message("Failed to load resource named \"" + std::string(resource_name) + "\"");
-
-        return load_result;
-    }   
     
 
 #pragma region Entities
@@ -399,7 +408,7 @@ namespace tasy{
 #pragma region Audio
     void engine::load_all_sounds()
     {
-        engine_audio.load_all_sounds(engine_ecs_system);
+        //engine_audio.load_all_sounds(engine_ecs_system);
         engine_audio.load_all_banks(engine_ecs_system);
     }
 
@@ -428,7 +437,7 @@ namespace tasy{
 
     TASY_API void engine::audio_update()
     {
-        //engine_audio.update();
+        engine_audio.update();
     }
 
 #pragma endregion

@@ -70,13 +70,16 @@ namespace tasy {
             POSITION_CMP_ID,
             ORIENTATION_CMP_ID,
             SCALE_CMP_ID,
-            SPEAKER_CMP_ID,
+            SPEAKER_CMP_ID, // --audio
+            SPEAKER_CORE_CMP_ID,
+            SPEAKER_SPATIAL_CMP_ID,
             BANK_CMP_ID,
-            LISTENER_CMP_ID,
+            LISTENER_CMP_ID,    // -- end audio
             BUTTON_CMP_ID,
             IMAGE2D_CMP_ID,
             RECT_CMP_ID,
             RB_STATIC_CMP_ID, // --physics
+            VELOCITY_CMP_ID,
             RB_DYNAMIC_CMP_ID,
             RB_KINEMATIC_CMP_ID,
             BOX_COLLIDER_CMP_ID, 
