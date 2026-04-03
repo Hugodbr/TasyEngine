@@ -320,7 +320,12 @@ namespace tasy {
             return false;
         }
 
-        PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::set_mass] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::set_mass] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
         PxRigidBodyExt::setMassAndUpdateInertia(*a_dynamic, mass);
 
         return true;
@@ -355,7 +360,12 @@ namespace tasy {
         switch (a_actor->rb_type) {
         case RigidBodyType::DYNAMIC:
         {
-            PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+            physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+            assert(rigid_actor && "[physics_engine::set_velocity] rigid_actor is nullptr!");
+
+            physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+            assert(a_dynamic && "[physics_engine::set_velocity] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
             a_dynamic->setLinearVelocity(PxVec3(velocity.x(), velocity.y(), velocity.z()));
             break;
         }
@@ -379,7 +389,12 @@ namespace tasy {
         switch (a_actor->rb_type) {
         case RigidBodyType::DYNAMIC:
         {
-            PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+            physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+            assert(rigid_actor && "[physics_engine::set_rotation] rigid_actor is nullptr!");
+
+            physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+            assert(a_dynamic && "[physics_engine::set_rotation] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
             a_dynamic->setAngularVelocity(PxVec3(velocity.x(), velocity.y(), velocity.z()));
             break;
         }
@@ -491,7 +506,12 @@ namespace tasy {
             return vec3_f32();
         }
 
-        PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::get_velocity] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::get_velocity] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
         PxVec3 a_vel = a_dynamic->getLinearVelocity();
 
         return { a_vel.x, a_vel.y, a_vel.z };
@@ -509,7 +529,12 @@ namespace tasy {
             return vec3_f32();
         }
 
-        PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::get_rotation] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::get_rotation] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
         PxVec3 a_rot = a_dynamic->getAngularVelocity();
 
         return { a_rot.x, a_rot.y, a_rot.z };
@@ -750,7 +775,12 @@ namespace tasy {
         PX_UNUSED(actor1);
         PX_UNUSED(actor2);
 
+        entity ent1 = static_cast<physx_user_data*>(actor1->userData)->entity;
+        entity ent2 = static_cast<physx_user_data*>(actor2->userData)->entity;
 
+
+
+        std::cout << "COLLISION: en1 " << ent1 << " ent2 " << ent2 <<" \n";
     }
 
     void physics_engine::notifyConstraintBreak(physx::PxConstraintInfo* constraints, physx::PxU32 count)
