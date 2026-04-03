@@ -260,6 +260,21 @@ namespace tasy
 			collider_change_cmd cmd(entity, geometry_type::BOX, col);
 			physical_world.collider_change_cmd_buffer.push_back(cmd);
 		}
+		auto colliders = engine_ecs_system.iter<tasy::collider_sphere>(tasy::ecs::SPHERE_COLLIDER_CMP_ID);
+		for (auto [entity, col] : colliders) {
+			collider_change_cmd cmd(entity, geometry_type::SPHERE, col);
+			physical_world.collider_change_cmd_buffer.push_back(cmd);
+		}
+		auto colliders = engine_ecs_system.iter<tasy::collider_capsule>(tasy::ecs::CAPSULE_COLLIDER_CMP_ID);
+		for (auto [entity, col] : colliders) {
+			collider_change_cmd cmd(entity, geometry_type::CAPSULE, col);
+			physical_world.collider_change_cmd_buffer.push_back(cmd);
+		}
+		auto colliders = engine_ecs_system.iter<tasy::collider_plane>(tasy::ecs::PLANE_COLLIDER_CMP_ID);
+		for (auto [entity, col] : colliders) {
+			collider_change_cmd cmd(entity, geometry_type::PLANE, col);
+			physical_world.collider_change_cmd_buffer.push_back(cmd);
+		}
 	}
 
 	// =================================================================================================
