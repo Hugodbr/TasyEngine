@@ -188,7 +188,7 @@
 
 //#include <PxPhysicsAPI.h>
 
-#include "backend/components/tasy_physics_actor.hpp"
+#include "backend/tasy_physics_actor.hpp"
 #include "backend/tasy_physics_callbacks.hpp"
 #include "frontend/types/tasy_physics_force_modes.hpp"
 #include "frontend/world/tasy_physics_debug_data.hpp"

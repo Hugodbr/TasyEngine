@@ -54,12 +54,17 @@ namespace tasy
 
 		consume_commands(engine_ecs_system, physical_world);
 
+#ifdef _DEBUG
 		clear_debug_data(physical_world);
+#endif //_DEBUG
+
 		clear_collision_components(engine_ecs_system);
 		
 		step_simulation();
-		
+
+#ifdef _DEBUG
 		fill_debug_buffer(physical_world);
+#endif //_DEBUG
 
 		sync_components(engine_ecs_system);
 		

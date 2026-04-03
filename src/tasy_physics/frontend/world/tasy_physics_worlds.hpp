@@ -13,8 +13,10 @@ namespace tasy
 {
 	struct physics_world
 	{
+#ifdef _DEBUG
 		// Container for debug data produced by physics engine
 		std::vector<physics_debug_data> debug_data_buffer {};
+#endif //_DEBUG
 
 		// ========================================================================
 		// Command buffers

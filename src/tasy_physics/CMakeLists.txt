@@ -73,7 +73,7 @@ project(tasy_physics)
             FILES
                 backend/tasy_physics_engine.hpp
                 backend/tasy_physics_callbacks.hpp
-                backend/components/tasy_physics_actor.hpp
+                backend/tasy_physics_actor.hpp
                 backend/types/tasy_physics_geometry.hpp
                 backend/types/tasy_physics_box_geometry.hpp
                 backend/types/tasy_physics_sphere_geometry.hpp
@@ -97,11 +97,24 @@ project(tasy_physics)
         TREE ${CMAKE_CURRENT_SOURCE_DIR}
         FILES
             backend/tasy_physics_engine.cpp
+            backend/tasy_physics_callbacks.cpp
+
+	        backend/types/tasy_physics_box_geometry.cpp
+	        backend/types/tasy_physics_sphere_geometry.cpp
+	        backend/types/tasy_physics_plane_geometry.cpp
+	        backend/types/tasy_physics_capsule_geometry.cpp
+
             frontend/tasy_physics_system.cpp
             frontend/tasy_physics_api.cpp
             
             backend/tasy_physics_engine.hpp
-            backend/components/tasy_physics_actor.hpp
+            backend/tasy_physics_actor.hpp
+
+            backend/types/tasy_physics_geometry.hpp
+            backend/types/tasy_physics_box_geometry.hpp
+            backend/types/tasy_physics_sphere_geometry.hpp
+            backend/types/tasy_physics_plane_geometry.hpp
+            backend/types/tasy_physics_capsule_geometry.hpp
             
             frontend/components/tasy_physics_colliders.hpp
             frontend/components/tasy_physics_collision_data.hpp
