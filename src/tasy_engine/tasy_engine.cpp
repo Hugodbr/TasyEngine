@@ -501,5 +501,20 @@ namespace tasy{
 
 #pragma endregion
 
+#pragma region physics
+
+    /**
+     * Adds a force/torque to be applied to an entity next simulation step
+     */
+    void engine::add_force(tasy::entity entity, vec3_f32 force, force_mode mode) {
+        physics_api::add_force(engine_ecs_system, entity, physical_world, force, mode);
+    }
+    void engine::add_torque(tasy::entity entity, vec3_f32 torque, force_mode mode) {
+        physics_api::add_torque(engine_ecs_system, entity, physical_world, torque, mode);
+    }
+
+
+#pragma endregion
+
     
 }

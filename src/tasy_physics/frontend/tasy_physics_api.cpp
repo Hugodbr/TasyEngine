@@ -174,7 +174,7 @@ namespace tasy {
 		pw.add_collider_cmd_buffer.push_back(cmd);
 	}
 
-	void physics_api::add_force_cmp(ecs& ecs, entity ent, physics_world& pw, tasy::vec3<float> force, tasy::force_mode fm)
+	void physics_api::add_force(ecs& ecs, entity ent, physics_world& pw, tasy::vec3<float> force, tasy::force_mode fm)
 	{
 		(void)ecs; //Quitar esto cuando se vaya a usar ecs
 
@@ -183,6 +183,17 @@ namespace tasy {
 		cmd.force = force;
 		cmd.f_m = fm;
 		pw.add_force_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::add_torque(ecs& ecs, entity ent, physics_world& pw, tasy::vec3<float> torque, tasy::force_mode fm)
+	{
+		(void)ecs; //Quitar esto cuando se vaya a usar ecs
+
+		add_torque_cmd cmd;
+		cmd.entity = ent;
+		cmd.torque = torque;
+		cmd.f_m = fm;
+		pw.add_torque_cmd_buffer.push_back(cmd);
 	}
 
 	// PRIVATE

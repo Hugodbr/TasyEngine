@@ -15,4 +15,9 @@ namespace tasy
 		vec3<float> force;
 		force_mode f_m;
 	};
+	struct add_torque_cmd {
+		entity entity;
+		vec3<float> torque;
+		force_mode f_m;
+	};
 }

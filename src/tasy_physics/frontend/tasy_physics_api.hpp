@@ -45,22 +45,12 @@ namespace tasy {
 		static void add_plane_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_plane cp_cmp);
 
 		// --- FORCES ---
-		static void add_force_cmp(ecs& ecs, entity ent, physics_world &pw, tasy::vec3<float> force, tasy::force_mode fm);
-
-		// --- MOVEMENT METHODS FOR KINEMATIC ---
-		// To change position
-		//static void set_position_cmp(ecs& ecs, entity ent, physics_world& pw, Vector3 newPos);
-
-		// To change speed
-		//static void set_speed_cmp(ecs& ecs, entity ent, physics_world& pw, Vector3 newSpeed);
-
-		// To change orientation
-		//static void set_orientation_cmp(ecs& ecs, entity ent, physics_world& pw, Quaternion newOri);
+		static void add_force(ecs& ecs, entity ent, physics_world &pw, tasy::vec3<float> force, tasy::force_mode fm);
+		static void add_torque(ecs& ecs, entity ent, physics_world &pw, tasy::vec3<float> torque, tasy::force_mode fm);
 
 	private:
-		static void add_actor_cmp(ecs& ecs, ecs::cmp_ids cmp_id, entity ent);
 
-		static bool has_rigidbody(ecs& ecs, entity ent);
+		//static bool has_rigidbody(ecs& ecs, entity ent);
 
 		//static bool has_actor(ecs& ecs, entity ent);
 

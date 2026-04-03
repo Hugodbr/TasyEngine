@@ -79,6 +79,7 @@ namespace tasy {
 
 		// Consume commands
 		void consume_add_force_commands(ecs& engine_ecs_system, physics_world &physical_world);
+		void consume_add_torque_commands(ecs& engine_ecs_system, physics_world &physical_world);
 		void consume_position_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
 		void consume_velocity_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
 		void consume_collider_change_commands(ecs& engine_ecs_system, physics_world &physical_world);

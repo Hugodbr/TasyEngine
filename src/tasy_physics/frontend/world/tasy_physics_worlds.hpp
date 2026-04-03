@@ -36,6 +36,7 @@ namespace tasy
 
 		// forces
 		std::vector<add_force_cmd> add_force_cmd_buffer {};
+		std::vector<add_torque_cmd> add_torque_cmd_buffer {};
 		// ...
 	};
 }

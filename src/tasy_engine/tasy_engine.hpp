@@ -372,11 +372,16 @@ namespace tasy {
 
 #pragma endregion
 
-        ///**
-        //* Creates a physical world associated to a scene where physical entities can interact
-        //* @param the scene associated
-        //*/
-        //TASY_API void create_physical_world(scene scene_id);
+#pragma region physics
+
+        /**
+         * Adds a force/torque to be applied to an entity next simulation step
+         */
+        TASY_API void add_force(tasy::entity entity, vec3_f32 force, force_mode mode);
+        TASY_API void add_torque(tasy::entity entity, vec3_f32 torque, force_mode mode);
+
+
+#pragma endregion
 
         sol::state lua_state;
         tasy::ComponentRegistry* lua_component_registry;

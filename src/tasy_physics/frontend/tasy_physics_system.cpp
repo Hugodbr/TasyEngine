@@ -222,9 +222,21 @@ namespace tasy
 	// Consume commands
     void physics_system::consume_add_force_commands(ecs& engine_ecs_system, physics_world &physical_world)
     {
-		(void)engine_ecs_system;
-		(void)physical_world;
+		(void)engine_ecs_system; // probably not necesary
+
+		for (auto& cmd : physical_world.add_force_cmd_buffer) {
+			m_physics_engine->add_force(cmd.entity, cmd.force, cmd.f_m);
+		}
     }
+
+	void physics_system::consume_add_torque_commands(ecs& engine_ecs_system, physics_world& physical_world)
+	{
+		(void)engine_ecs_system; // probably not necesary
+
+		for (auto& cmd : physical_world.add_torque_cmd_buffer) {
+			m_physics_engine->add_torque(cmd.entity, cmd.torque, cmd.f_m);
+		}
+	}
 	
     void physics_system::consume_position_change_commands(ecs& engine_ecs_system, physics_world &physical_world)
     {
