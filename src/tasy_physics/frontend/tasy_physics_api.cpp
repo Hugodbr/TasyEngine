@@ -17,20 +17,13 @@ namespace tasy {
 
 	void physics_api::add_rb_static_cmp(ecs& ecs, entity ent, physics_world &pw)
 	{
-		if (!has_rigidbody(ecs, ent)) {
-			physics_api::add_actor_cmp(ecs, ecs::ACTOR_CMP_ID, ent);
+		rigidbody_static rs;
+		ecs.add_component(ecs::RB_STATIC_CMP_ID, ent, rs);
 
-			rigidbody_static rs;
-			ecs.add_component(ecs::RB_STATIC_CMP_ID, ent, rs);
-
-			add_rb_static_cmd cmd;
-			cmd.entity = ent;
-			// TODO other data
-			pw.add_rb_static_cmd_buffer.push_back(cmd);
-		}
-		else {
-			std::cout << "Already has RB" << std::endl;
-		}
+		add_rb_static_cmd cmd;
+		cmd.entity = ent;
+		// TODO other data
+		pw.add_rb_static_cmd_buffer.push_back(cmd);
 	}
 
 	//void physics_api::add_rb_cmp(ecs& ecs, entity ent, physics_world& pw, RigidBodyType rb_type)
@@ -88,8 +81,6 @@ namespace tasy {
 
 	void physics_api::add_box_collider_cmp(ecs& ecs, entity ent, physics_world &pw)
 	{
-		physics_api::add_actor_cmp(ecs, ecs::ACTOR_CMP_ID, ent);
-
 		collider_box cb;
 		ecs.add_component(ecs::BOX_COLLIDER_CMP_ID, ent, cb);
 
@@ -101,8 +92,6 @@ namespace tasy {
 
 	void physics_api::add_sphere_collider_cmp(ecs& ecs, entity ent, physics_world& pw)
 	{
-		physics_api::add_actor_cmp(ecs, ecs::ACTOR_CMP_ID, ent);
-
 		collider_sphere cs;
 		ecs.add_component(ecs::SPHERE_COLLIDER_CMP_ID, ent, cs);
 
@@ -114,8 +103,6 @@ namespace tasy {
 
 	void physics_api::add_capsule_collider_cmp(ecs& ecs, entity ent, physics_world& pw)
 	{
-		physics_api::add_actor_cmp(ecs, ecs::ACTOR_CMP_ID, ent);
-
 		collider_sphere cs;
 		ecs.add_component(ecs::CAPSULE_COLLIDER_CMP_ID, ent, cs);
 
@@ -127,8 +114,6 @@ namespace tasy {
 
 	void physics_api::add_plane_collider_cmp(ecs& ecs, entity ent, physics_world& pw)
 	{
-		physics_api::add_actor_cmp(ecs, ecs::ACTOR_CMP_ID, ent);
-
 		collider_sphere cs;
 		ecs.add_component(ecs::PLANE_COLLIDER_CMP_ID, ent, cs);
 
@@ -150,21 +135,13 @@ namespace tasy {
 	}
 
 	// PRIVATE
-	void physics_api::add_actor_cmp(tasy::ecs& ecs, ecs::cmp_ids cmp_id, tasy::entity ent)
-	{
-		actor a(nullptr);
 
-		if (!ecs.has_component(cmp_id, ent)) {
-			ecs.add_component(cmp_id, ent, a);
-		}
-	}
-
-	bool physics_api::has_rigidbody(ecs& ecs, entity ent)
-	{
-		return (ecs.has_component(ecs::RB_STATIC_CMP_ID   , ent)
-			 || ecs.has_component(ecs::RB_DYNAMIC_CMP_ID  , ent)
-			 || ecs.has_component(ecs::RB_KINEMATIC_CMP_ID, ent));
-	}
+	//bool physics_api::has_rigidbody(ecs& ecs, entity ent)
+	//{
+	//	return (ecs.has_component(ecs::RB_STATIC_CMP_ID   , ent)
+	//		 || ecs.has_component(ecs::RB_DYNAMIC_CMP_ID  , ent)
+	//		 || ecs.has_component(ecs::RB_KINEMATIC_CMP_ID, ent));
+	//}
 
 	//bool physics_api::has_actor(ecs& ecs, entity ent)
 	//{

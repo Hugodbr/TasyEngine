@@ -233,16 +233,14 @@ namespace tasy
 	{
 		bool success = false;
 
+		(void)engine_ecs_system;
+
 		for (collider_change_cmd cmd : physical_world.collider_change_cmd_buffer) {
 
 			
 			switch (cmd.type)
 			{
 			case geometry_type::BOX: {
-				// FIXME: `tasy::actor` contains non-stable pointer. Consider using a STABLE index to a collection.
-				tasy::actor a_cmp = engine_ecs_system.find<tasy::actor>(tasy::ecs::ACTOR_CMP_ID, cmd.entity);
-				(void)a_cmp;
-				//success = m_physics_engine->create_collider_box(a_cmp, cmd.cb);
 				break;
 			}
 				
