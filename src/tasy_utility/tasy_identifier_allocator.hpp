@@ -48,20 +48,19 @@ namespace tasy {
     
     template <typename Identifier>
     inline identifier_allocator<Identifier>::identifier_type identifier_allocator<Identifier>::allocate() {
+        static_assert(
+            !tasy::type_list_empty_v<typename identifier_type::traits_list>,
+            "static error: identifier type must have at least one trait"
+        );
+        static constexpr typename identifier_type::value_type max_index{
+            tasy::type_list_back_t<typename identifier_type::traits_list>::mask_index_type::value
+        };
         if (free_count == 0) {
             const std::size_t first_raw = identifiers.size();
-            static_assert(
-                !tasy::type_list_empty_v<typename identifier_type::traits_list>,
-                "static error: identifier type must have at least one trait"
+            tasy::debugbreak_fail_unless(
+                first_raw <= static_cast<std::size_t>(max_index),
+                "fatal error: all possible identifiers of this type are already in use, cannot allocate more."
             );
-            static constexpr typename identifier_type::value_type max_index{
-                tasy::type_list_back_t<typename identifier_type::traits_list>::mask_index_type::value
-            };
-            if (static_cast<std::size_t>(max_index) <= first_raw) tasy_unlikely {
-                tasy::debugbreak_fail_message(
-                    "fatal error: all possible identifiers of this type are already in use, cannot allocate more."
-                );
-            }
 
             const identifier_type first{static_cast<identifier_type::value_type>(first_raw)};
             identifiers.push_back(first);
@@ -70,7 +69,12 @@ namespace tasy {
             identifier_type &first = identifiers.at(free_next);
             if (is_identifier_invalid(first)) {
                 const typename identifier_type::value_type next_index = first.read_index();
-                first.write_index(free_next);
+                tasy::debugbreak_fail_unless(
+                    free_next <= static_cast<std::size_t>(max_index),
+                    "fatal error: free identifier pointed by `free_next`, in call to allocate<Identifier>(), has an index that exceeds the maximum allowed for this identifier type."
+                );
+                
+                first.write_index(static_cast<typename identifier_type::value_type>(free_next));
                 unset_identifier_invalid(first);
                 
                 free_next = next_index;
@@ -99,7 +103,19 @@ namespace tasy {
             );
         }
 
-        first.write_index(free_next);
+        static_assert(
+            !tasy::type_list_empty_v<typename identifier_type::traits_list>,
+            "static error: identifier type must have at least one trait"
+        );
+        static constexpr typename identifier_type::value_type max_index{
+            tasy::type_list_back_t<typename identifier_type::traits_list>::mask_index_type::value
+        };
+        tasy::debugbreak_fail_unless(
+            free_next <= static_cast<std::size_t>(max_index),
+            "fatal error: free identifier pointed by `free_next`, in call to free<Identifier>(), has an index that exceeds the maximum allowed for this identifier type."
+        );
+
+        first.write_index(static_cast<typename identifier_type::value_type>(free_next));
         set_identifier_invalid(first);
         free_next = std::size_t{index};
         ++free_count;

@@ -255,23 +255,23 @@ namespace tasy
 
 	void physics_system::process_dirty_colliders(ecs& engine_ecs_system, physics_world& physical_world)
 	{
-		auto colliders = engine_ecs_system.iter<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID);
-		for (auto [entity, col] : colliders) {
+		auto boxes = engine_ecs_system.iter<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID);
+		for (auto [entity, col] : boxes) {
 			collider_change_cmd cmd(entity, geometry_type::BOX, col);
 			physical_world.collider_change_cmd_buffer.push_back(cmd);
 		}
-		auto colliders = engine_ecs_system.iter<tasy::collider_sphere>(tasy::ecs::SPHERE_COLLIDER_CMP_ID);
-		for (auto [entity, col] : colliders) {
+		auto spheres = engine_ecs_system.iter<tasy::collider_sphere>(tasy::ecs::SPHERE_COLLIDER_CMP_ID);
+		for (auto [entity, col] : spheres) {
 			collider_change_cmd cmd(entity, geometry_type::SPHERE, col);
 			physical_world.collider_change_cmd_buffer.push_back(cmd);
 		}
-		auto colliders = engine_ecs_system.iter<tasy::collider_capsule>(tasy::ecs::CAPSULE_COLLIDER_CMP_ID);
-		for (auto [entity, col] : colliders) {
+		auto capsules = engine_ecs_system.iter<tasy::collider_capsule>(tasy::ecs::CAPSULE_COLLIDER_CMP_ID);
+		for (auto [entity, col] : capsules) {
 			collider_change_cmd cmd(entity, geometry_type::CAPSULE, col);
 			physical_world.collider_change_cmd_buffer.push_back(cmd);
 		}
-		auto colliders = engine_ecs_system.iter<tasy::collider_plane>(tasy::ecs::PLANE_COLLIDER_CMP_ID);
-		for (auto [entity, col] : colliders) {
+		auto planes = engine_ecs_system.iter<tasy::collider_plane>(tasy::ecs::PLANE_COLLIDER_CMP_ID);
+		for (auto [entity, col] : planes) {
 			collider_change_cmd cmd(entity, geometry_type::PLANE, col);
 			physical_world.collider_change_cmd_buffer.push_back(cmd);
 		}
