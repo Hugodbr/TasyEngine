@@ -12,12 +12,6 @@
 
 namespace tasy {
 
-	enum RigidBodyType {
-		STATIC = 0,
-		DYNAMIC = 1,
-		KINEMATIC = 2
-	};
-
 	class physics_api {
 
 	public:

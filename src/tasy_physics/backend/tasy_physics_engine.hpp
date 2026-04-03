@@ -127,7 +127,7 @@
 //#include "PxDeletionListener.h"
 //#include "PxFEMSoftBodyMaterial.h" // deprecated, include PxDeformableVolumeMaterial.h
 //#include "PxFiltering.h"
-//#include "PxForceMode.h"
+#include "PxForceMode.h"
 //#include "PxLockedData.h"
 #include "PxMaterial.h"
 //#include "PxParticleBuffer.h"
@@ -138,10 +138,10 @@
 //#include "PxPhysXConfig.h"
 //#include "PxQueryFiltering.h"
 //#include "PxQueryReport.h"
-//#include "PxRigidActor.h"
-//#include "PxRigidBody.h"
-//#include "PxRigidDynamic.h"
-//#include "PxRigidStatic.h"
+#include "PxRigidActor.h"
+#include "PxRigidBody.h"
+#include "PxRigidDynamic.h"
+#include "PxRigidStatic.h"
 #include "PxScene.h"
 //#include "PxSceneDesc.h"
 //#include "PxSceneLock.h"
@@ -192,17 +192,35 @@
 #include "frontend/types/tasy_physics_force_modes.hpp"
 #include "frontend/world/tasy_physics_debug_data.hpp"
 #include "frontend/components/tasy_physics_colliders.hpp"
+#include "backend/types/tasy_physics_geometry.hpp"
 
 #include <hamilton/tasy_vec.hpp>
 #include <hamilton/tasy_quaternion.hpp>
 
+#include <tasy_position.hpp>
+#include <tasy_orientation.hpp>
+#include <tasy_scale.hpp>
+#include <tasy_velocity.hpp>
 
 #include <tasy_type_traits.hpp>
 #include <tasy_ecs.hpp>
-//#include <unordered_map>
+
+#include <unordered_map>
+#include <frontend/components/tasy_physics_rigidbodies.hpp>
+#include <backend/types/tasy_physics_box_geometry.hpp>
+
+using namespace physx;
 
 namespace tasy 
 {
+    struct Configuration {
+        // TODO
+        // define substeps and stuff
+        PxVec3 gravity = PxVec3(0.0f, -9.8f, 0.0f);
+    };
+
+
+
     class physics_engine
     {
     private:
@@ -215,10 +233,7 @@ namespace tasy
         // TODO investigate razonable number of worker threads
         static constexpr int NUM_THREADS = 3;
 
-        struct Configuration {
-            // TODO
-            // define substeps and stuff
-        };
+        Configuration m_config{};
 
         // 'Foundation' is the base for all PhysX SDK objects.
         physx::PxFoundation* gFoundation = nullptr;
@@ -243,59 +258,118 @@ namespace tasy
         // Two actors colliding, trigger events, constraint breaks, etc.
         //ContactReportCallback           gContactReportCallback;
 
+        // Entity map: what entity is what actor in physx
+        std::unordered_map<tasy::entity, std::unique_ptr<tasy::actor>> m_entity_actor_map;
+
     public:
-        physics_engine();
+        physics_engine(Configuration config = {});
         ~physics_engine() = default;
 
         void init(double fixed_delta_time);
         void step_simulation();
         void cleanup();
 
+        // Scene
+        //
         void create_scene();
         void destroy_scene();
 
+        // Add/remove actor to/from scene
+        //
+        bool add_entity_actor_to_scene(tasy::entity entity);
+        bool remove_entity_actor_from_scene(tasy::entity entity);
+
+        // Destroy actor permanently
+        //
+        bool destroy_entity_actor(tasy::entity entity);
+
         // Rigidbodies
         // 
-        //bool create_rigid_dynamic(tasy::entity entity, tasy::actor actor, tasy::geometry geometry);
-    //    bool create_rigid_static(tasy::actor actor);
-    //    bool create_rigid_kinematic(tasy::actor actor);
+        bool create_rigid_dynamic(tasy::entity entity);
+        bool create_rigid_static(tasy::entity entity);
+        bool create_rigid_kinematic(tasy::entity entity);
 
-    //    // Collliders
-        //bool create_collider_box(tasy::actor actor, tasy::collider_box cb);
-    //    bool create_collider_sphere(tasy::actor actor, tasy::vec3_f32 position, tasy::vec3_f32 radius);
-    //    // TODO: check physx parameters for a capsule
-    //    //bool create_collider_capsule(tasy::actor actor, tasy::vec3_f32 position, tasy::vec3_f32 size);
-    //    bool create_collider_plane(tasy::actor actor, tasy::vec3_f32 position, tasy::vec2_f32 size);
+        // Collliders
+        //
+        bool attach_collider(tasy::entity entity, const tasy::geometry &geometry, bool is_trigger = false);
 
-    //    // Setters
-    //    // Should not be used for bodies that are dynamic
-    //    void set_position(tasy::actor actor, tasy::vec3_f32 position);
+        // Setters
+        //
+        bool set_density(entity entity, float density);
+        bool set_mass(entity entity, float mass);
 
-    //    // Velocity will be set. The nature of the body will be evaluated and its velocity set accordingly
-    //    void set_velocity(tasy::actor actor, tasy::vec3_f32 velocity);
-    //    // Acceleration will be set. The nature of the body will be evaluated and its acceleration set accordingly
-    //    void set_acceleration(tasy::actor actor, tasy::vec3_f32 acceleration);
-    //    void set_orientation(tasy::actor actor, tasy::quaternion_f32 orientation);
-    //    void set_scale(tasy::actor actor, tasy::vec3_f32 scale);
+        /**
+        \brief This operation teleports bodies and, thus, dangerous. Should be used to set initial position, or sparingly to dynamic bodies.
+        */
+        void set_position(entity entity, tasy::vec3_f32 position);
 
-    //    // Getters
-    //    tasy::vec3_f32 get_position(tasy::actor actor);
-    //    tasy::vec3_f32 get_velocity(tasy::actor actor);
-    //    tasy::vec3_f32 get_acceleration(tasy::actor actor);
-    //    tasy::quaternion_f32 get_orientation(tasy::actor actor);
-    //    tasy::vec3_f32 get_scale(tasy::actor actor);
+        /**
+        \brief Authoritative movement for DYNAMIC bodies. Overwrites the velocity, ignores forces and doesn't go through solver.
+        */
+        void set_velocity(entity entity, tasy::vec3_f32 velocity);
 
-    //    void add_force(tasy::actor actor, tasy::force_mode force_mode);
-    //    void add_torque(tasy::actor actor, tasy::force_mode force_mode);
+        /**
+        \brief Authoritative movement for DYNAMIC bodies. Overwrites the rotation (angular velocity), ignores forces and doesn't go through solver.
+        */
+        void set_rotation(entity entity, tasy::vec3_f32 velocity);
+
+        // Might not be needed:
+        //void set_acceleration(entity entity, tasy::vec3_f32 acceleration);
+
+        void set_orientation(entity entity, tasy::quaternion_f32 orientation);
+        void set_scale(entity entity, tasy::vec3_f32 scale);
+
+        void set_max_linear_velocity(entity entity, vec3_f32 velocity);
+        void set_max_angular_velocity(entity entity, vec3_f32 velocity);
+        void set_linear_damping(entity entity, float damp_coef);
+        void set_angular_damping(entity entity, float damp_coef);
+
+
+
+        /**
+        \brief Updates the future target for the kinematic body. 
+        \note Delta time is fixed.
+        \note Movement is explicit. Physx need to be told where to put the kinematic body next.
+        */
+        void update_kinematic_body_target(entity entity, vec3_f32 velocity);
+
+        // Getters
+        //
+        float get_mass(entity entity) const;
+        tasy::vec3_f32 get_position(entity entity) const;
+        tasy::vec3_f32 get_velocity(entity entity) const;
+        tasy::vec3_f32 get_rotation(entity entity) const;
+        // Might not be needed:
+        //tasy::vec3_f32 get_acceleration(entity entity) const;
+        tasy::vec3_f32 get_scale(entity entity) const;
+        tasy::quaternion_f32 get_orientation(entity entity) const;
+
+
+        // Forces : let physics produce motion
+        //
+        void add_force(entity entity, vec3_f32 force, tasy::force_mode force_mode);
+        void add_torque(entity entity, vec3_f32 torque, tasy::force_mode force_mode);
+        /**
+        \brief Clears the accumulated forces (sets the accumulated force back to zero).
+        \param[in] mode The mode to use when clearing the force(force or acceleration)/impulse(impulse or velocity change).
+        */
+        void clear_forces(entity entity, force_mode mode);
+        /**
+        \brief Clears the accumulated torques (sets the accumulated torque back to zero).
+        \param[in] mode The mode to use when clearing the torque(force or acceleration)/impulse(impulse or velocity change).
+        */
+        void clear_torques(entity entity, force_mode mode);
 
 
         // Debug
         void fill_debug_data(physics_debug_data& debug_data);
 
-    //private:
-
-    //    physx::PxRigidActor* create_actor();
-    //    physx::PxRigidActor* destroy_actor();
+    private:
+        /**
+        \brief Creates a PxRigidActor for an entity.
+        \return True if operation is successful.
+        */
+        bool create_pxrigidactor(tasy::entity entity, RigidBodyType rbType);
 	};
 }
 

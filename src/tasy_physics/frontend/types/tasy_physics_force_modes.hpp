@@ -6,6 +6,7 @@ namespace tasy {
 	*/
 	enum force_mode {
 		FORCE,
+		IMPULSE,// Jump, explosions, shooting
 		VELOCITY,
 		ACCELERATION
 	};

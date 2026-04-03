@@ -16,7 +16,7 @@
 #include <tasy_speaker.hpp>
 namespace tasy{
 
-    void engine::init(){
+    void engine::init() {
 
         //Initialize all the modules and systems
         engine_ecs_system.init();
@@ -32,6 +32,21 @@ namespace tasy{
         // Physics
         engine_physics_engine.init(time_between_fixed_updates);
         engine_physics_system.init(&engine_physics_engine);
+
+        // - PHYSX TEST. DO NOT ERASE
+        //engine_physics_engine.create_scene();
+        //engine_physics_engine.create_rigid_dynamic(1);
+        //engine_physics_engine.attach_collider(1, box_geometry(10.0f, 10.0f, 10.0f));
+        //engine_physics_engine.set_position(1, { 0.0f, 50.0f, 0.0f });
+        //engine_physics_engine.add_entity_actor_to_scene(1);
+        ////engine_physics_engine.add_force(1, { 0.0f, 30.0f, 0.0f }, force_mode::IMPULSE);
+        ////std::cout << "init y: " << engine_physics_engine.get_position(1).y() << std::endl;
+        //engine_physics_engine.create_rigid_static(2);
+        //engine_physics_engine.attach_collider(2, box_geometry(100.0f, 5.0f, 100.0f));
+        //engine_physics_engine.set_position(2, { 0.0f, 0.0f, 0.0f });
+        //engine_physics_engine.add_entity_actor_to_scene(2);
+        // - END PHYSX TEST. DO NOT ERASE
+
 
         // LUA
         //lua_component_registry = new tasy::ComponentRegistry();
@@ -145,7 +160,10 @@ namespace tasy{
     {
         if (fixed_update_game) 
             fixed_update_game(this);
+
         engine_physics_system.fixed_update(engine_ecs_system, physical_world);
+        // - PHYSX TEST. DO NOT ERASE
+        //std::cout << "update y: " << engine_physics_engine.get_position(1).y() << " \n";
     }
 
     std::pair<int,int> engine::get_screen_size() {

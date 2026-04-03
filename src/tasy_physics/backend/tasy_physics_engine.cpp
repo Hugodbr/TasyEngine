@@ -1,14 +1,30 @@
 #include "backend/tasy_physics_engine.hpp"
 
+
+
 #include <iostream>
 
 
 using namespace physx;
 
+//static bool isDynamicGeometry(PxGeometryType::Enum type)
+//{
+//    return type == PxGeometryType::eBOX
+//        || type == PxGeometryType::eSPHERE
+//        || type == PxGeometryType::eCAPSULE
+//        || type == PxGeometryType::eCONVEXCORE
+//        || type == PxGeometryType::eCUSTOM
+//        || type == PxGeometryType::eCONVEXMESH;
+//}
+
+static const PxShapeFlags simulation = PxShapeFlag::eVISUALIZATION | PxShapeFlag::eSCENE_QUERY_SHAPE | PxShapeFlag::eSIMULATION_SHAPE;
+static const PxShapeFlags trigger    = PxShapeFlag::eVISUALIZATION | PxShapeFlag::eSCENE_QUERY_SHAPE | PxShapeFlag::eTRIGGER_SHAPE;
+
 namespace tasy {
 
-    physics_engine::physics_engine()
+    physics_engine::physics_engine(Configuration config)
         : m_initialized(false)
+        , m_config(config)
     {
     }
 
@@ -39,6 +55,7 @@ namespace tasy {
             return;
         }
 
+        // Default material
         gMaterial = gPhysics->createMaterial(0.5f, 0.5f, 0.6f);
 
         //PxSceneDesc sceneDesc(gPhysics->getTolerancesScale());
@@ -88,11 +105,12 @@ namespace tasy {
 
     void physics_engine::cleanup()
     {
+        m_entity_actor_map.clear();
+
         // Release in safe order
         if (gScene) {
             destroy_scene();
         }
-        PX_RELEASE(gDispatcher);
         PX_RELEASE(gPhysics);
         PX_RELEASE(gFoundation);
 
@@ -112,7 +130,7 @@ namespace tasy {
         gMaterial = gPhysics->createMaterial(0.5f, 0.5f, 0.6f);
 
         PxSceneDesc sceneDesc(gPhysics->getTolerancesScale());
-        sceneDesc.gravity = PxVec3(0.0f, -9.8f, 0.0f);
+        sceneDesc.gravity = m_config.gravity;
         gDispatcher = PxDefaultCpuDispatcherCreate(2);
         sceneDesc.cpuDispatcher = gDispatcher;
         sceneDesc.filterShader = PxDefaultSimulationFilterShader;
@@ -133,39 +151,569 @@ namespace tasy {
     void physics_engine::destroy_scene()
     {
         PX_RELEASE(gScene);
+        PX_RELEASE(gDispatcher);
+        PX_RELEASE(gMaterial);
     }
 
-    //bool physics_engine::create_collider_box(tasy::actor actor, tasy::collider_box cb)
-    //{
-    //    PxShape* shape = gPhysics->createShape(PxBoxGeometry(cb.half_x, cb.half_y, cb.half_z), *gMaterial);
-    //    if (!shape)
-    //        return false;
+    bool physics_engine::add_entity_actor_to_scene(tasy::entity entity)
+    {
+        assert(gScene && "[physics_engine::add_entity_actor_to_scene] There's NO physx scene!");
 
-    //    if (!actor.rigid_actor)
-    //        shape->userData = actor.rigid_actor;
-    //    else {
-    //        actor.rigid_actor->attachShape(*shape);
-    //        //actor.shapes.push_back(shape);
-    //    }
-    //    // TODO OFFSET
-    //    //shape->setLocalPose(PxTransform(cb.offset, PxQuat()));
-    //}
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::add_entity_actor_to_scene] Entity is not in the map!");
+        if (it == m_entity_actor_map.end())
+            return false;
+
+        physx::PxRigidActor* rigidactor = it->second->rigid_actor.get();
+        assert(rigidactor && "[physics_engine::add_entity_actor_to_scene] Something went wrong. Entity being added to scene but it doesn't have an actor!");
+        assert(rigidactor->getScene() != gScene && "[physics_engine::add_entity_actor_to_scene] Entity already has its actor added to the scene. Why adding it again?");
+        if (rigidactor->getScene() != gScene)
+            gScene->addActor(*rigidactor);
+
+        return true;
+    }
+
+    bool physics_engine::remove_entity_actor_from_scene(tasy::entity entity)
+    {
+        assert(gScene && "[physics_engine::remove_entity_actor_from_scene] There's NO physx scene!");
+
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::remove_entity_actor_from_scene] Entity is not in the map!");
+        if (it == m_entity_actor_map.end())
+            return false;
+
+        physx::PxRigidActor* rigidactor = it->second->rigid_actor.get();
+        assert(rigidactor && "[physics_engine::remove_entity_actor_from_scene] Something went wrong. Entity being removed from scene but it doesn't have an actor!");
+        assert(rigidactor->getScene() == gScene && "[physics_engine::remove_entity_actor_from_scene] Entity is being removed from a scene it is not in, why?");
+        if (rigidactor && rigidactor->getScene() == gScene)
+            gScene->removeActor(*rigidactor);
+
+        return true;
+    }
+
+    bool physics_engine::destroy_entity_actor(tasy::entity entity)
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::destroy_entity_actor] Entity is not in the map!");
+        if (it == m_entity_actor_map.end())
+            return false;
+
+        physx::PxRigidActor* rigidactor = it->second->rigid_actor.get();
+        assert(rigidactor && "[physics_engine::destroy_entity_actor] Something went wrong. Entity actor being destroyed but it doesn't have an actor!");
+        delete static_cast<physx_user_data*>(rigidactor->userData);
+        if (rigidactor && rigidactor->getScene() == gScene)
+            gScene->removeActor(*rigidactor);
+
+        m_entity_actor_map.erase(it); // unique_ptr -> actor -> rigid_actor -> release()
+        return true;
+    }
+
+    // Rigidbodies
+    //
+    bool physics_engine::create_rigid_dynamic(tasy::entity entity)
+    {
+        bool created_rb_dyn = create_pxrigidactor(entity, RigidBodyType::DYNAMIC);
+        assert(created_rb_dyn && "[create_rigid_dynamic] Something went wrong when creating a pxrigidactor.");
+
+        return true;
+    }
+
+    bool physics_engine::create_rigid_static(tasy::entity entity)
+    {
+        bool created_rb_static = create_pxrigidactor(entity, RigidBodyType::STATIC);
+        assert(created_rb_static && "[create_rigid_static] Something went wrong when creating a pxrigidactor.");
+
+        return true;
+    }
+
+    bool physics_engine::create_rigid_kinematic(tasy::entity entity)
+    {
+        bool created_rb_kinematic = create_pxrigidactor(entity, RigidBodyType::KINEMATIC);
+        assert(created_rb_kinematic && "[create_rigid_kinematic] Something went wrong when creating a pxrigidactor.");
+
+        return true;
+    }
 
 
+    bool physics_engine::attach_collider(tasy::entity entity, const tasy::geometry& geometry, bool is_trigger)
+    {
+        //if (!is_trigger && !m_entity_actor_map.contains(entity)) {
+        //    std::cout << "[physics_engine::attach_collider] Entity "
+        //        << entity << " trying to attach a collider, but is doesn't have a rigidbody component and neither is a sensor(trigger), which is ilegal!" << std::endl;
+        //    return false;
+        //}
 
-    //bool physics_engine::create_rigid_dynamic(tasy::entity entity, tasy::actor actor, tasy::geometry geometry)
-    //{
-    //    // Actor already exists
-    //    if (actor.rigid_actor) {
-    //        actor.rigid_actor->userData = &entity;
-    //    }
-    //    // Register ator in scene
-    //    else {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::attach_collider] Entity is not in the map!");
+        if (it == m_entity_actor_map.end())
+            return false;
 
-    //    }
-    //    return false;
-    //}
+        PxShape* shape;
 
+        switch (geometry.get_type()) 
+        {
+            case geometry_type::BOX: 
+            {
+                const tasy::box_geometry* box = dynamic_cast<const tasy::box_geometry*>(&geometry);
+
+                assert(box && "[physics_engine::attach_collider] Invalid geometry type: not a box!");
+
+                shape = gPhysics->createShape(
+                    PxBoxGeometry(box->half_extents.x(), box->half_extents.y(), box->half_extents.z()),
+                    *gMaterial,
+                    true,
+                    is_trigger ? trigger : simulation);
+                break;
+            }
+            default:
+                std::cout << "[physics_engine::attach_collider] Unsupported collider type for now." << std::endl;
+                return false;
+        }
+
+        physx::PxRigidActor* rigidactor = it->second->rigid_actor.get();
+        assert(rigidactor && "[physics_engine::attach_collider] Something went wrong. Entity actor doesn't have an actor!");
+
+        if (shape) {
+            rigidactor->attachShape(*shape);
+            shape->release();
+        }
+        else {
+            return false;
+        }
+
+        return true;
+    }
+
+    bool physics_engine::set_density(entity entity, float density)
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::set_density] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
+            std::cout << "[physics_engine::set_density] Entity " << entity << " is trying to set density in physx but it's not dynamic!" << std::endl;
+            return false;
+        }
+
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::set_density] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::set_density] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
+        PxRigidBodyExt::updateMassAndInertia(*a_dynamic, density);
+
+        return true;
+    }
+
+    bool physics_engine::set_mass(entity entity, float mass)
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::set_mass] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
+            std::cout << "[physics_engine::set_mass] Entity " << entity << " is trying to set mass in physx but it's not dynamic!" << std::endl;
+            return false;
+        }
+
+        PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+        PxRigidBodyExt::setMassAndUpdateInertia(*a_dynamic, mass);
+
+        return true;
+    }
+
+    void physics_engine::set_position(entity entity, tasy::vec3_f32 position)
+    {
+#ifdef _DEBUG
+        std::cout << "[physics_engine::set_position][WARNING] Entity " << entity << " is trying to have its position set. This is fine to initial setup, but shouldn't be used to move any body. Statics shouldn't be moved; Dynamics should be simulated by forces of some king; Kinematics use targets to move." << std::endl;
+#endif // _DEBUG
+
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::set_position] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+        PxRigidActor* a_rigid_actor = a_actor->rigid_actor.get();
+
+        PxQuat current_quat = a_rigid_actor->getGlobalPose().q;
+        a_actor->rigid_actor->setGlobalPose(PxTransform(
+            PxVec3(position.x(), position.y(), position.z()),
+            current_quat
+        ));
+    }
+
+    void physics_engine::set_velocity(entity entity, tasy::vec3_f32 velocity)
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::set_velocity] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        switch (a_actor->rb_type) {
+        case RigidBodyType::DYNAMIC:
+        {
+            PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+            a_dynamic->setLinearVelocity(PxVec3(velocity.x(), velocity.y(), velocity.z()));
+            break;
+        }
+        case RigidBodyType::KINEMATIC:
+            std::cout << "[physics_engine::set_velocity] Entity " << entity << " is trying to set velocity in physx but it's kinematic! Kinematic bodies velocity are not set in physx." << std::endl;
+            return;
+        case RigidBodyType::STATIC:
+            std::cout << "[physics_engine::set_velocity] Entity " << entity << " is trying to set velocity in physx but it's static! Are you drunk?" << std::endl;
+            return;
+        }
+
+    }
+
+    void physics_engine::set_rotation(entity entity, tasy::vec3_f32 velocity)
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::set_rotation] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        switch (a_actor->rb_type) {
+        case RigidBodyType::DYNAMIC:
+        {
+            PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+            a_dynamic->setAngularVelocity(PxVec3(velocity.x(), velocity.y(), velocity.z()));
+            break;
+        }
+        case RigidBodyType::KINEMATIC:
+            std::cout << "[physics_engine::set_rotation] Entity " << entity << " is trying to set rotation in physx but it's kinematic! Kinematic bodies rotation are not set in physx." << std::endl;
+            return;
+        case RigidBodyType::STATIC:
+            std::cout << "[physics_engine::set_rotation] Entity " << entity << " is trying to set rotation in physx but it's static! Are you drunk?" << std::endl;
+            return;
+        }
+    }
+
+    void physics_engine::set_orientation(entity entity, tasy::quaternion_f32 orientation)
+    {
+#ifdef _DEBUG
+        std::cout << "[physics_engine::set_orientation][WARNING] Entity " << entity << " is trying to have its orientation set. This is fine to initial setup, but shouldn't be used to rotate any body. Statics shouldn't be moved; Dynamics should be simulated by forces of some king; Kinematics use targets to move." << std::endl;
+#endif // _DEBUG
+
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::set_orientation] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+        PxRigidActor* a_rigid_actor = a_actor->rigid_actor.get();
+
+        PxVec3 current_pos = a_rigid_actor->getGlobalPose().p;
+
+        a_actor->rigid_actor->setGlobalPose(PxTransform(
+            current_pos,
+            PxQuat(orientation.i, orientation.j, orientation.k, orientation.r)
+        ));
+    }
+
+    void physics_engine::set_scale(entity entity, tasy::vec3_f32 scale)
+    {
+        (void)entity;
+        (void)scale;
+    }
+
+    void physics_engine::set_max_linear_velocity(entity entity, vec3_f32 velocity)
+    {
+        (void)entity;
+        (void)velocity;
+    }
+
+    void physics_engine::set_max_angular_velocity(entity entity, vec3_f32 velocity)
+    {
+        (void)entity;
+        (void)velocity;
+    }
+
+    void physics_engine::set_linear_damping(entity entity, float damp_coef)
+    {
+        (void)entity;
+        (void)damp_coef;
+    }
+
+    void physics_engine::set_angular_damping(entity entity, float damp_coef)
+    {
+        (void)entity;
+        (void)damp_coef;
+    }
+
+    void physics_engine::update_kinematic_body_target(entity entity, vec3_f32 velocity)
+    {
+        (void)entity;
+        (void)velocity;
+
+        // TODO integrator
+    }
+
+    float physics_engine::get_mass(entity entity) const
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::get_mass] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
+            std::cout << "[physics_engine::get_mass] Entity " << entity << " is trying to GET mass in physx but it's dynamic!" << std::endl;
+            return false;
+        }
+
+        PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+
+        return a_dynamic->getMass();
+    }
+
+    tasy::vec3_f32 physics_engine::get_position(entity entity) const
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::get_position] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        PxVec3 a_pos = a_actor->rigid_actor->getGlobalPose().p;
+
+        return { a_pos.x, a_pos.y, a_pos.z };
+    }
+
+    tasy::vec3_f32 physics_engine::get_velocity(entity entity) const
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::get_velocity] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
+            std::cout << "[physics_engine::get_velocity] Entity " << entity << " is trying to GET velocity in physx but it's not dynamic! Velocity comes from physx only for dynamic bodies" << std::endl;
+            return vec3_f32();
+        }
+
+        PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+        PxVec3 a_vel = a_dynamic->getLinearVelocity();
+
+        return { a_vel.x, a_vel.y, a_vel.z };
+    }
+
+    tasy::vec3_f32 physics_engine::get_rotation(entity entity) const
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::get_rotation] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
+            std::cout << "[physics_engine::get_rotation] Entity " << entity << " is trying to GET rotation in physx but it's not dynamic! Rotation comes from physx only for dynamic bodies" << std::endl;
+            return vec3_f32();
+        }
+
+        PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+        PxVec3 a_rot = a_dynamic->getAngularVelocity();
+
+        return { a_rot.x, a_rot.y, a_rot.z };
+    }
+
+    tasy::vec3_f32 physics_engine::get_scale(entity entity) const
+    {
+        (void)entity;
+
+        return tasy::vec3_f32();
+    }
+
+    tasy::quaternion_f32 physics_engine::get_orientation(entity entity) const
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::get_orientation] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+        PxTransform a_t = a_actor->rigid_actor->getGlobalPose();
+        quaternion_f32 a_orientation = { a_t.q.x, a_t.q.y, a_t.q.z, a_t.q.w };
+            
+        return a_orientation;
+    }
+
+    void physics_engine::add_force(entity entity, vec3_f32 force, tasy::force_mode force_mode)
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::addForce] Entity is not in the map!");
+
+        actor* a_actor = it->second.get();
+
+        if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
+            std::cout << "[physics_engine::add_force] Entity " << entity
+                << " is not dynamic to be adding a force to it!" << std::endl;
+            return;
+        }
+
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::add_force] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::add_force] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
+        physx::PxVec3 px_force(force.x(), force.y(), force.z());
+
+        switch (force_mode) {
+        case tasy::force_mode::ACCELERATION:
+            a_dynamic->addForce(px_force, physx::PxForceMode::eACCELERATION);
+            break;
+        case tasy::force_mode::FORCE:
+            a_dynamic->addForce(px_force, physx::PxForceMode::eFORCE);
+            break;
+        case tasy::force_mode::IMPULSE:
+            a_dynamic->addForce(px_force, physx::PxForceMode::eIMPULSE);
+            break;
+        case tasy::force_mode::VELOCITY:
+            a_dynamic->addForce(px_force, physx::PxForceMode::eVELOCITY_CHANGE);
+            break;
+        }
+    }
+
+    void physics_engine::add_torque(entity entity, vec3_f32 torque, tasy::force_mode force_mode)
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::add_torque] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
+            std::cout << "[physics_engine::add_torque] Entity " << entity << " is not dynamic to be adding a torque to it!" << std::endl;
+            return;
+        }
+
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::add_torque] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::add_torque] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
+        switch (force_mode) {
+        case force_mode::ACCELERATION:
+            a_dynamic->addTorque(PxVec3(torque.x(), torque.y(), torque.z()), PxForceMode::eACCELERATION);
+            break;
+
+        case force_mode::FORCE:
+            a_dynamic->addTorque(PxVec3(torque.x(), torque.y(), torque.z()), PxForceMode::eFORCE);
+            break;
+
+        case force_mode::IMPULSE:
+            a_dynamic->addTorque(PxVec3(torque.x(), torque.y(), torque.z()), PxForceMode::eIMPULSE);
+            break;
+
+        case force_mode::VELOCITY:
+            a_dynamic->addTorque(PxVec3(torque.x(), torque.y(), torque.z()), PxForceMode::eVELOCITY_CHANGE);
+            break;
+        }
+    }
+
+    void physics_engine::clear_forces(entity entity, force_mode mode)
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::clear_force] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
+            std::cout << "[physics_engine::clear_force] Entity " << entity << " is not dynamic to be clearing forces!" << std::endl;
+            return;
+        }
+
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::clear_forces] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::clear_forces] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
+        if (mode == force_mode::ACCELERATION || mode == force_mode::FORCE)
+            a_dynamic->clearForce(PxForceMode::eFORCE);
+        else
+            a_dynamic->clearForce(PxForceMode::eIMPULSE);
+    }
+
+    void physics_engine::clear_torques(entity entity, force_mode mode)
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::clear_torques] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
+            std::cout << "[physics_engine::clear_torques] Entity " << entity << " is not dynamic to be clearing torques!" << std::endl;
+            return;
+        }
+
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::clear_torques] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::clear_torques] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
+        if (mode == force_mode::ACCELERATION || mode == force_mode::FORCE)
+            a_dynamic->clearTorque(PxForceMode::eFORCE);
+        else
+            a_dynamic->clearTorque(PxForceMode::eIMPULSE);
+    }
+
+    bool physics_engine::create_pxrigidactor(tasy::entity entity, RigidBodyType rbType)
+    {
+        if (m_entity_actor_map.contains(entity)) {
+            std::cout << "[physics_engine::create_pxrigidactor] Entity "
+                << entity << " already has rigidbody!" << std::endl;
+            return false;
+        }
+
+        PxRigidActorPtr ra(nullptr);
+        physx::PxTransform t(physx::PxIdentity);
+
+        switch (rbType)
+        {
+        case RigidBodyType::STATIC:
+        {
+            physx::PxRigidStatic* rigid = gPhysics->createRigidStatic(t);
+            ra.reset(static_cast<physx::PxRigidActor*>(rigid));
+            break;
+        }
+        case RigidBodyType::DYNAMIC:
+        {
+            physx::PxRigidDynamic* rigid = gPhysics->createRigidDynamic(t);
+            ra.reset(static_cast<physx::PxRigidActor*>(rigid));
+            break;
+        }
+        case RigidBodyType::KINEMATIC:
+        {
+            physx::PxRigidDynamic* rigid = gPhysics->createRigidDynamic(t);
+            if (rigid) {
+                rigid->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true);
+            }
+            ra.reset(static_cast<physx::PxRigidActor*>(rigid));
+            break;
+        }
+        default:
+            std::cout << "[physics_engine::create_pxrigidactor] Unsupported RigidBodyType." << std::endl;
+            return false;
+        }
+
+        if (!ra) {
+            std::cout << "[physics_engine::create_pxrigidactor] Failed to create PhysX actor." << std::endl;
+            return false;
+        }
+
+        ra->userData = new physx_user_data;
+        static_cast<physx_user_data*>(ra->userData)->entity = entity;
+
+        auto actor = std::make_unique<tasy::actor>();
+        actor->entity = entity;
+        actor->rb_type = rbType;
+        actor->rigid_actor = std::move(ra);
+
+        m_entity_actor_map.emplace(entity, std::move(actor));
+
+        return true;
+    }
+
+    // Debug Data
+    //
     void physics_engine::fill_debug_data(physics_debug_data& debug_data)
     {
         const PxRenderBuffer& rb = gScene->getRenderBuffer();
@@ -195,5 +743,4 @@ namespace tasy {
                 ));
         }
     }
-
 }

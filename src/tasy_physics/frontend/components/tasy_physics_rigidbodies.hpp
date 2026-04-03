@@ -13,6 +13,13 @@ namespace tasy {
         // rb dynamic data
 		entity entity;
 		float mass;
+
+		bool lock_linear_x = false;
+		bool lock_linear_y = false;
+		bool lock_linear_z = false;
+		bool lock_angular_x = false;
+		bool lock_angular_y = false;
+		bool lock_angular_z = false;
 	};
 
 	struct rigidbody_kinematic {
@@ -20,5 +27,6 @@ namespace tasy {
 		entity entity;
 		tasy::vec3<float> position;
 		tasy::vec3<float> rotation;
+
 	};
 }
