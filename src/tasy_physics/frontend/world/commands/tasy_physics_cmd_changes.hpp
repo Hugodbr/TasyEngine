@@ -79,4 +79,21 @@ namespace tasy
 
 	};
 
+	/*
+	* Change the velocity of a PhysX entity
+	*/
+	struct velocity_change_cmd {
+		entity entity;
+		vec3<float> vel;
+	};
+
+	/*
+	* Change the mass of a PhysX entity
+	* NOTE: A lo mejor que se cambie la masa afecta a otros calculos no se si habria que enlazar de alguna manera
+	*/
+	struct mass_change_cmd {
+		entity entity;
+		float mass;
+	};
+
 }
