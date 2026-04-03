@@ -6,11 +6,18 @@
 #include <type_traits>
 #include <span>
 #include <array>
+#include <new>
+#include <memory>
 #include "tasy_type_traits.hpp"
 #include "tasy_error.hpp"
 
 namespace tasy {
-    template <typename T, std::size_t Capacity, std::align_val_t Alignment = std::align_val_t(alignof(T)), typename = void>
+    template <
+        typename T,
+        std::size_t Capacity,
+        std::align_val_t Alignment = static_cast<std::align_val_t>(alignof(T)),
+        typename = void
+    >
     struct aligned_storage;
 
     template<typename T, std::size_t Capacity, std::align_val_t Alignment>
@@ -25,7 +32,7 @@ namespace tasy {
         inline static constexpr auto capacity_v = size_value_t::value;
         inline static constexpr auto alignment_v = alignment_value_t::value;
 
-        alignas(std::size_t(alignment_v)) std::array<value_type, capacity_v> buffer;
+        alignas(static_cast<std::size_t>(alignment_v)) std::array<value_type, capacity_v> buffer;
 
         static inline constexpr std::size_t size() noexcept {
             return capacity_v;
@@ -86,7 +93,7 @@ namespace tasy {
     // TODO: reserve API
     template<typename T, std::size_t Capacity, std::align_val_t Alignment = std::align_val_t(alignof(T))>
     struct inplace_vector {
-        using storage_type = aligned_storage<T, Capacity, Alignment>;
+        using storage_type = tasy::aligned_storage<T, Capacity, Alignment>;
         using value_type = typename storage_type::value_type;
         using capacity_type = typename storage_type::size_type;
         using alignment_type = typename storage_type::alignment_type;
@@ -121,7 +128,10 @@ namespace tasy {
             used = init_size;
         }
 
-        template <capacity_type OtherCapacity, alignment_type OtherAlignment = alignment_type(alignof(T))>
+        template <
+            capacity_type OtherCapacity,
+            alignment_type OtherAlignment = static_cast<alignment_type>(alignof(T))
+        >
         inline constexpr inplace_vector(const inplace_vector<T, OtherCapacity, OtherAlignment>& other) : values{}, used{0u} {
             static_assert(OtherCapacity >= capacity_v, "Cannot construct inplace_vector from another with smaller capacity");
             static_assert(std::size_t(OtherAlignment) % std::size_t(alignment_v) == 0, "Cannot construct inplace_vector from another with incompatible alignment");
@@ -131,7 +141,10 @@ namespace tasy {
             }
             used = other.size();
         }
-        template <capacity_type OtherCapacity, alignment_type OtherAlignment = alignment_type(alignof(T))>
+        template <
+            capacity_type OtherCapacity,
+            alignment_type OtherAlignment = static_cast<alignment_type>(alignof(T))
+        >
         inline constexpr inplace_vector &operator=(const inplace_vector<T, OtherCapacity, OtherAlignment>& other) {
             static_assert(OtherCapacity >= capacity_v, "Cannot assign to inplace_vector from another with smaller capacity");
             static_assert(std::size_t(OtherAlignment) % std::size_t(alignment_v) == 0, "Cannot assign to inplace_vector from another with incompatible alignment");
@@ -144,7 +157,10 @@ namespace tasy {
             return *this;
         }
 
-        template <capacity_type OtherCapacity, alignment_type OtherAlignment = alignment_type(alignof(T))>
+        template <
+            capacity_type OtherCapacity,
+            alignment_type OtherAlignment = static_cast<alignment_type>(alignof(T))
+        >
         inline constexpr inplace_vector(inplace_vector<T, OtherCapacity, OtherAlignment>&& other) : values{}, used{0u} {
             static_assert(OtherCapacity >= capacity_v, "Cannot construct inplace_vector from another with smaller capacity");
             static_assert(std::size_t(OtherAlignment) % std::size_t(alignment_v) == 0, "Cannot construct inplace_vector from another with incompatible alignment");
@@ -155,7 +171,10 @@ namespace tasy {
             used = other.size();
             other.destroy();
         }
-        template <capacity_type OtherCapacity, alignment_type OtherAlignment = alignment_type(alignof(T))>
+        template <
+            capacity_type OtherCapacity,
+            alignment_type OtherAlignment = static_cast<alignment_type>(alignof(T))
+        >
         inline constexpr inplace_vector &operator=(inplace_vector<T, OtherCapacity, OtherAlignment>&& other) {
             static_assert(OtherCapacity >= capacity_v, "Cannot assign to inplace_vector from another with smaller capacity");
             static_assert(std::size_t(OtherAlignment) % std::size_t(alignment_v) == 0, "Cannot assign to inplace_vector from another with incompatible alignment");
@@ -246,7 +265,7 @@ namespace tasy {
             for (size_type i = 0; i < span.size(); ++i) {
                 std::construct_at(std::addressof(values.at_mut(size() + i)), span[i]);
             }
-            used += span.size();
+            used += static_cast<size_type>(span.size());
         }
         inline constexpr void truncate(const size_type new_size) {
             tasy::debugbreak_fail_unless(new_size <= size(), "New size exceeds current size in call to inplace_vector::truncate");
@@ -280,7 +299,11 @@ namespace tasy {
         }
     };
 
-    template <typename T, std::size_t Capacity, std::align_val_t Alignment = std::align_val_t(alignof(T))>
+    template <
+        typename T,
+        std::size_t Capacity,
+        std::align_val_t Alignment = static_cast<std::align_val_t>(alignof(T))
+    >
     inline constexpr inplace_vector<T, Capacity, Alignment> make_inplace_vector() {
         return inplace_vector<T, Capacity, Alignment>{};
     }

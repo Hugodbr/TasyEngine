@@ -215,7 +215,7 @@ namespace tasy {
         bool created_rb_dyn = create_pxrigidactor(entity, RigidBodyType::DYNAMIC);
         assert(created_rb_dyn && "[create_rigid_dynamic] Something went wrong when creating a pxrigidactor.");
 
-        return true;
+        return created_rb_dyn;
     }
 
     bool physics_engine::create_rigid_static(tasy::entity entity)
@@ -223,7 +223,7 @@ namespace tasy {
         bool created_rb_static = create_pxrigidactor(entity, RigidBodyType::STATIC);
         assert(created_rb_static && "[create_rigid_static] Something went wrong when creating a pxrigidactor.");
 
-        return true;
+        return created_rb_static;
     }
 
     bool physics_engine::create_rigid_kinematic(tasy::entity entity)
@@ -231,7 +231,7 @@ namespace tasy {
         bool created_rb_kinematic = create_pxrigidactor(entity, RigidBodyType::KINEMATIC);
         assert(created_rb_kinematic && "[create_rigid_kinematic] Something went wrong when creating a pxrigidactor.");
 
-        return true;
+        return created_rb_kinematic;
     }
 
 

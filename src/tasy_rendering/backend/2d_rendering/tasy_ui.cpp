@@ -139,7 +139,9 @@ namespace tasy {
     bool TasyUI::crearMaterial(const std::string &materialName) {
         Ogre::MaterialManager& matMgr = Ogre::MaterialManager::getSingleton();
 
-        if (matMgr.resourceExists(materialName, Ogre::ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME)) return true; // Comprobamos si existe el material
+        if (matMgr.resourceExists(materialName, Ogre::ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME)) {
+            return true; // Comprobamos si existe el material
+        }
 
         // Creamos material
         Ogre::MaterialPtr mat = matMgr.create(

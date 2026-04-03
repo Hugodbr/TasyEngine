@@ -7,6 +7,7 @@
 #include <array>
 #include <utility>
 #include <type_traits>
+#include <compare>
 #include "../tasy_tuple.hpp"
 
 
@@ -163,6 +164,20 @@ namespace tasy {
         template <std::size_t ...Is>
         constexpr vec_type &neg(std::index_sequence<Is...>);
         constexpr vec_type &neg();
+
+        template <std::size_t ...Is>
+        constexpr bool eq(const vec_type &v, std::index_sequence<Is...>) const;
+        constexpr bool eq(const vec_type &v) const;
+
+        // template <std::size_t ...Is>
+        // constexpr auto spaceship(const vec_type &v, std::index_sequence<Is...>) const;
+        // constexpr auto spaceship(const vec_type &v) const;
+
+
+        constexpr bool operator==(const vec_type &other) const;
+        constexpr bool operator!=(const vec_type &other) const;
+        // constexpr auto operator<=>(const vec_type &other) const;
+
 
 
         //returns the first component of the vector
@@ -1247,6 +1262,48 @@ namespace tasy {
     inline constexpr vec<Dim, S>::vec_type &vec<Dim, S>::neg() {
         return neg(std::make_index_sequence<dimension_type_v>{});
     }
+
+
+    template<std::size_t Dim, typename S>
+    template <std::size_t ...Is>
+    constexpr bool vec<Dim, S>::eq(const vec_type &v, std::index_sequence<Is...>) const {
+        return ((get<Is>() == v.template get<Is>()) && ...);
+    }
+    template<std::size_t Dim, typename S>
+    constexpr bool vec<Dim, S>::eq(const vec_type &v) const {
+        return eq(v, std::make_index_sequence<dimension_type_v>{});
+    }
+
+
+    template <std::size_t Dim, typename S>
+    inline constexpr bool vec<Dim, S>::operator==(const vec_type &other) const {
+        return this->eq(other);
+    }
+    template <std::size_t Dim, typename S>
+    inline constexpr bool vec<Dim, S>::operator!=(const vec_type &other) const {
+        return !(*this == other);
+    }
+
+    // template <std::size_t Dim, typename S>
+    // template <std::size_t ...Is>
+    // constexpr auto vec<Dim, S>::spaceship(const vec_type &v, std::index_sequence<Is...>) const {
+    //     return (
+    //         ((get<Is>() < v.template get<Is>())
+    //             ? std::strong_ordering::less
+    //             : (get<Is>() > v.template get<Is>())
+    //                 ? std::strong_ordering::greater
+    //                 : std::strong_ordering::equal)
+    //         && ... 
+    //     );
+    // }
+    // template <std::size_t Dim, typename S>
+    // constexpr auto vec<Dim, S>::spaceship(const vec_type &v) const {
+    //     return spaceship(v, std::make_index_sequence<dimension_type_v>{});
+    // }
+    // template <std::size_t Dim, typename S>
+    // inline constexpr auto vec<Dim, S>::operator<=>(const vec_type &other) const {
+    //     return this->spaceship(other);
+    // }
 }
 
 #endif

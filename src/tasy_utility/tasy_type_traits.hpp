@@ -5,6 +5,8 @@
 #include <utility>
 #include <cstddef>
 #include <limits>
+#include <new>
+#include <cstdint>
 
 #ifndef tasy_no_unique_address
 #if defined(__cplusplus) && (__cplusplus >= 202002L)
@@ -92,10 +94,14 @@ namespace tasy {
         decltype(make_index_sequence_offset_impl.template operator()<Offset>(std::make_index_sequence<N>{}));
 
 
-    template <typename T, std::size_t Capacity = 1ul, std::align_val_t Alignment = std::align_val_t(alignof(T))>
+    template <
+        typename T,
+        std::size_t Capacity = 1ul,
+        std::align_val_t Alignment = static_cast<std::align_val_t>(alignof(T))
+    >
     struct uninit {
         struct type {
-            alignas(std::size_t(Alignment)) std::byte buffer[sizeof(T) * Capacity];
+            alignas(static_cast<std::size_t>(Alignment)) std::byte buffer[sizeof(T) * Capacity];
     
             inline const T* ptr() const;
             inline T* ptr_mut();
@@ -104,7 +110,11 @@ namespace tasy {
             inline T &ref_mut();
         };
     };
-    template <typename T, std::size_t Capacity = 1, std::align_val_t Alignment = std::align_val_t(alignof(T))>
+    template <
+        typename T,
+        std::size_t Capacity = 1,
+        std::align_val_t Alignment = static_cast<std::align_val_t>(alignof(T))
+    >
     using uninit_t = typename uninit<T, Capacity, Alignment>::type;
 
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>

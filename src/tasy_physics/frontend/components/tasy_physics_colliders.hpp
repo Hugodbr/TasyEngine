@@ -12,6 +12,13 @@ namespace tasy {
 		float half_z = 0.0f;
 		vec3_f32 offset{};
 		bool is_trigger = false;
+
+		float static_friction = 0.5f;
+		float dynamic_friction = 0.5f;
+		float restitution = 0.6f;
+
+		// Need to test this damping first, because I'm not sure how it would work in practice:
+		//float contact_damping;
 	};
 
 	struct collider_sphere {
@@ -20,6 +27,10 @@ namespace tasy {
 		vec3_f32 offset{};
 		bool is_trigger = false;
 
+		float static_friction = 0.5f;
+		float dynamic_friction = 0.5f;
+		float restitution = 0.6f;
+
 	};
 
 	struct collider_plane {
@@ -27,6 +38,10 @@ namespace tasy {
 		vec3_f32 normal = {0.0f, 1.0f, 0.0f};
 		float distance = 0.0f;
 		// can't be trigger
+
+		float static_friction = 0.5f;
+		float dynamic_friction = 0.5f;
+		float restitution = 0.6f;
 	};
 
     struct collider_capsule {
@@ -35,6 +50,10 @@ namespace tasy {
 		float half_height = 0.0f;
 		vec3_f32 offset{};
 		bool is_trigger = false;
+
+		float static_friction = 0.5f;
+		float dynamic_friction = 0.5f;
+		float restitution = 0.6f;
 	};
 
 }
