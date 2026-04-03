@@ -126,25 +126,25 @@ namespace tasy {
 		switch (geo_type) {
 		case geometry_type::BOX:
 		{
-			collider_box cb_cmp;
+			collider_box cb_cmp = make_collider_box_default();
 			add_box_collider_cmp(ecs, ent, pw, cb_cmp);
 			break;
 		}
 		case geometry_type::SPHERE:
 		{
-			collider_sphere cs_cmp;
+			collider_sphere cs_cmp = make_collider_sphere_default();
 			add_sphere_collider_cmp(ecs, ent, pw, cs_cmp);
 			break;
 		}
 		case geometry_type::CAPSULE:
 		{
-			collider_capsule cc_cmp;
+			collider_capsule cc_cmp = make_collider_capsule_default();
 			add_capsule_collider_cmp(ecs, ent, pw, cc_cmp);
 			break;
 		}
 		case geometry_type::PLANE:
 		{
-			collider_plane cp_cmp;
+			collider_plane cp_cmp = make_collider_plane_default();
 			add_plane_collider_cmp(ecs, ent, pw, cp_cmp);
 			break;
 		}

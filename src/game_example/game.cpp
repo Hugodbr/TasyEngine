@@ -12,7 +12,7 @@ namespace game_physics_updated {
 
     // Nuestro componente de juego personalizado
     struct tag_player {
-        int player_id = 1;
+        int player_id;
     };
     tasy::entity camera_ent;
 	tasy::entity ogre_ent;

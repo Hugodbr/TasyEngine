@@ -22,7 +22,7 @@ struct light{
      * Cannot be changed after construction. 
      * Light types are found on tasy::light::types
      */
-    const types light_type;
+    types light_type;
 
 	vec3_f32 color;
     /**

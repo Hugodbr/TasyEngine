@@ -200,5 +200,21 @@ namespace tasy {
             >
         >;
     };
+
+
+    // source: https://www.foonathan.net/2021/03/trivially-copyable/
+    template <typename T>
+    static inline constexpr bool is_trivially_copyable_v
+    // condition 1
+    = std::is_trivially_destructible_v<T>
+        // condition 2
+        && (!std::is_copy_constructible_v<T> || std::is_trivially_copy_constructible_v<T>)
+        && (!std::is_move_constructible_v<T> || std::is_trivially_move_constructible_v<T>)
+        && (!std::is_copy_assignable_v<T> || std::is_trivially_copy_assignable_v<T>)
+        && (!std::is_move_assignable_v<T> || std::is_trivially_move_assignable_v<T>)
+            // condition 3
+            && (std::is_copy_constructible_v<T> || std::is_move_constructible_v<T>
+            || std::is_copy_assignable_v<T> || std::is_move_assignable_v<T>);
+
 }
 #endif
