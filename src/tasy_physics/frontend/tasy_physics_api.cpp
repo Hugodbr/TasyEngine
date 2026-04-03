@@ -130,7 +130,24 @@ namespace tasy {
 			add_box_collider_cmp(ecs, ent, pw, cb_cmp);
 			break;
 		}
-
+		case geometry_type::SPHERE:
+		{
+			collider_sphere cs_cmp;
+			add_sphere_collider_cmp(ecs, ent, pw, cs_cmp);
+			break;
+		}
+		case geometry_type::CAPSULE:
+		{
+			collider_capsule cc_cmp;
+			add_capsule_collider_cmp(ecs, ent, pw, cc_cmp);
+			break;
+		}
+		case geometry_type::PLANE:
+		{
+			collider_plane cp_cmp;
+			add_plane_collider_cmp(ecs, ent, pw, cp_cmp);
+			break;
+		}
 		}
 	}
 
@@ -138,9 +155,7 @@ namespace tasy {
 	{
 		ecs.add_component(ecs::BOX_COLLIDER_CMP_ID, ent, cb_cmp);
 
-		add_collider_cmd cmd;
-		cmd.entity = ent;
-		cmd.geo_type = geometry_type::BOX;
+		add_collider_cmd cmd(ent, cb_cmp.type, cb_cmp);
 		pw.add_collider_cmd_buffer.push_back(cmd);
 	}
 
@@ -148,9 +163,7 @@ namespace tasy {
 	{
 		ecs.add_component(ecs::SPHERE_COLLIDER_CMP_ID, ent, cs_cmp);
 
-		add_collider_cmd cmd;
-		cmd.entity = ent;
-		cmd.geo_type = geometry_type::SPHERE;
+		add_collider_cmd cmd(ent, cs_cmp.type, cs_cmp);
 		pw.add_collider_cmd_buffer.push_back(cmd);
 	}
 
@@ -158,9 +171,7 @@ namespace tasy {
 	{
 		ecs.add_component(ecs::CAPSULE_COLLIDER_CMP_ID, ent, cc_cmp);
 
-		add_collider_cmd cmd;
-		cmd.entity = ent;
-		cmd.geo_type = geometry_type::CAPSULE;
+		add_collider_cmd cmd(ent, cc_cmp.type, cc_cmp);
 		pw.add_collider_cmd_buffer.push_back(cmd);
 	}
 
@@ -168,9 +179,7 @@ namespace tasy {
 	{
 		ecs.add_component(ecs::PLANE_COLLIDER_CMP_ID, ent, cp_cmp);
 
-		add_collider_cmd cmd;
-		cmd.entity = ent;
-		cmd.geo_type = geometry_type::PLANE;
+		add_collider_cmd cmd(ent, cp_cmp.type, cp_cmp);
 		pw.add_collider_cmd_buffer.push_back(cmd);
 	}
 

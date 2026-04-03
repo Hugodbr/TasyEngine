@@ -45,14 +45,38 @@ namespace tasy
 	Changes the collider of a PhysX entity
 	*/
 	struct collider_change_cmd {
+
+		collider_change_cmd(entity ent, geometry_type gt, const collider_box& cb_)
+			: entity(ent), type(gt), cb(cb_)
+		{
+			assert(type == cb.type && "[collider_change_cmd:box] Collider change doesnt match geometry type");
+		}
+		collider_change_cmd(entity ent, geometry_type gt, const collider_sphere& cs_)
+			: entity(ent), type(gt), cs(cs_)
+		{
+			assert(type == cs.type && "[collider_change_cmd:sphere] Collider change doesnt match geometry type");
+		}
+		collider_change_cmd(entity ent, geometry_type gt, const collider_capsule& cc_)
+			: entity(ent), type(gt), cc(cc_)
+		{
+			assert(type == cc.type && "[collider_change_cmd:capsule] Collider change doesnt match geometry type");
+		}
+		collider_change_cmd(entity ent, geometry_type gt, const collider_plane& cp_)
+			: entity(ent), type(gt), cp(cp_)
+		{
+			assert(type == cp.type && "[collider_change_cmd:capsule] Collider change doesnt match geometry type");
+		}
+
 		entity entity;
 		geometry_type type;
+
 		union {
 			collider_box cb;
 			collider_sphere cs;
 			collider_capsule cc;
 			collider_plane cp;
 		};
+
 	};
 
 }

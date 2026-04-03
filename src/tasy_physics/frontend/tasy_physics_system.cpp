@@ -2,6 +2,10 @@
 
 #include <iostream>
 #include <frontend/components/tasy_physics_colliders.hpp>
+#include <backend/types/tasy_physics_box_geometry.hpp>
+#include <backend/types/tasy_physics_sphere_geometry.hpp>
+#include <backend/types/tasy_physics_capsule_geometry.hpp>
+#include <backend/types/tasy_physics_plane_geometry.hpp>
 #include <tasy_position.hpp>
 #include <tasy_velocity.hpp>
 #include <tasy_orientation.hpp>
@@ -42,9 +46,9 @@ namespace tasy
 	{
 		//std::cout << "updating physics" << std::endl;
 
-		process_dirty_components(engine_ecs_system, physical_world);
-
 		consume_add_components_commands(physical_world);
+
+		process_dirty_components(engine_ecs_system, physical_world);
 
 		consume_commands(engine_ecs_system, physical_world);
 
@@ -77,7 +81,9 @@ namespace tasy
 
 	void physics_system::consume_add_components_commands(physics_world& physical_world)
 	{
+		// Must be first
 		consume_add_rigidbody_commands(physical_world);
+		// Must be after rigidbody is created
 		consume_add_collider_commands(physical_world);
 	}
 
@@ -149,8 +155,45 @@ namespace tasy
     void physics_system::consume_add_collider_commands(physics_world &physical_world)
     {
 		(void)physical_world;
-		// ignorad de momento
-		// call physics engine to add a collider for an entity
+
+		for (auto& cmd : physical_world.add_collider_cmd_buffer) {
+
+			switch (cmd.type) 
+			{
+			case geometry_type::BOX:
+			{
+				box_geometry bxg = box_geometry({ cmd.cb.half_x, cmd.cb.half_y, cmd.cb.half_z });
+				if (!bxg.is_valid())
+					std::cerr << "[physics_system::consume_add_collider_commands] Box geometry not valid!" << std::endl;
+				m_physics_engine->attach_collider(cmd.entity, bxg, cmd.cb.is_trigger);
+				break;
+			}
+			case geometry_type::SPHERE:
+			{
+				sphere_geometry spg = sphere_geometry(cmd.cs.radius);
+				if (!spg.is_valid())
+					std::cerr << "[physics_system::consume_add_collider_commands] Sphere geometry not valid!" << std::endl;
+				m_physics_engine->attach_collider(cmd.entity, spg, cmd.cs.is_trigger);
+				break;
+			}
+			case geometry_type::CAPSULE:
+			{
+				capsule_geometry cpg = capsule_geometry(cmd.cc.radius, cmd.cc.half_height);
+				if (!cpg.is_valid())
+					std::cerr << "[physics_system::consume_add_collider_commands] Capsule geometry not valid!" << std::endl;
+				m_physics_engine->attach_collider(cmd.entity, cpg, cmd.cc.is_trigger);
+				break;
+			}
+			case geometry_type::PLANE:
+			{
+				plane_geometry plg = plane_geometry(cmd.cp.normal, cmd.cp.distance);
+				if (!plg.is_valid())
+					std::cerr << "[physics_system::consume_add_collider_commands] Plane geometry not valid!" << std::endl;
+				m_physics_engine->attach_collider(cmd.entity, plg);
+				break;
+			}
+			}
+		}
 
     }
 
@@ -214,7 +257,8 @@ namespace tasy
 	{
 		auto colliders = engine_ecs_system.iter<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID);
 		for (auto [entity, col] : colliders) {
-			physical_world.collider_change_cmd_buffer.push_back({ entity,col.type, /* FIXME: zero-initialization placeholder */ {{0}} });
+			collider_change_cmd cmd(entity, geometry_type::BOX, col);
+			physical_world.collider_change_cmd_buffer.push_back(cmd);
 		}
 	}
 
