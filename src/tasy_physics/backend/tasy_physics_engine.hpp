@@ -146,7 +146,7 @@
 //#include "PxSceneDesc.h"
 //#include "PxSceneLock.h"
 //#include "PxShape.h"
-//#include "PxSimulationEventCallback.h"
+#include "PxSimulationEventCallback.h"
 //#include "PxSimulationStatistics.h"
 //#include "PxSoftBody.h" //deprecated, include PxDeformableVolume.h
 //#include "PxVisualizationParameter.h"
@@ -189,6 +189,7 @@
 //#include <PxPhysicsAPI.h>
 
 #include "backend/components/tasy_physics_actor.hpp"
+#include "backend/tasy_physics_callbacks.hpp"
 #include "frontend/types/tasy_physics_force_modes.hpp"
 #include "frontend/world/tasy_physics_debug_data.hpp"
 #include "frontend/components/tasy_physics_colliders.hpp"
@@ -256,7 +257,7 @@ namespace tasy
 
         // PxSimulationEventCallback: Custom callback class to handle simulation events.
         // Two actors colliding, trigger events, constraint breaks, etc.
-        //ContactReportCallback           gContactReportCallback;
+        ContactReportCallback gContactReportCallback;
 
         // Entity map: what entity is what actor in physx
         std::unordered_map<tasy::entity, std::unique_ptr<tasy::actor>> m_entity_actor_map;
@@ -363,6 +364,18 @@ namespace tasy
 
         // Debug
         void fill_debug_data(physics_debug_data& debug_data);
+
+
+        // Contact
+        // 
+        // Notification methods called by ContactReportCallback
+        void notifyContact(physx::PxActor* actor1, physx::PxActor* actor2);
+        void notifyConstraintBreak(physx::PxConstraintInfo* constraints, physx::PxU32 count);
+        void notifyWake(physx::PxActor** actors, physx::PxU32 count);
+        void notifySleep(physx::PxActor** actors, physx::PxU32 count);
+        void notifyTriggerEnter(physx::PxTriggerPair* pairs, physx::PxU32 count);
+        void notifyTriggerExit(physx::PxTriggerPair* pairs, physx::PxU32 count);
+        void notifyAdvance(const physx::PxRigidBody* const* bodies, const physx::PxTransform* poses, const physx::PxU32 count);
 
     private:
         /**

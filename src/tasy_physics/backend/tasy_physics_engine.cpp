@@ -25,6 +25,7 @@ namespace tasy {
     physics_engine::physics_engine(Configuration config)
         : m_initialized(false)
         , m_config(config)
+        , gContactReportCallback(this)
     {
     }
 
@@ -136,8 +137,8 @@ namespace tasy {
         sceneDesc.filterShader = PxDefaultSimulationFilterShader;
 
         //// Custom filter shader for contact reports. Implementation in callbacks.cpp
-        //sceneDesc.filterShader = contactReportFilterShader;
-        //sceneDesc.simulationEventCallback = &gContactReportCallback;
+        sceneDesc.filterShader = contactReportFilterShader;
+        sceneDesc.simulationEventCallback = &gContactReportCallback;
         gScene = gPhysics->createScene(sceneDesc);
 
         gScene->setVisualizationParameter(PxVisualizationParameter::eSCALE, 1.0f);
@@ -742,5 +743,60 @@ namespace tasy {
                     vec3_f32{ static_cast<float>(r1), static_cast<float>(g1), static_cast<float>(b1) }
                 ));
         }
+    }
+
+    void physics_engine::notifyContact(physx::PxActor* actor1, physx::PxActor* actor2)
+    {
+        PX_UNUSED(actor1);
+        PX_UNUSED(actor2);
+
+
+    }
+
+    void physics_engine::notifyConstraintBreak(physx::PxConstraintInfo* constraints, physx::PxU32 count)
+    {
+        PX_UNUSED(constraints);
+        PX_UNUSED(count);
+
+
+    }
+
+    void physics_engine::notifyWake(physx::PxActor** actors, physx::PxU32 count)
+    {
+        PX_UNUSED(actors);
+        PX_UNUSED(count);
+
+
+    }
+
+    void physics_engine::notifySleep(physx::PxActor** actors, physx::PxU32 count)
+    {
+        PX_UNUSED(actors);
+        PX_UNUSED(count);
+
+
+    }
+
+    void physics_engine::notifyTriggerEnter(physx::PxTriggerPair* pairs, physx::PxU32 count)
+    {
+        PX_UNUSED(pairs);
+        PX_UNUSED(count);
+
+    }
+
+    void physics_engine::notifyTriggerExit(physx::PxTriggerPair* pairs, physx::PxU32 count)
+    {
+        PX_UNUSED(pairs);
+        PX_UNUSED(count);
+
+    }
+
+    void physics_engine::notifyAdvance(const physx::PxRigidBody* const* bodies, const physx::PxTransform* poses, const physx::PxU32 count)
+    {
+        PX_UNUSED(bodies);
+        PX_UNUSED(poses);
+        PX_UNUSED(count);
+
+
     }
 }
