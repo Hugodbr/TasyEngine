@@ -1,5 +1,7 @@
 #pragma once
 #include "tasy_speaker.hpp"
+#include "tasy_speaker_core.hpp"
+#include "tasy_speaker_spatial.hpp"
 #include "tasy_bank.hpp"
 
 //#include <tasy_position.hpp>
@@ -109,14 +111,11 @@ namespace tasy {
 #pragma endregion
 
 #pragma region Sounds
-    
-    // Load the sound of all the entities with speaker
-    void load_all_sounds(const tasy::ecs &ecs);
 
     // Load and save a new sound
     // PRE:     The speaker is not empty and valid
     // POST:    The sound is loaded and ready to play
-    void load_sound(const tasy::speaker& spk);
+    void load_sound(const speaker& spk);
 
     // Play a sound that is must be loaded before with load_sound
     // The key is the name of the sound without the extension

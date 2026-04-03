@@ -227,37 +227,6 @@ namespace tasy{
     void engine::demand_exit() {
         game_should_continue = false;
     }
-
-    bool engine::load(const char resource_name[32], TASY_RESOURCE_TYPE resource_type)
-    {
-        bool load_result = false;
-        switch (resource_type)
-        {
-        case MESH:
-            //load_result = loquesea.load_mesh(resource_name);
-            tasy::unimplemented_fail("Mesh loading is not yet implemented");
-            break;
-        case IMAGE:
-        case MATERIAL:
-            //load_result = TasyUI::crearMaterial(resource_name);
-            break;
-        case SOUND:
-            // load_result = engine_audio.load_sound(resource_key);
-            tasy::unimplemented_fail("Sound loading is not yet implemented");
-            break;
-        case BANK:
-            // load_result = engine_audio.load_music(resource_key);
-            tasy::unimplemented_fail("Music BANK is not yet implemented");
-            //engine_audio.load_bank(resource_name, )
-            break;
-        default:
-            tasy::debugbreak_fail_message("resource_type in call to load is not a valid TASY_RESOURCE_TYPE");
-        }
-
-        if (!load_result) tasy::debugbreak_fail_message("Failed to load resource named \"" + std::string(resource_name) + "\"");
-
-        return load_result;
-    }   
     
 
 #pragma region Entities
@@ -399,7 +368,7 @@ namespace tasy{
 #pragma region Audio
     void engine::load_all_sounds()
     {
-        engine_audio.load_all_sounds(engine_ecs_system);
+        //engine_audio.load_all_sounds(engine_ecs_system);
         engine_audio.load_all_banks(engine_ecs_system);
     }
 
@@ -428,7 +397,7 @@ namespace tasy{
 
     TASY_API void engine::audio_update()
     {
-        //engine_audio.update();
+        engine_audio.update();
     }
 
 #pragma endregion

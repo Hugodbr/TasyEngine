@@ -10,6 +10,26 @@
 
 namespace game_physics_updated {
 
+    tasy::entity spk_ent;
+
+    void prueba_Audio(tasy::engine* engine) {
+
+        tasy::log("____________________Pruebas de audio_______________________");
+        (void)engine;
+        
+
+        //Le ponemos los diferentes componentes que debe tener
+        //primero el que indica el resource
+        //El core se añade automaticamente y se carga el sonido automaticamente justo despues
+
+        //Supuestamente con esto hace el resto de cosas solo
+        tasy::speaker spk("sound.wav"); // Construimos primero el objeto
+        engine->add_component<tasy::speaker>
+            (spk_ent, spk);
+
+    }
+
+
     // Nuestro componente de juego personalizado
     struct tag_player {
         int player_id = 1;
@@ -116,6 +136,13 @@ namespace game_physics_updated {
             pokimon_scale.scale = tasy::vec3_f32{ 300, 300, 300 };
             auto& pokimon_pos = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, pokimon_ent);
             pokimon_pos.pos = tasy::vec3_f32{ 0, 0, -500 };*/
+
+
+            /*
+                -----------------------AUDIO-----------------------            
+            */
+            prueba_Audio(engine);
+            engine->play_sound(spk_ent);
         }
         __declspec(dllexport) void update_game(tasy::engine* engine) {
             (void)engine;

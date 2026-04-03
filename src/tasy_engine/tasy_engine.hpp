@@ -80,7 +80,36 @@ namespace tasy {
         /**
          * Loads a resource from the path given by resource_name. Returns whether the load was succesful
          */
-        TASY_API bool load(const char resource_name[32], TASY_RESOURCE_TYPE resource_type);
+        template <typename T>
+        bool load(const T& component, TASY_RESOURCE_TYPE resource_type) {
+            bool load_result = false;
+            switch (resource_type)
+            {
+            case MESH:
+                //load_result = loquesea.load_mesh(resource_name);
+                tasy::unimplemented_fail("Mesh loading is not yet implemented");
+                break;
+            case IMAGE:
+            case MATERIAL:
+                //load_result = TasyUI::crearMaterial(resource_name);
+                break;
+            case SOUND:
+                engine_audio.load_sound(component);
+                load_result = true;
+                break;
+            case BANK:
+                // load_result = engine_audio.load_music(resource_key);
+                tasy::unimplemented_fail("Music BANK is not yet implemented");
+                //engine_audio.load_bank(resource_name, )
+                break;
+            default:
+                tasy::debugbreak_fail_message("resource_type in call to load is not a valid TASY_RESOURCE_TYPE");
+            }
+
+            if (!load_result) tasy::debugbreak_fail_message("Failed to load resource named \"" + std::string("en proceso") + "\"");
+
+            return load_result;
+        }
 
 #pragma endregion
         
@@ -473,15 +502,19 @@ namespace tasy {
         //Además, al ser constexpr, el hecho de que no se cumpla ninguna condición no es un error, sino que simplemente
         //hace que el bloque de código dentro del else final no se compile.
         if constexpr (std::is_same_v<T, tasy::position>) {
+
             add_component<tasy::position>(ecs::POSITION_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::orientation>) {
+
             add_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::scale>) {
+
             add_component<tasy::scale>(ecs::SCALE_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::rigidbody_static>) {
+
             static_assert(
                 (sizeof...(Params) == 0) ||
                 (sizeof...(Params) == 1  && (std::is_same_v<std::decay_t<Params>, tasy::rigidbody_static> && ...)),
@@ -493,6 +526,7 @@ namespace tasy {
                 physics_api::add_rb_static_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::rigidbody_dynamic>) {
+
             static_assert(
                 (sizeof...(Params) == 0) ||
                 (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::rigidbody_dynamic> && ...)),
@@ -504,6 +538,7 @@ namespace tasy {
                 physics_api::add_rb_dynamic_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::rigidbody_kinematic>) {
+
             static_assert(
                 (sizeof...(Params) == 0) ||
                 (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::rigidbody_kinematic> && ...)),
@@ -515,6 +550,7 @@ namespace tasy {
                 physics_api::add_rb_kinematic_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::collider_box>) {
+
             static_assert(
                 (sizeof...(Params) == 0) ||
                 (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::collider_box> && ...)),
@@ -526,6 +562,7 @@ namespace tasy {
                 physics_api::add_box_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::collider_sphere>) {
+
             static_assert(
                 (sizeof...(Params) == 0) ||
                 (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::collider_sphere> && ...)),
@@ -575,6 +612,32 @@ namespace tasy {
         }
         else if constexpr (std::is_same_v<T, tasy::button>) {
             engine_rendering_system.add_button(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::speaker>) {
+
+            speaker& spk(std::forward<Params>(p)...);
+            add_component<tasy::speaker>(ecs::SPEAKER_CMP_ID, ent_id,spk);
+
+            // Añade un segundo automáticamente
+            tasy::speaker_core extra_spk_core{};
+            add_component<tasy::speaker_core>(ecs::SPEAKER_CORE_CMP_ID, ent_id, extra_spk_core);
+
+            if (spk.flags & speaker::speaker_flags_three_dimensional) {
+
+                tasy::speaker_spatial extra_spk_spatial{};
+                add_component<speaker_spatial>(ecs::SPEAKER_SPATIAL_CMP_ID, ent_id, extra_spk_spatial);
+            }
+
+            //Despues cargamos automaticamente el recurso
+            load(spk, tasy::SOUND);
+        }
+        else if constexpr (std::is_same_v<T, tasy::speaker_core>) {
+
+            add_component<tasy::speaker_core>(ecs::SPEAKER_CORE_CMP_ID, ent_id, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::speaker_spatial>) {
+
+            add_component<tasy::speaker_spatial>(ecs::SPEAKER_SPATIAL_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
         else {
             static_assert(tasy::always_false_v<T>, "This overload of add_component is only meant to be used for the components of the engine.");
