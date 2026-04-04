@@ -250,12 +250,6 @@ namespace tasy {
 
     bool physics_engine::attach_collider(tasy::entity entity, const tasy::geometry& geometry, bool is_trigger)
     {
-        //if (!is_trigger && !m_entity_actor_map.contains(entity)) {
-        //    std::cout << "[physics_engine::attach_collider] Entity "
-        //        << entity << " trying to attach a collider, but is doesn't have a rigidbody component and neither is a sensor(trigger), which is ilegal!" << std::endl;
-        //    return false;
-        //}
-
         auto it = m_entity_actor_map.find(entity);
         assert(it != m_entity_actor_map.end() && "[physics_engine::attach_collider] Entity is not in the map!");
         if (it == m_entity_actor_map.end())
@@ -287,6 +281,12 @@ namespace tasy {
         assert(rigidactor && "[physics_engine::attach_collider] Something went wrong. Entity actor doesn't have an actor!");
 
         if (shape) {
+            if (is_trigger && it->second->trigger_shape ||
+               !is_trigger && it->second->collision_shape) {
+                std::cout << "[physics_engine::attach_collider] Collider being attached with same nature (trigger/collision) as one this entity already has." << std::endl;
+                return false;
+            }
+            is_trigger ? it->second->trigger_shape = shape : it->second->collision_shape = shape;
             rigidactor->attachShape(*shape);
             shape->release();
         }
@@ -802,7 +802,7 @@ namespace tasy {
         m_collision_report.data.push_back({ ud1->entity, ud2->entity, ContactType::CONTACT });
         m_collision_report.data.push_back({ ud2->entity, ud1->entity, ContactType::CONTACT });
 
-        //std::cout << "COLLISION: en1 " << ent1 << " ent2 " << ent2 <<" \n";
+        // std::cout << "COLLISION: en1 " << ud1->entity << " ent2 " << ud2->entity <<" \n";
     }
 
     void physics_engine::notifyConstraintBreak(physx::PxConstraintInfo* constraints, physx::PxU32 count)
@@ -840,6 +840,9 @@ namespace tasy {
                 return;
 
             m_collision_report.data.push_back({ ud_trigger->entity, ud_other->entity, ContactType::TRIGGER_ENTER });
+
+            // std::cout << "enter trigger: en1 " << ud_trigger->entity << " ent2 " << ud_other->entity << " \n";
+
         }
     }
 

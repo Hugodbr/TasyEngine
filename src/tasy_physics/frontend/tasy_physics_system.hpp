@@ -73,6 +73,7 @@ namespace tasy {
 		// =======================================================================================================
 		// Consume add component commands
 		void consume_add_collider_commands(physics_world &physical_world);
+		void consume_add_sensor_commands(physics_world &physical_world);
 		void consume_add_rigidbody_commands(physics_world &physical_world);
 
 		// Process dirty Components TO PRODUCE commands

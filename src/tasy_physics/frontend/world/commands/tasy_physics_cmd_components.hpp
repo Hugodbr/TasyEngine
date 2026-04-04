@@ -7,6 +7,7 @@
 #include <hamilton/tasy_vec.hpp>
 #include <hamilton/tasy_quaternion.hpp>
 #include <frontend/components/tasy_physics_colliders.hpp>
+#include <frontend/components/tasy_physics_sensors.hpp>
 
 
 namespace tasy 
@@ -34,7 +35,7 @@ namespace tasy
 		add_collider_cmd(entity ent, geometry_type gt, const collider_plane& cp_)
 			: entity(ent), type(gt), cp(cp_)
 		{
-			assert(type == cp.type && "[add_collider_cmd:capsule] Collider add doesnt match geometry type");
+			assert(type == cp.type && "[add_collider_cmd:plane] Collider add doesnt match geometry type");
 		}
 
 		entity entity;
@@ -49,6 +50,41 @@ namespace tasy
 		};
 
 	};
+
+
+	/**
+	Command to add a sensor to an entity.
+	*/
+	struct add_sensor_cmd {
+
+		add_sensor_cmd(entity ent, geometry_type gt, const sensor_box& sb_)
+			: entity(ent), type(gt), sb(sb_)
+		{
+			assert(type == sb.type && "[add_sensor_cmd:box] sensor add doesnt match geometry type");
+		}
+		add_sensor_cmd(entity ent, geometry_type gt, const sensor_sphere& ss_)
+			: entity(ent), type(gt), ss(ss_)
+		{
+			assert(type == ss.type && "[add_sensor_cmd:sphere] sensor add doesnt match geometry type");
+		}
+		add_sensor_cmd(entity ent, geometry_type gt, const sensor_capsule& sc_)
+			: entity(ent), type(gt), sc(sc_)
+		{
+			assert(type == sc.type && "[add_sensor_cmd:capsule] sensor add doesnt match geometry type");
+		}
+
+		entity entity;
+		geometry_type type;
+		bool is_trigger = true;
+
+		union {
+			sensor_box sb;
+			sensor_sphere ss;
+			sensor_capsule sc;
+		};
+
+	};
+
 	/**
 	Command to add a rigidbody static component to an entity.
 	*/

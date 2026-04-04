@@ -20,11 +20,12 @@ namespace tasy {
 		vec2_f32 offset{};
 	};
 
-	struct sensor_plane {
-		static constexpr geometry_type type = geometry_type::PLANE;
-		vec3_f32 normal = { 0.0f, 1.0f, 0.0f };
-		float distance = 0.0f;
-	};
+	// Planes shouldn't be trigger
+	//struct sensor_plane {
+	//	static constexpr geometry_type type = geometry_type::PLANE;
+	//	vec3_f32 normal = { 0.0f, 1.0f, 0.0f };
+	//	float distance = 0.0f;
+	//};
 
 	struct sensor_capsule {
 		static constexpr geometry_type type = geometry_type::CAPSULE;

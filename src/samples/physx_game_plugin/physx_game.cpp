@@ -41,22 +41,22 @@ namespace game_physics_updated {
             auto ori = engine->find_component_ok<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, ogre_ent);
             std::cout << "ori= " << ori.value().get().orientation.i << std::endl;
 
-            //tasy::entity ent2 = engine->create_entity_with_transform();
-            //tasy::rigidbody_static rbs;
-            //engine->add_component<tasy::rigidbody_static>(ent2, rbs);
-            //tasy::collider_box cb2;
-            //cb2.half_x = 10.0f;
-            //cb2.half_y = 5.0f;
-            //cb2.half_z = 10.0f;
-            //engine->add_component<tasy::collider_box>(ent2, cb2);
+            tasy::entity ent2 = engine->create_entity_with_transform();
+            tasy::rigidbody_static rbs;
+            engine->add_component<tasy::rigidbody_static>(ent2, rbs);
+            tasy::sensor_box cb2;
+            cb2.half_x = 10.0f;
+            cb2.half_y = 5.0f;
+            cb2.half_z = 10.0f;
+            engine->add_component<tasy::sensor_box>(ent2, cb2);
 
 
         }
 
         __declspec(dllexport) void update_game(tasy::engine* engine) {
             (void)engine;
-            auto pos = engine->find_component_ok<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
-            std::cout << "y= " << pos.value().get().pos.y() << std::endl;
+            //auto pos = engine->find_component_ok<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
+            //std::cout << "y= " << pos.value().get().pos.y() << std::endl;
         }
 
         __declspec(dllexport) void end_game(tasy::engine* engine) {

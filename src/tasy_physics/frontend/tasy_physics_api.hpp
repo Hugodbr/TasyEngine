@@ -6,6 +6,7 @@
 #include <frontend/types/tasy_physics_geometries.hpp>
 #include <frontend/components/tasy_physics_rigidbodies.hpp>
 #include <frontend/components/tasy_physics_colliders.hpp>
+#include <frontend/components/tasy_physics_sensors.hpp>
 #include <frontend/types/tasy_physics_force_modes.hpp>
 #include <frontend/world/tasy_physics_worlds.hpp>
 #include <backend/tasy_physics_engine.hpp>
@@ -48,6 +49,15 @@ namespace tasy {
 		static void add_capsule_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_capsule cc_cmp);
 		//Plane shape
 		static void add_plane_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_plane cp_cmp);
+
+		// --- SENSORS ---
+		//Box shape
+		static void add_box_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_box sb_cmp);
+		//Sphere shape
+		static void add_sphere_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_sphere ss_cmp);
+		//Capsule shape
+		static void add_capsule_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_capsule sc_cmp);
+
 
 		// --- FORCES ---
 		static void add_force(ecs& ecs, entity ent, physics_world &pw, tasy::vec3<float> force, tasy::force_mode fm);

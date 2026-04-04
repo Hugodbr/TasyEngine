@@ -114,6 +114,7 @@ namespace tasy
 		consume_add_rigidbody_commands(physical_world);
 		// Must be after rigidbody is created
 		consume_add_collider_commands(physical_world);
+		consume_add_sensor_commands(physical_world);
 	}
 
     void physics_system::consume_commands(physics_world &physical_world)
@@ -228,7 +229,7 @@ namespace tasy
 				vel.angular = m_physics_engine->get_rotation(entity);
 				ori.orientation = m_physics_engine->get_orientation(entity);
 
-				std::cout << "getpos= " << m_physics_engine->get_position(entity).y() << std::endl;
+				//std::cout << "getpos= " << m_physics_engine->get_position(entity).y() << std::endl;
 			}
 		}
     }
@@ -236,6 +237,7 @@ namespace tasy
     void physics_system::clear_world_cmd_buffers(physics_world &physical_world)
     {
 		physical_world.add_collider_cmd_buffer.clear();
+		physical_world.add_sensor_cmd_buffer.clear();
 		physical_world.add_rb_static_cmd_buffer.clear();
 		physical_world.add_rb_dynamic_cmd_buffer.clear();
 		physical_world.add_rb_kinematic_cmd_buffer.clear();
@@ -259,8 +261,6 @@ namespace tasy
 	// Consume commands about adding components
     void physics_system::consume_add_collider_commands(physics_world &physical_world)
     {
-		(void)physical_world;
-
 		for (auto& cmd : physical_world.add_collider_cmd_buffer) {
 
 			switch (cmd.type) 
@@ -294,13 +294,48 @@ namespace tasy
 				plane_geometry plg = plane_geometry(cmd.cp.normal, cmd.cp.distance);
 				if (!plg.is_valid())
 					std::cerr << "[physics_system::consume_add_collider_commands] Plane geometry not valid!" << std::endl;
-				m_physics_engine->attach_collider(cmd.entity, plg);
+				m_physics_engine->attach_collider(cmd.entity, plg, cmd.is_trigger);
 				break;
 			}
 			}
 		}
 
     }
+
+	void physics_system::consume_add_sensor_commands(physics_world& physical_world)
+	{
+		for (auto& cmd : physical_world.add_sensor_cmd_buffer) {
+
+			switch (cmd.type)
+			{
+			case geometry_type::BOX:
+			{
+				box_geometry bxg = box_geometry({ cmd.sb.half_x, cmd.sb.half_y, cmd.sb.half_z });
+				if (!bxg.is_valid())
+					std::cerr << "[physics_system::consume_add_sensor_commands] Box geometry not valid!" << std::endl;
+				m_physics_engine->attach_collider(cmd.entity, bxg, cmd.is_trigger);
+				break;
+			}
+			case geometry_type::SPHERE:
+			{
+				sphere_geometry spg = sphere_geometry(cmd.ss.radius);
+				if (!spg.is_valid())
+					std::cerr << "[physics_system::consume_add_sensor_commands] Sphere geometry not valid!" << std::endl;
+				m_physics_engine->attach_collider(cmd.entity, spg, cmd.is_trigger);
+				break;
+			}
+			case geometry_type::CAPSULE:
+			{
+				capsule_geometry cpg = capsule_geometry(cmd.sc.radius, cmd.sc.half_height);
+				if (!cpg.is_valid())
+					std::cerr << "[physics_system::consume_add_sensor_commands] Capsule geometry not valid!" << std::endl;
+				m_physics_engine->attach_collider(cmd.entity, cpg, cmd.is_trigger);
+				break;
+			}
+
+			}
+		}
+	}
 
     void physics_system::consume_add_rigidbody_commands(physics_world &physical_world)
     {

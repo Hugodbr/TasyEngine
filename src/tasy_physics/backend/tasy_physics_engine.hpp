@@ -302,7 +302,7 @@ namespace tasy
 
         // Collliders
         //
-        bool attach_collider(tasy::entity entity, const tasy::geometry &geometry, bool is_trigger = false);
+        bool attach_collider(tasy::entity entity, const tasy::geometry &geometry, bool is_trigger);
 
         // Setters
         //
