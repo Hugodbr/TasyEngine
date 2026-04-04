@@ -208,7 +208,7 @@ namespace tasy{
         if(update_game) 
             update_game(this);
 
-		//engine_audio.update();
+		engine_audio.update();
 
 		while (time_since_last_fixed_update >= time_between_fixed_updates) {
             fixed_update();
@@ -406,11 +406,6 @@ namespace tasy{
 #pragma endregion
 
 #pragma region Audio
-    void engine::load_all_sounds()
-    {
-        //engine_audio.load_all_sounds(engine_ecs_system);
-        engine_audio.load_all_banks(engine_ecs_system);
-    }
 
     bool engine::play_sound(tasy::entity entID)
     {
@@ -418,20 +413,24 @@ namespace tasy{
         return sound_played;
     }
 
-    TASY_API void engine::play_event(audio::event_handle event)
+    TASY_API void engine::play_event(tasy::entity entID)
     {
-        engine_audio.play_event(event);
+        auto& evt = engine_ecs_system.find<tasy::event>(ecs::EVENT_CMP_ID, entID);
+        engine_audio.load_event(evt);
+        engine_audio.play_event(audio::event_handle{ evt.instance });
     }
 
-    TASY_API bool engine::set_event_parameter(audio::event_handle event, const std::string& parameter_name, float f_value) {
+    TASY_API bool engine::set_event_parameter(tasy::entity entID, const std::string& parameter_name, float f_value) {
 
-        bool parameter_changed = engine_audio.set_event_parameter(event, parameter_name, f_value);
+        auto& evt = engine_ecs_system.find<tasy::event>(ecs::EVENT_CMP_ID, entID);
+        bool parameter_changed = engine_audio.set_event_parameter(audio::event_handle{ evt.instance }, parameter_name, f_value);
         return parameter_changed;
     }
 
-    TASY_API bool engine::get_event_parameter(audio::event_handle event, const std::string& parameter_name, float &f_value) {
+    TASY_API bool engine::get_event_parameter(tasy::entity entID, const std::string& parameter_name, float &f_value) {
 
-        bool parameter_changed = engine_audio.get_event_parameter(event, parameter_name, f_value);
+        auto& evt = engine_ecs_system.find<tasy::event>(ecs::EVENT_CMP_ID, entID);
+        bool parameter_changed = engine_audio.get_event_parameter(audio::event_handle{ evt.instance }, parameter_name, f_value);
         return parameter_changed;
     }
 

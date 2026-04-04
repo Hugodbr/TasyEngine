@@ -83,26 +83,32 @@ namespace tasy {
         template <typename T>
         bool load(const T& component, TASY_RESOURCE_TYPE resource_type) {
             bool load_result = false;
-            switch (resource_type)
-            {
-            case MESH:
+
+            if (resource_type == tasy::MESH) {
+                //Todavia no hay componente mesh y no se si lo habra asi que lo dejamos asi por ahora
                 //load_result = loquesea.load_mesh(resource_name);
                 tasy::unimplemented_fail("Mesh loading is not yet implemented");
-                break;
-            case IMAGE:
-            case MATERIAL:
+            }
+            else if (resource_type == tasy::IMAGE) {
+                tasy::unimplemented_fail("Image loading is not yet implemented");
+            }
+            else if (resource_type == tasy::MATERIAL) {
                 //load_result = TasyUI::crearMaterial(resource_name);
-                break;
-            case SOUND:
-                engine_audio.load_sound(component);
-                load_result = true;
-                break;
-            case BANK:
-                // load_result = engine_audio.load_music(resource_key);
-                tasy::unimplemented_fail("Music BANK is not yet implemented");
-                //engine_audio.load_bank(resource_name, )
-                break;
-            default:
+                tasy::unimplemented_fail("Material loading is not yet implemented");
+            }
+            else if constexpr (std::is_same_v<T, tasy::speaker>) {
+                if (resource_type == SOUND) {   //No estoy segura de si este if es necesario
+                    engine_audio.load_sound(component);
+                    load_result = true;
+                }
+            }
+            else if constexpr (std::is_same_v<T, tasy::bank>) {
+                if (resource_type == BANK) {
+                    engine_audio.load_bank(component);
+                    load_result = true;
+                }
+            }
+            else{
                 tasy::debugbreak_fail_message("resource_type in call to load is not a valid TASY_RESOURCE_TYPE");
             }
 
@@ -306,12 +312,6 @@ namespace tasy {
 #pragma region Audio
 
         /**
-        * Creates and stores a new sound effect from a given text key.
-        * @param key The string from which to load the sound file. This string will be used when retrieving the sound effect for further playback.
-        */
-        TASY_API void load_all_sounds();
-
-        /**
         * Plays a previously created sound effect.
         * @param key A string corresponding to a previously created sound effect's key.
         * @param loop Whether the sound will play again upon playback completion or not.
@@ -322,7 +322,7 @@ namespace tasy {
         * Plays a previously created Event.
         * @param event_name is the name of the event that we want to play
         */
-        TASY_API void play_event(audio::event_handle event);
+        TASY_API void play_event(tasy::entity entID);
 
         /*
         * Set a event parameter.
@@ -330,14 +330,14 @@ namespace tasy {
         * @param parameter name is the name of the parameter that we want to change
         * @param f_value is the new value that we want to change the parameter
         */
-        TASY_API bool set_event_parameter(audio::event_handle event, const std::string& parameter_name, float f_value);
+        TASY_API bool set_event_parameter(tasy::entity entID, const std::string& parameter_name, float f_value);
         /*
         * Get a event parameter.
         * @param event_name is the name of the event
         * @param parameter name is the name of the parameter that we want to change
         * @param f_value is the new value that we want to change the parameter
         */
-        TASY_API bool get_event_parameter(audio::event_handle event, const std::string& parameter_name, float& f_value);
+        TASY_API bool get_event_parameter(tasy::entity entID, const std::string& parameter_name, float& f_value);
 
         TASY_API void audio_update();
 
@@ -639,6 +639,19 @@ namespace tasy {
 
             add_component<tasy::speaker_spatial>(ecs::SPEAKER_SPATIAL_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
+        else if constexpr (std::is_same_v<T, tasy::bank>) {
+
+            bank& bank(std::forward<Params>(p)...);
+            add_component<tasy::bank>(ecs::BANK_CMP_ID, ent_id, bank);
+
+            //cargamos automaticamente el recurso
+            load(bank, tasy::BANK);
+        }
+        else if constexpr (std::is_same_v<T, tasy::event>) {
+
+            event& event(std::forward<Params>(p)...);
+            add_component<tasy::event>(ecs::EVENT_CMP_ID, ent_id, event);
+            }
         else {
             static_assert(tasy::always_false_v<T>, "This overload of add_component is only meant to be used for the components of the engine.");
         }

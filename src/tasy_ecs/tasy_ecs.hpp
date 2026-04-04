@@ -74,6 +74,7 @@ namespace tasy {
             SPEAKER_CORE_CMP_ID,
             SPEAKER_SPATIAL_CMP_ID,
             BANK_CMP_ID,
+            EVENT_CMP_ID,
             LISTENER_CMP_ID,    // -- end audio
             BUTTON_CMP_ID,
             IMAGE2D_CMP_ID,

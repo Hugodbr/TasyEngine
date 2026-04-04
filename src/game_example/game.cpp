@@ -11,22 +11,42 @@
 namespace game_physics_updated {
 
     tasy::entity spk_ent;
+    tasy::entity bank_ent;
 
     void prueba_Audio(tasy::engine* engine) {
 
         tasy::log("____________________Pruebas de audio_______________________");
         (void)engine;
         
-
-        //Le ponemos los diferentes componentes que debe tener
-        //primero el que indica el resource
+        tasy::log("__Probando un sound__");
         //El core se añade automaticamente y se carga el sonido automaticamente justo despues
-
-        //Supuestamente con esto hace el resto de cosas solo
         tasy::speaker spk("sound.wav"); // Construimos primero el objeto
+        spk.flags = tasy::speaker::speaker_flags_loop;
         engine->add_component<tasy::speaker>
             (spk_ent, spk);
 
+        //Si queremos cambiar el volumen por ejemplo:
+        auto* core = &engine->find_component<tasy::speaker_core>(tasy::ecs::SPEAKER_CORE_CMP_ID, spk_ent);
+
+        core->volume = 0.5;
+
+        tasy::log("__Probando bancos__");
+        //tasy::bank bank("Master.bank"); //Creamos el banco
+        //engine->add_component<tasy::bank>
+        //    (bank_ent, bank);
+
+        tasy::event event("Tormenta");
+        engine->add_component<tasy::event>
+            (bank_ent, event);
+
+
+
+        engine->play_sound(spk_ent);
+        engine->play_event(bank_ent);
+        float vol = -1;
+        engine->get_event_parameter(bank_ent, "Volumen", vol);
+        engine->set_event_parameter(bank_ent, "Volumen", 1.0f);
+        engine->get_event_parameter(bank_ent, "Volumen", vol);
     }
 
 
@@ -144,7 +164,7 @@ namespace game_physics_updated {
                 -----------------------AUDIO-----------------------            
             */
             prueba_Audio(engine);
-            engine->play_sound(spk_ent);
+            
         }
         __declspec(dllexport) void update_game(tasy::engine* engine) {
             (void)engine;
