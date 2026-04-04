@@ -89,5 +89,9 @@ namespace tasy {
 		//void consume_collider_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
 		void consume_entity_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
 		// ....more types of commands to consume
+
+
+		// Non Physical Collisions 
+		//bool check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity);
 	};
 }

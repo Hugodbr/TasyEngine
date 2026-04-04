@@ -377,6 +377,10 @@ namespace tasy
         void notifyTriggerExit(physx::PxTriggerPair* pairs, physx::PxU32 count);
         void notifyAdvance(const physx::PxRigidBody* const* bodies, const physx::PxTransform* poses, const physx::PxU32 count);
 
+        // Non-Physical Collsions
+        //bool check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity);
+        bool check_overlap();
+
     private:
         /**
         \brief Creates a PxRigidActor for an entity.
