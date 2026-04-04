@@ -160,9 +160,8 @@ namespace tasy{
         }
         void rendering_backend_ogre::destroy_node(const node_id_t node_id){
             scene_id_t scene_id = find_node_scene(node_id);
-            if(scene_id >= scene_storage.size()){
-                assert(false && "Error: Trying to erase a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::erase_node");
-                exit(EXIT_FAILURE);
+            if(scene_id >= scene_storage.size()) tasy_unlikely{
+                tasy::debugbreak_fail_message("Error: Trying to erase a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::erase_node");
             }
             scene_storage.at(scene_id)->destroySceneNode(node_storage.get_elem(node_id));
             node_storage.erase_elem(node_id);
@@ -196,7 +195,6 @@ namespace tasy{
             Ogre::SceneManager* scene = scene_storage.at(find_node_scene(node_id));
             scene->destroyEntity(ent);
             entity_storage.erase_elem(render_ent_id);
-            tasy::unimplemented_fail("Should check if it's the main camera, and erase the viewport if that's the case");
         }
         camera_id_t rendering_backend_ogre::create_camera(const node_id_t node_id){
             scene_id_t scene_id = find_node_scene(node_id);

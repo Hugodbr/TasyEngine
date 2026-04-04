@@ -14,11 +14,12 @@ void tasy::world::unregister_entity(const entity id) {
         "and then unregister the entity identifier."
     );
     */
-    (void)id;
-    entities.unregister_identifier(id);
+	auto updated_id = entities.get_identifier_registered_expect(id); // Check that the entity is registered, and get its identifier for later use.
+    entities.unregister_identifier(updated_id.raw());
 }
 void tasy::world::free_entity(const entity id) {
-    entities.free_identifier(id);
+    auto updated_id = entities.get_identifier_unregistered_expect(id);
+    entities.free_identifier(updated_id.raw());
 }
 
 tasy::component tasy::world::allocate_component() {
