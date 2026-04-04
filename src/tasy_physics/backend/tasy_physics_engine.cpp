@@ -157,6 +157,11 @@ namespace tasy {
         PX_RELEASE(gMaterial);
     }
 
+    bool physics_engine::has_scene()
+    {
+        return gScene;
+    }
+
     bool physics_engine::add_entity_actor_to_scene(tasy::entity entity)
     {
         assert(gScene && "[physics_engine::add_entity_actor_to_scene] There's NO physx scene!");

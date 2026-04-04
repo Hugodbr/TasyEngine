@@ -274,6 +274,7 @@ namespace tasy
         //
         void create_scene();
         void destroy_scene();
+        bool has_scene();
 
         // Add/remove actor to/from scene
         //

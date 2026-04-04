@@ -46,7 +46,7 @@ namespace tasy
 
 	void physics_system::fixed_update(ecs& engine_ecs_system, physics_world &physical_world)
 	{
-		//std::cout << "updating physics" << std::endl;
+		assert(m_physics_engine->has_scene() && "[physics_system::fixed_update] Physx scene was never created!");
 
 		consume_add_components_commands(physical_world);
 
