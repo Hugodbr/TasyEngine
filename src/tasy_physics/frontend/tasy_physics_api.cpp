@@ -178,9 +178,9 @@ namespace tasy {
 		pw.add_torque_cmd_buffer.push_back(cmd);
 	}
 
-	bool physics_api::check_raycast(physics_system& physics_system, const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity)
+	/*bool physics_api::check_raycast(physics_system& physics_system, const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity)
 	{
 		return physics_system.check_raycast(origin, dir, distance, hitEntity);
-	}
+	}*/
 
 }
