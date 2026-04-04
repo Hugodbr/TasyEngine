@@ -26,6 +26,7 @@ namespace tasy {
 		bool entities_with_this_component_is_zero = zawarudo.storages.at(cmp_id).size() == 0;
 		debugbreak_fail_unless(entities_with_this_component_is_zero, "There's still entities with this component attach, but unregister component was called");
 		zawarudo.unregister_component(cmp_id);
+		zawarudo.free_component(cmp_id);
 	}
 	bool ecs::has_component(const cmp_ids cmp_id, const entity entity_id)const {
 		return zawarudo.has_component(get_cmp_id(cmp_id), entity_id);

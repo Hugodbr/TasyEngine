@@ -5,11 +5,20 @@
 
 
 namespace tasy {
+
+    enum ContactType {
+        CONTACT,
+        TRIGGER_ENTER,
+        TRIGGER_EXIT
+        // 
+    };
     /**
      * Collision data stored in the collision component
      */
 	struct collision_data {
-        entity_id other_entity;
+        entity this_entity;
+        entity other_entity;
+        ContactType contact_type;
         // more data
 	};
     /**
@@ -17,6 +26,8 @@ namespace tasy {
      * Physics system will fill this component data with information about collisions that happend to the entity that has it.
      */
 	struct collision {
-        std::vector<collision_data> data{};
+        static constexpr size_t MAX_CAPACITY = 10;
+        size_t count = 0;
+        collision_data data[MAX_CAPACITY] = {};
 	};
 }

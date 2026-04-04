@@ -140,9 +140,10 @@ namespace tasy {
         TASY_API tasy::entity create_entity_with_transform();
         /**
          * Erases the entity with the given id
-         * In doing so, all its components will be erased or invalidated
+		 * Erasing an entity with components will leave dangling components in memory, so make sure to erase all components of the entity before erasing the entity itself
          */
         TASY_API void erase_entity(tasy::entity);
+		//void erase_all_entity_components(tasy::entity ent_id);
 
 
         TASY_API void set_rendering_entity_visibility(const tasy::entity ent, const bool visible);
@@ -218,6 +219,9 @@ namespace tasy {
         template <typename T>
         auto find_component_ok(tasy::component cmp_id, tasy::entity ent_id) const -> std::optional<std::reference_wrapper<const T>>;
 
+
+		template<typename T>
+        void erase_component(tasy::entity ent_id);
         /**
          * Erases the component of cmp_id type of the ent_id entity
          * This will abort the application with a failure if the entity did not have a component of that type
@@ -404,10 +408,21 @@ namespace tasy {
 #pragma region physics
 
         /**
-         * Adds a force/torque to be applied to an entity next simulation step
+         * .
+         */
+        TASY_API void create_physical_world();
+        /**
+         * Adds a force to be applied to an entity next simulation step. See force_mode for more info.
          */
         TASY_API void add_force(tasy::entity entity, vec3_f32 force, force_mode mode);
+        /**
+         * Adds a torque to be applied to an entity next simulation step. See force_mode for more info.
+         */
         TASY_API void add_torque(tasy::entity entity, vec3_f32 torque, force_mode mode);
+        /**
+         * Forces an update in physics system so actions have an effect now.
+         */
+        TASY_API void update_physics();
 
 
 #pragma endregion
@@ -456,6 +471,10 @@ namespace tasy {
     template <>
     inline void engine::add_component<tasy::position>(tasy::entity ent_id) {
         add_component<tasy::position>(ent_id, tasy::vec3_f32{ 0.0f, 0.0f, 0.0f });
+    }
+    template <>
+    inline void engine::add_component<tasy::velocity>(tasy::entity ent_id) {
+        add_component<tasy::velocity>(ent_id, tasy::vec3_f32{ 0.0f, 0.0f, 0.0f });
     }
     template <>
     inline void engine::add_component<tasy::scale>(tasy::entity ent_id) {
@@ -509,6 +528,10 @@ namespace tasy {
 
             add_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
+        else if constexpr (std::is_same_v<T, tasy::velocity>) {
+
+            add_component<tasy::velocity>(ecs::VELOCITY_CMP_ID, ent_id, std::forward<Params>(p)...);
+        }
         else if constexpr (std::is_same_v<T, tasy::scale>) {
 
             add_component<tasy::scale>(ecs::SCALE_CMP_ID, ent_id, std::forward<Params>(p)...);
@@ -520,7 +543,7 @@ namespace tasy {
                 (sizeof...(Params) == 1  && (std::is_same_v<std::decay_t<Params>, tasy::rigidbody_static> && ...)),
                 "rigidbody_static expects zero args or one rigidbody_static!"
                 );
-            if(sizeof...(Params) == 0)
+            if constexpr (sizeof...(Params) == 0)
                 physics_api::add_rb_cmp(engine_ecs_system, ent_id, physical_world, RigidBodyType::STATIC);
             else
                 physics_api::add_rb_static_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
@@ -532,7 +555,7 @@ namespace tasy {
                 (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::rigidbody_dynamic> && ...)),
                 "rigidbody_dynamic expects zero args or one rigidbody_dynamic!"
                 );
-            if (sizeof...(Params) == 0)
+            if constexpr (sizeof...(Params) == 0)
                 physics_api::add_rb_cmp(engine_ecs_system, ent_id, physical_world, RigidBodyType::DYNAMIC);
             else
                 physics_api::add_rb_dynamic_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
@@ -544,7 +567,7 @@ namespace tasy {
                 (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::rigidbody_kinematic> && ...)),
                 "rigidbody_kinematic expects zero args or one rigidbody_kinematic!"
                 );
-            if (sizeof...(Params) == 0)
+            if constexpr (sizeof...(Params) == 0)
                 physics_api::add_rb_cmp(engine_ecs_system, ent_id, physical_world, RigidBodyType::KINEMATIC);
             else
                 physics_api::add_rb_kinematic_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
@@ -552,48 +575,38 @@ namespace tasy {
         else if constexpr (std::is_same_v<T, tasy::collider_box>) {
 
             static_assert(
-                (sizeof...(Params) == 0) ||
                 (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::collider_box> && ...)),
-                "collider_box expects zero args or one collider_box!"
+                "collider_box expects one collider_box!"
                 );
-            if (sizeof...(Params) == 0)
-                physics_api::add_collider_cmp(engine_ecs_system, ent_id, physical_world, geometry_type::BOX);
-            else
-                physics_api::add_box_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
+
+            physics_api::add_box_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::collider_sphere>) {
 
             static_assert(
-                (sizeof...(Params) == 0) ||
                 (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::collider_sphere> && ...)),
-                "collider_sphere expects zero args or one collider_sphere!"
+                "collider_sphere expects one collider_sphere!"
                 );
-            if (sizeof...(Params) == 0)
-                physics_api::add_collider_cmp(engine_ecs_system, ent_id, physical_world, geometry_type::SPHERE);
-            else
-                physics_api::add_sphere_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
+
+             physics_api::add_sphere_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::collider_capsule>) {
+
             static_assert(
-                (sizeof...(Params) == 0) ||
                 (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::collider_capsule> && ...)),
-                "collider_capsule expects zero args or one collider_capsule!"
+                "collider_capsule expects one collider_capsule!"
                 );
-            if (sizeof...(Params) == 0)
-                physics_api::add_collider_cmp(engine_ecs_system, ent_id, physical_world, geometry_type::CAPSULE);
-            else
-                physics_api::add_capsule_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
+
+            physics_api::add_capsule_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::collider_plane>) {
+
             static_assert(
-                (sizeof...(Params) == 0) ||
                 (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::collider_plane> && ...)),
                 "collider_plane expects zero args or one collider_plane!"
                 );
-            if (sizeof...(Params) == 0)
-                physics_api::add_collider_cmp(engine_ecs_system, ent_id, physical_world, geometry_type::PLANE);
-            else
-                physics_api::add_plane_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
+
+             physics_api::add_plane_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::node>) {
             engine_rendering_system.create_node(engine_ecs_system, ent_id, std::forward<Params>(p)...);
@@ -680,6 +693,52 @@ namespace tasy {
     template <typename T>
     inline auto engine::find_component_ok(tasy::component cmp_id, tasy::entity ent_id) const -> std::optional<std::reference_wrapper<const T>> {
         return engine_ecs_system.find_ok<T>(cmp_id, ent_id);
+    }
+
+    template<typename T>
+    inline void engine::erase_component(tasy::entity ent_id)
+    {
+        //BASE================================================================================================================================================================
+        if constexpr (std::is_same_v<T, tasy::position>) {
+            erase_component<tasy::position>(ecs::POSITION_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::orientation>) {
+            erase_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::scale>) {
+            erase_component<tasy::scale>(ecs::SCALE_CMP_ID, ent_id);
+        }
+        //PHYSICS================================================================================================================================================================
+
+        //RENDERING================================================================================================================================================================
+        else if constexpr (std::is_same_v<T, tasy::node>) {
+            engine_rendering_system.erase_node(engine_ecs_system, ent_id);
+			erase_component<tasy::node>(ecs::NODE_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::camera>) {
+            engine_rendering_system.erase_camera(engine_ecs_system, ent_id);
+			erase_component<tasy::camera>(ecs::CAMERA_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::light>) {
+            engine_rendering_system.erase_light(engine_ecs_system, ent_id);
+			erase_component<tasy::light>(ecs::LIGHT_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::rendering_entity>) {
+            engine_rendering_system.erase_rendering_entity(engine_ecs_system, ent_id);
+			erase_component<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::image2d>) {
+			tasy::unimplemented_fail("Erasing image2d component is not yet implemented");
+            //engine_rendering_system.add_image(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::button>) {
+			tasy::unimplemented_fail("Erasing button component is not yet implemented");
+            //engine_rendering_system.add_button(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+        }
+        //AUDIO================================================================================================================================================================
+        else {
+            static_assert(tasy::always_false_v<T>, "This overload of erase_component is only meant to be used for the components of the engine.");
+		}
     }
 
     // XXX: Removed because it encourages uncertainty to the caller and it is not efficient to implement.

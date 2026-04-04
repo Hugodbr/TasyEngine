@@ -34,10 +34,10 @@ namespace tasy{
         engine_physics_system.init(&engine_physics_engine);
 
         // - PHYSX TEST. DO NOT ERASE
-        //engine_physics_engine.create_scene();
+        engine_physics_engine.create_scene();
         //engine_physics_engine.create_rigid_dynamic(1);
         //engine_physics_engine.attach_collider(1, box_geometry(10.0f, 10.0f, 10.0f));
-        //engine_physics_engine.set_position(1, { 0.0f, 50.0f, 0.0f });
+        //engine_physics_engine.set_position(1, { 0.0f, 40.0f, 0.0f });
         //engine_physics_engine.add_entity_actor_to_scene(1);
         ////engine_physics_engine.add_force(1, { 0.0f, 30.0f, 0.0f }, force_mode::IMPULSE);
         ////std::cout << "init y: " << engine_physics_engine.get_position(1).y() << std::endl;
@@ -310,6 +310,7 @@ namespace tasy{
     }
 
     void engine::erase_entity(tasy::entity entity_id) {
+		//erase_all_entity_components(entity_id);
         engine_ecs_system.erase_entity(entity_id);
     }
 
@@ -512,6 +513,9 @@ namespace tasy{
 
 #pragma region physics
 
+    void engine::create_physical_world() {
+        physics_api::create_world(engine_physics_engine);
+    }
     /**
      * Adds a force/torque to be applied to an entity next simulation step
      */
@@ -520,6 +524,10 @@ namespace tasy{
     }
     void engine::add_torque(tasy::entity entity, vec3_f32 torque, force_mode mode) {
         physics_api::add_torque(engine_ecs_system, entity, physical_world, torque, mode);
+    }
+
+    void engine::update_physics() {
+        physics_api::update_now(engine_ecs_system, physical_world, engine_physics_system);
     }
 
 

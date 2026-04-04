@@ -62,11 +62,11 @@ namespace tasy {
          * ```
          */
         enum cmp_ids {
-            NODE_CMP_ID,
-            ENTITY_CMP_ID,
+            RENDERING_ENTITY_CMP_ID,
             CAMERA_CMP_ID,
             LIGHT_CMP_ID,
 			PARTICLE_GENERATOR_CMP_ID,
+            NODE_CMP_ID,
             POSITION_CMP_ID,
             ORIENTATION_CMP_ID,
             SCALE_CMP_ID,
@@ -111,6 +111,7 @@ namespace tasy {
         //ENTITIES
         tasy::entity create_entity();
         void erase_entity(tasy::entity ent);
+		//void erase_all_entity_components(tasy::entity ent);
 
         // BUG: this allows only for components in the tasy::ecs::cmp_id enum to be queried, disallowing user-components
         template <typename ...Ts, typename ...Components>

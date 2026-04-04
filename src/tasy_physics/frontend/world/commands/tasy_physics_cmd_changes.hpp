@@ -7,7 +7,7 @@
 #include <frontend/components/tasy_physics_colliders.hpp>
 
 
-namespace tasy 
+namespace tasy
 {
 	/**
 	Changes the position of a PhysX entity
@@ -32,7 +32,15 @@ namespace tasy
 		entity entity;
 		quaternion_f32 ori;
 	};
-	
+
+	/**
+	Change the rotation
+	*/
+	struct rotation_change_cmd {
+		entity entity;
+		vec3<float> rot;
+	};
+
 	/**
 	Changes the scale of a PhysX entity
 	*/
@@ -86,6 +94,20 @@ namespace tasy
 	struct mass_change_cmd {
 		entity entity;
 		float mass;
+	};
+
+	enum class EntityChangeType {
+		ADD,
+		REMOVE,
+		DESTROY,
+		NONE
+	};
+	/*
+	* Change entity presence at the physical world
+	*/
+	struct entity_change_cmd {
+		entity entity{};
+		EntityChangeType action = EntityChangeType::NONE;
 	};
 
 }

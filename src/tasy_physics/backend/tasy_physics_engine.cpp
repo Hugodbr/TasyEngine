@@ -26,6 +26,7 @@ namespace tasy {
         : m_initialized(false)
         , m_config(config)
         , gContactReportCallback(this)
+        , m_fixed_delta_time(1.0/60.0)
     {
     }
 
@@ -156,6 +157,11 @@ namespace tasy {
         PX_RELEASE(gMaterial);
     }
 
+    bool physics_engine::has_scene()
+    {
+        return gScene;
+    }
+
     bool physics_engine::add_entity_actor_to_scene(tasy::entity entity)
     {
         assert(gScene && "[physics_engine::add_entity_actor_to_scene] There's NO physx scene!");
@@ -190,6 +196,12 @@ namespace tasy {
             gScene->removeActor(*rigidactor);
 
         return true;
+    }
+
+    bool physics_engine::entity_has_actor(entity entity)
+    {
+        auto it = m_entity_actor_map.find(entity);
+        return it != m_entity_actor_map.end();
     }
 
     bool physics_engine::destroy_entity_actor(tasy::entity entity)
@@ -320,7 +332,12 @@ namespace tasy {
             return false;
         }
 
-        PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::set_mass] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::set_mass] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
         PxRigidBodyExt::setMassAndUpdateInertia(*a_dynamic, mass);
 
         return true;
@@ -329,7 +346,7 @@ namespace tasy {
     void physics_engine::set_position(entity entity, tasy::vec3_f32 position)
     {
 #ifdef _DEBUG
-        std::cout << "[physics_engine::set_position][WARNING] Entity " << entity << " is trying to have its position set. This is fine to initial setup, but shouldn't be used to move any body. Statics shouldn't be moved; Dynamics should be simulated by forces of some king; Kinematics use targets to move." << std::endl;
+        //std::cout << "[physics_engine::set_position][WARNING] Entity " << entity << " is trying to have its position set. This is fine to initial setup, but shouldn't be used to move any body. Statics shouldn't be moved; Dynamics should be simulated by forces of some king; Kinematics use targets to move." << std::endl;
 #endif // _DEBUG
 
         auto it = m_entity_actor_map.find(entity);
@@ -355,7 +372,12 @@ namespace tasy {
         switch (a_actor->rb_type) {
         case RigidBodyType::DYNAMIC:
         {
-            PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+            physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+            assert(rigid_actor && "[physics_engine::set_velocity] rigid_actor is nullptr!");
+
+            physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+            assert(a_dynamic && "[physics_engine::set_velocity] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
             a_dynamic->setLinearVelocity(PxVec3(velocity.x(), velocity.y(), velocity.z()));
             break;
         }
@@ -379,7 +401,12 @@ namespace tasy {
         switch (a_actor->rb_type) {
         case RigidBodyType::DYNAMIC:
         {
-            PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+            physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+            assert(rigid_actor && "[physics_engine::set_rotation] rigid_actor is nullptr!");
+
+            physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+            assert(a_dynamic && "[physics_engine::set_rotation] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
             a_dynamic->setAngularVelocity(PxVec3(velocity.x(), velocity.y(), velocity.z()));
             break;
         }
@@ -395,7 +422,7 @@ namespace tasy {
     void physics_engine::set_orientation(entity entity, tasy::quaternion_f32 orientation)
     {
 #ifdef _DEBUG
-        std::cout << "[physics_engine::set_orientation][WARNING] Entity " << entity << " is trying to have its orientation set. This is fine to initial setup, but shouldn't be used to rotate any body. Statics shouldn't be moved; Dynamics should be simulated by forces of some king; Kinematics use targets to move." << std::endl;
+        //std::cout << "[physics_engine::set_orientation][WARNING] Entity " << entity << " is trying to have its orientation set. This is fine to initial setup, but shouldn't be used to rotate any body. Statics shouldn't be moved; Dynamics should be simulated by forces of some king; Kinematics use targets to move." << std::endl;
 #endif // _DEBUG
 
         auto it = m_entity_actor_map.find(entity);
@@ -491,7 +518,12 @@ namespace tasy {
             return vec3_f32();
         }
 
-        PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::get_velocity] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::get_velocity] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
         PxVec3 a_vel = a_dynamic->getLinearVelocity();
 
         return { a_vel.x, a_vel.y, a_vel.z };
@@ -509,7 +541,12 @@ namespace tasy {
             return vec3_f32();
         }
 
-        PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::get_rotation] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::get_rotation] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
         PxVec3 a_rot = a_dynamic->getAngularVelocity();
 
         return { a_rot.x, a_rot.y, a_rot.z };
@@ -745,12 +782,27 @@ namespace tasy {
         }
     }
 
+    collision_report physics_engine::get_collision_report()
+    {
+        collision_report report = std::move(m_collision_report);
+        m_collision_report = {};
+
+        return report;
+    }
+
     void physics_engine::notifyContact(physx::PxActor* actor1, physx::PxActor* actor2)
     {
-        PX_UNUSED(actor1);
-        PX_UNUSED(actor2);
+        auto* ud1 = static_cast<physx_user_data*>(actor1->userData);
+        auto* ud2 = static_cast<physx_user_data*>(actor2->userData);
 
+        assert(ud1 && ud2 && "[physics_engine::notifyContact] Nullptr at userData. Something is wrong.");
+        if (!ud1 || !ud2) 
+            return;
 
+        m_collision_report.data.push_back({ ud1->entity, ud2->entity, ContactType::CONTACT });
+        m_collision_report.data.push_back({ ud2->entity, ud1->entity, ContactType::CONTACT });
+
+        //std::cout << "COLLISION: en1 " << ent1 << " ent2 " << ent2 <<" \n";
     }
 
     void physics_engine::notifyConstraintBreak(physx::PxConstraintInfo* constraints, physx::PxU32 count)
@@ -779,16 +831,30 @@ namespace tasy {
 
     void physics_engine::notifyTriggerEnter(physx::PxTriggerPair* pairs, physx::PxU32 count)
     {
-        PX_UNUSED(pairs);
-        PX_UNUSED(count);
+        for (physx::PxU32 i = 0; i < count; ++i) {
+            auto* ud_trigger = static_cast<physx_user_data*>(pairs[i].triggerActor->userData);
+            auto* ud_other = static_cast<physx_user_data*>(pairs[i].otherActor->userData);
 
+            assert(ud_trigger && ud_other && "[physics_engine::notifyTriggerEnter] Nullptr at userData. Something is wrong.");
+            if (!ud_trigger || !ud_other)
+                return;
+
+            m_collision_report.data.push_back({ ud_trigger->entity, ud_other->entity, ContactType::TRIGGER_ENTER });
+        }
     }
 
     void physics_engine::notifyTriggerExit(physx::PxTriggerPair* pairs, physx::PxU32 count)
     {
-        PX_UNUSED(pairs);
-        PX_UNUSED(count);
+        for (physx::PxU32 i = 0; i < count; ++i) {
+            auto* ud_trigger = static_cast<physx_user_data*>(pairs[i].triggerActor->userData);
+            auto* ud_other = static_cast<physx_user_data*>(pairs[i].otherActor->userData);
 
+            assert(ud_trigger && ud_other && "[physics_engine::notifyTriggerExit] Nullptr at userData. Something is wrong.");
+            if (!ud_trigger || !ud_other)
+                return;
+
+            m_collision_report.data.push_back({ ud_trigger->entity, ud_other->entity, ContactType::TRIGGER_EXIT });
+        }
     }
 
     void physics_engine::notifyAdvance(const physx::PxRigidBody* const* bodies, const physx::PxTransform* poses, const physx::PxU32 count)
@@ -797,6 +863,38 @@ namespace tasy {
         PX_UNUSED(poses);
         PX_UNUSED(count);
 
-
     }
+
+    //bool physics_engine::check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity)
+    //{
+    //    //Saves raycast information in buffer Hit
+    //    //PxRaycastBuffer saves info like:
+    //    //- hit.block: first actor collided.
+    //    //- hit.hasBlock: there is collision or not.
+    //    physx::PxRaycastBuffer hit;
+
+    //    //Transform data to vector3 in Physx format
+    //    //TODO: No se como usar nuestros vectores
+    //    physx::PxVec3 pxOrigin(origin.x, origin.y, origin.z);
+    //    physx::PxVec3 pxDir(dir.x, dir.y, dir.z);
+    //    pxDir.normalize();
+
+    //    //Use Raycast from Physx
+    //    bool status = gScene->raycast(pxOrigin, pxDir, distance, hit);
+
+    //    //Checks collision (hit.hasBlock determines the existance of the collision)
+    //    if (status && hit.hasBlock) {
+
+    //        //Returns the entity collided
+    //        physx::PxActor* actor = hit.block.actor;
+
+    //        hitEntity = reinterpret_cast<entity>(actor->userData);
+
+    //        //There was a collision
+    //        return true;
+    //    }
+
+    //    //Default is false
+    //    return false;
+    //}
 }

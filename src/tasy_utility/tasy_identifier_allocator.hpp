@@ -30,6 +30,11 @@ namespace tasy {
         std::size_t free_count{0ul};
         std::size_t free_next{(std::numeric_limits<std::size_t>::max)()};
         
+        identifier_allocator() 
+            : free_next(-1+tasy::type_list_back_t<typename identifier_type::traits_list>::mask_index_type::value)
+        {
+        }
+
         /**
          * Returns a new valid identifier of the <Identifier> type.
          * Cannot return the same identifier twice while the first one has not been freed with a call to tasy::identifier_allocator::free() function.

@@ -2,7 +2,7 @@
 #define TASY_ENTITY_HPP
 
 #include <tasy_identifier.hpp>
-#include "tasy_registrable.hpp"
+#include <tasy_registrable.hpp>
 
 /**
  * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
