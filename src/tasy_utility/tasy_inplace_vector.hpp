@@ -182,6 +182,9 @@ namespace tasy {
         inline constexpr size_type size() const noexcept;
         inline constexpr bool empty() const noexcept;
 
+        inline constexpr storage_type& storage_mut() noexcept;
+        inline constexpr const storage_type& storage() const noexcept;
+
         inline constexpr T* data_mut() noexcept;
         inline constexpr const T* data() const noexcept;
 
@@ -238,7 +241,7 @@ namespace tasy {
         tasy::debugbreak_fail_unless(init_size <= capacity(), "Initializer list size exceeds inplace_vector capacity");
         std::size_t i = 0;
         for (const value_type& value : init_list) {
-            std::construct_at(std::addressof(values.at_mut(static_cast<size_type>(i))), value);
+            std::construct_at(std::addressof(storage_mut().at_mut(static_cast<size_type>(i))), value);
             ++i;
         }
         used = static_cast<size_type>(init_size);
@@ -251,7 +254,7 @@ namespace tasy {
         reserve_exact(other.size());
         for (size_type i = 0; i < other.size(); ++i) {
             const value_type &value = other.at(i);
-            std::construct_at(std::addressof(values.at_mut(i)), value);
+            std::construct_at(std::addressof(storage_mut().at_mut(i)), value);
         }
         used = other.size();
     }
@@ -264,7 +267,7 @@ namespace tasy {
             reserve_exact(other.size());
             for (size_type i = 0; i < other.size(); ++i) {
                 const value_type &value = other.at(i);
-                std::construct_at(std::addressof(values.at_mut(i)), value);
+                std::construct_at(std::addressof(storage_mut().at_mut(i)), value);
             }
             used = other.size();
         }
@@ -277,7 +280,7 @@ namespace tasy {
         reserve_exact(other.size());
         for (size_type i = 0; i < other.size(); ++i) {
             value_type &value = other.at_mut(i);
-            std::construct_at(std::addressof(values.at_mut(i)), std::move(value));
+            std::construct_at(std::addressof(storage_mut().at_mut(i)), std::move(value));
         }
         used = std::exchange(other.used, 0u);
     }
@@ -291,7 +294,7 @@ namespace tasy {
             reserve_exact(other.size());
             for (size_type i = 0; i < other.size(); ++i) {
                 value_type &value = other.at_mut(i);
-                std::construct_at(std::addressof(values.at_mut(i)), std::move(value));
+                std::construct_at(std::addressof(storage_mut().at_mut(i)), std::move(value));
             }
             used = std::exchange(other.used, 0u);
         }
@@ -304,7 +307,7 @@ namespace tasy {
         reserve_exact(other.size());
         for (size_type i = 0; i < other.size(); ++i) {
             value_type &value = other.at_mut(i);
-            std::construct_at(std::addressof(values.at_mut(i)), std::move(value));
+            std::construct_at(std::addressof(storage_mut().at_mut(i)), std::move(value));
             std::destroy_at(std::addressof(value));
         }
         used = std::exchange(other.used, 0u);
@@ -319,7 +322,7 @@ namespace tasy {
             reserve_exact(other.size());
             for (size_type i = 0; i < other.size(); ++i) {
                 value_type &value = other.at_mut(i);
-                std::construct_at(std::addressof(values.at_mut(i)), std::move(value));
+                std::construct_at(std::addressof(storage_mut().at_mut(i)), std::move(value));
                 std::destroy_at(std::addressof(value));
             }
             used = std::exchange(other.used, 0u);
@@ -349,22 +352,33 @@ namespace tasy {
     }
 
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr typename inplace_vector<T, Capacity, Alignment>::storage_type &
+    inplace_vector<T, Capacity, Alignment>::storage_mut() noexcept {
+        return values;
+    }
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr const typename inplace_vector<T, Capacity, Alignment>::storage_type &
+    inplace_vector<T, Capacity, Alignment>::storage() const noexcept {
+        return values;
+    }
+
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
     inline constexpr T* inplace_vector<T, Capacity, Alignment>::data_mut() noexcept {
-        return values.data_mut();
+        return storage_mut().data_mut();
     }
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
     inline constexpr const T* inplace_vector<T, Capacity, Alignment>::data() const noexcept {
-        return values.data();
+        return storage().data();
     }
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
     inline constexpr T& inplace_vector<T, Capacity, Alignment>::at_mut(size_type idx) noexcept {
         tasy::debugbreak_fail_unless(idx < size(), "Index out of bounds in call to inplace_vector::at");
-        return values.at_mut(idx);
+        return storage_mut().at_mut(idx);
     }
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
     inline constexpr const T& inplace_vector<T, Capacity, Alignment>::at(size_type idx) const noexcept {
         tasy::debugbreak_fail_unless(idx < size(), "Index out of bounds in call to inplace_vector::at");
-        return values.at(idx);
+        return storage().at(idx);
     }
 
 
@@ -376,7 +390,7 @@ namespace tasy {
         );
         if constexpr (std::is_empty_v<T>) {
             tasy::debugbreak_fail_unless(
-                values.size() == 0,
+                storage().size() == 0,
                 "error: invariant violation in reserve_exact<T>() for empty type T - allocation_size should be 0 for empty types since we use a singleton"
             );
         }
@@ -393,7 +407,7 @@ namespace tasy {
         );
         if constexpr (std::is_empty_v<T>) {
             tasy::debugbreak_fail_unless(
-                values.size() == 0,
+                storage().size() == 0,
                 "error: invariant violation in shrink_exact<T>() for empty type T - allocation_size should be 0 for empty types since we use a singleton"
             );
         }
@@ -410,20 +424,20 @@ namespace tasy {
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
     inline constexpr void inplace_vector<T, Capacity, Alignment>::push(const value_type &value) {
         reserve_exact(1u);
-        std::construct_at(std::addressof(values.at_mut(size())), value);
+        std::construct_at(std::addressof(storage_mut().at_mut(size())), value);
         ++used;
     }
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
     inline constexpr void inplace_vector<T, Capacity, Alignment>::push(value_type&& value) {
         reserve_exact(1u);
-        std::construct_at(std::addressof(values.at_mut(size())), std::move(value));
+        std::construct_at(std::addressof(storage_mut().at_mut(size())), std::move(value));
         ++used;
     }
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
     template <typename... Args>
     inline constexpr void inplace_vector<T, Capacity, Alignment>::emplace(Args&&... args) {
         reserve_exact(1u);
-        std::construct_at(std::addressof(values.at_mut(size())), std::forward<Args>(args)...);
+        std::construct_at(std::addressof(storage_mut().at_mut(size())), std::forward<Args>(args)...);
         ++used;
     }
 
@@ -431,13 +445,13 @@ namespace tasy {
     inline constexpr void inplace_vector<T, Capacity, Alignment>::pop() {
         tasy::debugbreak_fail_unless(size() > 0, "Cannot pop_back from inplace_vector: vector is empty");
         --used;
-        std::destroy_at(std::addressof(values.at_mut(size())));
+        std::destroy_at(std::addressof(storage_mut().at_mut(size())));
     }
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
     inline constexpr void inplace_vector<T, Capacity, Alignment>::swap_last_pop(size_type idx) {
         tasy::debugbreak_fail_unless(idx < size(), "Index out of bounds in call to inplace_vector::swap_last_pop");
-        value_type* const ptr = std::addressof(values.at_mut(idx));
-        value_type* const last_ptr = std::addressof(values.at_mut(size() - 1));
+        value_type* const ptr = std::addressof(storage_mut().at_mut(idx));
+        value_type* const last_ptr = std::addressof(storage_mut().at_mut(size() - 1));
         std::destroy_at(ptr);
         if (ptr != last_ptr) {
             std::construct_at(ptr, std::move(*last_ptr));
@@ -450,7 +464,7 @@ namespace tasy {
     inline constexpr void inplace_vector<T, Capacity, Alignment>::extend_with(size_type count, const value_type& value) {
         reserve_exact(count);
         for (size_type i = 0; i < count; ++i) {
-            std::construct_at(std::addressof(values.at_mut(size() + i)), value);
+            std::construct_at(std::addressof(storage_mut().at_mut(size() + i)), value);
         }
         used += count;
     }
@@ -458,7 +472,7 @@ namespace tasy {
     inline constexpr void inplace_vector<T, Capacity, Alignment>::extend_from_span(std::span<const value_type> span) {
         reserve_exact(static_cast<size_type>(span.size()));
         for (size_type i = 0; i < span.size(); ++i) {
-            std::construct_at(std::addressof(values.at_mut(size() + i)), span[i]);
+            std::construct_at(std::addressof(storage_mut().at_mut(size() + i)), span[i]);
         }
         used += static_cast<size_type>(span.size());
     }
@@ -467,7 +481,7 @@ namespace tasy {
     inline constexpr void inplace_vector<T, Capacity, Alignment>::truncate(size_type new_size) {
         tasy::debugbreak_fail_unless(new_size <= size(), "New size exceeds current size in call to inplace_vector::truncate");
         for (size_type i = new_size; i < size(); ++i) {
-            std::destroy_at(std::addressof(values.at_mut(i)));
+            std::destroy_at(std::addressof(storage_mut().at_mut(i)));
         }
         used = new_size;
     }
@@ -476,7 +490,7 @@ namespace tasy {
     inline constexpr void inplace_vector<T, Capacity, Alignment>::clear() {
         if constexpr (!std::is_trivially_destructible_v<value_type>) {
             for (size_type i = 0; i < size(); ++i) {
-                std::destroy_at(std::addressof(values.at_mut(i)));
+                std::destroy_at(std::addressof(storage_mut().at_mut(i)));
             }
         }
         used = 0;
