@@ -71,11 +71,13 @@ namespace tasy {
 
 		// Process dirty Components TO PRODUCE commands
 		void process_dirty_position(ecs& engine_ecs_system, physics_world &physical_world);
-		void process_dirty_velocity(ecs& engine_ecs_system, physics_world &physical_world);
-		void process_dirty_acceleration(ecs& engine_ecs_system, physics_world &physical_world);
+		void process_dirty_velocities(ecs& engine_ecs_system, physics_world &physical_world);
+		// TODO: think about accelerations
+		//void process_dirty_acceleration(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_orientation(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_scale(ecs& engine_ecs_system, physics_world &physical_world);
-		void process_dirty_colliders(ecs& engine_ecs_system, physics_world &physical_world);
+		// TODO: think about collider changes
+		//void process_dirty_colliders(ecs& engine_ecs_system, physics_world &physical_world);
 		// ....more types of components to check for dirty and produce commands
 
 		// Consume commands
@@ -83,7 +85,8 @@ namespace tasy {
 		void consume_add_torque_commands(ecs& engine_ecs_system, physics_world &physical_world);
 		void consume_position_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
 		void consume_velocity_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
-		void consume_collider_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
+		// TODO: think about collider changes
+		//void consume_collider_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
 		void consume_entity_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
 		// ....more types of commands to consume
 	};

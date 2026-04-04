@@ -38,7 +38,7 @@ namespace tasy
 	*/
 	struct rotation_change_cmd {
 		entity entity;
-		quaternion_f32 ori;
+		vec3<float> rot;
 	};
 
 	/**

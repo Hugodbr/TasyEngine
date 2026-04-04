@@ -34,7 +34,7 @@ namespace tasy
 		std::vector<scale_change_cmd> scale_change_cmd_buffer {};
 		std::vector<orientation_change_cmd> orientation_change_cmd_buffer {};
 		std::vector<rotation_change_cmd> rotation_change_cmd_buffer {};
-		std::vector<collider_change_cmd> collider_change_cmd_buffer {};
+		//std::vector<collider_change_cmd> collider_change_cmd_buffer {};
 		std::vector<velocity_change_cmd> velocity_change_cmd_buffer {};
 		std::vector<mass_change_cmd> mass_change_cmd_buffer {};
 		std::vector<entity_change_cmd> entity_change_cmd_buffer {};

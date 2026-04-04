@@ -98,11 +98,11 @@ namespace tasy
     {
 		// Each submethod processes a type of component
 		process_dirty_position(engine_ecs_system, physical_world);
-		process_dirty_velocity(engine_ecs_system, physical_world);
-		process_dirty_acceleration(engine_ecs_system, physical_world);
+		process_dirty_velocities(engine_ecs_system, physical_world);
+		//process_dirty_acceleration(engine_ecs_system, physical_world);
 		process_dirty_orientation(engine_ecs_system, physical_world);
 		process_dirty_scale(engine_ecs_system, physical_world);
-		process_dirty_colliders(engine_ecs_system, physical_world);
+		//process_dirty_colliders(engine_ecs_system, physical_world);
     }
 
 	void physics_system::consume_add_components_commands(physics_world& physical_world)
@@ -117,9 +117,12 @@ namespace tasy
     {
 		// consume commands that are not about adding a physics component, for example, adding a force
 		consume_add_force_commands(engine_ecs_system, physical_world);
+
 		consume_position_change_commands(engine_ecs_system, physical_world);
 		consume_velocity_change_commands(engine_ecs_system, physical_world);
 
+		// Not sure about this:
+		//consume_collider_change_commands(engine_ecs_system, physical_world);
 
 		// Must be last
 		consume_entity_change_commands(engine_ecs_system, physical_world);
@@ -171,7 +174,7 @@ namespace tasy
 		physical_world.position_change_cmd_buffer.clear();
 		physical_world.scale_change_cmd_buffer.clear();
 		physical_world.orientation_change_cmd_buffer.clear();
-		physical_world.collider_change_cmd_buffer.clear();
+		//physical_world.collider_change_cmd_buffer.clear();
 		physical_world.add_force_cmd_buffer.clear();
 		// clear all wold command buffers. All was processed but physics system at this point for this frame
     }
@@ -250,27 +253,25 @@ namespace tasy
 		for (auto [entity, pos] : positions) {
 			physical_world.position_change_cmd_buffer.push_back({ entity,pos.pos });
 		}
-		// Queries ecs for entities that have physical components and that have dirty position components
-		// produces command for position change
     }
 
-    void physics_system::process_dirty_velocity(ecs &engine_ecs_system, physics_world &physical_world)
+    void physics_system::process_dirty_velocities(ecs &engine_ecs_system, physics_world &physical_world)
     {
-		(void)engine_ecs_system;
-		(void)physical_world;
-		// engine_ecs_system.iter<velocity>(ecs::VELOCITY_CMP_ID);
-		// Queries ecs for entities that have physical components and that have dirty velocity components
-		// produces command for velocity change
+		auto velocities = engine_ecs_system.iter<velocity>(ecs::VELOCITY_CMP_ID);
+		for (auto [entity, vel] : velocities) {
+			physical_world.velocity_change_cmd_buffer.push_back({ entity, vel.linear });
+			physical_world.rotation_change_cmd_buffer.push_back({ entity, vel.angular });
+		}
     }
 
-    void physics_system::process_dirty_acceleration(ecs &engine_ecs_system, physics_world &physical_world)
-    {
-		(void)engine_ecs_system;
-		(void)physical_world;
-		// engine_ecs_system.iter<acceleration>();
-		// Queries ecs for entities that have physical components and that have dirty acceleration components
-		// produces command for acceleration change
-    }
+  //  void physics_system::process_dirty_acceleration(ecs &engine_ecs_system, physics_world &physical_world)
+  //  {
+		//(void)engine_ecs_system;
+		//(void)physical_world;
+		//// engine_ecs_system.iter<acceleration>();
+		//// Queries ecs for entities that have physical components and that have dirty acceleration components
+		//// produces command for acceleration change
+  //  }
 
     void physics_system::process_dirty_orientation(ecs &engine_ecs_system, physics_world &physical_world)
     {
@@ -278,8 +279,6 @@ namespace tasy
 		for (auto [entity, ori] : orientations) {
 			physical_world.orientation_change_cmd_buffer.push_back({ entity,ori.orientation });
 		}
-		// Queries ecs for entities that have physical components and that have dirty orientation components
-		// produces command for orientation change
     }
 
     void physics_system::process_dirty_scale(ecs &engine_ecs_system, physics_world &physical_world)
@@ -288,33 +287,31 @@ namespace tasy
 		for (auto [entity, scl] : scales) {
 			physical_world.scale_change_cmd_buffer.push_back({ entity,scl.scale });
 		}
-		// Queries ecs for entities that have physical components and that have dirty scale components
-		// produces command for scale change
     }
 
-	void physics_system::process_dirty_colliders(ecs& engine_ecs_system, physics_world& physical_world)
-	{
-		auto colliders_box = engine_ecs_system.iter<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID);
-		for (auto [entity, col] : colliders_box) {
-			collider_change_cmd cmd(entity, geometry_type::BOX, col);
-			physical_world.collider_change_cmd_buffer.push_back(cmd);
-		}
-		auto colliders_sphere = engine_ecs_system.iter<tasy::collider_sphere>(tasy::ecs::SPHERE_COLLIDER_CMP_ID);
-		for (auto [entity, col] : colliders_sphere) {
-			collider_change_cmd cmd(entity, geometry_type::SPHERE, col);
-			physical_world.collider_change_cmd_buffer.push_back(cmd);
-		}
-		auto colliders_capsule = engine_ecs_system.iter<tasy::collider_capsule>(tasy::ecs::CAPSULE_COLLIDER_CMP_ID);
-		for (auto [entity, col] : colliders_capsule) {
-			collider_change_cmd cmd(entity, geometry_type::CAPSULE, col);
-			physical_world.collider_change_cmd_buffer.push_back(cmd);
-		}
-		auto colliders_plane = engine_ecs_system.iter<tasy::collider_plane>(tasy::ecs::PLANE_COLLIDER_CMP_ID);
-		for (auto [entity, col] : colliders_plane) {
-			collider_change_cmd cmd(entity, geometry_type::PLANE, col);
-			physical_world.collider_change_cmd_buffer.push_back(cmd);
-		}
-	}
+	//void physics_system::process_dirty_colliders(ecs& engine_ecs_system, physics_world& physical_world)
+	//{
+	//	auto colliders_box = engine_ecs_system.iter<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID);
+	//	for (auto [entity, col] : colliders_box) {
+	//		collider_change_cmd cmd(entity, geometry_type::BOX, col);
+	//		physical_world.collider_change_cmd_buffer.push_back(cmd);
+	//	}
+	//	auto colliders_sphere = engine_ecs_system.iter<tasy::collider_sphere>(tasy::ecs::SPHERE_COLLIDER_CMP_ID);
+	//	for (auto [entity, col] : colliders_sphere) {
+	//		collider_change_cmd cmd(entity, geometry_type::SPHERE, col);
+	//		physical_world.collider_change_cmd_buffer.push_back(cmd);
+	//	}
+	//	auto colliders_capsule = engine_ecs_system.iter<tasy::collider_capsule>(tasy::ecs::CAPSULE_COLLIDER_CMP_ID);
+	//	for (auto [entity, col] : colliders_capsule) {
+	//		collider_change_cmd cmd(entity, geometry_type::CAPSULE, col);
+	//		physical_world.collider_change_cmd_buffer.push_back(cmd);
+	//	}
+	//	auto colliders_plane = engine_ecs_system.iter<tasy::collider_plane>(tasy::ecs::PLANE_COLLIDER_CMP_ID);
+	//	for (auto [entity, col] : colliders_plane) {
+	//		collider_change_cmd cmd(entity, geometry_type::PLANE, col);
+	//		physical_world.collider_change_cmd_buffer.push_back(cmd);
+	//	}
+	//}
 
 	// =================================================================================================
 	// Consume commands
@@ -338,8 +335,12 @@ namespace tasy
 	
     void physics_system::consume_position_change_commands(ecs& engine_ecs_system, physics_world &physical_world)
     {
-		(void)engine_ecs_system;
-		(void)physical_world;
+		(void)engine_ecs_system; // probably not necesary
+
+		for (auto& cmd : physical_world.position_change_cmd_buffer) 
+		{
+			m_physics_engine->set_position(cmd.entity, cmd.pos);
+		}
     }
 
     void physics_system::consume_velocity_change_commands(ecs& engine_ecs_system, physics_world &physical_world)
@@ -347,40 +348,43 @@ namespace tasy
 		(void)engine_ecs_system;
 		(void)physical_world;
     }
-	void physics_system::consume_collider_change_commands(ecs& engine_ecs_system, physics_world& physical_world)
-	{
-		bool success = false;
+	//void physics_system::consume_collider_change_commands(ecs& engine_ecs_system, physics_world& physical_world)
+	//{
+	//	bool success = false;
 
-		(void)engine_ecs_system;
+	//	(void)engine_ecs_system;
 
-		for (collider_change_cmd cmd : physical_world.collider_change_cmd_buffer) {
+	//	for (collider_change_cmd cmd : physical_world.collider_change_cmd_buffer) {
 
-			
-			switch (cmd.type)
-			{
-			case geometry_type::BOX: {
-				break;
-			}
-				
-			case geometry_type::SPHERE:
-				// TODO
-				break;
-			case geometry_type::CAPSULE:
-				// TODO
-				break;
-			case geometry_type::PLANE:
-				// TODO
-				break;
-			default:
-				// TODO
-				break;
-			}
-		}
+	//		switch (cmd.type)
+	//		{
+	//		case geometry_type::BOX: {
+	//			//m_physics_engine.
+	//			// 
+	//			// if actor is dynamic need to update mass
+	//			//PxRigidBodyExt::updateMassAndInertia(*actor, density);
+	//			break;
+	//		}
+	//			
+	//		case geometry_type::SPHERE:
+	//			// TODO
+	//			break;
+	//		case geometry_type::CAPSULE:
+	//			// TODO
+	//			break;
+	//		case geometry_type::PLANE:
+	//			// TODO
+	//			break;
+	//		default:
+	//			// TODO
+	//			break;
+	//		}
+	//	}
 
-		if (!success) {
-			std::cout << "Something went wrong when consuming a collider change command" << std::endl;
-		}
-	}
+	//	if (!success) {
+	//		std::cout << "Something went wrong when consuming a collider change command" << std::endl;
+	//	}
+	//}
 
 	void physics_system::consume_entity_change_commands(ecs& engine_ecs_system, physics_world& physical_world)
 	{
