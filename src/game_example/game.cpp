@@ -108,7 +108,10 @@ namespace game_physics_updated {
             const tasy::panel pan = engine->add_new_panel(true);
             image_ent = engine->create_entity();
             engine->add_component<tasy::image2d>(image_ent, pan, "assets/2D/stone_bricks.png", tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{0.10f,0.10f}, true, true);
-            
+            //auto image_ent2 = engine->create_entity();
+            //engine->add_component<tasy::image2d>(image_ent2, pan, "assets/2D/stone_bricks.png", tasy::vec2_f32{ 0.5,0 }, tasy::vec2_f32{ 0.10f,0.10f }, true, true);
+
+
             auto button_ent = engine->create_entity();
             engine->add_component<tasy::button>(button_ent, pan, "spotlight_image.png",  "spheremap.png", "ogrelogo-small.jpg", tasy::vec2_f32{ 0.0f,0.75f }, tasy::vec2_f32{ 0.25f,0.25f }, true, false);
             
@@ -124,8 +127,21 @@ namespace game_physics_updated {
             */
             //-------------------------------------------------------------------------------
 
+            //Particle system creation
             ogre_ent = engine->create_entity_with_transform();
             engine->add_component<tasy::rendering_entity>(ogre_ent, "Sinbad.mesh");
+            tasy::particle_generator p_gen_data = {tasy::particle_generator::et_point};
+            p_gen_data.quota = 500;
+            p_gen_data.texture_name = "assets/2D/stone_bricks.png";
+            p_gen_data.particle_size = tasy::vec2_f32{ 10.0f,10.0f };
+			p_gen_data.emision_direction = tasy::vec3_f32{ 0.0f,1.0f,0.0f };
+			p_gen_data.particles_initial_velocity = 50.0f;
+			p_gen_data.angle = 30.0f;
+			p_gen_data.particles_per_second = 20.0f;
+			p_gen_data.time_to_live = 5.0f;
+			p_gen_data.start_color = tasy::vec4_f32{ 1.0f,0.0f,0.0f,1.0f };
+			p_gen_data.end_color = tasy::vec4_f32{ 0.0f,0.0f,1.0f,0.0f };
+            engine->add_component<tasy::particle_generator>(ogre_ent, p_gen_data);
 
             //MOVING OGRE
             auto& ogre_scale = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, ogre_ent);

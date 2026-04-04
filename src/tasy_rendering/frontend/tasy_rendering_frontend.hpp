@@ -45,7 +45,8 @@ namespace tasy {
 		void create_camera(tasy::ecs& ecs, tasy::entity ent);
 		void create_light(tasy::ecs& ecs, tasy::entity ent, tasy::light::types light_type = tasy::light::LT_POINT, vec3_f32 light_color = vec3_f32{ 1,1,1 }, float range=1000);
 		void create_rendering_entity(tasy::ecs& ecs, tasy::entity ent_id, const std::string& mesh_name);
-	
+		void create_particle_generator(tasy::ecs& ecs, tasy::entity ent_id, particle_generator& particle_gen_data);
+
 		//Getters related to window size
 		int get_window_width();
 		int get_window_height();

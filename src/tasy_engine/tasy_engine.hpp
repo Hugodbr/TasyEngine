@@ -27,10 +27,10 @@ namespace tasy {
     
     // Different resource types that can be loaded with engine::load
     enum TASY_RESOURCE_TYPE {
-        MESH, // Render3D
-        IMAGE, // Render2D
-        MATERIAL, // Render2D
-        BUTTON, // Render2D
+        //MESH, // Render3D
+        //IMAGE, // Render2D
+        //MATERIAL, // Render2D
+        //BUTTON, // Render2D
         SOUND, // Sound
         BANK, // Music
     };
@@ -85,14 +85,14 @@ namespace tasy {
             bool load_result = false;
             switch (resource_type)
             {
-            case MESH:
-                //load_result = loquesea.load_mesh(resource_name);
-                tasy::unimplemented_fail("Mesh loading is not yet implemented");
-                break;
-            case IMAGE:
-            case MATERIAL:
-                //load_result = TasyUI::crearMaterial(resource_name);
-                break;
+            //case MESH:
+            //    //load_result = loquesea.load_mesh(resource_name);
+            //    tasy::unimplemented_fail("Mesh loading is not yet implemented");
+            //    break;
+            //case IMAGE:
+            //case MATERIAL:
+            //    //load_result = TasyUI::crearMaterial(resource_name);
+            //    break;
             case SOUND:
                 engine_audio.load_sound(component);
                 load_result = true;
@@ -508,8 +508,9 @@ namespace tasy {
         //Estos ifs se comprueban en tiempo de compilación, por lo que no suponen ningún coste en tiempo de ejecución. 
         //Además, al ser constexpr, el hecho de que no se cumpla ninguna condición no es un error, sino que simplemente
         //hace que el bloque de código dentro del else final no se compile.
+        
+        //BASE COMPONENTS=========================================================================================================================================================
         if constexpr (std::is_same_v<T, tasy::position>) {
-
             add_component<tasy::position>(ecs::POSITION_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::orientation>) {
@@ -520,6 +521,7 @@ namespace tasy {
 
             add_component<tasy::scale>(ecs::SCALE_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
+        //PHYSICS COMPONENTS======================================================================================================================================================
         else if constexpr (std::is_same_v<T, tasy::rigidbody_static>) {
 
             static_assert(
@@ -592,6 +594,8 @@ namespace tasy {
 
              physics_api::add_plane_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
+
+        //RENDERING COMPONENTS=========================================================================================================================================================
         else if constexpr (std::is_same_v<T, tasy::node>) {
             engine_rendering_system.create_node(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }
@@ -604,12 +608,17 @@ namespace tasy {
         else if constexpr (std::is_same_v<T, tasy::rendering_entity>) {
             engine_rendering_system.create_rendering_entity(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }
+        else if constexpr (std::is_same_v<T, tasy::particle_generator>) {
+			engine_rendering_system.create_particle_generator(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+        }
         else if constexpr (std::is_same_v<T, tasy::image2d>) {
             engine_rendering_system.add_image(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::button>) {
             engine_rendering_system.add_button(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }
+
+        //AUDIO COMPONENTS=========================================================================================================================================================
         else if constexpr (std::is_same_v<T, tasy::speaker>) {
 
             speaker& spk(std::forward<Params>(p)...);

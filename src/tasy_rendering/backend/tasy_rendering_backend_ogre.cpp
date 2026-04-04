@@ -106,6 +106,7 @@ namespace tasy{
         node_storage.push_back_scene();
         camera_storage.push_back_scene();
         light_storage.push_back_scene();
+		particle_generator_storage.push_back_scene();
     }
 
     void rendering_backend_ogre::update(){
@@ -208,22 +209,22 @@ namespace tasy{
                 assert(false && "Error: Trying to create a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::create_node");
                 exit(EXIT_FAILURE);
             }
-			particle_generator_data& pgdata = *new particle_generator_data;
-			pgdata.ogre_particle_system = scene_storage.at(scene_id)->createParticleSystem(std::to_string(number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping), generator.quota);
+			particle_generator_data* pgdata = new particle_generator_data;
+			pgdata->ogre_particle_system = scene_storage.at(scene_id)->createParticleSystem(std::to_string(number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping), generator.quota);
 			
-            pgdata.ogre_emitter = pgdata.ogre_particle_system->addEmitter(particle_generator::emitter_type_name[generator.type]);
-            pgdata.ogre_emitter->setPosition(Ogre::Vector3(0, 0, 0));
+            pgdata->ogre_emitter = pgdata->ogre_particle_system->addEmitter(particle_generator::emitter_type_name[generator.type]);
+            pgdata->ogre_emitter->setPosition(Ogre::Vector3(0, 0, 0));
 
-			pgdata.color_affector = pgdata.ogre_particle_system->addAffector("ColourFader");
+			pgdata->color_affector = pgdata->ogre_particle_system->addAffector("ColourFader");
 
-			pgdata.force_affector = pgdata.ogre_particle_system->addAffector("LinearForce");
-            pgdata.force_affector->setParameter("force_application", "add");
+			pgdata->force_affector = pgdata->ogre_particle_system->addAffector("LinearForce");
+            pgdata->force_affector->setParameter("force_application", "add");
 
-			pgdata.scale_affector = pgdata.ogre_particle_system->addAffector("Scaler");
+			pgdata->scale_affector = pgdata->ogre_particle_system->addAffector("Scaler");
 
-            node_storage.get_elem(node_id)->attachObject(pgdata.ogre_particle_system);
+            node_storage.get_elem(node_id)->attachObject(pgdata->ogre_particle_system);
             
-            generator.particle_generator_id = particle_generator_storage.insert_element(&pgdata, scene_id);
+            generator.particle_generator_id = particle_generator_storage.insert_element(pgdata, scene_id);
             update_particle_generator_data(generator);
         }
         void rendering_backend_ogre::set_as_main_camera(const camera_id_t cam_id){
@@ -305,10 +306,17 @@ namespace tasy{
 			const auto& pgdata = *particle_generator_storage.get_elem(component_data.particle_generator_id);
             pgdata.ogre_particle_system->setDefaultDimensions(component_data.particle_size.x(), component_data.particle_size.y());
             //Texture
-            add_path_to_ogre_resource_loading(component_data.texture_name);
-            std::string only_image_name = tasy::extract_file_name_from_file_path(component_data.texture_name);
-            tasy_ui.crearMaterial(only_image_name);
-            pgdata.ogre_particle_system->setMaterialName(only_image_name, Ogre::ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME);
+			auto texture_file_path = tasy::make_string(component_data.texture_name);
+            add_path_to_ogre_resource_loading(texture_file_path);
+            std::string only_image_name = tasy::extract_file_name_from_file_path(texture_file_path);
+			std::string grp = tasy::extract_folder_path_from_file_path(texture_file_path);
+            tasy_ui.crearMaterial(texture_file_path);
+            pgdata.ogre_particle_system->setMaterialName(only_image_name, grp);
+
+            //add_path_to_ogre_resource_loading(new_texture_name);
+            //std::string only_image_name = tasy::extract_file_name_from_file_path(new_texture_name);
+            //crearMaterial(only_image_name);
+            //panel->setMaterialName(only_image_name, Ogre::ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME);
 
             update_particle_generator_emitter_data(pgdata.ogre_emitter, component_data);
 			update_particle_generator_color_affector_data(pgdata.color_affector, component_data);

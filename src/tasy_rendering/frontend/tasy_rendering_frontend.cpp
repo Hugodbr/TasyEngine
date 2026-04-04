@@ -171,12 +171,31 @@ namespace tasy {
             tasy::debugbreak_fail_message("El nombre de la malla sobrepasa el límite de caracteres establecido por tasy::rendering_entity::max_mesh_name_size");
         }
 		rendering_entity render_entity{};
-        strcpy_s(render_entity.mesh_name, mesh_name.c_str());
+		render_entity.mesh_name = mesh_name;
         backend.create_entity(node.node_id, mesh_name);
         ecs.add_component(
             tasy::ecs::ENTITY_CMP_ID,
             ent,
 			render_entity
+		);
+    }
+
+    void rendering_frontend::create_particle_generator(tasy::ecs& ecs, tasy::entity ent_id, particle_generator& particle_gen_data)
+    {
+        if (!ecs.has_component(ecs::ecs::NODE_CMP_ID, ent_id)) {
+            create_node(ecs, ent_id);
+        }
+        tasy::node& node = ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent_id);
+
+        if (particle_gen_data.texture_name.size() > tasy::particle_generator::max_string_length) {
+            tasy::debugbreak_fail_message("El nombre de la textura sobrepasa el límite de caracteres establecido por tasy::particle_generator::max_string_length");
+        }
+
+		backend.create_particle_generator(node.node_id, particle_gen_data);
+        ecs.add_component(
+            tasy::ecs::PARTICLE_GENERATOR_CMP_ID,
+            ent_id,
+            particle_gen_data
 		);
     }
 
