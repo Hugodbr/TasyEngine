@@ -412,7 +412,7 @@ namespace tasy {
            "static error: component type must be trivially default constructible"
         );
         static_assert(
-           tasy::is_trivially_copyable_v<T>,
+           std::is_trivially_copyable_v<T>,
            "static error: component type must be trivially copyable"
         );
         static_assert(
@@ -430,7 +430,7 @@ namespace tasy {
            "static error: component type must be trivially default constructible"
         );
         static_assert(
-           tasy::is_trivially_copyable_v<T>,
+           std::is_trivially_copyable_v<T>,
            "static error: component type must be trivially copyable"
         );
         static_assert(
@@ -446,7 +446,7 @@ namespace tasy {
            "static error: component type must be trivially default constructible"
         );
         static_assert(
-           tasy::is_trivially_copyable_v<T>,
+           std::is_trivially_copyable_v<T>,
            "static error: component type must be trivially copyable"
         );
         static_assert(

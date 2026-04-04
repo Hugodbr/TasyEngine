@@ -30,7 +30,7 @@ namespace tasy {
         static_assert(std::is_trivially_destructible_v<value_type>, "static error: char_type must be trivially destructible");
 
         static_assert(std::is_trivially_default_constructible_v<storage_type>, "static error: storage_type must be trivially default constructible");
-        static_assert(tasy::is_trivially_copyable_v<storage_type>, "static error: storage_type must be trivially copyable");
+        static_assert(std::is_trivially_copyable_v<storage_type>, "static error: storage_type must be trivially copyable");
         static_assert(std::is_trivially_destructible_v<storage_type>, "static error: storage_type must be trivially destructible");
         storage_type buffer;
 
@@ -112,7 +112,7 @@ namespace tasy {
     template <std::size_t Capacity, std::align_val_t Alignment>
     template <std::size_t N>
     inline constexpr inplace_string<Capacity, Alignment>::inplace_string(const char_type (&literal)[N]) : buffer{} {
-        static_assert(N <= capacity_v, "Literal string is too long for inplace_string");
+        static_assert(N + 1u <= capacity_v, "Literal string is too long for inplace_string");
         buffer.extend_from_span(std::span<const char_type>{std::forward<const char_type (&)[N]>(literal)});
     }
     template <std::size_t Capacity, std::align_val_t Alignment>
@@ -130,7 +130,7 @@ namespace tasy {
     template <std::size_t N>
     inline constexpr inplace_string<Capacity, Alignment>&
     inplace_string<Capacity, Alignment>::operator=(const char_type (&literal)[N]) {
-        static_assert(N <= capacity_v, "Literal string is too long for inplace_string");
+        static_assert(N + 1u <= capacity_v, "Literal string is too long for inplace_string");
         std::construct_at(std::addressof(buffer), std::span<const char_type>{std::forward<const char_type (&)[N]>(literal)});
         return *this;
     }
@@ -211,7 +211,7 @@ namespace tasy {
     template <std::size_t Capacity, std::align_val_t Alignment>
     template <std::size_t N>
     inline constexpr void inplace_string<Capacity, Alignment>::append(const char_type (&literal)[N]) {
-        static_assert(N <= capacity_v, "Literal string is too long to append to inplace_string");
+        static_assert(N + 1u <= capacity_v, "Literal string is too long to append to inplace_string");
         tasy::debugbreak_fail_unless(size() + N <= capacity(), "Literal string is too long to append to inplace_string");
         buffer.extend_from_span(std::span<const char_type>{std::forward<const char_type (&)[N]>(literal)});
     }

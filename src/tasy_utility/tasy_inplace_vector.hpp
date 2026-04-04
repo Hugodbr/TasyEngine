@@ -156,109 +156,27 @@ namespace tasy {
 
         inline constexpr inplace_vector(const inplace_vector& other) = default;
         inline constexpr inplace_vector& operator=(const inplace_vector& other) = default;
-        inline constexpr inplace_vector(inplace_vector&& other) requires (std::is_trivially_move_constructible_v<value_type>) = default;
-        inline constexpr inplace_vector(inplace_vector&& other) requires (!std::is_trivially_move_constructible_v<value_type>);
-        inline constexpr inplace_vector& operator=(inplace_vector&& other) requires (std::is_trivially_move_assignable_v<value_type>) = default;
-        inline constexpr inplace_vector& operator=(inplace_vector&& other) requires (!std::is_trivially_move_assignable_v<value_type>);
+        inline constexpr inplace_vector(inplace_vector&& other) = default;
+        inline constexpr inplace_vector& operator=(inplace_vector&& other) = default;
 
-        inline constexpr ~inplace_vector() requires (std::is_trivially_destructible_v<T>) = default;
-        inline constexpr ~inplace_vector() requires (!std::is_trivially_destructible_v<T>) {
-            destroy();
-        }
+        template <std::size_t OtherCapacity, std::align_val_t OtherAlignment>
+        inline constexpr inplace_vector(const inplace_vector<T, OtherCapacity, OtherAlignment>& other);
+        template <std::size_t OtherCapacity, std::align_val_t OtherAlignment>
+        inline constexpr inplace_vector& operator=(const inplace_vector<T, OtherCapacity, OtherAlignment>& other);
+        
+        template <std::size_t OtherCapacity, std::align_val_t OtherAlignment>
+        inline constexpr inplace_vector(inplace_vector<T, OtherCapacity, OtherAlignment>&& other) requires (std::is_trivially_move_constructible_v<value_type>);
+        template <std::size_t OtherCapacity, std::align_val_t OtherAlignment>
+        inline constexpr inplace_vector& operator=(inplace_vector<T, OtherCapacity, OtherAlignment>&& other) requires (std::is_trivially_move_assignable_v<value_type>);
+        
+        template <std::size_t OtherCapacity, std::align_val_t OtherAlignment>
+        inline constexpr inplace_vector(inplace_vector<T, OtherCapacity, OtherAlignment>&& other) requires (!std::is_trivially_move_constructible_v<value_type>);
+        template <std::size_t OtherCapacity, std::align_val_t OtherAlignment>
+        inline constexpr inplace_vector& operator=(inplace_vector<T, OtherCapacity, OtherAlignment>&& other) requires (!std::is_trivially_move_assignable_v<value_type>);
 
-        template <capacity_type OtherCapacity, alignment_type OtherAlignment = static_cast<alignment_type>(alignof(T))>
-        inline constexpr inplace_vector(const inplace_vector<T, OtherCapacity, OtherAlignment>& other) : used{other.size()}, values{} {
-            static_assert(
-                static_cast<std::size_t>(alignment_v) % static_cast<std::size_t>(OtherAlignment) == 0,
-                "static error: cannot copy construct from inplace_vector with stricter alignment requirement"
-            );
-            tasy::debugbreak_fail_unless(other.size() <= capacity(), "Source inplace_vector size exceeds destination inplace_vector capacity in copy construction");
-            for (size_type i = 0; i < other.size(); ++i) {
-                const value_type& value = other.at(i);
-                std::construct_at(std::addressof(values.at_mut(i)), value);
-            }
-        }
-        template <capacity_type OtherCapacity, alignment_type OtherAlignment = static_cast<alignment_type>(alignof(T))>
-        inline constexpr inplace_vector& operator=(const inplace_vector<T, OtherCapacity, OtherAlignment>& other) {
-            static_assert(
-                static_cast<std::size_t>(alignment_v) % static_cast<std::size_t>(OtherAlignment) == 0,
-                "static error: cannot copy assign from inplace_vector with stricter alignment requirement"
-            );
-            tasy::debugbreak_fail_unless(other.size() <= capacity(), "Source inplace_vector size exceeds destination inplace_vector capacity in copy assignment");
-            if (this != &other) {
-                destroy();
-                for (size_type i = 0; i < other.size(); ++i) {
-                    const value_type& value = other.at(i);
-                    std::construct_at(std::addressof(values.at_mut(i)), value);
-                }
-                used = other.size();
-            }
-            return *this;
-        }
 
-        template <capacity_type OtherCapacity, alignment_type OtherAlignment = static_cast<alignment_type>(alignof(T))>
-        inline constexpr inplace_vector(inplace_vector<T, OtherCapacity, OtherAlignment>&& other) requires (std::is_trivially_move_constructible_v<value_type>)
-            : used{other.size()}, values{} {
-            static_assert(
-                static_cast<std::size_t>(alignment_v) % static_cast<std::size_t>(OtherAlignment) == 0,
-                "static error: cannot move construct from inplace_vector with stricter alignment requirement"
-            );
-            tasy::debugbreak_fail_unless(other.size() <= capacity(), "Source inplace_vector size exceeds destination inplace_vector capacity in move construction");
-            for (size_type i = 0; i < other.size(); ++i) {
-                value_type& value = other.at_mut(i);
-                std::construct_at(std::addressof(values.at_mut(i)), std::move(value));
-            }
-        }
-        template <capacity_type OtherCapacity, alignment_type OtherAlignment = static_cast<alignment_type>(alignof(T))>
-        inline constexpr inplace_vector(inplace_vector<T, OtherCapacity, OtherAlignment>&& other) requires (!std::is_trivially_move_constructible_v<value_type>) {
-            static_assert(
-                static_cast<std::size_t>(alignment_v) % static_cast<std::size_t>(OtherAlignment) == 0,
-                "static error: cannot move construct from inplace_vector with stricter alignment requirement"
-            );
-            tasy::debugbreak_fail_unless(other.size() <= capacity(), "Source inplace_vector size exceeds destination inplace_vector capacity in move construction");
-            for (size_type i = 0; i < other.size(); ++i) {
-                value_type& value = other.at_mut(i);
-                std::construct_at(std::addressof(values.at_mut(i)), std::move(value));
-                std::destroy_at(std::addressof(value));
-            }
-            used = std::exchange(other.used, 0u);
-        }
-
-        template <capacity_type OtherCapacity, alignment_type OtherAlignment = static_cast<alignment_type>(alignof(T))>
-        inline constexpr inplace_vector& operator=(inplace_vector<T, OtherCapacity, OtherAlignment>&& other) requires (std::is_trivially_move_assignable_v<value_type>) {
-            static_assert(
-                static_cast<std::size_t>(alignment_v) % static_cast<std::size_t>(OtherAlignment) == 0,
-                "static error: cannot move assign from inplace_vector with stricter alignment requirement"
-            );
-            tasy::debugbreak_fail_unless(other.size() <= capacity(), "Source inplace_vector size exceeds destination inplace_vector capacity in move assignment");
-            if (this != &other) {
-                destroy();
-                for (size_type i = 0; i < other.size(); ++i) {
-                    value_type& value = other.at_mut(i);
-                    std::construct_at(std::addressof(values.at_mut(i)), std::move(value));
-                }
-                used = other.size();
-            }
-            return *this;
-        }
-        template <capacity_type OtherCapacity, alignment_type OtherAlignment = static_cast<alignment_type>(alignof(T))>
-        inline constexpr inplace_vector& operator=(inplace_vector<T, OtherCapacity, OtherAlignment>&& other) requires (!std::is_trivially_move_assignable_v<value_type>) {
-            static_assert(
-                static_cast<std::size_t>(alignment_v) % static_cast<std::size_t>(OtherAlignment) == 0,
-                "static error: cannot move assign from inplace_vector with stricter alignment requirement"
-            );
-            tasy::debugbreak_fail_unless(other.size() <= capacity(), "Source inplace_vector size exceeds destination inplace_vector capacity in move assignment");
-            if (this != &other) {
-                destroy();
-                for (size_type i = 0; i < other.size(); ++i) {
-                    value_type& value = other.at_mut(i);
-                    std::construct_at(std::addressof(values.at_mut(i)), std::move(value));
-                    std::destroy_at(std::addressof(value));
-                }
-                used = std::exchange(other.used, 0u);
-            }
-            return *this;
-        }
+        inline constexpr ~inplace_vector() = default;
+        inline constexpr ~inplace_vector() requires (!std::is_trivially_destructible_v<T>);
 
         inline constexpr capacity_type capacity() noexcept;
         inline constexpr size_type size() const noexcept;
@@ -327,8 +245,63 @@ namespace tasy {
     }
 
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
-    inline constexpr inplace_vector<T, Capacity, Alignment>::inplace_vector(inplace_vector&& other)
+    template <std::size_t OtherCapacity, std::align_val_t OtherAlignment>
+    inline constexpr inplace_vector<T, Capacity, Alignment>::inplace_vector(const inplace_vector<T, OtherCapacity, OtherAlignment> &other)
+        : used{0u}, values{} {
+        reserve_exact(other.size());
+        for (size_type i = 0; i < other.size(); ++i) {
+            const value_type &value = other.at(i);
+            std::construct_at(std::addressof(values.at_mut(i)), value);
+        }
+        used = other.size();
+    }
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    template <std::size_t OtherCapacity, std::align_val_t OtherAlignment>
+    inline constexpr inplace_vector<T, Capacity, Alignment> &
+    inplace_vector<T, Capacity, Alignment>::operator=(const inplace_vector<T, OtherCapacity, OtherAlignment> &other) {
+        if (this != std::addressof(other)) {
+            destroy();
+            reserve_exact(other.size());
+            for (size_type i = 0; i < other.size(); ++i) {
+                const value_type &value = other.at(i);
+                std::construct_at(std::addressof(values.at_mut(i)), value);
+            }
+            used = other.size();
+        }
+        return *this;
+    }
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    template <std::size_t OtherCapacity, std::align_val_t OtherAlignment>
+    inline constexpr inplace_vector<T, Capacity, Alignment>::inplace_vector(inplace_vector<T, OtherCapacity, OtherAlignment> &&other)
+        requires (std::is_trivially_move_constructible_v<value_type>) : used{0u}, values{} {
+        reserve_exact(other.size());
+        for (size_type i = 0; i < other.size(); ++i) {
+            value_type &value = other.at_mut(i);
+            std::construct_at(std::addressof(values.at_mut(i)), std::move(value));
+        }
+        used = std::exchange(other.used, 0u);
+    }
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    template <std::size_t OtherCapacity, std::align_val_t OtherAlignment>
+    inline constexpr inplace_vector<T, Capacity, Alignment> &
+    inplace_vector<T, Capacity, Alignment>::operator=(inplace_vector<T, OtherCapacity, OtherAlignment> &&other)
+        requires (std::is_trivially_move_assignable_v<value_type>) {
+        if (this != std::addressof(other)) {
+            destroy();
+            reserve_exact(other.size());
+            for (size_type i = 0; i < other.size(); ++i) {
+                value_type &value = other.at_mut(i);
+                std::construct_at(std::addressof(values.at_mut(i)), std::move(value));
+            }
+            used = std::exchange(other.used, 0u);
+        }
+        return *this;
+    }
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    template <std::size_t OtherCapacity, std::align_val_t OtherAlignment>
+    inline constexpr inplace_vector<T, Capacity, Alignment>::inplace_vector(inplace_vector<T, OtherCapacity, OtherAlignment> &&other)
         requires (!std::is_trivially_move_constructible_v<value_type>) : used{0u}, values{} {
+        reserve_exact(other.size());
         for (size_type i = 0; i < other.size(); ++i) {
             value_type &value = other.at_mut(i);
             std::construct_at(std::addressof(values.at_mut(i)), std::move(value));
@@ -337,11 +310,13 @@ namespace tasy {
         used = std::exchange(other.used, 0u);
     }
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
-    inline constexpr inplace_vector<T, Capacity, Alignment> &inplace_vector<T, Capacity, Alignment>::operator=(inplace_vector &&other)
-        requires(!std::is_trivially_move_assignable_v<value_type>)
-    {
-        if (this != &other) {
+    template <std::size_t OtherCapacity, std::align_val_t OtherAlignment>
+    inline constexpr inplace_vector<T, Capacity, Alignment> &
+    inplace_vector<T, Capacity, Alignment>::operator=(inplace_vector<T, OtherCapacity, OtherAlignment> &&other)
+        requires (!std::is_trivially_move_assignable_v<value_type>) {
+        if (this != std::addressof(other)) {
             destroy();
+            reserve_exact(other.size());
             for (size_type i = 0; i < other.size(); ++i) {
                 value_type &value = other.at_mut(i);
                 std::construct_at(std::addressof(values.at_mut(i)), std::move(value));
@@ -352,24 +327,25 @@ namespace tasy {
         return *this;
     }
 
-    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
-    inline constexpr typename inplace_vector<T, Capacity, Alignment>::capacity_type
-    inplace_vector<T, Capacity, Alignment>::capacity() noexcept {
-        if constexpr (std::is_empty_v<T>) {
-            tasy::debugbreak_fail_unless(
-                values.size() == 0,
-                "error: invariant violation in capacity<T>() for empty type T - allocation_size should be 0 for empty types since we use a singleton"
-            );
-            return (std::numeric_limits<capacity_type>::max)();
-        } else {
-            return Capacity;
-        }
 
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr inplace_vector<T, Capacity, Alignment>::~inplace_vector()
+        requires (!std::is_trivially_destructible_v<T>) {
+        destroy();
+    }
+
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr inplace_vector<T, Capacity, Alignment>::capacity_type inplace_vector<T, Capacity, Alignment>::capacity() noexcept {
+        return capacity_v;
     }
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
     inline constexpr typename inplace_vector<T, Capacity, Alignment>::size_type
     inplace_vector<T, Capacity, Alignment>::size() const noexcept {
         return used;
+    }
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr bool inplace_vector<T, Capacity, Alignment>::empty() const noexcept {
+        return size() == 0;
     }
 
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
