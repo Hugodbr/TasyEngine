@@ -280,6 +280,9 @@ namespace tasy
         bool add_entity_actor_to_scene(tasy::entity entity);
         bool remove_entity_actor_from_scene(tasy::entity entity);
 
+        // Check if an entity has an actor representation in physx
+        bool entity_has_actor(entity entity);
+
         // Destroy actor permanently
         //
         bool destroy_entity_actor(tasy::entity entity);

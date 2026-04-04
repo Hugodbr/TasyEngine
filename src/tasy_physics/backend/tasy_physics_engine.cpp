@@ -192,6 +192,12 @@ namespace tasy {
         return true;
     }
 
+    bool physics_engine::entity_has_actor(entity entity)
+    {
+        auto it = m_entity_actor_map.find(entity);
+        return it != m_entity_actor_map.end();
+    }
+
     bool physics_engine::destroy_entity_actor(tasy::entity entity)
     {
         auto it = m_entity_actor_map.find(entity);
