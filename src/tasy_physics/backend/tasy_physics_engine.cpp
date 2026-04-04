@@ -346,7 +346,7 @@ namespace tasy {
     void physics_engine::set_position(entity entity, tasy::vec3_f32 position)
     {
 #ifdef _DEBUG
-        std::cout << "[physics_engine::set_position][WARNING] Entity " << entity << " is trying to have its position set. This is fine to initial setup, but shouldn't be used to move any body. Statics shouldn't be moved; Dynamics should be simulated by forces of some king; Kinematics use targets to move." << std::endl;
+        //std::cout << "[physics_engine::set_position][WARNING] Entity " << entity << " is trying to have its position set. This is fine to initial setup, but shouldn't be used to move any body. Statics shouldn't be moved; Dynamics should be simulated by forces of some king; Kinematics use targets to move." << std::endl;
 #endif // _DEBUG
 
         auto it = m_entity_actor_map.find(entity);
@@ -422,7 +422,7 @@ namespace tasy {
     void physics_engine::set_orientation(entity entity, tasy::quaternion_f32 orientation)
     {
 #ifdef _DEBUG
-        std::cout << "[physics_engine::set_orientation][WARNING] Entity " << entity << " is trying to have its orientation set. This is fine to initial setup, but shouldn't be used to rotate any body. Statics shouldn't be moved; Dynamics should be simulated by forces of some king; Kinematics use targets to move." << std::endl;
+        //std::cout << "[physics_engine::set_orientation][WARNING] Entity " << entity << " is trying to have its orientation set. This is fine to initial setup, but shouldn't be used to rotate any body. Statics shouldn't be moved; Dynamics should be simulated by forces of some king; Kinematics use targets to move." << std::endl;
 #endif // _DEBUG
 
         auto it = m_entity_actor_map.find(entity);
@@ -782,17 +782,27 @@ namespace tasy {
         }
     }
 
+    collision_report physics_engine::get_collision_report()
+    {
+        collision_report report = std::move(m_collision_report);
+        m_collision_report = {};
+
+        return report;
+    }
+
     void physics_engine::notifyContact(physx::PxActor* actor1, physx::PxActor* actor2)
     {
-        PX_UNUSED(actor1);
-        PX_UNUSED(actor2);
+        auto* ud1 = static_cast<physx_user_data*>(actor1->userData);
+        auto* ud2 = static_cast<physx_user_data*>(actor2->userData);
 
-        entity ent1 = static_cast<physx_user_data*>(actor1->userData)->entity;
-        entity ent2 = static_cast<physx_user_data*>(actor2->userData)->entity;
+        assert(ud1 && ud2 && "[physics_engine::notifyContact] Nullptr at userData. Something is wrong.");
+        if (!ud1 || !ud2) 
+            return;
 
+        m_collision_report.data.push_back({ ud1->entity, ud2->entity, ContactType::CONTACT });
+        m_collision_report.data.push_back({ ud2->entity, ud1->entity, ContactType::CONTACT });
 
-
-        std::cout << "COLLISION: en1 " << ent1 << " ent2 " << ent2 <<" \n";
+        //std::cout << "COLLISION: en1 " << ent1 << " ent2 " << ent2 <<" \n";
     }
 
     void physics_engine::notifyConstraintBreak(physx::PxConstraintInfo* constraints, physx::PxU32 count)
@@ -821,16 +831,30 @@ namespace tasy {
 
     void physics_engine::notifyTriggerEnter(physx::PxTriggerPair* pairs, physx::PxU32 count)
     {
-        PX_UNUSED(pairs);
-        PX_UNUSED(count);
+        for (physx::PxU32 i = 0; i < count; ++i) {
+            auto* ud_trigger = static_cast<physx_user_data*>(pairs[i].triggerActor->userData);
+            auto* ud_other = static_cast<physx_user_data*>(pairs[i].otherActor->userData);
 
+            assert(ud_trigger && ud_other && "[physics_engine::notifyTriggerEnter] Nullptr at userData. Something is wrong.");
+            if (!ud_trigger || !ud_other)
+                return;
+
+            m_collision_report.data.push_back({ ud_trigger->entity, ud_other->entity, ContactType::TRIGGER_ENTER });
+        }
     }
 
     void physics_engine::notifyTriggerExit(physx::PxTriggerPair* pairs, physx::PxU32 count)
     {
-        PX_UNUSED(pairs);
-        PX_UNUSED(count);
+        for (physx::PxU32 i = 0; i < count; ++i) {
+            auto* ud_trigger = static_cast<physx_user_data*>(pairs[i].triggerActor->userData);
+            auto* ud_other = static_cast<physx_user_data*>(pairs[i].otherActor->userData);
 
+            assert(ud_trigger && ud_other && "[physics_engine::notifyTriggerExit] Nullptr at userData. Something is wrong.");
+            if (!ud_trigger || !ud_other)
+                return;
+
+            m_collision_report.data.push_back({ ud_trigger->entity, ud_other->entity, ContactType::TRIGGER_EXIT });
+        }
     }
 
     void physics_engine::notifyAdvance(const physx::PxRigidBody* const* bodies, const physx::PxTransform* poses, const physx::PxU32 count)

@@ -62,6 +62,8 @@ namespace tasy
 		
 		step_simulation();
 
+		add_collision_components_and_data(engine_ecs_system);
+
 #ifdef _DEBUG
 		fill_debug_buffer(physical_world);
 #endif //_DEBUG
@@ -84,6 +86,7 @@ namespace tasy
 		//clear_debug_data(physical_world);
 		//clear_collision_components(engine_ecs_system);
 		//step_simulation();
+		//add_collision_components_and_data(engine_ecs_system);
 		//fill_debug_buffer(physical_world);
 		//sync_components(engine_ecs_system);
 
@@ -154,12 +157,67 @@ namespace tasy
 		m_physics_engine->fill_debug_data(physical_world.debug_data_buffer);
     }
 
+	void physics_system::add_collision_components_and_data(ecs& engine_ecs_system)
+	{
+		(void)engine_ecs_system;
+
+		collision_report report = m_physics_engine->get_collision_report();
+
+		// Sort by entity
+		std::sort(
+			report.data.begin(),
+			report.data.end(),
+			[](const collision_data& a, const collision_data& b) {
+				return a.this_entity < b.this_entity;
+			});
+		
+		size_t i = 0;
+		while (i < report.data.size())
+		{
+			entity a_entity = report.data[i].this_entity;
+
+			std::cout << "before added comp" << a_entity << std::endl;
+
+			engine_ecs_system.add_component<collision>(ecs::COLLISION_DATA_ID, a_entity);
+
+			std::cout << "after added comp" << std::endl;
+
+			auto a_collision = engine_ecs_system.find_ok<collision>(ecs::COLLISION_DATA_ID, a_entity);
+
+			assert(a_collision.has_value() && "[physics_system::add_collision_components_and_data] Collision component not found!");
+
+			auto& collision_cmp = a_collision.value().get();
+
+			while (i < report.data.size() && report.data[i].this_entity == a_entity)
+			{
+				if (collision_cmp.count < collision::MAX_CAPACITY)
+					collision_cmp.data[collision_cmp.count++] = report.data[i];
+#ifdef _DEBUG
+				else
+					std::cout << "[physics_system::add_collision_components_and_data] collision::MAX_CAPACITY not suficient. Consider enlarging it." << std::endl;
+#endif 
+				++i;
+			}
+		}
+
+
+		// TEST
+		// if (report.data.size() > 0) {
+		// 	entity a_entity = report.data[0].this_entity;
+		// 	std::cout << a_entity << std::endl;
+		// 	//auto a_collision = engine_ecs_system.find_ok<collision>(ecs::COLLISION_DATA_ID, a_entity);
+		// 	//std::cout << a_collision.value().get().data->other_entity << std::endl;
+		// }
+	}
+
     void physics_system::sync_components(ecs &engine_ecs_system)
     {
 		// - acceleration -> for now, we don't have this
 
 		auto view = engine_ecs_system.iter<position, velocity, orientation>(
 			ecs::POSITION_CMP_ID, ecs::VELOCITY_CMP_ID, ecs::ORIENTATION_CMP_ID);
+
+		//std::cout << "sync " << std::endl;
 
 		for (auto [entity, pos, vel, ori] : view) 
 		{
@@ -169,6 +227,8 @@ namespace tasy
 				vel.linear = m_physics_engine->get_velocity(entity);
 				vel.angular = m_physics_engine->get_rotation(entity);
 				ori.orientation = m_physics_engine->get_orientation(entity);
+
+				std::cout << "getpos= " << m_physics_engine->get_position(entity).y() << std::endl;
 			}
 		}
     }

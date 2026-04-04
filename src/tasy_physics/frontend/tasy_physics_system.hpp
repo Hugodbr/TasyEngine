@@ -60,6 +60,8 @@ namespace tasy {
 		// Get physx debug data to be rendered by rendering system later
 		void fill_debug_buffer(physics_world &physical_world);
 
+		void add_collision_components_and_data(ecs& engine_ecs_system);
+
 		// After the simulation, entites that take part on it will have position, velocity, orientation, acceleration changed due to physical interations. This means that the entities components of those kinds are outdated and need to be written.
 		void sync_components(ecs& engine_ecs_system);
 		
