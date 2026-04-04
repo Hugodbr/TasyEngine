@@ -833,6 +833,38 @@ namespace tasy {
         PX_UNUSED(poses);
         PX_UNUSED(count);
 
-
     }
+
+    //bool physics_engine::check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity)
+    //{
+    //    //Saves raycast information in buffer Hit
+    //    //PxRaycastBuffer saves info like:
+    //    //- hit.block: first actor collided.
+    //    //- hit.hasBlock: there is collision or not.
+    //    physx::PxRaycastBuffer hit;
+
+    //    //Transform data to vector3 in Physx format
+    //    //TODO: No se como usar nuestros vectores
+    //    physx::PxVec3 pxOrigin(origin.x, origin.y, origin.z);
+    //    physx::PxVec3 pxDir(dir.x, dir.y, dir.z);
+    //    pxDir.normalize();
+
+    //    //Use Raycast from Physx
+    //    bool status = gScene->raycast(pxOrigin, pxDir, distance, hit);
+
+    //    //Checks collision (hit.hasBlock determines the existance of the collision)
+    //    if (status && hit.hasBlock) {
+
+    //        //Returns the entity collided
+    //        physx::PxActor* actor = hit.block.actor;
+
+    //        hitEntity = reinterpret_cast<entity>(actor->userData);
+
+    //        //There was a collision
+    //        return true;
+    //    }
+
+    //    //Default is false
+    //    return false;
+    //}
 }

@@ -53,6 +53,9 @@ namespace tasy {
 		static void add_force(ecs& ecs, entity ent, physics_world &pw, tasy::vec3<float> force, tasy::force_mode fm);
 		static void add_torque(ecs& ecs, entity ent, physics_world &pw, tasy::vec3<float> torque, tasy::force_mode fm);
 
+		// --- COLLISIONS ---
+		//No estoy segura sobre los accesos al sistema de fisicas. Estoy en proceso de ver como creo los command buffers
+		//static bool check_raycast(physics_system& physics_system, const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity);
 	};
 
 }
