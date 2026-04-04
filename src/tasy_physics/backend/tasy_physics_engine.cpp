@@ -26,6 +26,7 @@ namespace tasy {
         : m_initialized(false)
         , m_config(config)
         , gContactReportCallback(this)
+        , m_fixed_delta_time(1.0/60.0)
     {
     }
 

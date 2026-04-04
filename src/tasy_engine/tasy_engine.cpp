@@ -37,7 +37,7 @@ namespace tasy{
         engine_physics_engine.create_scene();
         //engine_physics_engine.create_rigid_dynamic(1);
         //engine_physics_engine.attach_collider(1, box_geometry(10.0f, 10.0f, 10.0f));
-        //engine_physics_engine.set_position(1, { 0.0f, 50.0f, 0.0f });
+        //engine_physics_engine.set_position(1, { 0.0f, 40.0f, 0.0f });
         //engine_physics_engine.add_entity_actor_to_scene(1);
         ////engine_physics_engine.add_force(1, { 0.0f, 30.0f, 0.0f }, force_mode::IMPULSE);
         ////std::cout << "init y: " << engine_physics_engine.get_position(1).y() << std::endl;
@@ -513,6 +513,9 @@ namespace tasy{
 
 #pragma region physics
 
+    void engine::create_physical_world() {
+        physics_api::create_world(engine_physics_engine);
+    }
     /**
      * Adds a force/torque to be applied to an entity next simulation step
      */

@@ -106,7 +106,7 @@ namespace tasy
 	* Change entity presence at the physical world
 	*/
 	struct entity_change_cmd {
-		entity entity;
+		entity entity{};
 		EntityChangeType action = EntityChangeType::NONE;
 	};
 

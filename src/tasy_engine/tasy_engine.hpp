@@ -404,6 +404,10 @@ namespace tasy {
 #pragma region physics
 
         /**
+         * .
+         */
+        TASY_API void create_physical_world();
+        /**
          * Adds a force to be applied to an entity next simulation step. See force_mode for more info.
          */
         TASY_API void add_force(tasy::entity entity, vec3_f32 force, force_mode mode);
@@ -465,6 +469,10 @@ namespace tasy {
         add_component<tasy::position>(ent_id, tasy::vec3_f32{ 0.0f, 0.0f, 0.0f });
     }
     template <>
+    inline void engine::add_component<tasy::velocity>(tasy::entity ent_id) {
+        add_component<tasy::velocity>(ent_id, tasy::vec3_f32{ 0.0f, 0.0f, 0.0f });
+    }
+    template <>
     inline void engine::add_component<tasy::scale>(tasy::entity ent_id) {
         add_component<tasy::scale>(ent_id, tasy::vec3_f32{ 1.0f, 1.0f, 1.0f });
     }
@@ -516,6 +524,10 @@ namespace tasy {
 
             add_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
+        else if constexpr (std::is_same_v<T, tasy::velocity>) {
+
+            add_component<tasy::velocity>(ecs::VELOCITY_CMP_ID, ent_id, std::forward<Params>(p)...);
+        }
         else if constexpr (std::is_same_v<T, tasy::scale>) {
 
             add_component<tasy::scale>(ecs::SCALE_CMP_ID, ent_id, std::forward<Params>(p)...);
@@ -527,7 +539,7 @@ namespace tasy {
                 (sizeof...(Params) == 1  && (std::is_same_v<std::decay_t<Params>, tasy::rigidbody_static> && ...)),
                 "rigidbody_static expects zero args or one rigidbody_static!"
                 );
-            if(sizeof...(Params) == 0)
+            if constexpr (sizeof...(Params) == 0)
                 physics_api::add_rb_cmp(engine_ecs_system, ent_id, physical_world, RigidBodyType::STATIC);
             else
                 physics_api::add_rb_static_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
@@ -539,7 +551,7 @@ namespace tasy {
                 (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::rigidbody_dynamic> && ...)),
                 "rigidbody_dynamic expects zero args or one rigidbody_dynamic!"
                 );
-            if (sizeof...(Params) == 0)
+            if constexpr (sizeof...(Params) == 0)
                 physics_api::add_rb_cmp(engine_ecs_system, ent_id, physical_world, RigidBodyType::DYNAMIC);
             else
                 physics_api::add_rb_dynamic_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
@@ -551,7 +563,7 @@ namespace tasy {
                 (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::rigidbody_kinematic> && ...)),
                 "rigidbody_kinematic expects zero args or one rigidbody_kinematic!"
                 );
-            if (sizeof...(Params) == 0)
+            if constexpr (sizeof...(Params) == 0)
                 physics_api::add_rb_cmp(engine_ecs_system, ent_id, physical_world, RigidBodyType::KINEMATIC);
             else
                 physics_api::add_rb_kinematic_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
