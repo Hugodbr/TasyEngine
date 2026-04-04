@@ -80,7 +80,7 @@ namespace game_physics_updated {
             try {
                 tasy::log("Cargando nivel_1.lua...");
                 // Ejecutamos el script y recogemos la tabla
-                sol::table nivel_data = engine->lua_state.script_file("../../src/game_example/assets/nivel_1.lua"); // de momento lo dejo asi, la ruta es un poco guarra pero es para probar...
+                sol::table nivel_data = engine->lua_state.script_file("assets/nivel_1.lua"); // de momento lo dejo asi, la ruta es un poco guarra pero es para probar...
 
                 // Recorremos la tabla creando las entidades
                 for (auto& pair : nivel_data) {
