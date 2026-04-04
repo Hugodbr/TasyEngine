@@ -1,39 +1,72 @@
 #include <iostream>
 #include <tasy_game_api.hpp>
 #include <tasy_engine.hpp>
+//#include <backend/tasy_rendering_types.hpp>
+#include <tasy_lua_component_registry.hpp>
 #include <hamilton/tasy_spatial.hpp>
 
 #include <string>
 
-namespace game {
-    static tasy::entity entity_id;
+
+namespace game_physics_updated {
+
+    // Nuestro componente de juego personalizado
     struct tag_player {
-        ~tag_player() {
-            tasy::log("Player destroyed!");
-        }
+        int player_id = 1;
     };
-    static void init_rendering_physics_game(tasy::engine* engine) {
-        (void)engine;
-    }
+
+    tasy::entity ogre_ent;
 
     extern "C" {
+
         __declspec(dllexport) void init_game(tasy::engine* engine) {
-            tasy::log("Hello from the PHYSX GAME!");
-            init_rendering_physics_game(engine);
-        }
-        __declspec(dllexport) void update_game(tasy::engine* engine) {
-            (void)engine;
-            //engine->find_component();
-            //tasy::log("Hello from the game update!");
+            tasy::log("Hello from the PHYSX game!");
+
+            engine->create_physical_world();
+
+            ogre_ent = engine->create_entity_with_transform();
+            tasy::rigidbody_dynamic rbd;
+            engine->add_component<tasy::velocity>(ogre_ent);
+            engine->add_component<tasy::rigidbody_dynamic>(ogre_ent, rbd);
+            tasy::collider_box cb;
+            cb.half_x = 5.0f;
+            cb.half_y = 5.0f;
+            cb.half_z = 5.0f;
+            engine->add_component<tasy::collider_box>(ogre_ent, cb);
+            
+            auto pos = engine->find_component_ok<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
+            pos.value().get().pos.y() = 20.0f;
+            auto vel = engine->find_component_ok<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, ogre_ent);
+            std::cout << "y= " << vel.value().get().linear.y() << std::endl;
+            auto ori = engine->find_component_ok<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, ogre_ent);
+            std::cout << "ori= " << ori.value().get().orientation.i << std::endl;
+
+            //tasy::entity ent2 = engine->create_entity_with_transform();
+            //tasy::rigidbody_static rbs;
+            //engine->add_component<tasy::rigidbody_static>(ent2, rbs);
+            //tasy::collider_box cb2;
+            //cb2.half_x = 10.0f;
+            //cb2.half_y = 5.0f;
+            //cb2.half_z = 10.0f;
+            //engine->add_component<tasy::collider_box>(ent2, cb2);
+
 
         }
-        __declspec(dllexport) void end_game(tasy::engine* engine) {
-            tasy::log("Goodbye from the game!");
-            engine->erase_entity(entity_id);
-            //engine->erase_component<tasy::node>(engine->node_component_id, sinbad_entity);
+
+        __declspec(dllexport) void update_game(tasy::engine* engine) {
+            (void)engine;
+            auto pos = engine->find_component_ok<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
+            std::cout << "y= " << pos.value().get().pos.y() << std::endl;
         }
+
+        __declspec(dllexport) void end_game(tasy::engine* engine) {
+            (void)engine;
+            tasy::log("Goodbye from the PHYSX game!");
+        }
+
         __declspec(dllexport) void fixed_update_game(tasy::engine* engine) {
             (void)engine;
         }
+
     }
 }
