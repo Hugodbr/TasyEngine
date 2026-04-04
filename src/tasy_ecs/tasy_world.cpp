@@ -7,13 +7,15 @@ void tasy::world::register_entity(const entity id) {
     entities.register_identifier(id);
 }
 void tasy::world::unregister_entity(const entity id) {
+    /*
     tasy::unimplemented_fail(
         "unimplemented error: world::unregister_entity() is not yet implemented. "
         "It needs to erase all components of the entity from their respective storages, "
         "and then unregister the entity identifier."
     );
+    */
     (void)id;
-    // entities.unregister_identifier(id);
+    entities.unregister_identifier(id);
 }
 void tasy::world::free_entity(const entity id) {
     entities.free_identifier(id);

@@ -123,6 +123,10 @@ namespace game_physics_updated {
             engine->show_only_one_panel(pan2);
             */
             //-------------------------------------------------------------------------------
+            engine->erase_entity(image_ent);
+            engine->unregister_component(tag_camera_id);
+            
+
 
             ogre_ent = engine->create_entity_with_transform();
             engine->add_component<tasy::rendering_entity>(ogre_ent, "Sinbad.mesh");
