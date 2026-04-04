@@ -125,14 +125,14 @@ namespace game_physics_updated {
             //-------------------------------------------------------------------------------
             
             //TODO: try this out
-            engine->erase_entity(image_ent);
+            //engine->erase_entity(image_ent);
             //engine->unregister_component(tag_camera_id);
             
 
 
             ogre_ent = engine->create_entity_with_transform();
             engine->add_component<tasy::rendering_entity>(ogre_ent, "Sinbad.mesh");
-			engine->erase_component<tasy::rendering_entity>(ogre_ent); // Probamos a borrar el componente de renderizado y ver que no se muestra
+			//engine->erase_component<tasy::rendering_entity>(ogre_ent); // Probamos a borrar el componente de renderizado y ver que no se muestra
 
             //MOVING OGRE
             auto& ogre_scale = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, ogre_ent);

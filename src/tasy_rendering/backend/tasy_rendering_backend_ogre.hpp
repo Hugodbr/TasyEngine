@@ -231,7 +231,8 @@ namespace tasy{
         //UI-----------------------------------------------------------------------------------------
         Ogre::OverlaySystem* overlay_system = nullptr;
         //-------------------------------------------------------------------------------------------
-
+		Ogre::Camera* main_camera{ nullptr };
+		//Ogre::Viewport* viewport{ nullptr };
         scene_element_storage<Ogre::SceneNode*> node_storage{};
 
 		scene_element_storage<Ogre::Entity*> entity_storage{};

@@ -212,13 +212,17 @@ namespace tasy{
             Ogre::Camera* camera = camera_storage.get_elem(camera_id);
 
 			//Add here what the unimplemented fail says, that is, check if the camera we are destroying is the main camera, and if that's the case, erase the viewport as well. If not, just destroy the camera as normal
+            if(camera == main_camera){
+                window->removeAllViewports();
+                main_camera = nullptr;
+			}
 
             node_storage.get_elem(node_id)->detachObject(camera);
             Ogre::SceneManager* scene = scene_storage.at(find_node_scene(node_id));
             scene->destroyCamera(camera);
 			camera_storage.erase_elem(camera_id);
 
-            tasy::unimplemented_fail("Should check if it's the main camera, and erase the viewport if that's the case");
+//            tasy::unimplemented_fail("Should check if it's the main camera, and erase the viewport if that's the case");
         }
         light_id_t rendering_backend_ogre::create_light(const node_id_t node_id, const tasy::light::types type, const vec3_f32 light_color, const float range){
             scene_id_t scene_id = find_node_scene(node_id);
@@ -267,10 +271,9 @@ namespace tasy{
         }
         void rendering_backend_ogre::set_as_main_camera(const camera_id_t cam_id){
             window->removeAllViewports();
-            window->addViewport(camera_storage.get_elem(cam_id))->setMaterialScheme(Ogre::RTShader::ShaderGenerator::DEFAULT_SCHEME_NAME);
-            
-            //scene s = find_node_scene(cam_id);
-            //tasy_ui.set_scene_as_active(s);
+			auto camera = camera_storage.get_elem(cam_id);
+            window->addViewport(camera)->setMaterialScheme(Ogre::RTShader::ShaderGenerator::DEFAULT_SCHEME_NAME);
+            main_camera = camera;
         }
         vec3_f32 rendering_backend_ogre::get_node_position(const node_id_t node_id){
             Ogre::Node* on = node_storage.get_elem(node_id);
