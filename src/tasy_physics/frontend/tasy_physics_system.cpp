@@ -306,15 +306,32 @@ namespace tasy
     {
 		for (auto& cmd : physical_world.add_rb_static_cmd_buffer) {
 			m_physics_engine->create_rigid_static(cmd.entity);
+
+			entity_change_cmd cmd2;
+			cmd2.entity = cmd.entity;
+			cmd2.action = EntityChangeType::ADD;
+			physical_world.entity_change_cmd_buffer.push_back(cmd2);
 		}
 
 		for (auto& cmd : physical_world.add_rb_dynamic_cmd_buffer) {
 			m_physics_engine->create_rigid_dynamic(cmd.entity);
+
+			entity_change_cmd cmd2;
+			cmd2.entity = cmd.entity;
+			cmd2.action = EntityChangeType::ADD;
+			physical_world.entity_change_cmd_buffer.push_back(cmd2);
 		}
 
 		for (auto& cmd : physical_world.add_rb_kinematic_cmd_buffer) {
 			m_physics_engine->create_rigid_kinematic(cmd.entity);
+
+			entity_change_cmd cmd2;
+			cmd2.entity = cmd.entity;
+			cmd2.action = EntityChangeType::ADD;
+			physical_world.entity_change_cmd_buffer.push_back(cmd2);
 		}
+
+
     }
 
 	// =================================================================================================
