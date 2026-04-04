@@ -34,7 +34,7 @@ namespace tasy{
         engine_physics_system.init(&engine_physics_engine);
 
         // - PHYSX TEST. DO NOT ERASE
-        //engine_physics_engine.create_scene();
+        engine_physics_engine.create_scene();
         //engine_physics_engine.create_rigid_dynamic(1);
         //engine_physics_engine.attach_collider(1, box_geometry(10.0f, 10.0f, 10.0f));
         //engine_physics_engine.set_position(1, { 0.0f, 50.0f, 0.0f });
