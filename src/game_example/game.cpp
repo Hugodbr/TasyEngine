@@ -126,6 +126,7 @@ namespace game_physics_updated {
 
             ogre_ent = engine->create_entity_with_transform();
             engine->add_component<tasy::rendering_entity>(ogre_ent, "Sinbad.mesh");
+			//engine->erase_component<tasy::rendering_entity>(ogre_ent); // Probamos a borrar el componente de renderizado y ver que no se muestra
 
             //MOVING OGRE
             auto& ogre_scale = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, ogre_ent);
@@ -137,7 +138,8 @@ namespace game_physics_updated {
             auto vista_camara_init = engine->iter<tag_camera>(tag_camera_id);
             for (auto [cam_ent_id, tag] : vista_camara_init) {
                 // Le decimos al motor de render que use esta entidad como cámara principal
-                engine->set_as_main_camera(cam_ent_id);
+                //engine->set_as_main_camera(cam_ent_id);
+				engine->erase_component<tasy::camera>(cam_ent_id); // Probamos a borrar el componente de cámara y ver que no se mueve la cámara
             }
 
             /*

@@ -171,12 +171,45 @@ namespace tasy {
             tasy::debugbreak_fail_message("El nombre de la malla sobrepasa el límite de caracteres establecido por tasy::rendering_entity::max_mesh_name_size");
         }
 		rendering_entity render_entity{};
-        strcpy_s(render_entity.mesh_name, mesh_name.c_str());
-        backend.create_entity(node.node_id, mesh_name);
+        render_entity.mesh_name = mesh_name;
+        render_entity.rendering_entity_id = backend.create_entity(node.node_id, mesh_name);
         ecs.add_component(
-            tasy::ecs::ENTITY_CMP_ID,
+            tasy::ecs::RENDERING_ENTITY_CMP_ID,
             ent,
 			render_entity
+		);
+    }
+
+    void rendering_frontend::erase_node(tasy::ecs& ecs, tasy::entity ent)
+    {
+        tasy::debugbreak_fail_if(!ecs.has_component(ecs::CAMERA_CMP_ID, ent), "THIS ENTITY HAD A CAMERA. A CAMERA CANNOT EXIST WITHOUT A NODE COMPONENT");
+        tasy::debugbreak_fail_if(!ecs.has_component(ecs::LIGHT_CMP_ID, ent), "THIS ENTITY HAD A LIGHT. A LIGHT CANNOT EXIST WITHOUT A NODE COMPONENT");
+		tasy::debugbreak_fail_if(!ecs.has_component(ecs::RENDERING_ENTITY_CMP_ID, ent), "THIS ENTITY HAD A RENDERING ENTITY. A RENDERING ENTITY CANNOT EXIST WITHOUT A NODE COMPONENT");
+        
+        backend.destroy_node(ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent).node_id);
+    }
+
+    void rendering_frontend::erase_camera(tasy::ecs& ecs, tasy::entity ent)
+    {
+        backend.destroy_camera(
+            ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent).node_id,
+            ecs.find<tasy::camera>(ecs::CAMERA_CMP_ID, ent).camera_id
+		);
+    }
+
+    void rendering_frontend::erase_light(tasy::ecs& ecs, tasy::entity ent)
+    {
+        backend.destroy_light(
+            ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent).node_id,
+            ecs.find<tasy::light>(ecs::LIGHT_CMP_ID, ent).light_id
+        );
+    }
+
+    void rendering_frontend::erase_rendering_entity(tasy::ecs& ecs, tasy::entity ent_id)
+    {
+        backend.destroy_entity(
+            ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent_id).node_id,
+            ecs.find<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id).rendering_entity_id
 		);
     }
 

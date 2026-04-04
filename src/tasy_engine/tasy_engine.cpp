@@ -310,6 +310,7 @@ namespace tasy{
     }
 
     void engine::erase_entity(tasy::entity entity_id) {
+		//erase_all_entity_components(entity_id);
         engine_ecs_system.erase_entity(entity_id);
     }
 

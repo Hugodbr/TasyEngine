@@ -134,9 +134,10 @@ namespace tasy {
         TASY_API tasy::entity create_entity_with_transform();
         /**
          * Erases the entity with the given id
-         * In doing so, all its components will be erased or invalidated
+		 * Erasing an entity with components will leave dangling components in memory, so make sure to erase all components of the entity before erasing the entity itself
          */
         TASY_API void erase_entity(tasy::entity);
+		//void erase_all_entity_components(tasy::entity ent_id);
 
 
         TASY_API void set_rendering_entity_visibility(const tasy::entity ent, const bool visible);
@@ -212,6 +213,9 @@ namespace tasy {
         template <typename T>
         auto find_component_ok(tasy::component cmp_id, tasy::entity ent_id) const -> std::optional<std::reference_wrapper<const T>>;
 
+
+		template<typename T>
+        void erase_component(tasy::entity ent_id);
         /**
          * Erases the component of cmp_id type of the ent_id entity
          * This will abort the application with a failure if the entity did not have a component of that type
@@ -676,6 +680,52 @@ namespace tasy {
     template <typename T>
     inline auto engine::find_component_ok(tasy::component cmp_id, tasy::entity ent_id) const -> std::optional<std::reference_wrapper<const T>> {
         return engine_ecs_system.find_ok<T>(cmp_id, ent_id);
+    }
+
+    template<typename T>
+    inline void engine::erase_component(tasy::entity ent_id)
+    {
+        //BASE================================================================================================================================================================
+        if constexpr (std::is_same_v<T, tasy::position>) {
+            erase_component<tasy::position>(ecs::POSITION_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::orientation>) {
+            erase_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::scale>) {
+            erase_component<tasy::scale>(ecs::SCALE_CMP_ID, ent_id);
+        }
+        //PHYSICS================================================================================================================================================================
+
+        //RENDERING================================================================================================================================================================
+        else if constexpr (std::is_same_v<T, tasy::node>) {
+            engine_rendering_system.erase_node(engine_ecs_system, ent_id);
+			erase_component<tasy::node>(ecs::NODE_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::camera>) {
+            engine_rendering_system.erase_camera(engine_ecs_system, ent_id);
+			erase_component<tasy::camera>(ecs::CAMERA_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::light>) {
+            engine_rendering_system.erase_light(engine_ecs_system, ent_id);
+			erase_component<tasy::light>(ecs::LIGHT_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::rendering_entity>) {
+            engine_rendering_system.erase_rendering_entity(engine_ecs_system, ent_id);
+			erase_component<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::image2d>) {
+			tasy::unimplemented_fail("Erasing image2d component is not yet implemented");
+            //engine_rendering_system.add_image(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::button>) {
+			tasy::unimplemented_fail("Erasing button component is not yet implemented");
+            //engine_rendering_system.add_button(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+        }
+        //AUDIO================================================================================================================================================================
+        else {
+            static_assert(tasy::always_false_v<T>, "This overload of erase_component is only meant to be used for the components of the engine.");
+		}
     }
 
     // XXX: Removed because it encourages uncertainty to the caller and it is not efficient to implement.

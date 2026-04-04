@@ -48,6 +48,11 @@ void tasy::world::free_resource(const resource id) {
     resources.free_identifier(id);
 }
 
+size_t tasy::world::get_number_of_components() const
+{
+    return storages.size();
+}
+
 tasy::entity_id tasy::world::get_registered_entity(const entity id) const {
     return entities.get_identifier_registered_expect(id);
 }

@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <tasy_identifier.hpp>
+#include <tasy_registrable.hpp>
 #include <Ogre.h>
 
 
@@ -38,7 +39,7 @@ namespace tasy{
      * Ver tasy_rendering_backend_ogre para las funciones que los tratan y será más probable que useis.
      */ 
 
-	using rendering_scene_object_identifier = identifier<std::size_t, identifier_traits, validity_traits, scene_id_trait>;
+	using rendering_scene_object_identifier = identifier<std::size_t, identifier_traits, validity_traits, scene_id_trait, registrable_traits>;
 
     using scene_id_t = uint8_t;
 
