@@ -34,8 +34,8 @@ namespace game_physics_updated {
             cb.half_z = 5.0f;
             engine->add_component<tasy::collider_box>(ogre_ent, cb);
             
-            //auto pos = engine->find_component_ok<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
-            //pos.value().get().pos.y() = 20.0f;
+            auto pos = engine->find_component_ok<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
+            pos.value().get().pos.y() = 20.0f;
             //auto vel = engine->find_component_ok<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, ogre_ent);
             //std::cout << "y= " << vel.value().get().linear.y() << std::endl;
             //auto ori = engine->find_component_ok<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, ogre_ent);
@@ -46,9 +46,14 @@ namespace game_physics_updated {
             engine->add_component<tasy::rigidbody_static>(ent2, rbs);
             tasy::sensor_box cb2;
             cb2.half_x = 10.0f;
-            cb2.half_y = 5.0f;
+            cb2.half_y = 10.0f;
             cb2.half_z = 10.0f;
             engine->add_component<tasy::sensor_box>(ent2, cb2);
+            tasy::collider_box cb3;
+            cb3.half_x = 10.0f;
+            cb3.half_y = 5.0f;
+            cb3.half_z = 10.0f;
+            engine->add_component<tasy::collider_box>(ent2, cb3);
 
 
         }

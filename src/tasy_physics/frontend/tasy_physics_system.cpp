@@ -142,9 +142,18 @@ namespace tasy
 
     void physics_system::clear_collision_components(ecs &engine_ecs_system)
     {
-		auto collisions = engine_ecs_system.iter<collision_data>(ecs::COLLISION_DATA_ID);
-		for (auto [entity, cls] : collisions) {
-			engine_ecs_system.erase<collision_data>(ecs::COLLISION_DATA_ID, entity);
+		std::vector<entity> ent_to_erase = {};
+
+		auto collisions = engine_ecs_system.iter<const collision&>(ecs::COLLISION_DATA_ID);
+		for (const auto& [entity, cls] : collisions) {
+			ent_to_erase.push_back(entity);
+		}
+
+		for (auto& e : ent_to_erase) {
+			//std::cout << "entity? " << e << std::endl;
+			engine_ecs_system.erase<collision>(ecs::COLLISION_DATA_ID, e);
+			//if (!engine_ecs_system.has_component(ecs::COLLISION_DATA_ID, e))
+			//	std::cout << "cmp erased " << std::endl;
 		}
     }
 
@@ -162,52 +171,31 @@ namespace tasy
 	{
 		collision_report report = m_physics_engine->get_collision_report();
 
-		// Sort by entity
-		std::sort(
-			report.data.begin(),
-			report.data.end(),
-			[](const collision_data& a, const collision_data& b) {
-				return a.this_entity < b.this_entity;
-			});
-		
-		size_t i = 0;
-		while (i < report.data.size())
+		for (const auto& data : report.data) 
 		{
-			entity a_entity = report.data[i].this_entity;
+			entity a_entity = data.this_entity;
 
-			//std::cout << "before added comp" << a_entity << std::endl;
-
-			engine_ecs_system.add_component<collision>(ecs::COLLISION_DATA_ID, a_entity);
-
-			//std::cout << "after added comp" << std::endl;
+			if (!engine_ecs_system.has_component(ecs::COLLISION_DATA_ID, a_entity)) {
+				engine_ecs_system.add_component<collision>(ecs::COLLISION_DATA_ID, a_entity);
+			}
 
 			auto a_collision = engine_ecs_system.find_ok<collision>(ecs::COLLISION_DATA_ID, a_entity);
-
-			assert(a_collision.has_value() && "[physics_system::add_collision_components_and_data] Collision component not found!");
-
 			auto& collision_cmp = a_collision.value().get();
-
-			while (i < report.data.size() && report.data[i].this_entity == a_entity)
-			{
-				if (collision_cmp.count < collision::MAX_CAPACITY)
-					collision_cmp.data[collision_cmp.count++] = report.data[i];
+			if (collision_cmp.count < collision::MAX_CAPACITY)
+				collision_cmp.data[collision_cmp.count++] = data;
 #ifdef _DEBUG
-				else
-					std::cout << "[physics_system::add_collision_components_and_data] collision::MAX_CAPACITY not suficient. Consider enlarging it." << std::endl;
+			else
+				std::cout << "[physics_system::add_collision_components_and_data] collision::MAX_CAPACITY not suficient. Consider enlarging it." << std::endl;
 #endif 
-				++i;
-			}
 		}
 
-
 		// TEST
-		//  if (report.data.size() > 0) {
-		//  	entity a_entity = report.data[0].this_entity;
-		//  	std::cout << a_entity << std::endl;
-		//  	std::cout << report.data[0].contact_type << std::endl;
-		//  	//auto a_collision = engine_ecs_system.find_ok<collision>(ecs::COLLISION_DATA_ID, a_entity);
-		//  	//std::cout << a_collision.value().get().data->other_entity << std::endl;
-		//  }
+		//if (report.data.size() > 0) {
+		//	entity a_entity = report.data[0].this_entity;
+		//	std::cout << a_entity << std::endl;
+		//	std::cout << report.data[0].contact_type << std::endl;
+		//auto a_collision = engine_ecs_system.find_ok<collision>(ecs::COLLISION_DATA_ID, a_entity);
+		//std::cout << a_collision.value().get().data->other_entity << std::endl;
 	}
 
     void physics_system::sync_components(ecs &engine_ecs_system)
