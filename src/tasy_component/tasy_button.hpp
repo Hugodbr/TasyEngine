@@ -34,6 +34,18 @@ namespace tasy {
         tasy::inplace_string<texture_name_size> hover_texture;
         tasy::inplace_string<texture_name_size> pressed_texture;
     };
+    inline bool is_button_pressed(const button& b) {
+        return (b.state & button::Pressed) != 0;
+	}
+    inline bool is_button_hovered(const button& b) {
+        return (b.state & button::Hovered) != 0;
+    }
+    inline bool is_button_clicked(const button& b) {
+        return (b.state & button::Clicked) != 0;
+	}
+    inline bool is_button_idle(const button& b) {
+        return b.state == button::Idle;
+	}
 }
 
 #endif
