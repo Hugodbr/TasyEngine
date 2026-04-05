@@ -42,7 +42,7 @@ namespace tasy {
 		//scene get_node_scene(rendering_scene_object_identifier node_id);
 
 		void create_node(tasy::ecs& ecs, tasy::entity ent, bool visible = true);
-		void create_camera(tasy::ecs& ecs, tasy::entity ent);
+		void create_camera(tasy::ecs& ecs, tasy::entity ent, float fov = 90, float near_plane_distance = 0.1f, float far_plane_distance = 100000.0f);
 		void create_light(tasy::ecs& ecs, tasy::entity ent, tasy::light::types light_type = tasy::light::LT_POINT, vec3_f32 light_color = vec3_f32{ 1,1,1 }, float range=1000);
 		void create_rendering_entity(tasy::ecs& ecs, tasy::entity ent_id, const std::string& mesh_name);
 	
@@ -80,6 +80,7 @@ namespace tasy {
 		void update_buttons_images(tasy::ecs& ecs);
 		void render_one_frame();
 		void update_particle_generators(tasy::ecs& ecs);
+		void update_cameras_data(tasy::ecs& ecs);
 		
 		//Function that gets size of the window rect based on rect and handle.
 		int window_width;

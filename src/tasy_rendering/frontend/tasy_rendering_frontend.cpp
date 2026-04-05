@@ -12,6 +12,7 @@ namespace tasy {
 		backend.init_ogre();
     }
     void rendering_frontend::update(tasy::ecs& ecs) {
+		update_cameras_data(ecs);
         update_nodes_visibility(ecs);
         update_render_objects_transforms(ecs);
         update_image_pos_n_scale(ecs);
@@ -117,20 +118,29 @@ namespace tasy {
 		ecs.add_component(tasy::ecs::NODE_CMP_ID, ent, tasy::node(backend.create_node(visible), visible));
     }
 
-    void rendering_frontend::create_camera(tasy::ecs& ecs, tasy::entity ent)
+    void rendering_frontend::create_camera(tasy::ecs& ecs, tasy::entity ent, float fov, float near_plane_distance, float far_plane_distance)
     {
-		if (!ecs.has_component(ecs::ecs::NODE_CMP_ID, ent)) {
+        if (!ecs.has_component(ecs::ecs::NODE_CMP_ID, ent)) {
             create_node(ecs, ent);
         }
-		ecs.add_component(
-            tasy::ecs::CAMERA_CMP_ID, 
-            ent, 
+        tasy::camera cam_component{ 
             backend.create_camera(
                 ecs.find<tasy::node>(
                     ecs::ecs::NODE_CMP_ID,
                     ent
-                ).node_id
-            )
+                ).node_id,
+                fov, 
+                near_plane_distance, 
+                far_plane_distance
+            ), 
+            fov, 
+            near_plane_distance, 
+            far_plane_distance 
+        };
+        ecs.add_component(
+            tasy::ecs::CAMERA_CMP_ID,
+            ent,
+            cam_component
         );
     }
 
@@ -222,6 +232,14 @@ namespace tasy {
 		const auto& view = ecs.iter_leading<const tasy::particle_generator&>(ecs::PARTICLE_GENERATOR_CMP_ID);
         for (auto [entity_id, generator_cmp] : view) {
 			backend.update_particle_generator_data(generator_cmp);
+        }
+    }
+
+    void rendering_frontend::update_cameras_data(tasy::ecs& ecs)
+    {
+        const auto& view = ecs.iter_leading<const tasy::particle_generator&>(ecs::PARTICLE_GENERATOR_CMP_ID);
+        for (auto [entity_id, generator_cmp] : view) {
+            backend.update_particle_generator_data(generator_cmp);
         }
     }
 
