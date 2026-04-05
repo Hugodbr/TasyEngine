@@ -11,6 +11,7 @@
 #include <OgreTextAreaOverlayElement.h> // Si se usa texto
 #include <OgrePanelOverlayElement.h> // Si se usan paneles
 #include "OgreResourceGroupManager.h"
+#include <OgreRTShaderSystem.h>
 
 // Materials
 #include <OgreMaterial.h>
@@ -125,46 +126,44 @@ namespace tasy {
         Ogre::PanelOverlayElement* panel = ui_elems_storage.get_elem(img.id);
 
         add_path_to_ogre_resource_loading(new_texture_name);
-
-		std::string only_image_name = tasy::extract_file_name_from_file_path(new_texture_name);
-        crearMaterial(only_image_name);
-        panel->setMaterialName(only_image_name, Ogre::ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME);
+        crearMaterial(new_texture_name);
+		auto only_image_name = tasy::extract_file_name_from_file_path(new_texture_name);
+        auto grp = Ogre::ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME;// tasy::extract_folder_path_from_file_path(new_texture_name);
+        panel->setMaterialName(only_image_name, grp);
     }
     void TasyUI::change_image(image2d img)
     {
 
         change_image(img, tasy::make_string(img.name));
     }
-
-    bool TasyUI::crearMaterial(const std::string &materialName) {
+    void TasyUI::crearMaterial(const std::string &complete_path) {
         Ogre::MaterialManager& matMgr = Ogre::MaterialManager::getSingleton();
-
+        const std::string materialName = tasy::extract_file_name_from_file_path(complete_path);
         if (matMgr.resourceExists(materialName, Ogre::ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME)) {
-            return true; // Comprobamos si existe el material
+            return; // Comprobamos si existe el material
         }
 
+        const std::string grp = tasy::extract_folder_path_from_file_path(complete_path);
         // Creamos material
         Ogre::MaterialPtr mat = matMgr.create(
-            materialName, Ogre::ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME);
+            materialName, 
+            grp
+        );
 
-        // Lo configuramos
         Ogre::Pass* pass = mat->getTechnique(0)->getPass(0);
-        pass->setLightingEnabled(true); // lightning
+        pass->setLightingEnabled(false); // lightning
         pass->setSceneBlending(Ogre::SBT_TRANSPARENT_ALPHA); // alpha blending
         pass->setDepthCheckEnabled(false); // depth check
+        pass->setDepthWriteEnabled(false);
 
-        // Lo cargamos
         Ogre::TextureUnitState* tu = pass->createTextureUnitState();
         tu->setTextureName(materialName);
+        
 
         if (!mat) {
             tasy::debugbreak_fail_message("Material \"" + materialName + "\"creation failed");
-            return false;
         }
-
         mat->load();
-
-        return true;
     }
     /*
     void TasyUI::clearUI() {

@@ -2,6 +2,7 @@
 
 #include <hamilton/tasy_vec.hpp>
 #include "../tasy_rendering_types.hpp"
+#include <tasy_inplace_string.hpp>
 
 namespace tasy{
     using particle_generator_id_t = rendering_scene_object_identifier;
@@ -25,16 +26,18 @@ namespace tasy{
             "HollowEllipsoid",
             "Ring"
         };
+
+        //Set this one on creation line this:
+		//tasy::particle_generator p_gen_data = {tasy::particle_generator::et_point};
         const emitter_type type;
         //Max number of simultaneous particles
         int quota;
         //Name of the texture to use for the particles
-        char texture_name[max_string_length];
-
         vec2_f32 particle_size;
 		//This is supossing the rotation is Quat::identity, otherwise it will the rotate with the entity orientation
 		vec3_f32 emision_direction;
         float particles_initial_velocity;
+		//in degrees, the angle of the cone in which particles will be emitted, with the emision_direction as the center of the cone
         float angle;
 		float particles_per_second;
 
