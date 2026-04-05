@@ -424,6 +424,24 @@ namespace tasy {
          * Forces an update in physics system so actions have an effect now.
          */
         TASY_API void update_physics();
+        /**
+         * Raycast collision detection
+        */
+        TASY_API bool check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance);
+        /**
+          * Overlap Sphere collision detection
+         */
+        TASY_API bool check_sphere_overlap(const tasy::vec3<float>& center, float radius, std::vector<entity>& hitEntities);
+        /**
+         * Overlap Box collision detection
+        */
+        TASY_API bool check_box_overlap(const tasy::vec3<float>& center, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities);
+        /**
+         * Overlap Capsule collision detection
+        */
+        TASY_API bool check_capsule_overlap(const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities);
+
+
         
 
 #pragma endregion

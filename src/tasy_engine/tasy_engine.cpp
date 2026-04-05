@@ -530,6 +530,24 @@ namespace tasy{
         physics_api::update_now(engine_ecs_system, physical_world, engine_physics_system);
     }
 
+    bool engine::check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance)
+    {
+        return physics_api::check_raycast(engine_physics_engine, origin, dir, distance, hitEntity, hitDistance);
+    }
+
+    bool engine::check_sphere_overlap(const tasy::vec3<float>& center, float radius, std::vector<entity>& hitEntities)
+    {
+        return physics_api::check_sphere_overlap(engine_physics_engine, center, radius, hitEntities);
+    }
+    bool engine::check_box_overlap(const tasy::vec3<float>& center, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities)
+    {
+        return physics_api::check_box_overlap(engine_physics_engine, center, halfSide, hitEntities);
+    }
+    bool engine::check_capsule_overlap(const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities)
+    {
+        return physics_api::check_capsule_overlap(engine_physics_engine, center, radius, halfHeight, hitEntities);
+    }
+
 
 #pragma endregion
 

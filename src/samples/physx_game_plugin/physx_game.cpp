@@ -82,40 +82,40 @@ namespace game_physics_updated {
             auto vel = engine->find_component_ok<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, ogre_ent);
             std::cout << "Vy= " << vel.value().get().linear.y() << std::endl;
 
-            //auto& p = pos.value().get().pos;
+            auto& p = pos.value().get().pos;
             //std::cout << "y= " << pos.value().get().pos.y() << std::endl;
 
-            //// RAYCAST (hacia abajo)
-            //tasy::entity hitEntity;
-            //float hitDistance = 0.0f;
-            //tasy::vec3<float> origin = p;
-            //tasy::vec3<float> dir = { 0.0f, -1.0f, 0.0f };
+            // RAYCAST (hacia abajo)
+            tasy::entity hitEntity;
+            float hitDistance = 0.0f;
+            tasy::vec3<float> origin = p;
+            tasy::vec3<float> dir = { 0.0f, -1.0f, 0.0f };
 
-            //bool hit = engine->check_raycast(origin, dir, 100.0f, hitEntity, hitDistance);
+            bool hit = engine->check_raycast(origin, dir, 100.0f, hitEntity, hitDistance);
 
-            //if (hit) 
-            //{
-            //    std::cout << "[RAYCAST] Hit entity: " << hitEntity << " distance: " << hitDistance << std::endl;
-            //}
+            if (hit) 
+            {
+                std::cout << "[RAYCAST] Hit entity: " << hitEntity << " distance: " << hitDistance << std::endl;
+            }
 
-            //// BOX OVERLAP
-            //std::vector<tasy::entity> overlaps;
+            // BOX OVERLAP
+            std::vector<tasy::entity> overlaps;
 
-            //tasy::vec3<float> halfSide = {5.0f, 5.0f, 5.0f};
+            tasy::vec3<float> halfSide = {5.0f, 5.0f, 5.0f};
 
-            //bool overlap = engine->check_box_overlap(p, 10.0f, overlaps);
+            bool overlap = engine->check_box_overlap(p, halfSide, overlaps);
 
-            //if (overlap) {
-            //    std::cout << "[OVERLAP] Entities inside:\n";
+            if (overlap) {
+                std::cout << "[OVERLAP] Entities inside:\n";
 
-            //    for (auto e : overlaps) {
+                for (auto e : overlaps) {
 
-            //        // Con esto no te detectas a ti mismo
-            //        if (e == ogre_ent) continue;
+                    // Con esto no te detectas a ti mismo
+                    if (e == ogre_ent) continue;
 
-            //        std::cout << " Entity: " << e << std::endl;
-            //    }
-            //}
+                    std::cout << " Entity: " << e << std::endl;
+                }
+            }
 
         }
 
