@@ -202,9 +202,9 @@ namespace tasy {
 		pw.add_torque_cmd_buffer.push_back(cmd);
 	}
 
-	bool physics_api::check_raycast(physics_engine& physics_engine, const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity)
+	bool physics_api::check_raycast(physics_engine& physics_engine, const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance)
 	{
-		return physics_engine.check_raycast(origin, dir, distance, hitEntity);
+		return physics_engine.check_raycast(origin, dir, distance, hitEntity, hitDistance);
 	}
 
 	bool physics_api::check_sphere_overlap(physics_engine& physics_engine, const tasy::vec3<float>& center, float radius, std::vector<entity>& hitEntities)

@@ -24,6 +24,7 @@ namespace game_physics_updated {
 
             engine->create_physical_world();
 
+            //This is a box that falls
             ogre_ent = engine->create_entity_with_transform();
             tasy::rigidbody_dynamic rbd;
             engine->add_component<tasy::velocity>(ogre_ent);
@@ -41,6 +42,7 @@ namespace game_physics_updated {
             //auto ori = engine->find_component_ok<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, ogre_ent);
             //std::cout << "ori= " << ori.value().get().orientation.i << std::endl;
 
+            //This is a static box
             tasy::entity ent2 = engine->create_entity_with_transform();
             tasy::rigidbody_static rbs;
             engine->add_component<tasy::rigidbody_static>(ent2, rbs);
@@ -54,14 +56,46 @@ namespace game_physics_updated {
             cb3.half_y = 5.0f;
             cb3.half_z = 10.0f;
             engine->add_component<tasy::collider_box>(ent2, cb3);
-
-
         }
 
         __declspec(dllexport) void update_game(tasy::engine* engine) {
             (void)engine;
+
             auto pos = engine->find_component_ok<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
-            std::cout << "y= " << pos.value().get().pos.y() << std::endl;
+            auto& p = pos.value().get().pos;
+            //std::cout << "y= " << pos.value().get().pos.y() << std::endl;
+
+            //// RAYCAST (hacia abajo)
+            //tasy::entity hitEntity;
+            //float hitDistance = 0.0f;
+            //tasy::vec3<float> origin = p;
+            //tasy::vec3<float> dir = { 0.0f, -1.0f, 0.0f };
+
+            //bool hit = engine->check_raycast(origin, dir, 100.0f, hitEntity, hitDistance);
+
+            //if (hit) 
+            //{
+            //    std::cout << "[RAYCAST] Hit entity: " << hitEntity << " distance: " << hitDistance << std::endl;
+            //}
+
+            //// BOX OVERLAP
+            //std::vector<tasy::entity> overlaps;
+
+            //tasy::vec3<float> halfSide = {5.0f, 5.0f, 5.0f};
+
+            //bool overlap = engine->check_box_overlap(p, 10.0f, overlaps);
+
+            //if (overlap) {
+            //    std::cout << "[OVERLAP] Entities inside:\n";
+
+            //    for (auto e : overlaps) {
+
+            //        // Con esto no te detectas a ti mismo
+            //        if (e == ogre_ent) continue;
+
+            //        std::cout << " Entity: " << e << std::endl;
+            //    }
+            //}
         }
 
         __declspec(dllexport) void end_game(tasy::engine* engine) {

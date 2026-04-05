@@ -876,7 +876,7 @@ namespace tasy {
 
     }
 
-    bool physics_engine::check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity)
+    bool physics_engine::check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance)
     {
         //Saves raycast information in buffer Hit
         //PxRaycastBuffer saves info like:
@@ -900,6 +900,9 @@ namespace tasy {
 
             physx_user_data* usedData = static_cast<physx_user_data*>(actor->userData);
             hitEntity = usedData->entity;
+
+            //Distance to impact
+            hitDistance = hit.block.distance; 
 
             //There was a collision
             return true;

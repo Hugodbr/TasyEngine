@@ -393,7 +393,7 @@ namespace tasy
 
         // Non-Physical Collsions
         //Raycast works projecting a line from the origin towards the direction given
-        bool check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity);
+        bool check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance);
         
         //Seguramente luego pueda hacer una union de todos los tipos de overlap, pero por lo pronto, dependen de la 
         //geometria, asi que voy a hacer varios metodos
