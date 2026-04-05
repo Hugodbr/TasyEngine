@@ -876,36 +876,149 @@ namespace tasy {
 
     }
 
-    //bool physics_engine::check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity)
-    //{
-    //    //Saves raycast information in buffer Hit
-    //    //PxRaycastBuffer saves info like:
-    //    //- hit.block: first actor collided.
-    //    //- hit.hasBlock: there is collision or not.
-    //    physx::PxRaycastBuffer hit;
+    bool physics_engine::check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity)
+    {
+        //Saves raycast information in buffer Hit
+        //PxRaycastBuffer saves info like:
+        //- hit.block: first actor collided in the littlest distance.
+        //- hit.hasBlock: there is collision or not.
+        physx::PxRaycastBuffer hit;
 
-    //    //Transform data to vector3 in Physx format
-    //    //TODO: No se como usar nuestros vectores
-    //    physx::PxVec3 pxOrigin(origin.x, origin.y, origin.z);
-    //    physx::PxVec3 pxDir(dir.x, dir.y, dir.z);
-    //    pxDir.normalize();
+        //Transform data to vector3 in Physx format
+        physx::PxVec3 pxOrigin(origin.x(), origin.y(), origin.z());
+        physx::PxVec3 pxDir(dir.x(), dir.y(), dir.z());
+        pxDir.normalize();
 
-    //    //Use Raycast from Physx
-    //    bool status = gScene->raycast(pxOrigin, pxDir, distance, hit);
+        //Use Raycast from Physx
+        bool status = gScene->raycast(pxOrigin, pxDir, distance, hit);
 
-    //    //Checks collision (hit.hasBlock determines the existance of the collision)
-    //    if (status && hit.hasBlock) {
+        //Checks collision (hit.hasBlock determines the existance of the collision)
+        if (status && hit.hasBlock) {
 
-    //        //Returns the entity collided
-    //        physx::PxActor* actor = hit.block.actor;
+            //Returns the entity collided
+            physx::PxActor* actor = hit.block.actor;
 
-    //        hitEntity = reinterpret_cast<entity>(actor->userData);
+            physx_user_data* usedData = static_cast<physx_user_data*>(actor->userData);
+            hitEntity = usedData->entity;
 
-    //        //There was a collision
-    //        return true;
-    //    }
+            //There was a collision
+            return true;
+        }
 
-    //    //Default is false
-    //    return false;
-    //}
+        //Default is false
+        return false;
+    }
+
+    bool physics_engine::check_sphere_overlap(const tasy::vec3<float>& center, float radius, std::vector<entity>& hitEntities)
+    {
+        //Saves raycast information in buffer Hit
+        //PxOverlapBuffer saves info like:
+        //- getNbTouches: Max number of touches
+        //- getTouches: The real collision
+        physx::PxOverlapBuffer hitBuffer;
+
+        //Transform data to vector3 in Physx format
+        physx::PxVec3 pxCenter(center.x(), center.y(), center.z());
+        physx::PxSphereGeometry sphereGeom(radius);
+        physx::PxTransform transform(pxCenter);
+
+        //Use Overlap from Physx
+        bool status = gScene->overlap(sphereGeom, transform, hitBuffer);
+
+        //Checks collision
+        if (status) {
+            // Clean entities list before filling again
+            hitEntities.clear();
+
+            //Check all actors that overlapped with us, and add them to the entities list
+            for (PxU32 i = 0; i < hitBuffer.getNbTouches(); ++i) {
+                PxActor* actor = hitBuffer.getTouches()[i].actor;
+
+                auto* ud = static_cast<physx_user_data*>(actor->userData);
+                hitEntities.push_back(ud->entity);
+            }
+
+            //There was a collision
+            return true;
+        }
+
+        //Default is false
+        return false;
+    }
+
+    bool physics_engine::check_box_overlap(const tasy::vec3<float>& center, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities)
+    {
+        //Saves raycast information in buffer Hit
+        //PxOverlapBuffer saves info like:
+        //- getNbTouches: Max number of touches
+        //- getTouches: The real collision
+        physx::PxOverlapBuffer hitBuffer;
+
+        //Transform data to vector3 in Physx format
+        physx::PxVec3 pxCenter(center.x(), center.y(), center.z());
+        physx::PxVec3 pxHalf(halfSide.x(), halfSide.y(), halfSide.z());
+        physx::PxBoxGeometry boxGeom(pxHalf);
+        physx::PxTransform transform(pxCenter);
+
+        //Use Overlap from Physx
+        bool status = gScene->overlap(boxGeom, transform, hitBuffer);
+
+        //Checks collision
+        if (status) {
+            // Clean entities list before filling again
+            hitEntities.clear();
+
+            //Check all actors that overlapped with us, and add them to the entities list
+            for (PxU32 i = 0; i < hitBuffer.getNbTouches(); ++i) {
+                PxActor* actor = hitBuffer.getTouches()[i].actor;
+
+                auto* ud = static_cast<physx_user_data*>(actor->userData);
+                hitEntities.push_back(ud->entity);
+            }
+
+            //There was a collision
+            return true;
+        }
+
+        //Default is false
+        return false;
+    }
+
+    bool physics_engine::check_capsule_overlap(const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities)
+    {
+        //Saves raycast information in buffer Hit
+        //PxOverlapBuffer saves info like:
+        //- getNbTouches: Max number of touches
+        //- getTouches: The real collision
+        physx::PxOverlapBuffer hitBuffer;
+
+        //Transform data to vector3 in Physx format
+        physx::PxVec3 pxCenter(center.x(), center.y(), center.z());
+        physx::PxCapsuleGeometry capsuleGeom(radius, halfHeight);
+        physx::PxTransform transform(pxCenter);
+
+        //Use Overlap from Physx
+        bool status = gScene->overlap(capsuleGeom, transform, hitBuffer);
+
+        //Checks collision
+        if (status) {
+            // Clean entities list before filling again
+            hitEntities.clear();
+
+            //Check all actors that overlapped with us, and add them to the entities list
+            for (PxU32 i = 0; i < hitBuffer.getNbTouches(); ++i) {
+                PxActor* actor = hitBuffer.getTouches()[i].actor;
+
+                auto* ud = static_cast<physx_user_data*>(actor->userData);
+                hitEntities.push_back(ud->entity);
+            }
+
+            //There was a collision
+            return true;
+        }
+
+        //Default is false
+        return false;
+    }
+
 }

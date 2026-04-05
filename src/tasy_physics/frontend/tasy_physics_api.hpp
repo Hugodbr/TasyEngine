@@ -58,14 +58,18 @@ namespace tasy {
 		//Capsule shape
 		static void add_capsule_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_capsule sc_cmp);
 
-
 		// --- FORCES ---
 		static void add_force(ecs& ecs, entity ent, physics_world &pw, tasy::vec3<float> force, tasy::force_mode fm);
 		static void add_torque(ecs& ecs, entity ent, physics_world &pw, tasy::vec3<float> torque, tasy::force_mode fm);
 
 		// --- COLLISIONS ---
-		//No estoy segura sobre los accesos al sistema de fisicas. Estoy en proceso de ver como creo los command buffers
-		//static bool check_raycast(physics_system& physics_system, const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity);
+		// Raycast
+		static bool check_raycast(physics_engine& physics_engine, const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity);
+		// Overlap in different shapes
+		static bool check_sphere_overlap(physics_engine& physics_engine, const tasy::vec3<float>& center, float radius, std::vector<entity>& hitEntities);
+		static bool check_box_overlap(physics_engine& physics_engine, const tasy::vec3<float>& center, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities);
+		static bool check_capsule_overlap(physics_engine& physics_engine, const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities);
+
 	};
 
 }

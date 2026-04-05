@@ -507,10 +507,4 @@ namespace tasy
 		}
 	}
 
-	// --- NON-PHYSICAL COLLISIONS ---
-	//bool physics_system::check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity)
-	//{
-	//	return m_physics_engine->check_raycast(origin, dir, distance, hitEntity);
-	//}
-
 }
