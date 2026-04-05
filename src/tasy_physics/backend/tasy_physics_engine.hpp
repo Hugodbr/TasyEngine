@@ -289,6 +289,8 @@ namespace tasy
 
         // Check if an entity has an actor representation in physx
         bool entity_has_actor(entity entity);
+        // Returns whether a rb is the in param type
+        bool entity_rb_is_of_type(entity entity, RigidBodyType type);
 
         // Destroy actor permanently
         //
