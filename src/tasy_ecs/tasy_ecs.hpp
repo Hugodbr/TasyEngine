@@ -85,7 +85,10 @@ namespace tasy {
             RB_KINEMATIC_CMP_ID,
             BOX_COLLIDER_CMP_ID, 
             SPHERE_COLLIDER_CMP_ID, 
-            CAPSULE_COLLIDER_CMP_ID, 
+            CAPSULE_COLLIDER_CMP_ID,
+            BOX_SENSOR_CMP_ID,
+            SPHERE_SENSOR_CMP_ID,
+            CAPSULE_SENSOR_CMP_ID,
             PLANE_COLLIDER_CMP_ID,
             COLLISION_DATA_ID, // -- end physics
             //Add here your components

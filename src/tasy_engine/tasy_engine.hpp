@@ -11,6 +11,7 @@
 #include <frontend/world/tasy_physics_worlds.hpp>
 #include <frontend/components/tasy_physics_rigidbodies.hpp>
 #include <frontend/components/tasy_physics_colliders.hpp>
+#include <frontend/components/tasy_physics_sensors.hpp>
 
 #include "tasy_api.hpp"
 
@@ -423,7 +424,25 @@ namespace tasy {
          * Forces an update in physics system so actions have an effect now.
          */
         TASY_API void update_physics();
+        /**
+         * Raycast collision detection
+        */
+        TASY_API bool check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance);
+        /**
+          * Overlap Sphere collision detection
+         */
+        TASY_API bool check_sphere_overlap(const tasy::vec3<float>& center, float radius, std::vector<entity>& hitEntities);
+        /**
+         * Overlap Box collision detection
+        */
+        TASY_API bool check_box_overlap(const tasy::vec3<float>& center, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities);
+        /**
+         * Overlap Capsule collision detection
+        */
+        TASY_API bool check_capsule_overlap(const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities);
 
+
+        
 
 #pragma endregion
 
@@ -607,6 +626,33 @@ namespace tasy {
                 );
 
              physics_api::add_plane_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::sensor_box>) {
+
+            static_assert(
+                (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::sensor_box> && ...)),
+                "sensor_box expects one sensor_box!"
+                );
+
+            physics_api::add_box_sensor_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::sensor_sphere>) {
+
+            static_assert(
+                (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::sensor_sphere> && ...)),
+                "sensor_sphere expects one sensor_sphere!"
+                );
+
+            physics_api::add_sphere_sensor_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::sensor_capsule>) {
+
+            static_assert(
+                (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::sensor_capsule> && ...)),
+                "sensor_capsule expects one sensor_capsule!"
+                );
+
+            physics_api::add_capsule_sensor_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::node>) {
             engine_rendering_system.create_node(engine_ecs_system, ent_id, std::forward<Params>(p)...);

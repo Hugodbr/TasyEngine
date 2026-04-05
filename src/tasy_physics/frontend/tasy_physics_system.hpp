@@ -73,6 +73,7 @@ namespace tasy {
 		// =======================================================================================================
 		// Consume add component commands
 		void consume_add_collider_commands(physics_world &physical_world);
+		void consume_add_sensor_commands(physics_world &physical_world);
 		void consume_add_rigidbody_commands(physics_world &physical_world);
 
 		// Process dirty Components TO PRODUCE commands
@@ -99,9 +100,5 @@ namespace tasy {
 		//void consume_collider_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
 		void consume_entity_change_commands(physics_world &physical_world);
 
-
-
-		// Non Physical Collisions 
-		//bool check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity);
 	};
 }

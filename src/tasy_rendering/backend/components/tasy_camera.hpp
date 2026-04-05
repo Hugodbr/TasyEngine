@@ -8,9 +8,15 @@ namespace tasy{
     using camera_id_t = rendering_scene_object_identifier;
     struct camera {
         /**
-         * Stores the unique identifier of the camera this entity holds.
+         * Stores the unique identifier of the camera this entity holds. This should never be changed manually
          */
         camera_id_t camera_id;
+		//Distance from the camera to the near plane of the view frustum. Objects closer than this distance will not be rendered.
+        float near_plane_distance;
+		//Distance from the camera to the far plane of the view frustum. Objects farther than this distance will not be rendered.
+		float far_plane_distance;
+		//Total angle of view of the camera, in degrees. This is the angle between the left and right planes of the camera's frustum.
+        float fov;
     };
 }
 

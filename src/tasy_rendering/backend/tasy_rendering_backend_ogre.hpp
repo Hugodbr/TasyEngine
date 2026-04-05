@@ -124,7 +124,7 @@ namespace tasy{
         /**
          * creates a camera in ogre and attaches it to the node given
          */
-        camera_id_t create_camera(const node_id_t node_id);
+        camera_id_t create_camera(const node_id_t node_id, float fov, float near_plane_dist, float far_plane_dist);
 		void destroy_camera(const node_id_t node_id, const camera_id_t cam_id);
         /**
          * creates a light in ogre and attaches it to the given node
@@ -192,6 +192,7 @@ namespace tasy{
         void update_image_pos(const tasy::image2d&, const tasy::rect&);
         //-------------------------------------
         void update_particle_generator_data(const particle_generator& component_data);
+        void update_camera_data(const camera& cam);
     private:
         inline Ogre::Vector3 tasy_to_ogre_vector(tasy::vec3_f32 v) {
             return Ogre::Vector3(v.x(), v.y(), v.z());
