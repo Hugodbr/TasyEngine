@@ -31,9 +31,6 @@ namespace game_physics_updated {
         core->volume = 0.5;
 
         tasy::log("__Probando bancos__");
-        //tasy::bank bank("Master.bank"); //Creamos el banco
-        //engine->add_component<tasy::bank>
-        //    (bank_ent, bank);
 
         tasy::event event("Tormenta");
         engine->add_component<tasy::event>
