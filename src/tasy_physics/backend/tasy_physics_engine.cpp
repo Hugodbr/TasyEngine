@@ -350,6 +350,8 @@ namespace tasy {
 #endif // _DEBUG
 
         auto it = m_entity_actor_map.find(entity);
+        // if (it == m_entity_actor_map.end())
+        //     return;
         assert(it != m_entity_actor_map.end() && "[physics_engine::set_position] Entity is not in the map!");
 
         const actor* a_actor = it->second.get();
@@ -365,6 +367,8 @@ namespace tasy {
     void physics_engine::set_velocity(entity entity, tasy::vec3_f32 velocity)
     {
         auto it = m_entity_actor_map.find(entity);
+        // if (it == m_entity_actor_map.end())
+        //     return;
         assert(it != m_entity_actor_map.end() && "[physics_engine::set_velocity] Entity is not in the map!");
 
         const actor* a_actor = it->second.get();
@@ -394,6 +398,8 @@ namespace tasy {
     void physics_engine::set_rotation(entity entity, tasy::vec3_f32 velocity)
     {
         auto it = m_entity_actor_map.find(entity);
+        // if (it == m_entity_actor_map.end())
+        //     return;
         assert(it != m_entity_actor_map.end() && "[physics_engine::set_rotation] Entity is not in the map!");
 
         const actor* a_actor = it->second.get();
@@ -426,6 +432,8 @@ namespace tasy {
 #endif // _DEBUG
 
         auto it = m_entity_actor_map.find(entity);
+        // if (it == m_entity_actor_map.end())
+        //     return;
         assert(it != m_entity_actor_map.end() && "[physics_engine::set_orientation] Entity is not in the map!");
 
         const actor* a_actor = it->second.get();

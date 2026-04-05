@@ -375,7 +375,10 @@ namespace tasy
     {
 		auto positions = engine_ecs_system.iter<position>(ecs::POSITION_CMP_ID);
 		for (auto [entity, pos] : positions) {
-			physical_world.position_change_cmd_buffer.push_back({ entity,pos.pos });
+			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
+			{
+				physical_world.position_change_cmd_buffer.push_back({ entity,pos.pos });
+			}
 		}
     }
 
@@ -383,8 +386,11 @@ namespace tasy
     {
 		auto velocities = engine_ecs_system.iter<velocity>(ecs::VELOCITY_CMP_ID);
 		for (auto [entity, vel] : velocities) {
-			physical_world.velocity_change_cmd_buffer.push_back({ entity, vel.linear });
-			physical_world.rotation_change_cmd_buffer.push_back({ entity, vel.angular });
+			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
+			{
+				physical_world.velocity_change_cmd_buffer.push_back({ entity, vel.linear });
+				physical_world.rotation_change_cmd_buffer.push_back({ entity, vel.angular });
+			}
 		}
     }
 
@@ -401,7 +407,10 @@ namespace tasy
     {
 		auto orientations = engine_ecs_system.iter<orientation>(ecs::ORIENTATION_CMP_ID);
 		for (auto [entity, ori] : orientations) {
-			physical_world.orientation_change_cmd_buffer.push_back({ entity,ori.orientation });
+			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
+			{
+				physical_world.orientation_change_cmd_buffer.push_back({ entity,ori.orientation });
+			}
 		}
     }
 
