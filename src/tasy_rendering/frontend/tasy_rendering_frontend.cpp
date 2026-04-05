@@ -91,19 +91,14 @@ namespace tasy {
     {
         auto button_view = ecs.iter_leading<const tasy::button&, tasy::image2d&>(ecs::BUTTON_CMP_ID, ecs::IMAGE2D_CMP_ID);
         for (auto [entity, button, image] : button_view) {
-            switch (button.state) {
-            case tasy::button::Hovered: {
-                image.name = button.hover_texture;
-                break;
-            }
-            case tasy::button::Idle: {
-                image.name = button.idle_texture;
-                break;
-            }
-            case tasy::button::Pressed: {
+            if (is_button_pressed(button)) {
                 image.name = button.pressed_texture;
-                break;
+			}
+            else if (is_button_hovered(button)) {
+                image.name = button.hover_texture;
             }
+            else {
+				image.name = button.idle_texture;
             }
         }
 

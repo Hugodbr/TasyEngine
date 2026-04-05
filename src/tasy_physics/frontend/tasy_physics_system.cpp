@@ -212,9 +212,13 @@ namespace tasy
 			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
 			{
 				pos.pos = m_physics_engine->get_position(entity);
-				vel.linear = m_physics_engine->get_velocity(entity);
-				vel.angular = m_physics_engine->get_rotation(entity);
 				ori.orientation = m_physics_engine->get_orientation(entity);
+
+				if (!m_physics_engine->entity_rb_is_of_type(entity, RigidBodyType::STATIC))
+				{
+					vel.linear = m_physics_engine->get_velocity(entity);
+					vel.angular = m_physics_engine->get_rotation(entity);
+				}
 
 				//std::cout << "getposPHYSX= " << m_physics_engine->get_position(entity).y() << std::endl;
 				//std::cout << "getposCOMPO= " << pos.pos.y() << std::endl;
@@ -467,14 +471,20 @@ namespace tasy
     void physics_system::consume_velocity_change_commands(physics_world &physical_world)
     {
 		for (auto& cmd : physical_world.velocity_change_cmd_buffer) {
-			m_physics_engine->set_velocity(cmd.entity, cmd.vel);
+			if (!m_physics_engine->entity_rb_is_of_type(cmd.entity, RigidBodyType::STATIC))
+			{
+				m_physics_engine->set_velocity(cmd.entity, cmd.vel);
+			}
 		}
     }
 
 	void physics_system::consume_rotation_change_commands(physics_world& physical_world)
 	{
 		for (auto& cmd : physical_world.rotation_change_cmd_buffer) {
-			m_physics_engine->set_rotation(cmd.entity, cmd.rot);
+			if (!m_physics_engine->entity_rb_is_of_type(cmd.entity, RigidBodyType::STATIC))
+			{
+				m_physics_engine->set_rotation(cmd.entity, cmd.rot);
+			}
 		}
 	}
 
@@ -506,11 +516,5 @@ namespace tasy
 			}
 		}
 	}
-
-	// --- NON-PHYSICAL COLLISIONS ---
-	//bool physics_system::check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity)
-	//{
-	//	return m_physics_engine->check_raycast(origin, dir, distance, hitEntity);
-	//}
 
 }

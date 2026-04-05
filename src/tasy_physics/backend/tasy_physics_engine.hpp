@@ -289,6 +289,8 @@ namespace tasy
 
         // Check if an entity has an actor representation in physx
         bool entity_has_actor(entity entity);
+        // Returns whether a rb is the in param type
+        bool entity_rb_is_of_type(entity entity, RigidBodyType type);
 
         // Destroy actor permanently
         //
@@ -392,8 +394,15 @@ namespace tasy
         void notifyAdvance(const physx::PxRigidBody* const* bodies, const physx::PxTransform* poses, const physx::PxU32 count);
 
         // Non-Physical Collsions
-        //bool check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity);
-        bool check_overlap();
+        //Raycast works projecting a line from the origin towards the direction given
+        bool check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance);
+        
+        //Seguramente luego pueda hacer una union de todos los tipos de overlap, pero por lo pronto, dependen de la 
+        //geometria, asi que voy a hacer varios metodos
+        //Overlap works with the intersection between several geometries
+        bool check_sphere_overlap(const tasy::vec3<float>& center, float radius, std::vector<entity>& hitEntities);
+        bool check_box_overlap(const tasy::vec3<float>& center, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities);
+        bool check_capsule_overlap(const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities);
 
     private:
         /**
