@@ -34,12 +34,12 @@ namespace game_physics_updated {
             cb.half_z = 5.0f;
             engine->add_component<tasy::collider_box>(ogre_ent, cb);
             
-            auto pos = engine->find_component_ok<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
-            pos.value().get().pos.y() = 20.0f;
-            auto vel = engine->find_component_ok<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, ogre_ent);
-            std::cout << "y= " << vel.value().get().linear.y() << std::endl;
-            auto ori = engine->find_component_ok<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, ogre_ent);
-            std::cout << "ori= " << ori.value().get().orientation.i << std::endl;
+            //auto pos = engine->find_component_ok<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
+            //pos.value().get().pos.y() = 20.0f;
+            //auto vel = engine->find_component_ok<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, ogre_ent);
+            //std::cout << "y= " << vel.value().get().linear.y() << std::endl;
+            //auto ori = engine->find_component_ok<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, ogre_ent);
+            //std::cout << "ori= " << ori.value().get().orientation.i << std::endl;
 
             tasy::entity ent2 = engine->create_entity_with_transform();
             tasy::rigidbody_static rbs;
@@ -55,8 +55,8 @@ namespace game_physics_updated {
 
         __declspec(dllexport) void update_game(tasy::engine* engine) {
             (void)engine;
-            //auto pos = engine->find_component_ok<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
-            //std::cout << "y= " << pos.value().get().pos.y() << std::endl;
+            auto pos = engine->find_component_ok<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
+            std::cout << "y= " << pos.value().get().pos.y() << std::endl;
         }
 
         __declspec(dllexport) void end_game(tasy::engine* engine) {

@@ -160,8 +160,6 @@ namespace tasy
 
 	void physics_system::add_collision_components_and_data(ecs& engine_ecs_system)
 	{
-		(void)engine_ecs_system;
-
 		collision_report report = m_physics_engine->get_collision_report();
 
 		// Sort by entity
@@ -177,11 +175,11 @@ namespace tasy
 		{
 			entity a_entity = report.data[i].this_entity;
 
-			std::cout << "before added comp" << a_entity << std::endl;
+			//std::cout << "before added comp" << a_entity << std::endl;
 
 			engine_ecs_system.add_component<collision>(ecs::COLLISION_DATA_ID, a_entity);
 
-			std::cout << "after added comp" << std::endl;
+			//std::cout << "after added comp" << std::endl;
 
 			auto a_collision = engine_ecs_system.find_ok<collision>(ecs::COLLISION_DATA_ID, a_entity);
 
@@ -203,19 +201,20 @@ namespace tasy
 
 
 		// TEST
-		// if (report.data.size() > 0) {
-		// 	entity a_entity = report.data[0].this_entity;
-		// 	std::cout << a_entity << std::endl;
-		// 	//auto a_collision = engine_ecs_system.find_ok<collision>(ecs::COLLISION_DATA_ID, a_entity);
-		// 	//std::cout << a_collision.value().get().data->other_entity << std::endl;
-		// }
+		//  if (report.data.size() > 0) {
+		//  	entity a_entity = report.data[0].this_entity;
+		//  	std::cout << a_entity << std::endl;
+		//  	std::cout << report.data[0].contact_type << std::endl;
+		//  	//auto a_collision = engine_ecs_system.find_ok<collision>(ecs::COLLISION_DATA_ID, a_entity);
+		//  	//std::cout << a_collision.value().get().data->other_entity << std::endl;
+		//  }
 	}
 
     void physics_system::sync_components(ecs &engine_ecs_system)
     {
 		// - acceleration -> for now, we don't have this
 
-		auto view = engine_ecs_system.iter<position, velocity, orientation>(
+		auto view = engine_ecs_system.iter<position&, velocity&, orientation&>(
 			ecs::POSITION_CMP_ID, ecs::VELOCITY_CMP_ID, ecs::ORIENTATION_CMP_ID);
 
 		//std::cout << "sync " << std::endl;
@@ -229,7 +228,8 @@ namespace tasy
 				vel.angular = m_physics_engine->get_rotation(entity);
 				ori.orientation = m_physics_engine->get_orientation(entity);
 
-				//std::cout << "getpos= " << m_physics_engine->get_position(entity).y() << std::endl;
+				//std::cout << "getposPHYSX= " << m_physics_engine->get_position(entity).y() << std::endl;
+				//std::cout << "getposCOMPO= " << pos.pos.y() << std::endl;
 			}
 		}
     }
