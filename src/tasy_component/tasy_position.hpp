@@ -4,8 +4,6 @@
 #include <hamilton/tasy_vec.hpp>
 
 namespace tasy{
-    // TODO: maybe `using position = vec3_f32;`
-    // FIXME: Move to tasy_physics, tasy_component or tasy_rendering
     struct position{
         vec3_f32 pos;
     };

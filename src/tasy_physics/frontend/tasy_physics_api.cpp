@@ -156,6 +156,30 @@ namespace tasy {
 		pw.add_collider_cmd_buffer.push_back(cmd);
 	}
 
+	void physics_api::add_box_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_box sb_cmp)
+	{
+		ecs.add_component(ecs::BOX_SENSOR_CMP_ID, ent, sb_cmp);
+
+		add_sensor_cmd cmd(ent, sb_cmp.type, sb_cmp);
+		pw.add_sensor_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::add_sphere_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_sphere ss_cmp)
+	{
+		ecs.add_component(ecs::SPHERE_SENSOR_CMP_ID, ent, ss_cmp);
+
+		add_sensor_cmd cmd(ent, ss_cmp.type, ss_cmp);
+		pw.add_sensor_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::add_capsule_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_capsule sc_cmp)
+	{
+		ecs.add_component(ecs::CAPSULE_SENSOR_CMP_ID, ent, sc_cmp);
+
+		add_sensor_cmd cmd(ent, sc_cmp.type, sc_cmp);
+		pw.add_sensor_cmd_buffer.push_back(cmd);
+	}
+
 	void physics_api::add_force(ecs& ecs, entity ent, physics_world& pw, tasy::vec3<float> force, tasy::force_mode fm)
 	{
 		(void)ecs; //Quitar esto cuando se vaya a usar ecs
@@ -177,5 +201,10 @@ namespace tasy {
 		cmd.f_m = fm;
 		pw.add_torque_cmd_buffer.push_back(cmd);
 	}
+
+	/*bool physics_api::check_raycast(physics_system& physics_system, const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity)
+	{
+		return physics_system.check_raycast(origin, dir, distance, hitEntity);
+	}*/
 
 }

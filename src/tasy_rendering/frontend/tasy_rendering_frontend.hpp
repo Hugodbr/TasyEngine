@@ -46,6 +46,11 @@ namespace tasy {
 		void create_light(tasy::ecs& ecs, tasy::entity ent, tasy::light::types light_type = tasy::light::LT_POINT, vec3_f32 light_color = vec3_f32{ 1,1,1 }, float range=1000);
 		void create_rendering_entity(tasy::ecs& ecs, tasy::entity ent_id, const std::string& mesh_name);
 		void create_particle_generator(tasy::ecs& ecs, tasy::entity ent_id, particle_generator& particle_gen_data);
+	
+		void erase_node(tasy::ecs& ecs, tasy::entity ent);
+		void erase_camera(tasy::ecs& ecs, tasy::entity ent);
+		void erase_light(tasy::ecs& ecs, tasy::entity ent);
+		void erase_rendering_entity(tasy::ecs& ecs, tasy::entity ent_id);
 
 		//Getters related to window size
 		int get_window_width();

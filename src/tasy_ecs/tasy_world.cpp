@@ -7,16 +7,19 @@ void tasy::world::register_entity(const entity id) {
     entities.register_identifier(id);
 }
 void tasy::world::unregister_entity(const entity id) {
+    /*
     tasy::unimplemented_fail(
         "unimplemented error: world::unregister_entity() is not yet implemented. "
         "It needs to erase all components of the entity from their respective storages, "
         "and then unregister the entity identifier."
     );
-    (void)id;
-    // entities.unregister_identifier(id);
+    */
+	auto updated_id = entities.get_identifier_registered_expect(id); // Check that the entity is registered, and get its identifier for later use.
+    entities.unregister_identifier(updated_id.raw());
 }
 void tasy::world::free_entity(const entity id) {
-    entities.free_identifier(id);
+    auto updated_id = entities.get_identifier_unregistered_expect(id);
+    entities.free_identifier(updated_id.raw());
 }
 
 tasy::component tasy::world::allocate_component() {
@@ -46,6 +49,11 @@ void tasy::world::unregister_resource(const resource id) {
 }
 void tasy::world::free_resource(const resource id) {
     resources.free_identifier(id);
+}
+
+size_t tasy::world::get_number_of_components() const
+{
+    return storages.size();
 }
 
 tasy::entity_id tasy::world::get_registered_entity(const entity id) const {

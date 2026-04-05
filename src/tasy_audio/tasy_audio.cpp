@@ -73,99 +73,153 @@ namespace tasy {
 
 #pragma region Events
 
-    void audio::load_all_banks(const tasy::ecs &ecs)
+    void audio::load_master_bank()
     {
-        //Load all the banks
-        const auto view = ecs.iter_leading<const tasy::bank&>(ecs::BANK_CMP_ID);
-        for (const auto [entID, bank] : view)
-        {
-            load_bank(bank.bank_name.data(), bank.bank_flag);
-        }
+        if (!m_banks.contains("master_strings")) {
+            FMOD::Studio::Bank* fmod_bank;
 
-        //Finally we need to load the Master:strings.bank
-        FMOD::Studio::Bank* fmod_bank;
-        if (S_system->loadBankFile((root + "Master.strings.bank").c_str(), FMOD_STUDIO_LOAD_BANK_NORMAL, &fmod_bank) != FMOD_OK) tasy_unlikely {
-            tasy::debugbreak_fail_message(
-                "Bank not found\n"
-                "Route: " + root + "Master.strings.bank"
-            );
-        }
-        if (fmod_bank != nullptr) tasy_likely {
-            m_banks["master_strings"].reset(fmod_bank);
-        } else {
-            tasy::debugbreak_fail_message("fatal error: FMOD::Studio::System::loadBankFile succeded but returned a nullptr bank");
+            if (S_system->loadBankFile((root + "Master.strings.bank").c_str(), FMOD_STUDIO_LOAD_BANK_NORMAL, &fmod_bank) != FMOD_OK) tasy_unlikely
+            {
+                tasy::debugbreak_fail_message(
+                    "Bank not found\n"
+                    "Route: " + root + "Master.strings.bank\n"
+                    "Working dir: " +
+                    std::filesystem::current_path().string());
+            }
+            
+            if (fmod_bank != nullptr) tasy_likely{
+                m_banks["master_strings"].reset(fmod_bank);
+            }
+
+            else {
+                tasy::debugbreak_fail_message("fatal error: FMOD::Studio::System::loadBankFile succeded but returned a nullptr bank");
+            }
+                
         }
     }
 
-    void audio::load_bank(const std::string &bank_name, tasy::BANK_FLAGS flags)
+    void audio::load_all_banks()
+    {
+        for (const auto& entry : std::filesystem::directory_iterator(root)) {
+            //If the field ends in '.bank'
+            if (entry.path().extension() == ".bank") {
+
+                const std::string path = entry.path().string();
+
+                //Not reload
+                if (m_banks.contains(path))
+                    continue;
+
+                FMOD::Studio::Bank* bank = nullptr;
+
+                if (S_system->loadBankFile(path.c_str(), FMOD_STUDIO_LOAD_BANK_NORMAL, &bank) == FMOD_OK) {
+                    m_banks[path].reset(bank);
+                }
+                else {
+                    tasy::debugbreak_fail_message(
+                        "Bank not found\n"
+                        "Route: " + root + path + '\n'+
+                        "Working dir: " +
+                        std::filesystem::current_path().string());
+                }
+            }
+        }
+        //load_master_bank();
+    }
+
+    void audio::load_bank(const bank& bank)
+    {
+        if (!system) tasy_unlikely
+        {
+            tasy::debugbreak_fail_message("fatal error: FMOD::System is null in call to tasy::audio::load_sound");
+        }
+
+        //If is already loaded, return
+            if (m_banks.contains(bank.bank_name.data()))
+                return;
+
+        FMOD::Studio::Bank* fmod_bank;
+        const std::string filepath{std::string{root}.append(bank.bank_name.data())};
+        if (S_system->loadBankFile(filepath.c_str(), bank_flags_to_fmod(bank.bank_flag), &fmod_bank) != FMOD_OK) {
+            tasy::debugbreak_fail_message(
+                "Bank not found\n"
+                "Route: " + filepath );
+        }
+
+        if (fmod_bank != nullptr) tasy_likely {
+            m_banks[bank.bank_name.data()].reset(fmod_bank);
+        } else {
+            tasy::debugbreak_fail_message("fatal error: FMOD::Studio::System::loadBankFile succeded but returned a nullptr bank");
+        }
+
+        //if the master is not loaded, load the master
+        load_master_bank();
+
+    }
+
+    void audio::load_event(tasy::event& vnt)
     {
         if (!system) tasy_unlikely{
             tasy::debugbreak_fail_message("fatal error: FMOD::System is null in call to tasy::audio::load_sound");
         }
 
-        FMOD::Studio::Bank* fmod_bank;
-        const std::string filepath{std::string{root}.append(bank_name)};
-        if (S_system->loadBankFile(filepath.c_str(), bank_flags_to_fmod(flags), &fmod_bank) != FMOD_OK) {
-            tasy::debugbreak_fail_message(
-                "Bank not found\n"
-            "Route: " + filepath
-            );
+
+        FMOD::Studio::EventDescription* event_description = nullptr;
+
+        std::string path = "event:/";
+        FMOD_RESULT res = S_system->getEvent((path + vnt.event_name.data()).c_str(), &event_description);
+
+        if (res != FMOD_OK) {
+
+            //Maybe the bank is not loaded
+            load_all_banks();
+
+            //Try again 
+            res = S_system->getEvent((path + vnt.event_name.data()).c_str(), &event_description);
+
+            if (res != FMOD_OK) {
+                std::string mes = "Event not found even after loading banks: ";
+                tasy::debugbreak_fail_message(mes + vnt.event_name.data());
+            }
         }
-
-        if (fmod_bank != nullptr) tasy_likely {
-            m_banks[bank_name].reset(fmod_bank);
-        } else {
-            tasy::debugbreak_fail_message("fatal error: FMOD::Studio::System::loadBankFile succeded but returned a nullptr bank");
-        }
-
-    }
-
-    audio::event_handle audio::load_event(const std::string& event_name)
-    {
-        assert(!event_name.empty());
-
-        FMOD::Studio::EventDescription* event_description = NULL;
-
-        if (S_system->getEvent(("event:/" + event_name).c_str(), &event_description) != FMOD_OK) {
-            tasy::debugbreak_fail_message("Event not found");
-        }
-
-        assert(event_description);
         
-        FMOD::Studio::EventInstance* event_instance = NULL;
+        FMOD::Studio::EventInstance* event_instance = nullptr;
         event_description->createInstance(&event_instance);
 
-        assert(event_instance);
+        m_events[vnt.event_name.data()].reset(event_instance);
 
-        m_events[event_name].reset(event_instance);
-        return audio::event_handle{ event_instance };
-                
+        vnt.instance = event_instance;
     }
 
     void audio::play_event(audio::event_handle event)
     {
         assert(event.instance);
-        event.instance->start();
+        auto* inst = static_cast<FMOD::Studio::EventInstance*>(event.instance);
+        inst->start();
     }
 
     void audio::stop_event(audio::event_handle event)
     {
         assert(event.instance);
-        event.instance->stop(FMOD_STUDIO_STOP_ALLOWFADEOUT);
+        auto* inst = static_cast<FMOD::Studio::EventInstance*>(event.instance);
+        inst->stop(FMOD_STUDIO_STOP_ALLOWFADEOUT);
     }
 
     bool audio::get_event_parameter(audio::event_handle event, const std::string& event_parameter, float &parameter)
     {
-
         assert(event.instance);
-        event.instance->getParameterByName(event_parameter.c_str(), &parameter);
+        auto* inst = static_cast<FMOD::Studio::EventInstance*>(event.instance);
+        inst->getParameterByName(event_parameter.c_str(), &parameter);
         return true;
     }
 
     bool audio::set_event_parameter(audio::event_handle event, const std::string& parameter_name, float f_value)
     {
         assert(event.instance);
-        event.instance->setParameterByName(parameter_name.c_str(), f_value);
+        auto* inst = static_cast<FMOD::Studio::EventInstance*>(event.instance);
+        if (inst->setParameterByName(parameter_name.c_str(), f_value) != FMOD_OK) {
+            tasy::debugbreak_fail_message("Parametro " + parameter_name + " no encontrado");
+        }
         return true;
     }
 

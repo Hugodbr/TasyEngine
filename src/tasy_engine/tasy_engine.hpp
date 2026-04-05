@@ -11,6 +11,7 @@
 #include <frontend/world/tasy_physics_worlds.hpp>
 #include <frontend/components/tasy_physics_rigidbodies.hpp>
 #include <frontend/components/tasy_physics_colliders.hpp>
+#include <frontend/components/tasy_physics_sensors.hpp>
 
 #include "tasy_api.hpp"
 
@@ -79,30 +80,37 @@ namespace tasy {
 
         /**
          * Loads a resource from the path given by resource_name. Returns whether the load was succesful
-         */
+        TODO: si vamos a usar el typename como cosa que distinga, el enum o sobra, o es para redundancia, y habría que checar si coincide en cada caso o lanzar excepción
+        Lo que parece un poco más coñazo. Por mi parte quitaría el enum
+        */
         template <typename T>
         bool load(const T& component, TASY_RESOURCE_TYPE resource_type) {
             bool load_result = false;
-            switch (resource_type)
-            {
-            //case MESH:
-            //    //load_result = loquesea.load_mesh(resource_name);
-            //    tasy::unimplemented_fail("Mesh loading is not yet implemented");
-            //    break;
-            //case IMAGE:
-            //case MATERIAL:
-            //    //load_result = TasyUI::crearMaterial(resource_name);
-            //    break;
-            case SOUND:
-                engine_audio.load_sound(component);
-                load_result = true;
-                break;
-            case BANK:
-                // load_result = engine_audio.load_music(resource_key);
-                tasy::unimplemented_fail("Music BANK is not yet implemented");
-                //engine_audio.load_bank(resource_name, )
-                break;
-            default:
+            if (resource_type == tasy::MESH) {
+                //Todavia no hay componente mesh y no se si lo habra asi que lo dejamos asi por ahora
+                //load_result = loquesea.load_mesh(resource_name);
+                tasy::unimplemented_fail("Mesh loading is not yet implemented");
+            }
+            else if (resource_type == tasy::IMAGE) {
+                tasy::unimplemented_fail("Image loading is not yet implemented");
+            }
+            else if (resource_type == tasy::MATERIAL) {
+                //load_result = TasyUI::crearMaterial(resource_name);
+                tasy::unimplemented_fail("Material loading is not yet implemented");
+            }
+            else if constexpr (std::is_same_v<T, tasy::speaker>) {
+                if (resource_type == SOUND) {   //No estoy segura de si este if es necesario
+                    engine_audio.load_sound(component);
+                    load_result = true;
+                }
+            }
+            else if constexpr (std::is_same_v<T, tasy::bank>) {
+                if (resource_type == BANK) {
+                    engine_audio.load_bank(component);
+                    load_result = true;
+                }
+            }
+            else{
                 tasy::debugbreak_fail_message("resource_type in call to load is not a valid TASY_RESOURCE_TYPE");
             }
 
@@ -134,9 +142,10 @@ namespace tasy {
         TASY_API tasy::entity create_entity_with_transform();
         /**
          * Erases the entity with the given id
-         * In doing so, all its components will be erased or invalidated
+		 * Erasing an entity with components will leave dangling components in memory, so make sure to erase all components of the entity before erasing the entity itself
          */
         TASY_API void erase_entity(tasy::entity);
+		//void erase_all_entity_components(tasy::entity ent_id);
 
 
         TASY_API void set_rendering_entity_visibility(const tasy::entity ent, const bool visible);
@@ -212,6 +221,9 @@ namespace tasy {
         template <typename T>
         auto find_component_ok(tasy::component cmp_id, tasy::entity ent_id) const -> std::optional<std::reference_wrapper<const T>>;
 
+
+		template<typename T>
+        void erase_component(tasy::entity ent_id);
         /**
          * Erases the component of cmp_id type of the ent_id entity
          * This will abort the application with a failure if the entity did not have a component of that type
@@ -306,12 +318,6 @@ namespace tasy {
 #pragma region Audio
 
         /**
-        * Creates and stores a new sound effect from a given text key.
-        * @param key The string from which to load the sound file. This string will be used when retrieving the sound effect for further playback.
-        */
-        TASY_API void load_all_sounds();
-
-        /**
         * Plays a previously created sound effect.
         * @param key A string corresponding to a previously created sound effect's key.
         * @param loop Whether the sound will play again upon playback completion or not.
@@ -322,7 +328,7 @@ namespace tasy {
         * Plays a previously created Event.
         * @param event_name is the name of the event that we want to play
         */
-        TASY_API void play_event(audio::event_handle event);
+        TASY_API void play_event(tasy::entity entID);
 
         /*
         * Set a event parameter.
@@ -330,14 +336,14 @@ namespace tasy {
         * @param parameter name is the name of the parameter that we want to change
         * @param f_value is the new value that we want to change the parameter
         */
-        TASY_API bool set_event_parameter(audio::event_handle event, const std::string& parameter_name, float f_value);
+        TASY_API bool set_event_parameter(tasy::entity entID, const std::string& parameter_name, float f_value);
         /*
         * Get a event parameter.
         * @param event_name is the name of the event
         * @param parameter name is the name of the parameter that we want to change
         * @param f_value is the new value that we want to change the parameter
         */
-        TASY_API bool get_event_parameter(audio::event_handle event, const std::string& parameter_name, float& f_value);
+        TASY_API bool get_event_parameter(tasy::entity entID, const std::string& parameter_name, float& f_value);
 
         TASY_API void audio_update();
 
@@ -404,6 +410,10 @@ namespace tasy {
 #pragma region physics
 
         /**
+         * .
+         */
+        TASY_API void create_physical_world();
+        /**
          * Adds a force to be applied to an entity next simulation step. See force_mode for more info.
          */
         TASY_API void add_force(tasy::entity entity, vec3_f32 force, force_mode mode);
@@ -465,6 +475,10 @@ namespace tasy {
         add_component<tasy::position>(ent_id, tasy::vec3_f32{ 0.0f, 0.0f, 0.0f });
     }
     template <>
+    inline void engine::add_component<tasy::velocity>(tasy::entity ent_id) {
+        add_component<tasy::velocity>(ent_id, tasy::vec3_f32{ 0.0f, 0.0f, 0.0f });
+    }
+    template <>
     inline void engine::add_component<tasy::scale>(tasy::entity ent_id) {
         add_component<tasy::scale>(ent_id, tasy::vec3_f32{ 1.0f, 1.0f, 1.0f });
     }
@@ -509,7 +523,7 @@ namespace tasy {
         //Además, al ser constexpr, el hecho de que no se cumpla ninguna condición no es un error, sino que simplemente
         //hace que el bloque de código dentro del else final no se compile.
         
-        //BASE COMPONENTS=========================================================================================================================================================
+    //BASE COMPONENTS=========================================================================================================================================================
         if constexpr (std::is_same_v<T, tasy::position>) {
             add_component<tasy::position>(ecs::POSITION_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
@@ -517,11 +531,15 @@ namespace tasy {
 
             add_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
+        else if constexpr (std::is_same_v<T, tasy::velocity>) {
+
+            add_component<tasy::velocity>(ecs::VELOCITY_CMP_ID, ent_id, std::forward<Params>(p)...);
+        }
         else if constexpr (std::is_same_v<T, tasy::scale>) {
 
             add_component<tasy::scale>(ecs::SCALE_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
-        //PHYSICS COMPONENTS======================================================================================================================================================
+    //PHYSICS COMPONENTS======================================================================================================================================================
         else if constexpr (std::is_same_v<T, tasy::rigidbody_static>) {
 
             static_assert(
@@ -529,7 +547,7 @@ namespace tasy {
                 (sizeof...(Params) == 1  && (std::is_same_v<std::decay_t<Params>, tasy::rigidbody_static> && ...)),
                 "rigidbody_static expects zero args or one rigidbody_static!"
                 );
-            if(sizeof...(Params) == 0)
+            if constexpr (sizeof...(Params) == 0)
                 physics_api::add_rb_cmp(engine_ecs_system, ent_id, physical_world, RigidBodyType::STATIC);
             else
                 physics_api::add_rb_static_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
@@ -541,7 +559,7 @@ namespace tasy {
                 (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::rigidbody_dynamic> && ...)),
                 "rigidbody_dynamic expects zero args or one rigidbody_dynamic!"
                 );
-            if (sizeof...(Params) == 0)
+            if constexpr (sizeof...(Params) == 0)
                 physics_api::add_rb_cmp(engine_ecs_system, ent_id, physical_world, RigidBodyType::DYNAMIC);
             else
                 physics_api::add_rb_dynamic_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
@@ -553,7 +571,7 @@ namespace tasy {
                 (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::rigidbody_kinematic> && ...)),
                 "rigidbody_kinematic expects zero args or one rigidbody_kinematic!"
                 );
-            if (sizeof...(Params) == 0)
+            if constexpr (sizeof...(Params) == 0)
                 physics_api::add_rb_cmp(engine_ecs_system, ent_id, physical_world, RigidBodyType::KINEMATIC);
             else
                 physics_api::add_rb_kinematic_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
@@ -594,8 +612,35 @@ namespace tasy {
 
              physics_api::add_plane_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
+        else if constexpr (std::is_same_v<T, tasy::sensor_box>) {
 
-        //RENDERING COMPONENTS=========================================================================================================================================================
+            static_assert(
+                (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::sensor_box> && ...)),
+                "sensor_box expects one sensor_box!"
+                );
+
+            physics_api::add_box_sensor_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::sensor_sphere>) {
+
+            static_assert(
+                (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::sensor_sphere> && ...)),
+                "sensor_sphere expects one sensor_sphere!"
+                );
+
+            physics_api::add_sphere_sensor_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::sensor_capsule>) {
+
+            static_assert(
+                (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::sensor_capsule> && ...)),
+                "sensor_capsule expects one sensor_capsule!"
+                );
+
+            physics_api::add_capsule_sensor_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
+        }
+//RENDERING COMPONENTS=========================================================================================================================================================
+        
         else if constexpr (std::is_same_v<T, tasy::node>) {
             engine_rendering_system.create_node(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }
@@ -618,7 +663,7 @@ namespace tasy {
             engine_rendering_system.add_button(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }
 
-        //AUDIO COMPONENTS=========================================================================================================================================================
+    //AUDIO COMPONENTS=========================================================================================================================================================
         else if constexpr (std::is_same_v<T, tasy::speaker>) {
 
             speaker& spk(std::forward<Params>(p)...);
@@ -645,6 +690,19 @@ namespace tasy {
 
             add_component<tasy::speaker_spatial>(ecs::SPEAKER_SPATIAL_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
+        else if constexpr (std::is_same_v<T, tasy::bank>) {
+
+            bank& bank(std::forward<Params>(p)...);
+            add_component<tasy::bank>(ecs::BANK_CMP_ID, ent_id, bank);
+
+            //cargamos automaticamente el recurso
+            load(bank, tasy::BANK);
+        }
+        else if constexpr (std::is_same_v<T, tasy::event>) {
+
+            event& event(std::forward<Params>(p)...);
+            add_component<tasy::event>(ecs::EVENT_CMP_ID, ent_id, event);
+            }
         else {
             static_assert(tasy::always_false_v<T>, "This overload of add_component is only meant to be used for the components of the engine.");
         }
@@ -673,6 +731,52 @@ namespace tasy {
     template <typename T>
     inline auto engine::find_component_ok(tasy::component cmp_id, tasy::entity ent_id) const -> std::optional<std::reference_wrapper<const T>> {
         return engine_ecs_system.find_ok<T>(cmp_id, ent_id);
+    }
+
+    template<typename T>
+    inline void engine::erase_component(tasy::entity ent_id)
+    {
+        //BASE================================================================================================================================================================
+        if constexpr (std::is_same_v<T, tasy::position>) {
+            erase_component<tasy::position>(ecs::POSITION_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::orientation>) {
+            erase_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::scale>) {
+            erase_component<tasy::scale>(ecs::SCALE_CMP_ID, ent_id);
+        }
+        //PHYSICS================================================================================================================================================================
+
+        //RENDERING================================================================================================================================================================
+        else if constexpr (std::is_same_v<T, tasy::node>) {
+            engine_rendering_system.erase_node(engine_ecs_system, ent_id);
+			erase_component<tasy::node>(ecs::NODE_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::camera>) {
+            engine_rendering_system.erase_camera(engine_ecs_system, ent_id);
+			erase_component<tasy::camera>(ecs::CAMERA_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::light>) {
+            engine_rendering_system.erase_light(engine_ecs_system, ent_id);
+			erase_component<tasy::light>(ecs::LIGHT_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::rendering_entity>) {
+            engine_rendering_system.erase_rendering_entity(engine_ecs_system, ent_id);
+			erase_component<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::image2d>) {
+			tasy::unimplemented_fail("Erasing image2d component is not yet implemented");
+            //engine_rendering_system.add_image(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::button>) {
+			tasy::unimplemented_fail("Erasing button component is not yet implemented");
+            //engine_rendering_system.add_button(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+        }
+        //AUDIO================================================================================================================================================================
+        else {
+            static_assert(tasy::always_false_v<T>, "This overload of erase_component is only meant to be used for the components of the engine.");
+		}
     }
 
     // XXX: Removed because it encourages uncertainty to the caller and it is not efficient to implement.

@@ -4,6 +4,10 @@
 #include "frontend/world/tasy_physics_worlds.hpp"
 #include <tasy_ecs.hpp>
 
+/**
+* TODO LIST:
+* - damping, mass, max velocity changes
+*/
 
 namespace tasy {
 
@@ -42,7 +46,7 @@ namespace tasy {
 		// Process all commands from world command buffers
 		// ! Add component commands have already been processed!
 		// Has submethods
-		void consume_commands(ecs& engine_ecs_system, physics_world &physical_world);
+		void consume_commands(physics_world &physical_world);
 
 		// Clear all debug data
 		void clear_debug_data(physics_world &physical_world);
@@ -56,6 +60,8 @@ namespace tasy {
 		// Get physx debug data to be rendered by rendering system later
 		void fill_debug_buffer(physics_world &physical_world);
 
+		void add_collision_components_and_data(ecs& engine_ecs_system);
+
 		// After the simulation, entites that take part on it will have position, velocity, orientation, acceleration changed due to physical interations. This means that the entities components of those kinds are outdated and need to be written.
 		void sync_components(ecs& engine_ecs_system);
 		
@@ -67,27 +73,36 @@ namespace tasy {
 		// =======================================================================================================
 		// Consume add component commands
 		void consume_add_collider_commands(physics_world &physical_world);
+		void consume_add_sensor_commands(physics_world &physical_world);
 		void consume_add_rigidbody_commands(physics_world &physical_world);
 
 		// Process dirty Components TO PRODUCE commands
+		//
 		void process_dirty_position(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_velocities(ecs& engine_ecs_system, physics_world &physical_world);
 		// TODO: think about accelerations
 		//void process_dirty_acceleration(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_orientation(ecs& engine_ecs_system, physics_world &physical_world);
-		void process_dirty_scale(ecs& engine_ecs_system, physics_world &physical_world);
+		// TODO: Scale change must be explicit through an API. That API produces the command.
+		//void process_dirty_scale(ecs& engine_ecs_system, physics_world &physical_world);
 		// TODO: think about collider changes
 		//void process_dirty_colliders(ecs& engine_ecs_system, physics_world &physical_world);
-		// ....more types of components to check for dirty and produce commands
 
 		// Consume commands
-		void consume_add_force_commands(ecs& engine_ecs_system, physics_world &physical_world);
-		void consume_add_torque_commands(ecs& engine_ecs_system, physics_world &physical_world);
-		void consume_position_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
-		void consume_velocity_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
+		//
+		void consume_add_force_commands(physics_world &physical_world);
+		void consume_add_torque_commands(physics_world &physical_world);
+		void consume_position_change_commands(physics_world &physical_world);
+		void consume_orientation_change_commands(physics_world &physical_world);
+		void consume_velocity_change_commands(physics_world &physical_world);
+		void consume_rotation_change_commands(physics_world &physical_world);
 		// TODO: think about collider changes
 		//void consume_collider_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
-		void consume_entity_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
-		// ....more types of commands to consume
+		void consume_entity_change_commands(physics_world &physical_world);
+
+
+
+		// Non Physical Collisions 
+		//bool check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity);
 	};
 }

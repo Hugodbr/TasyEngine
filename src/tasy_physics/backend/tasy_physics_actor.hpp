@@ -33,10 +33,11 @@ namespace tasy
 	using PxRigidActorPtr = std::unique_ptr<physx::PxRigidActor, PxRigidActorDeleter>;
 
 	struct actor {
-		entity entity;
+		entity entity{};
 		RigidBodyType rb_type = RigidBodyType::NONE;
 		PxRigidActorPtr rigid_actor = nullptr;
-		std::vector<physx::PxShape*> shapes{};
+		physx::PxShape* collision_shape = nullptr;
+		physx::PxShape* trigger_shape = nullptr;
 		// TODO collision group
 	};
 

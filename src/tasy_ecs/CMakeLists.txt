@@ -25,7 +25,6 @@ project(tasy_ecs)
         PRIVATE
             tasy_ecs.cpp
             world/tasy_storage.cpp
-            tasy_registry.cpp
             tasy_world.cpp
             tasy_resource.cpp        
         PUBLIC
@@ -39,9 +38,7 @@ project(tasy_ecs)
                 world/tasy_view_common.hpp
                 world/tasy_view_leading.hpp
                 world/tasy_view.hpp
-                tasy_registry.hpp
                 tasy_world.hpp
-                tasy_registrable.hpp
                 tasy_entity.hpp
                 tasy_component.hpp
                 tasy_resource.hpp

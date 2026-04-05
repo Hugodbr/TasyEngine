@@ -38,6 +38,7 @@
 #include <components/tasy_node.hpp>
 #include <components/tasy_camera.hpp>
 #include "components/tasy_particle_generator.hpp"
+#include <components/tasy_rendering_entity.hpp>
 #include <tasy_rect.hpp>
 
 #include "../2d_rendering/tasy_ui.hpp"
@@ -113,21 +114,23 @@ namespace tasy{
          * Erases a node with given id.
          * Will throw if the node does not exist
          */
-        void erase_node(const node_id_t node_id);
+        void destroy_node(const node_id_t node_id);
         /** Creates an entity with given mesh and attach it to the given Ogre::SceneNode */
-        void create_entity(const node_id_t node_id, const std::string& mesh_name);
+        rendering_entity_id_t create_entity(const node_id_t node_id, const std::string& mesh_name);
         /** destroy all objects attached to this node.
          * TODO: This should only destroy the entity, right now destroys all objects (not nodes) that are attached to this object, that includes, cameras and lights as well
         */
-        void destroy_entity(const node_id_t node_id);
+        void destroy_entity(const node_id_t node_id, const rendering_entity_id_t render_ent_id);
         /**
          * creates a camera in ogre and attaches it to the node given
          */
         camera_id_t create_camera(const node_id_t node_id);
+		void destroy_camera(const node_id_t node_id, const camera_id_t cam_id);
         /**
          * creates a light in ogre and attaches it to the given node
          */
         light_id_t create_light(const node_id_t node_id, const tasy::light::types type, const vec3_f32 light_color, const float range);
+		void destroy_light(const node_id_t node_id, const light_id_t light_id);
 
 		void create_particle_generator(const node_id_t node_id, particle_generator& generator);
         /**
@@ -228,8 +231,11 @@ namespace tasy{
         //UI-----------------------------------------------------------------------------------------
         Ogre::OverlaySystem* overlay_system = nullptr;
         //-------------------------------------------------------------------------------------------
-
+		Ogre::Camera* main_camera{ nullptr };
+		//Ogre::Viewport* viewport{ nullptr };
         scene_element_storage<Ogre::SceneNode*> node_storage{};
+
+		scene_element_storage<Ogre::Entity*> entity_storage{};
         /**
          * Stores the pointers to the ogre::Cameras that have been created and are still alive in tasy
          * Its practically a vector<vector<Ogre::Camera*>> so that each vector is a scene. And then each element is a camera_ptr

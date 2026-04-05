@@ -15,7 +15,7 @@ namespace tasy
 	{
 #ifdef _DEBUG
 		// Container for debug data produced by physics engine
-		std::vector<physics_debug_data> debug_data_buffer {};
+		physics_debug_data debug_data_buffer;
 #endif //_DEBUG
 
 		// ========================================================================
@@ -23,11 +23,11 @@ namespace tasy
 		// ========================================================================
 		// components
 		std::vector<add_collider_cmd> add_collider_cmd_buffer {};
+		std::vector<add_sensor_cmd> add_sensor_cmd_buffer {};
 
 		std::vector<add_rb_static_cmd> add_rb_static_cmd_buffer {};
 		std::vector<add_rb_dynamic_cmd> add_rb_dynamic_cmd_buffer {};
 		std::vector<add_rb_kinematic_cmd> add_rb_kinematic_cmd_buffer {};
-		// ...
 
 		// changes
 		std::vector<position_change_cmd> position_change_cmd_buffer {};
@@ -36,14 +36,15 @@ namespace tasy
 		std::vector<rotation_change_cmd> rotation_change_cmd_buffer {};
 		//std::vector<collider_change_cmd> collider_change_cmd_buffer {};
 		std::vector<velocity_change_cmd> velocity_change_cmd_buffer {};
-		std::vector<mass_change_cmd> mass_change_cmd_buffer {};
+		//std::vector<mass_change_cmd> mass_change_cmd_buffer {};
 		std::vector<entity_change_cmd> entity_change_cmd_buffer {};
-		// ...
 
 		// forces
 		std::vector<add_force_cmd> add_force_cmd_buffer {};
 		std::vector<add_torque_cmd> add_torque_cmd_buffer {};
-		// ...
+
+		// collisions - TODO: Estoy en proceso de integrarlo con el world
+		//std::vector<process_raycast_cmd> process_raycast_cmd_buffer{};
 	};
 }
 

@@ -107,11 +107,11 @@ namespace tasy {
 			//physx::PxActor* triggerActor = pair.triggerActor;
 			//physx::PxActor* otherActor = pair.otherActor;
 
-			if (pair.status == physx::PxPairFlag::eNOTIFY_TOUCH_FOUND) {
+			if (pair.status & physx::PxPairFlag::eNOTIFY_TOUCH_FOUND) {
 				m_engine->notifyTriggerEnter(pairs, count);
 				// std::cout << "Trigger Enter Event." << std::endl;
 			}
-			else if (pair.status == physx::PxPairFlag::eNOTIFY_TOUCH_LOST) {
+			else if (pair.status & physx::PxPairFlag::eNOTIFY_TOUCH_LOST) {
 				m_engine->notifyTriggerExit(pairs, count);
 				// std::cout << "Trigger Exit Event." << std::endl;
 			}

@@ -208,6 +208,7 @@
 
 #include <unordered_map>
 #include <frontend/components/tasy_physics_rigidbodies.hpp>
+#include <frontend/components/tasy_physics_collision_data.hpp>
 #include <backend/types/tasy_physics_box_geometry.hpp>
 
 using namespace physx;
@@ -220,7 +221,9 @@ namespace tasy
         PxVec3 gravity = PxVec3(0.0f, -9.8f, 0.0f);
     };
 
-
+    struct collision_report {
+        std::vector<collision_data> data{};
+    };
 
     class physics_engine
     {
@@ -259,6 +262,9 @@ namespace tasy
         // Two actors colliding, trigger events, constraint breaks, etc.
         ContactReportCallback gContactReportCallback;
 
+        // Container to store collisions that happend after a simulation step
+        collision_report m_collision_report{};
+
         // Entity map: what entity is what actor in physx
         std::unordered_map<tasy::entity, std::unique_ptr<tasy::actor>> m_entity_actor_map;
 
@@ -274,11 +280,15 @@ namespace tasy
         //
         void create_scene();
         void destroy_scene();
+        bool has_scene();
 
         // Add/remove actor to/from scene
         //
         bool add_entity_actor_to_scene(tasy::entity entity);
         bool remove_entity_actor_from_scene(tasy::entity entity);
+
+        // Check if an entity has an actor representation in physx
+        bool entity_has_actor(entity entity);
 
         // Destroy actor permanently
         //
@@ -292,7 +302,7 @@ namespace tasy
 
         // Collliders
         //
-        bool attach_collider(tasy::entity entity, const tasy::geometry &geometry, bool is_trigger = false);
+        bool attach_collider(tasy::entity entity, const tasy::geometry &geometry, bool is_trigger);
 
         // Setters
         //
@@ -365,6 +375,10 @@ namespace tasy
         // Debug
         void fill_debug_data(physics_debug_data& debug_data);
 
+        // Collision
+        // returns a copy of the collsion report and clears current one
+        collision_report get_collision_report();
+
 
         // Contact
         // 
@@ -376,6 +390,10 @@ namespace tasy
         void notifyTriggerEnter(physx::PxTriggerPair* pairs, physx::PxU32 count);
         void notifyTriggerExit(physx::PxTriggerPair* pairs, physx::PxU32 count);
         void notifyAdvance(const physx::PxRigidBody* const* bodies, const physx::PxTransform* poses, const physx::PxU32 count);
+
+        // Non-Physical Collsions
+        //bool check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity);
+        bool check_overlap();
 
     private:
         /**

@@ -107,6 +107,7 @@ namespace tasy{
         camera_storage.push_back_scene();
         light_storage.push_back_scene();
 		particle_generator_storage.push_back_scene();
+        entity_storage.push_back_scene();
     }
 
     void rendering_backend_ogre::update(){
@@ -158,26 +159,43 @@ namespace tasy{
             ogre_node->setVisible(visible);
             return node_storage.insert_element(ogre_node, 0);
         }
-        void rendering_backend_ogre::erase_node(const node_id_t node_id){
+        void rendering_backend_ogre::destroy_node(const node_id_t node_id){
             scene_id_t scene_id = find_node_scene(node_id);
-            if(scene_id >= scene_storage.size()){
-                assert(false && "Error: Trying to erase a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::erase_node");
-                exit(EXIT_FAILURE);
+            if(scene_id >= scene_storage.size()) tasy_unlikely{
+                tasy::debugbreak_fail_message("Error: Trying to erase a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::erase_node");
             }
             scene_storage.at(scene_id)->destroySceneNode(node_storage.get_elem(node_id));
             node_storage.erase_elem(node_id);
         }
-        void rendering_backend_ogre::create_entity(const node_id_t node_id, const std::string& mesh_name){
+        rendering_entity_id_t rendering_backend_ogre::create_entity(const node_id_t node_id, const std::string& mesh_name){
             tasy::add_path_to_ogre_resource_loading(mesh_name);
 
             scene_id_t scene_id = find_node_scene(node_id);
+            if (scene_id >= scene_storage.size()) {
+                assert(false && "Error: Trying to create a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::create_node");
+                exit(EXIT_FAILURE);
+            }
+            Ogre::Entity* ent = scene_storage.at(scene_id)->createEntity(extract_file_name_from_file_path(mesh_name));
+            node_storage.get_elem(node_id)->attachObject(ent);
+            return entity_storage.insert_element(ent, scene_id);//camera_storage.insert_element(cam, scene_id);
+            /*
+            scene_id_t scene_id = find_node_scene(node_id);
             std::string file_name = extract_file_name_from_file_path(mesh_name);
-            Ogre::Entity* ogre_entity = scene_storage.at(scene_id)->createEntity(file_name);
+			tasy::rendering_entity_id_t render_entity_id = entity_storage.insert_element(scene_storage.at(scene_id)->createEntity(file_name), scene_id);
+			Ogre::Entity* ogre_entity = entity_storage.get_elem(render_entity_id);
             node_storage.get_elem(node_id)->attachObject(ogre_entity);
-            std::cout << ogre_entity->getSubEntity(0)->getMaterialName() << std::endl;
+            return render_entity_id;
+            */
         }
-        void rendering_backend_ogre::destroy_entity(const node_id_t node_id){
-            node_storage.get_elem(node_id)->destroyAllObjects();
+        void rendering_backend_ogre::destroy_entity(const node_id_t node_id, const rendering_entity_id_t render_ent_id){
+            Ogre::Entity* ent = entity_storage.get_elem(render_ent_id);
+            
+			//add here what the unimplemented fail says, that is, check if the entity we are destroying is the main entity of a viewport, and if that's the case, erase the viewport as well. If not, just destroy the entity as normal
+            
+            node_storage.get_elem(node_id)->detachObject(ent);
+            Ogre::SceneManager* scene = scene_storage.at(find_node_scene(node_id));
+            scene->destroyEntity(ent);
+            entity_storage.erase_elem(render_ent_id);
         }
         camera_id_t rendering_backend_ogre::create_camera(const node_id_t node_id){
             scene_id_t scene_id = find_node_scene(node_id);
@@ -190,6 +208,23 @@ namespace tasy{
             node_storage.get_elem(node_id)->attachObject(cam);
             return camera_storage.insert_element(cam, scene_id);
         }
+        void rendering_backend_ogre::destroy_camera(const node_id_t node_id, const camera_id_t camera_id)
+        {
+            Ogre::Camera* camera = camera_storage.get_elem(camera_id);
+
+			//Add here what the unimplemented fail says, that is, check if the camera we are destroying is the main camera, and if that's the case, erase the viewport as well. If not, just destroy the camera as normal
+            if(camera == main_camera){
+                window->removeAllViewports();
+                main_camera = nullptr;
+			}
+
+            node_storage.get_elem(node_id)->detachObject(camera);
+            Ogre::SceneManager* scene = scene_storage.at(find_node_scene(node_id));
+            scene->destroyCamera(camera);
+			camera_storage.erase_elem(camera_id);
+
+//            tasy::unimplemented_fail("Should check if it's the main camera, and erase the viewport if that's the case");
+        }
         light_id_t rendering_backend_ogre::create_light(const node_id_t node_id, const tasy::light::types type, const vec3_f32 light_color, const float range){
             scene_id_t scene_id = find_node_scene(node_id);
             if(scene_id >= scene_storage.size()){
@@ -201,6 +236,14 @@ namespace tasy{
 			light->setDiffuseColour(light_color.x(), light_color.y(), light_color.z());
             node_storage.get_elem(node_id)->attachObject(light);
             return light_storage.insert_element(light,scene_id);
+        }
+        void rendering_backend_ogre::destroy_light(const node_id_t node_id, const light_id_t light_id)
+        {
+            Ogre::Light* my_light = light_storage.get_elem(light_id);
+            node_storage.get_elem(node_id)->detachObject(my_light);
+            Ogre::SceneManager* scene = scene_storage.at(find_node_scene(node_id));
+            scene->destroyLight(my_light);
+			light_storage.erase_elem(light_id);
         }
         void rendering_backend_ogre::create_particle_generator(const node_id_t node_id, particle_generator& generator)
         {
@@ -229,10 +272,9 @@ namespace tasy{
         }
         void rendering_backend_ogre::set_as_main_camera(const camera_id_t cam_id){
             window->removeAllViewports();
-            window->addViewport(camera_storage.get_elem(cam_id))->setMaterialScheme(Ogre::RTShader::ShaderGenerator::DEFAULT_SCHEME_NAME);
-            
-            //scene s = find_node_scene(cam_id);
-            //tasy_ui.set_scene_as_active(s);
+			auto camera = camera_storage.get_elem(cam_id);
+            window->addViewport(camera)->setMaterialScheme(Ogre::RTShader::ShaderGenerator::DEFAULT_SCHEME_NAME);
+            main_camera = camera;
         }
         vec3_f32 rendering_backend_ogre::get_node_position(const node_id_t node_id){
             Ogre::Node* on = node_storage.get_elem(node_id);
