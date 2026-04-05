@@ -10,6 +10,19 @@
 
 namespace game_physics_updated {
 
+    // Nuestro componente de juego personalizado
+    struct tag_player {
+        int player_id = 1;
+    };
+    struct tag_camera {};
+
+    // Variables globales
+    tasy::component tag_player_id;
+    tasy::component tag_camera_id;
+
+	tasy::entity ogre_ent;
+    tasy::entity image_ent;
+    
     tasy::entity spk_ent;
     tasy::entity bank_ent;
 
@@ -17,7 +30,7 @@ namespace game_physics_updated {
 
         tasy::log("____________________Pruebas de audio_______________________");
         (void)engine;
-        
+
         tasy::log("__Probando un sound__");
         //El core se añade automaticamente y se carga el sonido automaticamente justo despues
         tasy::speaker spk("sound.wav"); // Construimos primero el objeto
@@ -46,76 +59,78 @@ namespace game_physics_updated {
         engine->get_event_parameter(bank_ent, "Volumen", vol);
     }
 
+    void init_lua(tasy::engine* engine) {
 
-    // Nuestro componente de juego personalizado
-    struct tag_player {
-        int player_id = 1;
-    };
-    struct tag_camera {};
+        // registramos el tag camera
+        engine->lua_state.new_usertype<tag_camera>("TagCamera",
+            sol::constructors<tag_camera()>()
+        );
 
-    // Variables globales
-    tasy::component tag_player_id;
-    tasy::component tag_camera_id;
+        tag_camera_id = engine->register_component(); // Lo guardamos en la global
 
-	tasy::entity ogre_ent;
-    tasy::entity image_ent;
+        engine->lua_component_registry->register_component_type<tag_camera>("tag_camera",
+            [engine](tasy::entity ent, tag_camera data) {
+                engine->add_component<tag_camera>(tag_camera_id, ent, data);
+            }
+        );
+
+        //____COMPONENTE PROPIO____
+        // registramos el tag player (le enseñamos a la maquina de lua como es tag_player)
+        engine->lua_state.new_usertype<tag_player>("TagPlayer",
+            sol::constructors<tag_player()>(),
+            "player_id", &tag_player::player_id
+        );
+
+        // Pedimos un ID al motor para nuestro componente custom
+        tasy::component cmp_id = engine->register_component();
+
+        // Lo registramos pasándole la Lambda con las instrucciones exactas
+        // (para un tasy node de ogre las instrucciones serán diferentes)
+        engine->lua_component_registry->register_component_type<tag_player>("tag_player",
+            [engine, cmp_id](tasy::entity ent, tag_player data) {
+                // Llamamos al motor con el ID, la entidad y el dato
+                engine->add_component<tag_player>(cmp_id, ent, data);
+            }
+        );
+
+    }
+
+    void load_level(tasy::engine* engine) {
+
+        try {
+
+            tasy::log("Cargando nivel_1.lua...");
+            // Ejecutamos el script y recogemos la tabla
+            sol::table nivel_data = engine->lua_state.script_file("assets/nivel_1.lua"); // de momento lo dejo asi, la ruta es un poco guarra pero es para probar...
+
+            // Recorremos la tabla creando las entidades
+            for (auto& pair : nivel_data) {
+                sol::table entity_data = pair.second.as<sol::table>();
+                sol::table components_lua = entity_data["components"];
+
+                tasy::entity nueva_entidad = engine->create_entity();
+
+                // Inyectamos los componentes usando la fabrica
+                engine->lua_component_registry->parse_lua_components(components_lua, nueva_entidad);
+
+                tasy::log("Entidad cargada desde Lua con exito.");
+            }
+
+        }
+        catch (const sol::error& e) {
+            tasy::log("ERROR LUA: " + std::string(e.what()));
+        }
+    }
+
     extern "C" {
         __declspec(dllexport) void init_game(tasy::engine* engine) {
             tasy::log("Hello from the game!");
 
             // LUA -----------
-            // registramos el tag player (le enseñamos a la maquina de lua como es tag_player)
-            engine->lua_state.new_usertype<tag_player>("TagPlayer",
-                sol::constructors<tag_player()>(),
-                "player_id", &tag_player::player_id
-            );
-
-            // registramos el tag camera
-            engine->lua_state.new_usertype<tag_camera>("TagCamera",
-                sol::constructors<tag_camera()>()
-            );
-            tag_camera_id = engine->register_component(); // Lo guardamos en la global
-            engine->lua_component_registry->register_component_type<tag_camera>("tag_camera",
-                [engine](tasy::entity ent, tag_camera data) {
-                    engine->add_component<tag_camera>(tag_camera_id, ent, data);
-                }
-            );
-
-            // Pedimos un ID al motor para nuestro componente custom
-            tasy::component cmp_id = engine->register_component();
-
-            // Lo registramos pasándole la Lambda con las instrucciones exactas
-            // (para un tasy node de ogre las instrucciones serán diferentes)
-            engine->lua_component_registry->register_component_type<tag_player>("tag_player",
-                [engine, cmp_id](tasy::entity ent, tag_player data) {
-                    // Llamamos al motor con el ID, la entidad y el dato
-                    engine->add_component<tag_player>(cmp_id, ent, data);
-                }
-            );
+            init_lua(engine);
 
             // 2. CARGAMOS EL NIVEL DE PRUEBA
-            try {
-                tasy::log("Cargando nivel_1.lua...");
-                // Ejecutamos el script y recogemos la tabla
-                sol::table nivel_data = engine->lua_state.script_file("assets/nivel_1.lua"); // de momento lo dejo asi, la ruta es un poco guarra pero es para probar...
-
-                // Recorremos la tabla creando las entidades
-                for (auto& pair : nivel_data) {
-                    sol::table entity_data = pair.second.as<sol::table>();
-                    sol::table components_lua = entity_data["components"];
-
-                    tasy::entity nueva_entidad = engine->create_entity();
-
-                    // Inyectamos los componentes usando la f�brica
-                    engine->lua_component_registry->parse_lua_components(components_lua, nueva_entidad);
-
-                    tasy::log("Entidad cargada desde Lua con exito.");
-                }
-            }
-            catch (const sol::error& e) {
-                tasy::log("ERROR LUA: " + std::string(e.what()));
-            }
-            // -----------
+            load_level(engine);
 
             // RENDERING
             //auto scene = engine->create_and_push_scene();
