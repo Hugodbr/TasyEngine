@@ -149,28 +149,16 @@ namespace tasy {
             materialName, 
             grp
         );
-		//There is already a technique when this call is reached
-        //if (mat->getNumTechniques() == 0) {
-            auto* tech = mat->getTechnique(0);
-            tech->setSchemeName(Ogre::MSN_SHADERGEN);
-            auto* pass = tech->getPass(0);
-            pass->createTextureUnitState(materialName);
-            //---
-            pass->setLightingEnabled(false); // lightning
-            pass->setSceneBlending(Ogre::SBT_TRANSPARENT_ALPHA); // alpha blending
-            pass->setDepthCheckEnabled(false); // depth check
-            pass->setDepthWriteEnabled(false);
-        //}
 
-       
-        if (!tech) {
-            debugbreak_fail_message("No source technique in material " + materialName);
-        }
-        auto& shaderGen = Ogre::RTShader::ShaderGenerator::getSingleton();
+        Ogre::Pass* pass = mat->getTechnique(0)->getPass(0);
+        pass->setLightingEnabled(false); // lightning
+        pass->setSceneBlending(Ogre::SBT_TRANSPARENT_ALPHA); // alpha blending
+        pass->setDepthCheckEnabled(false); // depth check
+        pass->setDepthWriteEnabled(false);
 
-        if (!shaderGen.createShaderBasedTechnique(tech, Ogre::MSN_SHADERGEN)) {
-            debugbreak_fail_message("Could not add shaderGen technique to material " + materialName);
-        }
+        Ogre::TextureUnitState* tu = pass->createTextureUnitState();
+        tu->setTextureName(materialName);
+        
 
         if (!mat) {
             tasy::debugbreak_fail_message("Material \"" + materialName + "\"creation failed");

@@ -255,10 +255,22 @@ namespace tasy{
                 assert(false && "Error: Trying to create a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::create_node");
                 exit(EXIT_FAILURE);
             }
+            Ogre::MaterialPtr mat = 
+                Ogre::MaterialManager::getSingleton().create(
+                    "ps_mat_"+std::to_string(
+                        ++number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping),
+                    Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);
+            if (!mat)debugbreak_fail_message("material no pudo ser creado");
+            Ogre::Pass* pass = mat->getTechnique(0)->getPass(0);
+            pass->setLightingEnabled(false);
+            pass->setDiffuse(1, 1, 1, 1);
+
+
 			particle_generator_data* pgdata = new particle_generator_data;
-			pgdata->ogre_particle_system = scene_storage.at(scene_id)->createParticleSystem(std::to_string(number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping), generator.quota);
+			pgdata->ogre_particle_system = scene_storage.at(scene_id)->createParticleSystem(std::to_string(++number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping), generator.quota);
             pgdata->ogre_particle_system->setVisible(true);
             pgdata->ogre_particle_system->setCullIndividually(false);
+			pgdata->ogre_particle_system->setMaterialName(mat->getName());
             //pgdata->ogre_particle_system->
 
             pgdata->ogre_emitter = pgdata->ogre_particle_system->addEmitter(particle_generator::emitter_type_name[generator.type]);
@@ -353,19 +365,6 @@ namespace tasy{
         void rendering_backend_ogre::update_particle_generator_data(const particle_generator& component_data) {
 			const auto& pgdata = *particle_generator_storage.get_elem(component_data.particle_generator_id);
             pgdata.ogre_particle_system->setDefaultDimensions(component_data.particle_size.x(), component_data.particle_size.y());
-            //Texture
-			auto texture_file_path = tasy::make_string(component_data.texture_name);
-            add_path_to_ogre_resource_loading(texture_file_path);
-            std::string only_image_name = tasy::extract_file_name_from_file_path(texture_file_path);
-			std::string grp = tasy::extract_folder_path_from_file_path(texture_file_path);
-            tasy_ui.crearMaterial(texture_file_path);
-            pgdata.ogre_particle_system->setMaterialName(only_image_name, grp);
-
-            //add_path_to_ogre_resource_loading(new_texture_name);
-            //std::string only_image_name = tasy::extract_file_name_from_file_path(new_texture_name);
-            //crearMaterial(only_image_name);
-            //panel->setMaterialName(only_image_name, Ogre::ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME);
-
             update_particle_generator_emitter_data(pgdata.ogre_emitter, component_data);
 			update_particle_generator_color_affector_data(pgdata.color_affector, component_data);
 			update_particle_generator_force_affector_data(pgdata.force_affector, component_data);

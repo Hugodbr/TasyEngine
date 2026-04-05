@@ -193,10 +193,6 @@ namespace tasy {
         }
         tasy::node& node = ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent_id);
 
-        if (particle_gen_data.texture_name.size() > tasy::particle_generator::max_string_length) {
-            tasy::debugbreak_fail_message("El nombre de la textura sobrepasa el límite de caracteres establecido por tasy::particle_generator::max_string_length");
-        }
-
         backend.create_particle_generator(node.node_id, particle_gen_data);
         ecs.add_component(
             tasy::ecs::PARTICLE_GENERATOR_CMP_ID,

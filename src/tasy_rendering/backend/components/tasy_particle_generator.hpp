@@ -33,8 +33,6 @@ namespace tasy{
         //Max number of simultaneous particles
         int quota;
         //Name of the texture to use for the particles
-        inplace_string<max_string_length> texture_name;
-
         vec2_f32 particle_size;
 		//This is supossing the rotation is Quat::identity, otherwise it will the rotate with the entity orientation
 		vec3_f32 emision_direction;
