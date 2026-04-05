@@ -214,9 +214,24 @@ namespace tasy {
 		pw.add_torque_cmd_buffer.push_back(cmd);
 	}
 
-	/*bool physics_api::check_raycast(physics_system& physics_system, const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity)
+	bool physics_api::check_raycast(physics_engine& physics_engine, const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity)
 	{
-		return physics_system.check_raycast(origin, dir, distance, hitEntity);
-	}*/
+		return physics_engine.check_raycast(origin, dir, distance, hitEntity);
+	}
+
+	bool physics_api::check_sphere_overlap(physics_engine& physics_engine, const tasy::vec3<float>& center, float radius, std::vector<entity>& hitEntities)
+	{
+		return physics_engine.check_sphere_overlap(center, radius, hitEntities);
+	}
+
+	bool physics_api::check_box_overlap(physics_engine& physics_engine, const tasy::vec3<float>& center, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities)
+	{
+		return physics_engine.check_box_overlap(center, halfSide, hitEntities);
+	}
+
+	bool physics_api::check_capsule_overlap(physics_engine& physics_engine, const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities)
+	{
+		return physics_engine.check_capsule_overlap(center, radius, halfHeight, hitEntities);
+	}
 
 }
