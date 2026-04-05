@@ -77,12 +77,12 @@ namespace game_physics_updated {
 
             auto pos = engine->find_component_ok<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
 
-            //std::cout << "y= " << pos.value().get().pos.y() << std::endl;
+            std::cout << "y= " << pos.value().get().pos.y() << std::endl;
 
-            //auto vel = engine->find_component_ok<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, ogre_ent);
-            //std::cout << "Vy= " << vel.value().get().linear.y() << std::endl;
+            auto vel = engine->find_component_ok<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, ogre_ent);
+            std::cout << "Vy= " << vel.value().get().linear.y() << std::endl;
 
-            auto& p = pos.value().get().pos;
+            //auto& p = pos.value().get().pos;
             //std::cout << "y= " << pos.value().get().pos.y() << std::endl;
 
             //// RAYCAST (hacia abajo)
