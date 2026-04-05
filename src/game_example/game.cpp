@@ -163,9 +163,9 @@ namespace game_physics_updated {
             p_gen_data.particle_size = tasy::vec2_f32{ 100.0f,100.0f };
 			p_gen_data.emision_direction = tasy::vec3_f32{ 0.0f,1.0f,0.0f };
 			p_gen_data.particles_initial_velocity = 200.0f;
-			p_gen_data.angle = 130.0f;
-			p_gen_data.particles_per_second = 100.0f;
-			p_gen_data.time_to_live = 5.0f;
+			p_gen_data.angle = 0.0f;
+			p_gen_data.particles_per_second = 50.0f;
+			p_gen_data.time_to_live = 2.0f;
 			p_gen_data.start_color = tasy::vec4_f32{ 1.0f,0.0f,0.0f,1.0f };
 			p_gen_data.end_color = tasy::vec4_f32{ 0.0f,0.0f,1.0f,0.0f };
             engine->add_component<tasy::particle_generator>(ogre_ent, p_gen_data);

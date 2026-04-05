@@ -264,6 +264,7 @@ namespace tasy{
             Ogre::Pass* pass = mat->getTechnique(0)->getPass(0);
             pass->setLightingEnabled(false);
             pass->setDiffuse(1, 1, 1, 1);
+            pass->setVertexColourTracking(Ogre::TVC_DIFFUSE);
 
 
 			particle_generator_data* pgdata = new particle_generator_data;
