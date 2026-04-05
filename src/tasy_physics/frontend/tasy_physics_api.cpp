@@ -71,6 +71,10 @@ namespace tasy {
 	{
 		ecs.add_component(ecs::RB_STATIC_CMP_ID, ent, rs_cmp);
 
+		if (!ecs.has_component(ecs::VELOCITY_CMP_ID, ent)) {
+			ecs.add_component<collision>(ecs::VELOCITY_CMP_ID, ent);
+		}
+
 		add_rb_static_cmd cmd;
 		cmd.entity = ent;
 		pw.add_rb_static_cmd_buffer.push_back(cmd);
@@ -80,6 +84,10 @@ namespace tasy {
 	{
 		ecs.add_component(ecs::RB_DYNAMIC_CMP_ID, ent, rd_cmp);
 
+		if (!ecs.has_component(ecs::VELOCITY_CMP_ID, ent)) {
+			ecs.add_component<collision>(ecs::VELOCITY_CMP_ID, ent);
+		}
+
 		add_rb_dynamic_cmd cmd;
 		cmd.entity = ent;
 		pw.add_rb_dynamic_cmd_buffer.push_back(cmd);
@@ -88,6 +96,10 @@ namespace tasy {
 	void physics_api::add_rb_kinematic_cmp(ecs& ecs, entity ent, physics_world& pw, rigidbody_kinematic& rk_cmp)
 	{
 		ecs.add_component(ecs::RB_KINEMATIC_CMP_ID, ent, rk_cmp);
+
+		if (!ecs.has_component(ecs::VELOCITY_CMP_ID, ent)) {
+			ecs.add_component<collision>(ecs::VELOCITY_CMP_ID, ent);
+		}
 
 		add_rb_kinematic_cmd cmd;
 		cmd.entity = ent;

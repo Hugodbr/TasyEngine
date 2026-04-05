@@ -26,7 +26,7 @@ namespace game_physics_updated {
 
             ogre_ent = engine->create_entity_with_transform();
             tasy::rigidbody_dynamic rbd;
-            engine->add_component<tasy::velocity>(ogre_ent);
+            //engine->add_component<tasy::velocity>(ogre_ent);
             engine->add_component<tasy::rigidbody_dynamic>(ogre_ent, rbd);
             tasy::collider_box cb;
             cb.half_x = 5.0f;
@@ -62,6 +62,10 @@ namespace game_physics_updated {
             (void)engine;
             auto pos = engine->find_component_ok<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
             std::cout << "y= " << pos.value().get().pos.y() << std::endl;
+
+            auto vel = engine->find_component_ok<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, ogre_ent);
+            std::cout << "Vy= " << vel.value().get().linear.y() << std::endl;
+
         }
 
         __declspec(dllexport) void end_game(tasy::engine* engine) {

@@ -204,6 +204,17 @@ namespace tasy {
         return it != m_entity_actor_map.end();
     }
 
+    bool physics_engine::entity_rb_is_of_type(entity entity, RigidBodyType type)
+    {
+        auto it = m_entity_actor_map.find(entity);
+        if (it == m_entity_actor_map.end())
+            return false;
+
+        const actor* a_actor = it->second.get();
+
+        return a_actor->rb_type == type;
+    }
+
     bool physics_engine::destroy_entity_actor(tasy::entity entity)
     {
         auto it = m_entity_actor_map.find(entity);
