@@ -86,6 +86,7 @@ namespace tasy {
         template <typename T>
         bool load(const T& component, TASY_RESOURCE_TYPE resource_type) {
             bool load_result = false;
+            /*
             if (resource_type == tasy::MESH) {
                 //Todavia no hay componente mesh y no se si lo habra asi que lo dejamos asi por ahora
                 //load_result = loquesea.load_mesh(resource_name);
@@ -98,7 +99,10 @@ namespace tasy {
                 //load_result = TasyUI::crearMaterial(resource_name);
                 tasy::unimplemented_fail("Material loading is not yet implemented");
             }
-            else if constexpr (std::is_same_v<T, tasy::speaker>) {
+            
+            else 
+            */
+            if constexpr (std::is_same_v<T, tasy::speaker>) {
                 if (resource_type == SOUND) {   //No estoy segura de si este if es necesario
                     engine_audio.load_sound(component);
                     load_result = true;
