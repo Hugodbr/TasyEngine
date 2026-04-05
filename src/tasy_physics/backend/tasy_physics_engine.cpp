@@ -1,6 +1,8 @@
 #include "backend/tasy_physics_engine.hpp"
 
-
+#include <backend/types/tasy_physics_sphere_geometry.hpp>
+#include <backend/types/tasy_physics_capsule_geometry.hpp>
+#include <backend/types/tasy_physics_plane_geometry.hpp>
 
 #include <iostream>
 
@@ -275,9 +277,54 @@ namespace tasy {
                 const tasy::box_geometry* box = dynamic_cast<const tasy::box_geometry*>(&geometry);
 
                 assert(box && "[physics_engine::attach_collider] Invalid geometry type: not a box!");
+                assert(box->is_valid() && "[physics_engine::attach_collider] Invalid geometry type box!");
 
                 shape = gPhysics->createShape(
                     PxBoxGeometry(box->half_extents.x(), box->half_extents.y(), box->half_extents.z()),
+                    *gMaterial,
+                    true,
+                    is_trigger ? trigger : simulation);
+                break;
+            }
+            case geometry_type::SPHERE:
+            {
+                const tasy::sphere_geometry* sph = dynamic_cast<const tasy::sphere_geometry*>(&geometry);
+
+                assert(sph && "[physics_engine::attach_collider] Invalid geometry type: not a sphere!");
+                assert(sph->is_valid() && "[physics_engine::attach_collider] Invalid geometry type sphere!");
+
+                shape = gPhysics->createShape(
+                    PxSphereGeometry(sph->radius),
+                    *gMaterial,
+                    true,
+                    is_trigger ? trigger : simulation);
+                break;
+            }
+            case geometry_type::CAPSULE:
+            {
+                const tasy::capsule_geometry* cap = dynamic_cast<const tasy::capsule_geometry*>(&geometry);
+
+                assert(cap && "[physics_engine::attach_collider] Invalid geometry type: not a capsule!");
+                assert(cap->is_valid() && "[physics_engine::attach_collider] Invalid geometry type capsule!");
+
+                shape = gPhysics->createShape(
+                    PxCapsuleGeometry(cap->radius, cap->half_height),
+                    *gMaterial,
+                    true,
+                    is_trigger ? trigger : simulation);
+                break;
+            }
+            case geometry_type::PLANE:
+            {
+                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
+
+                const tasy::plane_geometry* pln = dynamic_cast<const tasy::plane_geometry*>(&geometry);
+
+                assert(pln && "[physics_engine::attach_collider] Invalid geometry type: not a plane!");
+                assert(pln->is_valid() && "[physics_engine::attach_collider] Invalid geometry type plane!");
+
+                shape = gPhysics->createShape(
+                    PxPlaneGeometry(),
                     *gMaterial,
                     true,
                     is_trigger ? trigger : simulation);
