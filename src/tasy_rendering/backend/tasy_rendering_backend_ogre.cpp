@@ -197,7 +197,7 @@ namespace tasy{
             scene->destroyEntity(ent);
             entity_storage.erase_elem(render_ent_id);
         }
-        camera_id_t rendering_backend_ogre::create_camera(const node_id_t node_id){
+        camera_id_t rendering_backend_ogre::create_camera(const node_id_t node_id, float fov, float near_plane_dist, float far_plane_dist){
             scene_id_t scene_id = find_node_scene(node_id);
             if(scene_id >= scene_storage.size()){
                 assert(false && "Error: Trying to create a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::create_node");
@@ -205,6 +205,9 @@ namespace tasy{
             }
             Ogre::Camera* cam = scene_storage.at(scene_id)->createCamera(std::to_string(number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping));
             ++number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping;
+			cam->setFarClipDistance(far_plane_dist);
+			cam->setNearClipDistance(near_plane_dist);
+            cam->setFOVy(Ogre::Radian(Ogre::Degree(fov)));
             node_storage.get_elem(node_id)->attachObject(cam);
             return camera_storage.insert_element(cam, scene_id);
         }
@@ -364,6 +367,13 @@ namespace tasy{
 			update_particle_generator_color_affector_data(pgdata.color_affector, component_data);
 			update_particle_generator_force_affector_data(pgdata.force_affector, component_data);
 			update_particle_generator_scale_affector_data(pgdata.scale_affector, component_data);
+        }
+        void rendering_backend_ogre::update_camera_data(const camera& cam)
+        {
+            auto ogre_cam = camera_storage.get_elem(cam.camera_id);
+			ogre_cam->setNearClipDistance(cam.near_plane_distance);
+			ogre_cam->setFarClipDistance(cam.far_plane_distance);
+            ogre_cam->setFOVy(Ogre::Radian(Ogre::Degree(cam.fov)));   
         }
         void rendering_backend_ogre::update_particle_generator_emitter_data(Ogre::ParticleEmitter* emitter, const particle_generator& component_data) {
             emitter->setEmissionRate(component_data.particles_per_second);
