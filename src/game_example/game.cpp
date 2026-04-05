@@ -160,15 +160,15 @@ namespace game_physics_updated {
             tasy::particle_generator p_gen_data = {tasy::particle_generator::et_point};
             p_gen_data.quota = 500;
             p_gen_data.texture_name = "assets/2D/stone_bricks.png";
-            p_gen_data.particle_size = tasy::vec2_f32{ 10.0f,10.0f };
+            p_gen_data.particle_size = tasy::vec2_f32{ 100.0f,100.0f };
 			p_gen_data.emision_direction = tasy::vec3_f32{ 0.0f,1.0f,0.0f };
-			p_gen_data.particles_initial_velocity = 50.0f;
-			p_gen_data.angle = 30.0f;
-			p_gen_data.particles_per_second = 20.0f;
+			p_gen_data.particles_initial_velocity = 10.0f;
+			p_gen_data.angle = 130.0f;
+			p_gen_data.particles_per_second = 100.0f;
 			p_gen_data.time_to_live = 5.0f;
-			p_gen_data.start_color = tasy::vec4_f32{ 1.0f,0.0f,0.0f,1.0f };
+			p_gen_data.start_color = tasy::vec4_f32{ 1.0f,1.0f,1.0f,1.0f };
 			p_gen_data.end_color = tasy::vec4_f32{ 0.0f,0.0f,1.0f,0.0f };
-            //engine->add_component<tasy::particle_generator>(ogre_ent, p_gen_data);
+            engine->add_component<tasy::particle_generator>(ogre_ent, p_gen_data);
 			//engine->erase_component<tasy::rendering_entity>(ogre_ent); // Probamos a borrar el componente de renderizado y ver que no se muestra
 
             //MOVING OGRE

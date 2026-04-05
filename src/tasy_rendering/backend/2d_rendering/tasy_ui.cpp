@@ -136,12 +136,11 @@ namespace tasy {
 
         change_image(img, tasy::make_string(img.name));
     }
-
-    bool TasyUI::crearMaterial(const std::string &complete_path) {
+    void TasyUI::crearMaterial(const std::string &complete_path) {
         Ogre::MaterialManager& matMgr = Ogre::MaterialManager::getSingleton();
         const std::string materialName = tasy::extract_file_name_from_file_path(complete_path);
         if (matMgr.resourceExists(materialName, Ogre::ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME)) {
-            return true; // Comprobamos si existe el material
+            return; // Comprobamos si existe el material
         }
 
         const std::string grp = tasy::extract_folder_path_from_file_path(complete_path);
@@ -150,44 +149,33 @@ namespace tasy {
             materialName, 
             grp
         );
+		//There is already a technique when this call is reached
+        //if (mat->getNumTechniques() == 0) {
+            auto* tech = mat->getTechnique(0);
+            tech->setSchemeName(Ogre::MSN_SHADERGEN);
+            auto* pass = tech->getPass(0);
+            pass->createTextureUnitState(materialName);
+            //---
+            pass->setLightingEnabled(false); // lightning
+            pass->setSceneBlending(Ogre::SBT_TRANSPARENT_ALPHA); // alpha blending
+            pass->setDepthCheckEnabled(false); // depth check
+            pass->setDepthWriteEnabled(false);
+        //}
 
-        // Lo configuramos
-        Ogre::Pass* pass = mat->getTechnique(0)->getPass(0);
-        pass->setLightingEnabled(false); // lightning
-        pass->setSceneBlending(Ogre::SBT_TRANSPARENT_ALPHA); // alpha blending
-        pass->setDepthCheckEnabled(false); // depth check
-        pass->setDepthWriteEnabled(false);
+       
+        if (!tech) {
+            debugbreak_fail_message("No source technique in material " + materialName);
+        }
+        auto& shaderGen = Ogre::RTShader::ShaderGenerator::getSingleton();
 
-        // Lo cargamos
-        Ogre::TextureUnitState* tu = pass->createTextureUnitState();
-        tu->setTextureName(materialName);
+        if (!shaderGen.createShaderBasedTechnique(tech, Ogre::MSN_SHADERGEN)) {
+            debugbreak_fail_message("Could not add shaderGen technique to material " + materialName);
+        }
 
         if (!mat) {
             tasy::debugbreak_fail_message("Material \"" + materialName + "\"creation failed");
-            return false;
         }
-        /*
-		auto shaderGen = Ogre::RTShader::ShaderGenerator::getSingletonPtr();
-        const Ogre::String shaderScheme = Ogre::RTShader::ShaderGenerator::DEFAULT_SCHEME_NAME;
-        if (!shaderGen->hasShaderBasedTechnique(*mat,
-            Ogre::MaterialManager::DEFAULT_SCHEME_NAME,
-            shaderScheme))
-        {
-            bool ok = shaderGen->createShaderBasedTechnique(
-                *mat,
-                Ogre::MaterialManager::DEFAULT_SCHEME_NAME,
-                shaderScheme
-            );
-            if (!ok)
-                debugbreak_fail_message("Could not add shaderGen");
-        }
-        
-		shaderGen->validateMaterial(shaderScheme, *mat);
-        */
-
         mat->load();
-
-        return true;
     }
     /*
     void TasyUI::clearUI() {

@@ -257,7 +257,10 @@ namespace tasy{
             }
 			particle_generator_data* pgdata = new particle_generator_data;
 			pgdata->ogre_particle_system = scene_storage.at(scene_id)->createParticleSystem(std::to_string(number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping), generator.quota);
-			
+            pgdata->ogre_particle_system->setVisible(true);
+            pgdata->ogre_particle_system->setCullIndividually(false);
+            //pgdata->ogre_particle_system->
+
             pgdata->ogre_emitter = pgdata->ogre_particle_system->addEmitter(particle_generator::emitter_type_name[generator.type]);
             pgdata->ogre_emitter->setPosition(Ogre::Vector3(0, 0, 0));
 
