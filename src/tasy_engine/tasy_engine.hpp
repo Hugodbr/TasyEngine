@@ -805,13 +805,16 @@ namespace tasy {
             engine_rendering_system.erase_rendering_entity(engine_ecs_system, ent_id);
 			erase_component<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id);
         }
+        else if constexpr (std::is_same_v<T, tasy::particle_generator>) {
+            engine_rendering_system.erase_particle_generator(engine_ecs_system, ent_id);
+            erase_component<tasy::rendering_entity>(ecs::PARTICLE_GENERATOR_CMP_ID, ent_id);
+        }
         else if constexpr (std::is_same_v<T, tasy::image2d>) {
-			tasy::unimplemented_fail("Erasing image2d component is not yet implemented");
-            //engine_rendering_system.add_image(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+			engine_rendering_system.erase_image(engine_ecs_system, ent_id);
+			erase_component<tasy::image2d>(ecs::IMAGE2D_CMP_ID, ent_id);
         }
         else if constexpr (std::is_same_v<T, tasy::button>) {
-			tasy::unimplemented_fail("Erasing button component is not yet implemented");
-            //engine_rendering_system.add_button(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+			erase_component<tasy::button>(ecs::BUTTON_CMP_ID, ent_id);
         }
         //AUDIO================================================================================================================================================================
         else {

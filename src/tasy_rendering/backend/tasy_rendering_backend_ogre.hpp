@@ -121,6 +121,7 @@ namespace tasy{
          * TODO: This should only destroy the entity, right now destroys all objects (not nodes) that are attached to this object, that includes, cameras and lights as well
         */
         void destroy_entity(const node_id_t node_id, const rendering_entity_id_t render_ent_id);
+		void destroy_particle_generator(const node_id_t node_id, const particle_generator_id_t p_gen_id);
         /**
          * creates a camera in ogre and attaches it to the node given
          */

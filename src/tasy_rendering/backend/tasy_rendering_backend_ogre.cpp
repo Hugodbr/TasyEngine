@@ -199,6 +199,19 @@ namespace tasy{
             scene->destroyEntity(ent);
             entity_storage.erase_elem(render_ent_id);
         }
+        void rendering_backend_ogre::destroy_particle_generator(const node_id_t node_id, const particle_generator_id_t p_gen_id)
+        {
+			Ogre::SceneNode* node = node_storage.get_elem(node_id);
+            
+			auto* pgdata = particle_generator_storage.get_elem(p_gen_id);
+
+            node->detachObject(pgdata->ogre_particle_system);
+            Ogre::SceneManager* scene = scene_storage.at(find_node_scene(node_id));
+			scene->destroyParticleSystem(pgdata->ogre_particle_system);
+
+            particle_generator_storage.erase_elem(p_gen_id);
+            delete pgdata;
+        }
         camera_id_t rendering_backend_ogre::create_camera(const node_id_t node_id, float fov, float near_plane_dist, float far_plane_dist){
             scene_id_t scene_id = find_node_scene(node_id);
             if(scene_id >= scene_storage.size()){

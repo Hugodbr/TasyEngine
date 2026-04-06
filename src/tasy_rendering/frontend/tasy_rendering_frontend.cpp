@@ -233,6 +233,17 @@ namespace tasy {
             ecs.find<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id).rendering_entity_id
 		);
     }
+    void rendering_frontend::erase_particle_generator(tasy::ecs& ecs, tasy::entity ent_id) {
+        backend.destroy_particle_generator(
+            ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent_id).node_id,
+            ecs.find<tasy::particle_generator>(ecs::PARTICLE_GENERATOR_CMP_ID, ent_id).particle_generator_id
+        );
+    }
+    void rendering_frontend::erase_image(tasy::ecs& ecs, tasy::entity ent_id) {
+        backend.tasy_ui.erase_image(
+            ecs.find<tasy::image2d>(ecs::ecs::IMAGE2D_CMP_ID, ent_id)
+		);
+    }
 
     void rendering_frontend::render_one_frame() {
         backend.update();
