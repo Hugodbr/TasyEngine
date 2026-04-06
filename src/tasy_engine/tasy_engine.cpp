@@ -472,31 +472,94 @@ namespace tasy{
 
         //______________Button______________
 
-        /*lua_state.new_usertype<tasy::button>("button",
-            sol::constructors<tasy::button()>()
-        );
+        lua_state.new_usertype<tasy::button>("button");
 
-        lua_component_registry->register_component_type<tasy::button>("Button",
-            [this](tasy::entity ent, tasy::button data) {
-                this->add_component<tasy::button>(ent, data);
+        lua_component_registry->register_component_type<sol::table>("Button",
+            [this](tasy::entity ent, sol::table data)
+            {
+                tasy::panel scene_id = data["scene_id"];
+                std::string default_image = data["default_image"];
+                std::string hovering_image = data["hovering_image"];
+                std::string clicked_image = data["clicked_image"];
+                bool visible = data.get_or("visible", true);
+
+                //ExtraParameters
+                if (data["pos"].valid() && data["size"].valid()) {
+                    tasy::vec2_f32 pos = data["pos"];
+                    tasy::vec2_f32 size = data["size"];
+                    bool center = data.get_or("center", false);
+
+                    this->add_component<tasy::button>(
+                        ent,
+                        scene_id,
+                        default_image,
+                        hovering_image,
+                        clicked_image,
+                        pos,
+                        size,
+                        visible,
+                        center
+                    );
+                }
+                else {
+                    this->add_component<tasy::button>(
+                        ent,
+                        scene_id,
+                        default_image,
+                        hovering_image,
+                        clicked_image,
+                        visible
+                    );
+                }
+                
             }
-        );*/
+        );
 
         //______________Image2D______________
 
-        /*lua_state.new_usertype<tasy::image2d>("image2d",
-            sol::constructors<tasy::image2d()>()
-        );
+        lua_state.new_usertype<tasy::image2d>("image2d");
 
-        lua_component_registry->register_component_type<tasy::image2d>("Image2d",
-            [this](tasy::entity ent, tasy::image2d data) {
-                this->add_component<tasy::image2d>(ent, data);
+
+        lua_component_registry->register_component_type<sol::table>("Image2d",
+            [this](tasy::entity ent, sol::table data) {
+
+                tasy::panel scene_id = data["scene_id"];
+                std::string image_name = data["image_name"];
+                
+                bool visible = data.get_or("visible", true);
+
+                //ExtraParameters
+                if (data["pos"].valid() && data["size"].valid()) {
+                    tasy::vec2_f32 pos = data["pos"];
+                    tasy::vec2_f32 size = data["size"];
+                    bool center = data.get_or("center", false);
+
+                    this->add_component<tasy::image2d>(
+                        ent,
+                        scene_id,
+                        image_name,
+                        pos,
+                        size,
+                        visible,
+                        center
+                    );
+                }
+                else {
+                    this->add_component<tasy::image2d>(
+                        ent,
+                        scene_id,
+                        image_name,
+                        visible
+                    );
+                }
+
+                
             }
-        );*/
+        );
 
         //______________Rect______________
 
-        /*lua_state.new_usertype<tasy::rect>("rect",
+        lua_state.new_usertype<tasy::rect>("rect",
             sol::constructors<tasy::rect()>()
         );
 
@@ -504,7 +567,7 @@ namespace tasy{
             [this](tasy::entity ent, tasy::rect data) {
                 this->add_component<tasy::rect>(ent, data);
             }
-        );*/
+        );
     }
 
     void engine::initialize_physics_component_lua()
