@@ -53,7 +53,7 @@ namespace tasy{
 		//This is supossing the rotation is Quat::identity, otherwise it will the rotate with the entity orientation
 		vec3_f32 emision_direction;
         float particles_initial_velocity;
-		//in degrees, the angle of the cone in which particles will be emitted, with the emision_direction as the center of the cone
+		//in degrees, the angle of deviation in which particles will be emitted, This means particles can deviate [-angle, +angle] degrees from the emision_direction
         float angle;
 		float particles_per_second;
 
