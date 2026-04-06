@@ -731,10 +731,12 @@ namespace tasy {
             load(bank, tasy::BANK);
         }
         else if constexpr (std::is_same_v<T, tasy::event>) {
-
             event& event(std::forward<Params>(p)...);
             add_component<tasy::event>(ecs::EVENT_CMP_ID, ent_id, event);
-            }
+        }
+        else if constexpr (std::is_same_v<T, tasy::listener>) {
+            add_component<tasy::listener>(ecs::LISTENER_CMP_ID, ent_id, std::forward<Params>(p)...);
+        }
         else {
             static_assert(tasy::always_false_v<T>, "This overload of add_component is only meant to be used for the components of the engine.");
         }

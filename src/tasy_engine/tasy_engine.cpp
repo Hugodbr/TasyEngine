@@ -417,55 +417,54 @@ namespace tasy{
 
     void engine::initialize_audio_component_lua()
     {
-        ////______________Speaker______________
+        //______________Speaker______________
+        lua_state.new_usertype<tasy::speaker>("speaker",
+            sol::constructors<tasy::speaker(const char* name)>()
+        );
 
-        //lua_state.new_usertype<tasy::speaker>("speaker",
-        //    sol::constructors<tasy::speaker()>()
-        //);
+        lua_component_registry->register_component_type<tasy::speaker>("Speaker",
+            [this](tasy::entity ent, tasy::speaker data) {
+                this->add_component<tasy::speaker>(ent, data);
+            }
+        );
 
-        //lua_component_registry->register_component_type<tasy::speaker>("Speaker",
-        //    [this](tasy::entity ent, tasy::speaker data) {
-        //        this->add_component<tasy::speaker>(ent, data);
-        //    }
-        //);
+        //Speaker_core and Speaker_spatial is add automatically so we don't need to parse
 
-        ////Speaker_core and Speaker_spatial is add automatically so we don't need to parse
+        //______________Bank______________
 
-        ////______________Bank______________
+        lua_state.new_usertype<tasy::bank>("bank",
+            sol::constructors<tasy::bank(const char* name)>()
+        );
 
-        //lua_state.new_usertype<tasy::bank>("bank",
-        //    sol::constructors<tasy::bank()>()
-        //);
+        lua_component_registry->register_component_type<tasy::bank>("Bank",
+            [this](tasy::entity ent, tasy::bank data) {
+                this->add_component<tasy::bank>(ent, data);
+            }
+        );
 
-        //lua_component_registry->register_component_type<tasy::bank>("Bank",
-        //    [this](tasy::entity ent, tasy::bank data) {
-        //        this->add_component<tasy::bank>(ent, data);
-        //    }
-        //);
+        //______________Event______________
 
-        ////______________Event______________
+        lua_state.new_usertype<tasy::event>("event",
+            sol::constructors<tasy::event(const char* name)>()
+        );
 
-        //lua_state.new_usertype<tasy::event>("event",
-        //    sol::constructors<tasy::event()>()
-        //);
+        lua_component_registry->register_component_type<tasy::event>("Event",
+            [this](tasy::entity ent, tasy::event data) {
+                this->add_component<tasy::event>(ent, data);
+            }
+        );
 
-        //lua_component_registry->register_component_type<tasy::event>("Event",
-        //    [this](tasy::entity ent, tasy::event data) {
-        //        this->add_component<tasy::event>(ent, data);
-        //    }
-        //);
+        //______________Listener______________
 
-        ////______________Listener______________
+        lua_state.new_usertype<tasy::listener>("listener",
+            sol::constructors<tasy::listener()>()
+        );
 
-        //lua_state.new_usertype<tasy::listener>("listener",
-        //    sol::constructors<tasy::listener()>()
-        //);
-
-        //lua_component_registry->register_component_type<tasy::listener>("Listener",
-        //    [this](tasy::entity ent, tasy::listener data) {
-        //        this->add_component<tasy::listener>(ent, data);
-        //    }
-        //);
+        lua_component_registry->register_component_type<tasy::listener>("Listener",
+            [this](tasy::entity ent, tasy::listener data) {
+                this->add_component<tasy::listener>(ent, data);
+            }
+        );
     }
 
     void engine::initialize_UI_component_lua()
