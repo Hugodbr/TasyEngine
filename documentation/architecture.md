@@ -105,9 +105,6 @@ Usaremos SDL3 para manejar el input de teclado y ratón.
 <!-- TOC --><a name="fmod"></a>
 ### Fmod
 Usaremos Fmod para efectos de sonido y música.
-<!-- TOC --><a name="lua-sol3"></a>
-### Lua + Sol3
-Usaremos Lua junto con la librería Sol3 para la creación de la escena y la definición de entidades y componentes. Sol3 aprovecha C++17 y nos permite enlazar ambos lenguajes de forma más rápida y segura que SWIG.
 <!-- TOC --><a name="bullet"></a>
 ### Bullet
 Usaremos Bullet para implementar físicas en nuestro proyecto, incluyendo la detección y resolución de colisiones.
@@ -115,117 +112,119 @@ Usaremos Bullet para implementar físicas en nuestro proyecto, incluyendo la det
 - Iteración rápida: Modificamos el nivel sin recompilar C++.
 - Generación procedural: Uso de bucles para instanciar elementos.
 - Data-Driven: Lua no ejecuta comandos directos, genera tablas de datos. C++ las interpreta y las vuelca al ECS.
+<!-- TOC --><a name="lua-sol3"></a>
+### Lua + Sol3
+Usaremos Lua junto con la librería Sol3 para la creación de la escena y la definición de entidades y componentes. Sol3 aprovecha C++17 y nos permite enlazar ambos lenguajes de forma más rápida y segura que SWIG, logrando una arquitectura 100% "Data-Driven".
 
-#### Binding de Componentes (LuaBinder)
-Para que Lua sepa qué componentes de C++ existen, usamos un registro centralizado. Solo exponemos lo que hace falta:
+#### 1. Binding y Registro de Componentes
+El ECS y LUA no tienen ni idea de nada entre ellos. Es la clase `ComponentRegistry` quien se encarga de actuar como un puente ciego. 
+
+Para que LUA y el Motor se entiendan, el registro se hace en dos pasos:
+1. `new_usertype`: Le enseñamos la gramática a LUA (las variables de nuestra clase/struct en C++).
+2. `register_component_type`: Registramos la Lambda en el diccionario del parser. La lambda es la función que indica como debe crearse cada componente que vamos a registrar.
 
 ```cpp
-// LuaBinder.hpp
-class LuaBinder {
-public:
-    static void bind_components(sol::state& lua) {
-        // Enseñamos a Lua cómo se construye y qué variables tiene 'Transform'
-        lua.new_usertype<Transform>("Transform",
-            sol::constructors<Transform(), Transform(float, float, float)>(),
-            "x", &Transform::x,
-            "y", &Transform::y,
-            "rot", &Transform::rot
-        );
-        // ... registro del resto de componentes
+// tasy_engine.cpp / game.cpp
+// 1. Enseñamos a LUA el molde (Mayúscula por convención)
+lua_state.new_usertype<tasy::position>("Position",
+    sol::constructors<tasy::position(), tasy::position(tasy::vec3_f32)>(),
+    "pos", &tasy::position::pos
+);
+
+// 2. Registramos la función en nuestro diccionario usando la etiqueta (minúscula)
+lua_component_registry->register_component_type<tasy::position>("position",
+    [this](tasy::entity ent, tasy::position data) {
+        // Esta Lambda aísla a Lua del ECS. Solo llama al motor cuando toca.
+        this->add_component<tasy::position>(ent, data);
     }
-};
+);
 ```
 
-#### Parseo Automático (ComponentParser)
-Para evitar sentencias `if-else` o `switch` gigantescas al leer los datos de Lua, usamos **Templates Variádicos** de C++17. Esta clase recibe los objetos genéricos de Lua (`sol::object`), detecta automáticamente su tipo real y los inyecta en el ECS.
+#### 2. Parseo Automático O(1) (ComponentRegistry)
+A diferencia de sistemas antiguos que requerían gigantescos `if-else` o complejas expansiones de templates, usamos un **Diccionario Hash (`unordered_map`)**. 
 
-```cpp
-// ComponentParser.hpp (Fragmento)
-template<typename T>
-void register_parser() {
-    parsers.push_back([](sol::object comp) -> bool {
-        if (comp.is<T>()) { // Si el objeto de Lua es de este tipo...
-            T& data = comp.as<T>(); // Lo casteamos a C++
-            // entity.add_component<T>(data); <-- Integración con el ECS
-            return true; 
-        }
-        return false;
-    });
-}
+Cuando se lee el script de Lua, el Registry recibe la tabla, busca la palabra clave (ej: `"position"`) en su diccionario, y ejecuta directamente la Lambda asociada en tiempo constante O(1). 
 
-// Magia C++17: Registra todos los componentes del motor en una sola línea
-template<typename... Components>
-void register_all() {
-    (register_parser<Components>(), ...); 
-}
-```
-
-#### Creación de Entidades desde LUA
-Gracias al `LuaBinder` y al `ComponentParser`, los scripts de nivel quedan extremadamente limpios. No hace falta llamar a funciones como `addComponent` una por una; simplemente definimos tablas:
+#### 3. Creación de Entidades desde LUA
+Gracias a este aislamiento, el diseñador puede crear niveles enteros definiendo un diccionario de diccionarios en un script `.lua`. Cada elemento representa una entidad y sus componentes correspondientes:
 
 ```lua
--- script.lua
-local entities = {}
+-- assets/nivel_1.lua
+local nivel = {}
 
-table.insert(entities, {
-    name = "Player",
+-- Variables en minúscula (etiquetas) = Clases en Mayúscula (moldes)
+nivel["MiJugador"] = {
     components = {
-        Transform.new(0, 5, 0),
-        Mesh.new("hero.mesh")
+        tag_player = TagPlayer.new(),
+        position = Position.new(Vec3(500.0, 0.0, -100.0)),
+        camera = Camera.new()
     }
-})
+}
 
-return entities
+return nivel
 ```
 
-Finalmente, el motor (en su fase de inicialización) solo necesita configurar el parser con los componentes existentes y procesar la tabla devuelta por el script:
+Finalmente, el motor o el juego solo necesita cargar el script y pasarle las tablas a la fábrica:
 
 ```cpp
-ComponentParser parser;
-parser.register_all<Transform, Mesh>(); // Se añaden aquí los componentes del juego
+sol::table nivel_data = engine->lua_state.script_file("assets/nivel_1.lua");
 
-sol::table entities = script(); // Ejecutamos el script
-// Iteramos la tabla y le pasamos los componentes al parser.parse(comp)
+for (auto& pair : nivel_data) {
+    sol::table entity_data = pair.second.as<sol::table>();
+    sol::table components_lua = entity_data["components"];
+
+    tasy::entity nueva_entidad = engine->create_entity();
+    engine->lua_component_registry->parse_lua_components(components_lua, nueva_entidad);
+}
 ```
 
-<!-- TOC --><a name="blueprints"></a>
+<a name="blueprints"></a>
 ## Blueprints
-Los blueprints son plantillas para crear objetos complejos de forma sencilla.
+Los blueprints son plantillas para crear objetos complejos y repetitivos de forma sencilla (como enemigos, proyectiles o coleccionables). 
 
-Normalmente son una descripción de una entidad y sus componentes asociados junto con los parametros que toman dichos componentes inicialmente.
-Algunos plantillas pueden recibir argumentos para provocar cambios mínimos en el producto final.
+En nuestra arquitectura Data-Driven, un Blueprint es una descripción preconfigurada de una entidad y sus componentes. En lugar de ejecutar funciones imperativas `addComponent`, un Blueprint devuelve la tabla de datos lista para ser procesada por el motor.
 
-<!-- TOC --><a name="creación-de-blueprints"></a>
-### Creación de Blueprints
-<!-- TOC --><a name="en-lua"></a>
+<a name="creación-de-blueprints"></a>
+### Creación y Uso de Blueprints
+
 #### En LUA
-Por ejemplo:
+Definimos los Blueprints como funciones de LUA que devuelven la estructura de una entidad, aceptando parámetros para personalizarla:
+
 ```lua
-function createEnemy(posX, posY){
-	int id = createEntity()
-	addComponent(id, "componentX", posX, posY, 0);
-	addComponent(id, "componentY", 12, 3);
-	return id;
-}
+-- assets/blueprints.lua
+function CreatePokemonBlueprint(posX, posY, posZ)
+    return {
+        components = {
+            position = Position.new(Vec3(posX, posY, posZ)),
+            scale = Scale.new(Vec3(300.0, 300.0, 300.0)),
+            rendering_entity = RenderingEntity.new("pokemon.mesh")
+        }
+    }
+end
+
+-- Uso dentro de la creación del nivel en Lua:
+local nivel = {}
+nivel["Enemigo_1"] = CreatePokemonBlueprint(0.0, 0.0, -500.0)
+nivel["Enemigo_2"] = CreatePokemonBlueprint(500.0, 0.0, -500.0)
+
+return nivel
 ```
 
-Podríamos usar estas funciones desde cpp con el siguiente wrapper:
+#### En C++ (Instanciación dinámica)
+Si necesitamos spawnear (instanciar) un Blueprint en tiempo de ejecución desde el código fuente (por ejemplo, disparar una bala al pulsar un botón), podemos invocar la función de LUA directamente desde C++, obtener la tabla, y pasársela a nuestra fábrica:
+
 ```cpp
-void callLuaFunc(string& functionName, parameters ...){
-	if (functionName in LUA is found and is function){
-		execute_function(parameters...);
-	}else{
-		LogSystem::log("Error calling function functionName, errorCause");
-	}
-}
+// 1. Obtenemos la función Blueprint desde LUA
+sol::function create_bullet_bp = engine->lua_state["CreateBulletBlueprint"];
+
+// 2. La ejecutamos pasándole los parámetros (posición inicial)
+sol::table bullet_data = create_bullet_bp(player_x, player_y, player_z);
+sol::table components_lua = bullet_data["components"];
+
+// 3. Creamos la entidad y le inyectamos los datos con nuestro parser
+tasy::entity bullet_ent = engine->create_entity();
+engine->lua_component_registry->parse_lua_components(components_lua, bullet_ent);
 ```
-Referencia https://www.saoe.net/blog/cpp-and-lua-call-function/
-
-<!-- TOC --><a name="en-c"></a>
-#### En C++
-Basicamente es la misma idea que con LUA, crear funciones que creen las entidades con los componentes inicializados a los valores que sean y que posiblemente reciban ciertos parametros.
-
-Y con la facilidad de que solo tenemos que bindear una función de cpp a lua para poder llamarla cuantas veces sean necesarias.
 
 <!-- TOC --><a name="interfaz-de-comunicación-con-el-juego-desde-el-motor"></a>
 ## Interfaz de comunicación con el juego desde el motor
