@@ -554,20 +554,8 @@ namespace tasy {
         //Estos ifs se comprueban en tiempo de compilación, por lo que no suponen ningún coste en tiempo de ejecución. 
         //Además, al ser constexpr, el hecho de que no se cumpla ninguna condición no es un error, sino que simplemente
         //hace que el bloque de código dentro del else final no se compile.
-        //BASE COMPONENTS=========================================================================================================================================================
-        if constexpr (std::is_same_v<T, tasy::rendering_entity>) {
-            engine_rendering_system.create_rendering_entity(engine_ecs_system, ent_id, std::forward<Params>(p)...);
-        }
-        else if constexpr (std::is_same_v<T, tasy::camera>) {
-            engine_rendering_system.create_camera(engine_ecs_system, ent_id, std::forward<Params>(p)...);
-        }
-        else if constexpr (std::is_same_v<T, tasy::light>) {
-            engine_rendering_system.create_light(engine_ecs_system, ent_id, std::forward<Params>(p)...);
-        }
-        else if constexpr (std::is_same_v<T, tasy::particle_generator>) {
-            unimplemented_fail("Add Component Particle_Generator not implemented");
-        }
-        else if constexpr (std::is_same_v<T, tasy::position>) {
+    //BASE COMPONENTS=========================================================================================================================================================
+        if constexpr (std::is_same_v<T, tasy::position>) {
 
             add_component<tasy::position>(ecs::POSITION_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
@@ -683,7 +671,7 @@ namespace tasy {
 
             physics_api::add_capsule_sensor_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
-//RENDERING COMPONENTS=========================================================================================================================================================
+    //RENDERING COMPONENTS=========================================================================================================================================================
         
         else if constexpr (std::is_same_v<T, tasy::node>) {
             engine_rendering_system.create_node(engine_ecs_system, ent_id, std::forward<Params>(p)...);
