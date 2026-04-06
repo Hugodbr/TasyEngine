@@ -248,9 +248,9 @@ namespace tasy {
 
     void rendering_frontend::update_cameras_data(tasy::ecs& ecs)
     {
-        const auto& view = ecs.iter_leading<const tasy::particle_generator&>(ecs::PARTICLE_GENERATOR_CMP_ID);
-        for (auto [entity_id, generator_cmp] : view) {
-            backend.update_particle_generator_data(generator_cmp);
+        const auto& view = ecs.iter_leading<const tasy::camera&>(ecs::CAMERA_CMP_ID);
+        for (auto [entity_id, camera_cmp] : view) {
+            backend.update_camera_data(camera_cmp);
         }
     }
 

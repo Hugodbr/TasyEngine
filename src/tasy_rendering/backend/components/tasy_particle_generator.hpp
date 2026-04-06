@@ -46,6 +46,15 @@ namespace tasy{
 		//Set this one on creation line this: tasy::particle_generator p_gen_data = {tasy::particle_generator::et_point, tasy::particle_generator::PT_SMOKE};
         const emitter_type type = et_point;
 		const particle_type particle_type = PT_SOFT_CIRCLE;
+
+        //Only touch the following if you want a
+		//BURST PARTICLE GENERATOR (emit a certain number of particles at once and then stop) 
+        float emission_interval_min_duration = 0;
+		float emission_interval_max_duration = 0;
+		float idle_interval_min_duration = 0;
+        float idle_interval_max_duration = 0;
+
+
         //Max number of simultaneous particles
         int quota;
         //Name of the texture to use for the particles
@@ -60,9 +69,9 @@ namespace tasy{
         float time_to_live;
 
         //range from 0 to 1
-		tasy::vec4_f32 start_color;
+		tasy::vec4_f32 start_spectrum_initial_color;
         //range from 0 to 1
-        tasy::vec4_f32 end_color;
+        tasy::vec4_f32 end_spectrum_initial_color;
 
         //AFFECTORS
         vec3_f32 force_for_particles_per_second = {0.0f,0.0f,0.0f};

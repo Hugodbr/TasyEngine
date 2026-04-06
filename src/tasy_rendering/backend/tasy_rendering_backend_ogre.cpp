@@ -388,9 +388,16 @@ namespace tasy{
 			emitter->setTimeToLive(component_data.time_to_live);
 			emitter->setParticleVelocity(component_data.particles_initial_velocity);
 			emitter->setColour(
-                Ogre::ColourValue(component_data.start_color.x(), component_data.start_color.y(), component_data.start_color.z(), component_data.start_color.w()),
-                Ogre::ColourValue(component_data.end_color.x(), component_data.end_color.y(), component_data.end_color.z(), component_data.end_color.w())
+                Ogre::ColourValue(component_data.start_spectrum_initial_color.x(), component_data.start_spectrum_initial_color.y(), component_data.start_spectrum_initial_color.z(), component_data.start_spectrum_initial_color.w()),
+                Ogre::ColourValue(component_data.end_spectrum_initial_color.x(), component_data.end_spectrum_initial_color.y(), component_data.end_spectrum_initial_color.z(), component_data.end_spectrum_initial_color.w())
             );
+            debugbreak_fail_if(component_data.emission_interval_min_duration > component_data.emission_interval_max_duration, "min_duration is greater than max duration");
+			emitter->setMinDuration(component_data.emission_interval_min_duration);
+			emitter->setMaxDuration(component_data.emission_interval_max_duration);
+
+            debugbreak_fail_if(component_data.idle_interval_min_duration > component_data.idle_interval_max_duration, "min_duration is greater than max duration");
+			emitter->setMinRepeatDelay(component_data.idle_interval_min_duration);
+			emitter->setMaxRepeatDelay(component_data.idle_interval_max_duration);
             //emitter->setRotation(Ogre::Radian(Ogre::Degree(component_data.particle_base_rotation)));
         }
         void rendering_backend_ogre::update_particle_generator_scale_affector_data(Ogre::ParticleAffector* scale, const particle_generator& component_data) {
