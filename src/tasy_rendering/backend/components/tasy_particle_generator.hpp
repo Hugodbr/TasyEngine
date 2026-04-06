@@ -44,8 +44,8 @@ namespace tasy{
         };
 
 		//Set this one on creation line this: tasy::particle_generator p_gen_data = {tasy::particle_generator::et_point, tasy::particle_generator::PT_SMOKE};
-        const emitter_type type;
-		const particle_type particle_type;
+        const emitter_type type = et_point;
+		const particle_type particle_type = PT_SOFT_CIRCLE;
         //Max number of simultaneous particles
         int quota;
         //Name of the texture to use for the particles

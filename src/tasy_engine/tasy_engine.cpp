@@ -354,17 +354,17 @@ namespace tasy{
 
         //______________Particle_Generator______________
 
-        //lua_state.new_usertype<tasy::particle_generator>("particle_generator",
-        //    sol::constructors<tasy::particle_generator()>()
-        //);
+        lua_state.new_usertype<tasy::particle_generator>("particle_generator",
+            sol::constructors<tasy::particle_generator()>()
+        );
 
-        //// We regestry wirh a Lambda that call the engine
-        //lua_component_registry->register_component_type<tasy::particle_generator>("Particle_generator",
-        //    [this](tasy::entity ent, tasy::particle_generator data) {
-        //        // this call our function whith the special engine logic
-        //        this->add_component<tasy::particle_generator>(ent, data);
-        //    }
-        //);
+        // We regestry wirh a Lambda that call the engine
+        lua_component_registry->register_component_type<tasy::particle_generator>("Particle_generator",
+            [this](tasy::entity ent, tasy::particle_generator data) {
+                // this call our function whith the special engine logic
+                this->add_component<tasy::particle_generator>(ent, data);
+            }
+        );
 
         ////______________Node______________
 
