@@ -108,6 +108,8 @@ namespace tasy{
         light_storage.push_back_scene();
 		particle_generator_storage.push_back_scene();
         entity_storage.push_back_scene();
+        
+		load_default_resources();
     }
 
     void rendering_backend_ogre::update(){
@@ -255,22 +257,37 @@ namespace tasy{
                 assert(false && "Error: Trying to create a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::create_node");
                 exit(EXIT_FAILURE);
             }
-            Ogre::MaterialPtr mat = 
+            /*
+            Ogre::MaterialPtr mat =
                 Ogre::MaterialManager::getSingleton().create(
+                    //tasy::particle_generator::particle_type_name[generator.particle_type],
                     "ps_mat_"+std::to_string(
                         ++number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping),
-                    Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);
+                    default_tasy_ogre_grp
+                        //Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME
+                );
             if (!mat)debugbreak_fail_message("material no pudo ser creado");
             Ogre::Pass* pass = mat->getTechnique(0)->getPass(0);
             pass->setLightingEnabled(false);
             pass->setDiffuse(1, 1, 1, 1);
             pass->setVertexColourTracking(Ogre::TVC_DIFFUSE);
 
+            Ogre::TextureUnitState* tex = pass->createTextureUnitState(tasy::particle_generator::particle_type_name[generator.particle_type]);
+            tex->setTextureFiltering(Ogre::TFO_BILINEAR);
+            */
+
+            Ogre::MaterialPtr mat =
+                Ogre::MaterialManager::getSingleton().getByName(tasy::particle_generator::particle_type_name[generator.particle_type], default_tasy_ogre_grp);
+            if (!mat && mat->isLoaded())
+                debugbreak_fail_message("Error: could not be loaded the material for this particle generator");
+			mat->getTechnique(0)->getPass(0)->setVertexColourTracking(Ogre::TVC_DIFFUSE);
+
 
 			particle_generator_data* pgdata = new particle_generator_data;
 			pgdata->ogre_particle_system = scene_storage.at(scene_id)->createParticleSystem(std::to_string(++number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping), generator.quota);
             pgdata->ogre_particle_system->setVisible(true);
             pgdata->ogre_particle_system->setCullIndividually(false);
+            
 			pgdata->ogre_particle_system->setMaterialName(mat->getName());
             //pgdata->ogre_particle_system->
 

@@ -27,9 +27,25 @@ namespace tasy{
             "Ring"
         };
 
-        //Set this one on creation line this:
-		//tasy::particle_generator p_gen_data = {tasy::particle_generator::et_point};
+        enum particle_type {
+            PT_SOFT_CIRCLE,//Bordes semitranslucidos
+            PT_HARD_CIRCLE,//Bordes bien definidos
+            PT_STAR,
+            PT_SQUARE,
+            PT_SMOKE,
+            PT_COUNT
+        };
+        inline static const std::string particle_type_name[PT_COUNT] = {
+            "tasy/soft_circle",
+			"tasy/hard_edges_circle",
+            "tasy/star",
+			"tasy/square",
+			"tasy/smoke"
+        };
+
+		//Set this one on creation line this: tasy::particle_generator p_gen_data = {tasy::particle_generator::et_point, tasy::particle_generator::PT_SMOKE};
         const emitter_type type;
+		const particle_type particle_type;
         //Max number of simultaneous particles
         int quota;
         //Name of the texture to use for the particles
