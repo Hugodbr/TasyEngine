@@ -185,6 +185,22 @@ namespace tasy {
 		);
     }
 
+
+    void rendering_frontend::create_particle_generator(tasy::ecs& ecs, tasy::entity ent_id, particle_generator& particle_gen_data)
+    {
+        if (!ecs.has_component(ecs::ecs::NODE_CMP_ID, ent_id)) {
+            create_node(ecs, ent_id);
+        }
+        tasy::node& node = ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent_id);
+
+        backend.create_particle_generator(node.node_id, particle_gen_data);
+        ecs.add_component(
+            tasy::ecs::PARTICLE_GENERATOR_CMP_ID,
+            ent_id,
+            particle_gen_data
+    	);
+	}
+
     void rendering_frontend::erase_node(tasy::ecs& ecs, tasy::entity ent)
     {
         tasy::debugbreak_fail_if(!ecs.has_component(ecs::CAMERA_CMP_ID, ent), "THIS ENTITY HAD A CAMERA. A CAMERA CANNOT EXIST WITHOUT A NODE COMPONENT");

@@ -1,0 +1,23 @@
+material tasy/hard_edges_circle
+{
+    technique
+    {
+        pass
+        {
+            lighting off
+            depth_write off
+            scene_blend alpha_blend
+            cull_hardware none
+            cull_software none
+
+            diffuse 1 1 1 1
+            colour_write on
+
+            texture_unit
+            {
+                texture hard_edges_circle.png
+                filtering bilinear
+            }
+        }
+    }
+}

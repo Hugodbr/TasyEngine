@@ -2,6 +2,7 @@
 
 #include <hamilton/tasy_vec.hpp>
 #include "../tasy_rendering_types.hpp"
+#include <tasy_inplace_string.hpp>
 
 namespace tasy{
     using particle_generator_id_t = rendering_scene_object_identifier;
@@ -25,16 +26,34 @@ namespace tasy{
             "HollowEllipsoid",
             "Ring"
         };
+
+        enum particle_type {
+            PT_SOFT_CIRCLE,//Bordes semitranslucidos
+            PT_HARD_CIRCLE,//Bordes bien definidos
+            PT_STAR,
+            PT_SQUARE,
+            PT_SMOKE,
+            PT_COUNT
+        };
+        inline static const std::string particle_type_name[PT_COUNT] = {
+            "tasy/soft_circle",
+			"tasy/hard_edges_circle",
+            "tasy/star",
+			"tasy/square",
+			"tasy/smoke"
+        };
+
+		//Set this one on creation line this: tasy::particle_generator p_gen_data = {tasy::particle_generator::et_point, tasy::particle_generator::PT_SMOKE};
         const emitter_type type;
+		const particle_type particle_type;
         //Max number of simultaneous particles
         int quota;
         //Name of the texture to use for the particles
-        char texture_name[max_string_length];
-
         vec2_f32 particle_size;
 		//This is supossing the rotation is Quat::identity, otherwise it will the rotate with the entity orientation
 		vec3_f32 emision_direction;
         float particles_initial_velocity;
+		//in degrees, the angle of deviation in which particles will be emitted, This means particles can deviate [-angle, +angle] degrees from the emision_direction
         float angle;
 		float particles_per_second;
 
@@ -48,6 +67,7 @@ namespace tasy{
         //AFFECTORS
         vec3_f32 force_for_particles_per_tick = {0.0f,0.0f,0.0f};
         vec4_f32 colour_change_per_tick = {0.0f,0.0f,0.0f,0.0f};
+        const float particle_base_rotation = 0;
         float particle_scale_per_tick=1;
 
 		//DO NOT MODIFY THIS, this is used internally to keep track of wich particle generator this component is associated with
