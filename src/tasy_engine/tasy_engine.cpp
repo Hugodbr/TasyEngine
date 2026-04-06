@@ -302,7 +302,7 @@ namespace tasy{
     {
         //______________Rendering_Entity______________
 
-        // Registry RenderingEntity(Use an struct)
+        // Register RenderingEntity(Use an struct)
             // Define a temporal struct just to reed the string from lua
         struct LuaRenderingProxy { std::string mesh_name; };
 
@@ -320,7 +320,7 @@ namespace tasy{
 
         //______________Camera______________
 
-        // We registry the camera
+        // Register the camera
         struct LuaCameraProxy {};
         lua_state.new_usertype<LuaCameraProxy>("camera",
             sol::constructors<LuaCameraProxy()>()
@@ -333,7 +333,7 @@ namespace tasy{
 
         //______________Light______________
 
-        // Regestry the light (Proxy to the color, distance and type)
+        // Register the light (Proxy to the color, distance and type)
         struct Lua_Light_Proxy {
             int type; // 0 -> LT_POINT
             tasy::vec3_f32 color;
@@ -354,11 +354,7 @@ namespace tasy{
 
         //______________Particle_Generator______________
 
-        lua_state.new_usertype<tasy::particle_generator>("particle_generator",
-            sol::constructors<tasy::particle_generator()>()
-        );
-
-        // We regestry wirh a Lambda that call the engine
+        // We register wirh a Lambda that call the engine
         lua_component_registry->register_component_type<tasy::particle_generator>("Particle_generator",
             [this](tasy::entity ent, tasy::particle_generator data) {
                 // this call our function whith the special engine logic
@@ -366,19 +362,17 @@ namespace tasy{
             }
         );
 
-        ////______________Node______________
+        //______________Node______________
 
-        ////lua_state.new_usertype<tasy::node>("node",
-        ////    sol::constructors<tasy::node()>()
-        ////);
+        lua_state.new_usertype<tasy::node>("node");
 
-        //// We regestry wirh a Lambda that call the engine
-        ////lua_component_registry->register_component_type<tasy::node>("Node",
-        ////    [this](tasy::entity ent, tasy::node data) {
-        ////        // this call our function whith the special engine logic
-        ////        this->add_component<tasy::node>(ent, data);
-        ////    }
-        ////);
+         // Register wirh a Lambda that call the engine
+        lua_component_registry->register_component_type<bool>("Node",
+            [this](tasy::entity ent, bool visible) {
+                // this call our function whith the special engine logic
+                this->add_component<tasy::node>(ent, visible);
+            }
+        );
 
         ////______________Position______________
 
