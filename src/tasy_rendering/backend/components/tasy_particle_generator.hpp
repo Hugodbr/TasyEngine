@@ -47,12 +47,16 @@ namespace tasy{
         const emitter_type type = et_point;
 		const particle_type particle_type = PT_SOFT_CIRCLE;
 
+        bool active = true;
+        
         //Only touch the following if you want a
 		//BURST PARTICLE GENERATOR (emit a certain number of particles at once and then stop) 
+        /*
         float emission_interval_min_duration = 0;
 		float emission_interval_max_duration = 0;
 		float idle_interval_min_duration = 0;
         float idle_interval_max_duration = 0;
+        */
 
 
         //Max number of simultaneous particles
@@ -87,5 +91,8 @@ namespace tasy{
 
 		//DO NOT MODIFY THIS, this is used internally to keep track of wich particle generator this component is associated with
 		particle_generator_id_t particle_generator_id;
+
+    //DONT TOUCH THIS DIRECTLY, this is used internally
+        bool last_frame_active = true;
     };
 }

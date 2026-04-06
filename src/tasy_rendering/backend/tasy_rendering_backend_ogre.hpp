@@ -191,7 +191,7 @@ namespace tasy{
         tasy::image2d add_image(const panel image_scene, const std::string& texture_name, const tasy::rect&, const bool visible);
         void update_image_pos(const tasy::image2d&, const tasy::rect&);
         //-------------------------------------
-        void update_particle_generator_data(const particle_generator& component_data);
+        void update_particle_generator_data(particle_generator& component_data);
         void update_camera_data(const camera& cam);
     private:
         inline Ogre::Vector3 tasy_to_ogre_vector(tasy::vec3_f32 v) {
@@ -270,7 +270,7 @@ namespace tasy{
 
 
         //PARTICLE GENERATORS
-        void update_particle_generator_emitter_data(Ogre::ParticleEmitter* emitter, const particle_generator& component_data);
+        void update_particle_generator_emitter_data(Ogre::ParticleEmitter* emitter, particle_generator& component_data);
         void update_particle_generator_scale_affector_data(Ogre::ParticleAffector* scale, const particle_generator& component_data);
         void update_particle_generator_force_affector_data(Ogre::ParticleAffector* force, const particle_generator& component_data);
         void update_particle_generator_color_affector_data(Ogre::ParticleAffector* color, const particle_generator& component_data);

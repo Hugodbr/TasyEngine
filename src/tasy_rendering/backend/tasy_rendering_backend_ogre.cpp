@@ -365,7 +365,7 @@ namespace tasy{
 
 
         //PARTICLE GENERATORS--------------------------------------------------------------------------------------------------------------------------------
-        void rendering_backend_ogre::update_particle_generator_data(const particle_generator& component_data) {
+        void rendering_backend_ogre::update_particle_generator_data(particle_generator& component_data) {
 			const auto& pgdata = *particle_generator_storage.get_elem(component_data.particle_generator_id);
             pgdata.ogre_particle_system->setDefaultDimensions(component_data.particle_size.x(), component_data.particle_size.y());
             update_particle_generator_emitter_data(pgdata.ogre_emitter, component_data);
@@ -381,7 +381,7 @@ namespace tasy{
 			ogre_cam->setFarClipDistance(cam.far_plane_distance);
             ogre_cam->setFOVy(Ogre::Radian(Ogre::Degree(cam.fov)));   
         }
-        void rendering_backend_ogre::update_particle_generator_emitter_data(Ogre::ParticleEmitter* emitter, const particle_generator& component_data) {
+        void rendering_backend_ogre::update_particle_generator_emitter_data(Ogre::ParticleEmitter* emitter, particle_generator& component_data) {
             emitter->setEmissionRate(component_data.particles_per_second);
             emitter->setDirection(tasy_to_ogre_vector(component_data.emision_direction));
             emitter->setAngle(Ogre::Radian(component_data.angle));
@@ -391,6 +391,11 @@ namespace tasy{
                 Ogre::ColourValue(component_data.start_spectrum_initial_color.x(), component_data.start_spectrum_initial_color.y(), component_data.start_spectrum_initial_color.z(), component_data.start_spectrum_initial_color.w()),
                 Ogre::ColourValue(component_data.end_spectrum_initial_color.x(), component_data.end_spectrum_initial_color.y(), component_data.end_spectrum_initial_color.z(), component_data.end_spectrum_initial_color.w())
             );
+            if(component_data.last_frame_active != component_data.active){
+				emitter->setEnabled(component_data.active);
+				component_data.last_frame_active = component_data.active;
+            }
+            /*
             debugbreak_fail_if(component_data.emission_interval_min_duration > component_data.emission_interval_max_duration, "min_duration is greater than max duration");
 			emitter->setMinDuration(component_data.emission_interval_min_duration);
 			emitter->setMaxDuration(component_data.emission_interval_max_duration);
@@ -398,7 +403,7 @@ namespace tasy{
             debugbreak_fail_if(component_data.idle_interval_min_duration > component_data.idle_interval_max_duration, "min_duration is greater than max duration");
 			emitter->setMinRepeatDelay(component_data.idle_interval_min_duration);
 			emitter->setMaxRepeatDelay(component_data.idle_interval_max_duration);
-            //emitter->setRotation(Ogre::Radian(Ogre::Degree(component_data.particle_base_rotation)));
+            */
         }
         void rendering_backend_ogre::update_particle_generator_scale_affector_data(Ogre::ParticleAffector* scale, const particle_generator& component_data) {
 			scale->setParameter("rate", std::to_string(component_data.particle_scale_per_second));

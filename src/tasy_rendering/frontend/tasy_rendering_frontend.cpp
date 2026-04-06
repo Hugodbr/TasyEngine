@@ -240,7 +240,7 @@ namespace tasy {
 
     void rendering_frontend::update_particle_generators(tasy::ecs& ecs)
     {
-		const auto& view = ecs.iter_leading<const tasy::particle_generator&>(ecs::PARTICLE_GENERATOR_CMP_ID);
+		auto view = ecs.iter_leading<tasy::particle_generator&>(ecs::PARTICLE_GENERATOR_CMP_ID);
         for (auto [entity_id, generator_cmp] : view) {
 			backend.update_particle_generator_data(generator_cmp);
         }

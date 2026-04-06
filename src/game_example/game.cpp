@@ -184,10 +184,12 @@ namespace game_physics_updated {
 			p_gen_data.particle_generates_with_random_rotation = true;
 			p_gen_data.particle_min_rotation_speed = 0.0f;
 			p_gen_data.particle_max_rotation_speed = 30.0f;
+            /*
             p_gen_data.emission_interval_max_duration = 1.0f;
 			p_gen_data.emission_interval_min_duration = 1.0f;
 			p_gen_data.idle_interval_max_duration = 5.0f;
 			p_gen_data.idle_interval_min_duration = 5.0f;
+            */
             engine->add_component<tasy::particle_generator>(ogre_ent, p_gen_data);
 			//engine->erase_component<tasy::rendering_entity>(ogre_ent); // Probamos a borrar el componente de renderizado y ver que no se muestra
 

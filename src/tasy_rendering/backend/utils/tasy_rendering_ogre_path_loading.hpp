@@ -8,13 +8,14 @@ namespace tasy{
         auto* rgm = Ogre::ResourceGroupManager::getSingletonPtr();
         const auto& only_path = extract_folder_path_from_file_path(path);//// Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME;
         const auto& group = only_path;
-        std::cout << "Current Path is: " << tasy::get_current_path() << " adding " << only_path << " path to tasy rendering mesh and image loading registry" << '\n';
+        //std::cout << "Current Path is: " << tasy::get_current_path() << " adding " << only_path << " path to tasy rendering mesh and image loading registry" << '\n';
 
         if (!rgm->resourceGroupExists(group)) {
             rgm->createResourceGroup(group);
         }
 
         if (!rgm->resourceLocationExists(only_path, group)) {
+            std::cout << "Current Path is: " << tasy::get_current_path() << " adding " << only_path << " path to tasy rendering mesh and image loading registry" << '\n';
             rgm->addResourceLocation(only_path, "FileSystem", group);
         }
 
