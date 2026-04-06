@@ -374,45 +374,45 @@ namespace tasy{
             }
         );
 
-        ////______________Position______________
+        //______________Position______________
 
-        //lua_state.new_usertype<tasy::position>("position",
-        //    sol::constructors<tasy::position(), tasy::position(tasy::vec3_f32)>(),
-        //    "pos", &tasy::position::pos
-        //);
+        lua_state.new_usertype<tasy::position>("position",
+            sol::constructors<tasy::position(), tasy::position(tasy::vec3_f32)>(),
+            "pos", &tasy::position::pos
+        );
 
-        //// We regestry wirh a Lambda that call the engine
-        //lua_component_registry->register_component_type<tasy::position>("Position",
-        //    [this](tasy::entity ent, tasy::position data) {
-        //        // this call our function whith the special engine logic
-        //        this->add_component<tasy::position>(ent, data);
-        //    }
-        //);
+        // We regestry wirh a Lambda that call the engine
+        lua_component_registry->register_component_type<tasy::position>("Position",
+            [this](tasy::entity ent, tasy::position data) {
+                // this call our function whith the special engine logic
+                this->add_component<tasy::position>(ent, data);
+            }
+        );
 
-        ////______________Orientation______________
+        //______________Orientation______________
 
-        //// We registry th orientation
-        //lua_state.new_usertype<tasy::orientation>("orientation",
-        //    sol::constructors<tasy::orientation()>()
-        //);
-        //lua_component_registry->register_component_type<tasy::orientation>("Orientation",
-        //    [this](tasy::entity ent, tasy::orientation data) {
-        //        this->add_component<tasy::orientation>(ent, data);
-        //    }
-        //);
+        // We registry th orientation
+        lua_state.new_usertype<tasy::orientation>("orientation",
+            sol::constructors<tasy::orientation()>()
+        );
+        lua_component_registry->register_component_type<tasy::orientation>("Orientation",
+            [this](tasy::entity ent, tasy::orientation data) {
+                this->add_component<tasy::orientation>(ent, data);
+            }
+        );
 
-        ////______________Scale______________
+        //______________scale______________
 
-        //lua_state.new_usertype<tasy::scale>("scale",
-        //    sol::constructors<tasy::scale(), tasy::scale(tasy::vec3_f32)>(),
-        //    "scale", &tasy::scale::scale
-        //);
+        lua_state.new_usertype<tasy::scale>("scale",
+            sol::constructors<tasy::scale(), tasy::scale(tasy::vec3_f32)>(),
+            "scale", &tasy::scale::scale
+        );
 
-        //lua_component_registry->register_component_type<tasy::scale>("Scale",
-        //    [this](tasy::entity ent, tasy::scale data) {
-        //        this->add_component<tasy::scale>(ent, data);
-        //    }
-        //);
+        lua_component_registry->register_component_type<tasy::scale>("scale",
+            [this](tasy::entity ent, tasy::scale data) {
+                this->add_component<tasy::scale>(ent, data);
+            }
+        );
     }
 
     void engine::initialize_audio_component_lua()
