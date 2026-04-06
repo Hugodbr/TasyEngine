@@ -257,24 +257,6 @@ namespace tasy{
                 assert(false && "Error: Trying to create a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::create_node");
                 exit(EXIT_FAILURE);
             }
-            /*
-            Ogre::MaterialPtr mat =
-                Ogre::MaterialManager::getSingleton().create(
-                    //tasy::particle_generator::particle_type_name[generator.particle_type],
-                    "ps_mat_"+std::to_string(
-                        ++number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping),
-                    default_tasy_ogre_grp
-                        //Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME
-                );
-            if (!mat)debugbreak_fail_message("material no pudo ser creado");
-            Ogre::Pass* pass = mat->getTechnique(0)->getPass(0);
-            pass->setLightingEnabled(false);
-            pass->setDiffuse(1, 1, 1, 1);
-            pass->setVertexColourTracking(Ogre::TVC_DIFFUSE);
-
-            Ogre::TextureUnitState* tex = pass->createTextureUnitState(tasy::particle_generator::particle_type_name[generator.particle_type]);
-            tex->setTextureFiltering(Ogre::TFO_BILINEAR);
-            */
 
             Ogre::MaterialPtr mat =
                 Ogre::MaterialManager::getSingleton().getByName(tasy::particle_generator::particle_type_name[generator.particle_type], default_tasy_ogre_grp);
@@ -405,6 +387,7 @@ namespace tasy{
                 Ogre::ColourValue(component_data.start_color.x(), component_data.start_color.y(), component_data.start_color.z(), component_data.start_color.w()),
                 Ogre::ColourValue(component_data.end_color.x(), component_data.end_color.y(), component_data.end_color.z(), component_data.end_color.w())
             );
+            emitter->setRotation(Ogre::Radian(Ogre::Degree(component_data.particle_base_rotation)));
         }
         void rendering_backend_ogre::update_particle_generator_scale_affector_data(Ogre::ParticleAffector* scale, const particle_generator& component_data) {
 			scale->setParameter("rate", std::to_string(component_data.particle_scale_per_tick));
