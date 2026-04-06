@@ -254,6 +254,7 @@ namespace tasy{
 			Ogre::ParticleAffector* force_affector;
 			Ogre::ParticleAffector* color_affector;
 			Ogre::ParticleAffector* scale_affector;
+			Ogre::ParticleAffector* rotation_affector;
 		};
 		scene_element_storage<particle_generator_data*> particle_generator_storage{};
         //Maybe another scene_element_storage is needed for entities
@@ -273,6 +274,7 @@ namespace tasy{
         void update_particle_generator_scale_affector_data(Ogre::ParticleAffector* scale, const particle_generator& component_data);
         void update_particle_generator_force_affector_data(Ogre::ParticleAffector* force, const particle_generator& component_data);
         void update_particle_generator_color_affector_data(Ogre::ParticleAffector* color, const particle_generator& component_data);
+		void update_particle_generator_rotation_affector_data(Ogre::ParticleAffector* rotation, const particle_generator& component_data);
     };
 }
 

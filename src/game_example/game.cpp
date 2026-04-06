@@ -169,18 +169,21 @@ namespace game_physics_updated {
             ogre_ent = engine->create_entity_with_transform();
             engine->add_component<tasy::rendering_entity>(ogre_ent, "Sinbad.mesh");
             
-            tasy::particle_generator p_gen_data = {tasy::particle_generator::et_point, tasy::particle_generator::PT_SMOKE };
+            tasy::particle_generator p_gen_data = {tasy::particle_generator::et_point, tasy::particle_generator::PT_STAR };
             p_gen_data.quota = 500;
             //p_gen_data.texture_name = "assets/2D/stone_bricks.png";
             p_gen_data.particle_size = tasy::vec2_f32{ 100.0f,50.0f };
 			p_gen_data.emision_direction = tasy::vec3_f32{ 0.0f,1.0f,0.0f };
 			p_gen_data.particles_initial_velocity = 200.0f;
-			p_gen_data.angle = 0.0f;
+			p_gen_data.angle = 30.0f;
 			p_gen_data.particles_per_second = 50.0f;
 			p_gen_data.time_to_live = 2.0f;
 			p_gen_data.start_color = tasy::vec4_f32{ 1.0f,0.0f,0.0f,1.0f };
 			p_gen_data.end_color = tasy::vec4_f32{ 0.0f,0.0f,1.0f,0.0f };
-			p_gen_data.colour_change_per_tick = tasy::vec4_f32{ -0.01f,0.0f,0.5f,0.0f };
+			p_gen_data.colour_change_per_tick = tasy::vec4_f32{ -0.02f,0.0f,0.0f,0.0f };
+			p_gen_data.particle_generates_with_random_rotation = true;
+			p_gen_data.particle_min_rotation_speed = 0.0f;
+			p_gen_data.particle_max_rotation_speed = 30.0f;
             engine->add_component<tasy::particle_generator>(ogre_ent, p_gen_data);
 			//engine->erase_component<tasy::rendering_entity>(ogre_ent); // Probamos a borrar el componente de renderizado y ver que no se muestra
 

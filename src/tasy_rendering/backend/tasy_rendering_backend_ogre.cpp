@@ -283,6 +283,9 @@ namespace tasy{
 
 			pgdata->scale_affector = pgdata->ogre_particle_system->addAffector("Scaler");
 
+			pgdata->rotation_affector = pgdata->ogre_particle_system->addAffector("Rotator");
+            pgdata->rotation_affector->setParameter("rotation_range_start", "0");
+
             node_storage.get_elem(node_id)->attachObject(pgdata->ogre_particle_system);
             
             generator.particle_generator_id = particle_generator_storage.insert_element(pgdata, scene_id);
@@ -369,6 +372,7 @@ namespace tasy{
 			update_particle_generator_color_affector_data(pgdata.color_affector, component_data);
 			update_particle_generator_force_affector_data(pgdata.force_affector, component_data);
 			update_particle_generator_scale_affector_data(pgdata.scale_affector, component_data);
+			update_particle_generator_rotation_affector_data(pgdata.rotation_affector, component_data);
         }
         void rendering_backend_ogre::update_camera_data(const camera& cam)
         {
@@ -387,7 +391,7 @@ namespace tasy{
                 Ogre::ColourValue(component_data.start_color.x(), component_data.start_color.y(), component_data.start_color.z(), component_data.start_color.w()),
                 Ogre::ColourValue(component_data.end_color.x(), component_data.end_color.y(), component_data.end_color.z(), component_data.end_color.w())
             );
-            emitter->setRotation(Ogre::Radian(Ogre::Degree(component_data.particle_base_rotation)));
+            //emitter->setRotation(Ogre::Radian(Ogre::Degree(component_data.particle_base_rotation)));
         }
         void rendering_backend_ogre::update_particle_generator_scale_affector_data(Ogre::ParticleAffector* scale, const particle_generator& component_data) {
 			scale->setParameter("rate", std::to_string(component_data.particle_scale_per_tick));
@@ -407,5 +411,16 @@ namespace tasy{
             color->setParameter("green", std::to_string(color_mod.y()));
             color->setParameter("blue", std::to_string(color_mod.z()));
             color->setParameter("alpha", std::to_string(color_mod.w()));
+        }
+        void rendering_backend_ogre::update_particle_generator_rotation_affector_data(Ogre::ParticleAffector* rotation, const particle_generator& component_data)
+        {
+			rotation->setParameter("rotation_speed_range_start", std::to_string(component_data.particle_min_rotation_speed));
+			rotation->setParameter("rotation_speed_range_end", std::to_string(component_data.particle_max_rotation_speed));
+            if (component_data.particle_generates_with_random_rotation) {
+                rotation->setParameter("rotation_range_end", "360");
+            }
+            else {
+                rotation->setParameter("rotation_range_end", "0");
+            }
         }
 }

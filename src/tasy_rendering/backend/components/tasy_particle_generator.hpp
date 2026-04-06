@@ -67,8 +67,10 @@ namespace tasy{
         //AFFECTORS
         vec3_f32 force_for_particles_per_tick = {0.0f,0.0f,0.0f};
         vec4_f32 colour_change_per_tick = {0.0f,0.0f,0.0f,0.0f};
-        const float particle_base_rotation = 0;
-        float particle_scale_per_tick=1;
+		float particle_scale_per_tick = 1.0f;
+        float particle_min_rotation_speed = 0;
+        float particle_max_rotation_speed = 0;
+		bool particle_generates_with_random_rotation = false;
 
 		//DO NOT MODIFY THIS, this is used internally to keep track of wich particle generator this component is associated with
 		particle_generator_id_t particle_generator_id;
