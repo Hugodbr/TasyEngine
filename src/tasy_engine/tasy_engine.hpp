@@ -482,6 +482,16 @@ namespace tasy {
         game_function* fixed_update_game=nullptr;
 
         void update_all_buttons();
+
+        void initialize_general_component_lua();
+
+        void initialize_audio_component_lua();
+
+        void initialize_UI_component_lua();
+
+        void initialize_physics_component_lua();
+
+        void initialize_engine_component_lua();
     };
 	//-----------------------------TASY ECS OVERLOADS--------------------------------
 
@@ -539,7 +549,19 @@ namespace tasy {
         //Estos ifs se comprueban en tiempo de compilación, por lo que no suponen ningún coste en tiempo de ejecución. 
         //Además, al ser constexpr, el hecho de que no se cumpla ninguna condición no es un error, sino que simplemente
         //hace que el bloque de código dentro del else final no se compile.
-        if constexpr (std::is_same_v<T, tasy::position>) {
+        if constexpr (std::is_same_v<T, tasy::rendering_entity>) {
+            engine_rendering_system.create_rendering_entity(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::camera>) {
+            engine_rendering_system.create_camera(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::light>) {
+            engine_rendering_system.create_light(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::particle_generator>) {
+            unimplemented_fail("Add Component Particle_Generator not implemented");
+        }
+        else if constexpr (std::is_same_v<T, tasy::position>) {
 
             add_component<tasy::position>(ecs::POSITION_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
@@ -656,15 +678,6 @@ namespace tasy {
         }
         else if constexpr (std::is_same_v<T, tasy::node>) {
             engine_rendering_system.create_node(engine_ecs_system, ent_id, std::forward<Params>(p)...);
-        }
-        else if constexpr (std::is_same_v<T, tasy::camera>) {
-            engine_rendering_system.create_camera(engine_ecs_system, ent_id, std::forward<Params>(p)...);
-        }
-        else if constexpr (std::is_same_v<T, tasy::light>) {
-            engine_rendering_system.create_light(engine_ecs_system, ent_id, std::forward<Params>(p)...);
-        }
-        else if constexpr (std::is_same_v<T, tasy::rendering_entity>) {
-            engine_rendering_system.create_rendering_entity(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::image2d>) {
             engine_rendering_system.add_image(engine_ecs_system, ent_id, std::forward<Params>(p)...);

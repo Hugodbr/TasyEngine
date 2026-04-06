@@ -76,9 +76,9 @@ namespace tasy {
             BANK_CMP_ID,
             EVENT_CMP_ID,
             LISTENER_CMP_ID,    // -- end audio
-            BUTTON_CMP_ID,
+            BUTTON_CMP_ID,      // -- UI
             IMAGE2D_CMP_ID,
-            RECT_CMP_ID,
+            RECT_CMP_ID,        // -- end UI
             RB_STATIC_CMP_ID, // --physics
             VELOCITY_CMP_ID,
             RB_DYNAMIC_CMP_ID,
