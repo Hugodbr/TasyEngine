@@ -180,7 +180,7 @@ namespace game_physics_updated {
 			p_gen_data.time_to_live = 2.0f;
 			p_gen_data.start_color = tasy::vec4_f32{ 1.0f,0.0f,0.0f,1.0f };
 			p_gen_data.end_color = tasy::vec4_f32{ 0.0f,0.0f,1.0f,0.0f };
-			p_gen_data.colour_change_per_tick = tasy::vec4_f32{ -0.02f,0.0f,0.0f,0.0f };
+			p_gen_data.colour_change_per_second = tasy::vec4_f32{ -0.02f,0.0f,0.0f,0.0f };
 			p_gen_data.particle_generates_with_random_rotation = true;
 			p_gen_data.particle_min_rotation_speed = 0.0f;
 			p_gen_data.particle_max_rotation_speed = 30.0f;

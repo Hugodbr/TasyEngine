@@ -394,10 +394,11 @@ namespace tasy{
             //emitter->setRotation(Ogre::Radian(Ogre::Degree(component_data.particle_base_rotation)));
         }
         void rendering_backend_ogre::update_particle_generator_scale_affector_data(Ogre::ParticleAffector* scale, const particle_generator& component_data) {
-			scale->setParameter("rate", std::to_string(component_data.particle_scale_per_tick));
+			scale->setParameter("rate", std::to_string(component_data.particle_scale_per_second));
+			scale->setParameter("scale_range", std::to_string(component_data.particle_min_initial_size)+" "+ std::to_string(component_data.particle_max_initial_size));
         }
         void rendering_backend_ogre::update_particle_generator_force_affector_data(Ogre::ParticleAffector* force, const particle_generator& component_data) {
-            auto& force_mod = component_data.force_for_particles_per_tick;
+            auto& force_mod = component_data.force_for_particles_per_second;
             force->setParameter(
                 "force_vector", 
                 std::to_string(force_mod.x())+" "+
@@ -406,7 +407,7 @@ namespace tasy{
             );
         }
         void rendering_backend_ogre::update_particle_generator_color_affector_data(Ogre::ParticleAffector* color, const particle_generator& component_data) {
-			auto& color_mod = component_data.colour_change_per_tick;
+			auto& color_mod = component_data.colour_change_per_second;
             color->setParameter("red", std::to_string(color_mod.x()));
             color->setParameter("green", std::to_string(color_mod.y()));
             color->setParameter("blue", std::to_string(color_mod.z()));

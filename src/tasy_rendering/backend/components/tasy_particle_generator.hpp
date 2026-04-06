@@ -65,9 +65,13 @@ namespace tasy{
         tasy::vec4_f32 end_color;
 
         //AFFECTORS
-        vec3_f32 force_for_particles_per_tick = {0.0f,0.0f,0.0f};
-        vec4_f32 colour_change_per_tick = {0.0f,0.0f,0.0f,0.0f};
-		float particle_scale_per_tick = 1.0f;
+        vec3_f32 force_for_particles_per_second = {0.0f,0.0f,0.0f};
+        vec4_f32 colour_change_per_second = {0.0f,0.0f,0.0f,0.0f};
+        //SIZE
+		float particle_min_initial_size = 1.0f;
+		float particle_max_initial_size = 1.0f;
+		float particle_scale_per_second = 1.0f;
+        //ROTATION
         float particle_min_rotation_speed = 0;
         float particle_max_rotation_speed = 0;
 		bool particle_generates_with_random_rotation = false;
