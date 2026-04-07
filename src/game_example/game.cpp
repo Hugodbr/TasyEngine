@@ -59,6 +59,44 @@ namespace game_physics_updated {
         engine->get_event_parameter(bank_ent, "Volumen", vol);
     }
 
+    void prueba_input(tasy::engine* eng) {
+        //return state. true if pressed
+		if (eng->get_key(tasy::input::Key::S)) {
+            tasy::log("S is pressed");
+        }
+        if (eng->get_key_down(tasy::input::Key::A)) {
+            tasy::log("A is pressed");
+        }
+        if (eng->get_key_up(tasy::input::Key::D)) {
+            tasy::log("D is pressed");
+        }
+        if (eng->get_key(tasy::input::Key::W)) {
+            tasy::log("W is pressed");
+        }
+
+        //return state. true if pressed
+		if (eng->get_mouse(tasy::input::Mouse_L)) {
+            tasy::log("Left mouse button is pressed");
+        }
+        if (eng->get_mouse(tasy::input::Mouse_M)) {
+
+        }
+        if (eng->get_mouse_down(tasy::input::Mouse_R)) {
+
+        }
+        if (eng->get_mouse_up(tasy::input::Mouse_X1)) {
+
+        }
+
+		//position and delta are in pixels, with the origin in the top left corner of the screen. 
+        auto mouse_pos = eng->get_mouse_position();
+        //Delta is the difference in position since the last frame
+		auto mouse_delta = eng->get_mouse_delta();
+        //this is a int64, ptrdiff is 64 in x64 and 32 in x32 systems
+        ptrdiff_t mouse_x_pos = mouse_pos.x();
+		tasy::log("muerte y destrucción q si no no me deja compilar: " + std::to_string(mouse_x_pos));
+    }
+
     void init_lua(tasy::engine* engine) {
 
         // registramos el tag camera
