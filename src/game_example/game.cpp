@@ -194,8 +194,8 @@ namespace game_physics_updated {
 			//engine->erase_component<tasy::rendering_entity>(ogre_ent); // Probamos a borrar el componente de renderizado y ver que no se muestra
 
             //MOVING OGRE
-            auto& ogre_scale = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, ogre_ent);
-            ogre_scale.scale = tasy::vec3_f32{ 100, 100, 100 };
+            //auto& ogre_scale = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, ogre_ent);
+            //ogre_scale.scale = tasy::vec3_f32{ 100, 100, 100 };
             auto& ogre_pos = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
             ogre_pos.pos = tasy::vec3_f32{ 0, 0, -500 };
 

@@ -169,7 +169,7 @@ namespace tasy{
             scene_storage.at(scene_id)->destroySceneNode(node_storage.get_elem(node_id));
             node_storage.erase_elem(node_id);
         }
-        rendering_entity_id_t rendering_backend_ogre::create_entity(const node_id_t node_id, const std::string& mesh_name){
+        rendering_entity rendering_backend_ogre::create_entity(const node_id_t node_id, const std::string& mesh_name){
             tasy::add_path_to_ogre_resource_loading(mesh_name);
 
             scene_id_t scene_id = find_node_scene(node_id);
@@ -179,15 +179,13 @@ namespace tasy{
             }
             Ogre::Entity* ent = scene_storage.at(scene_id)->createEntity(extract_file_name_from_file_path(mesh_name));
             node_storage.get_elem(node_id)->attachObject(ent);
-            return entity_storage.insert_element(ent, scene_id);//camera_storage.insert_element(cam, scene_id);
-            /*
-            scene_id_t scene_id = find_node_scene(node_id);
-            std::string file_name = extract_file_name_from_file_path(mesh_name);
-			tasy::rendering_entity_id_t render_entity_id = entity_storage.insert_element(scene_storage.at(scene_id)->createEntity(file_name), scene_id);
-			Ogre::Entity* ogre_entity = entity_storage.get_elem(render_entity_id);
-            node_storage.get_elem(node_id)->attachObject(ogre_entity);
-            return render_entity_id;
-            */
+
+            rendering_entity render_ent_cmp{
+                mesh_name,
+                entity_storage.insert_element(ent, scene_id),
+				get_mesh_size_multiplier_to_convert_to_normalized_cube(ent)
+            };
+            return render_ent_cmp;
         }
         void rendering_backend_ogre::destroy_entity(const node_id_t node_id, const rendering_entity_id_t render_ent_id){
             Ogre::Entity* ent = entity_storage.get_elem(render_ent_id);
@@ -342,9 +340,13 @@ namespace tasy{
             Ogre::SceneNode* oc = node_storage.get_elem(node_id);
             oc->scale(tasy_to_ogre_vector(scale_multiplier));
         }
-        void rendering_backend_ogre::set_node_scale(const vec3_f32 new_scale, const node_id_t node_id){
+        void rendering_backend_ogre::set_node_scale(const vec3_f32 new_scale, const node_id_t node_id, const vec3_f32& normalized_scale_this_entity){
             Ogre::SceneNode* oc = node_storage.get_elem(node_id);
-            oc->setScale(tasy_to_ogre_vector(new_scale));
+            tasy::vec3_f32 final_scale = normalized_scale_this_entity;
+			final_scale.x() *= new_scale.x();
+			final_scale.y() *= new_scale.y();
+			final_scale.z() *= new_scale.z();
+            oc->setScale(tasy_to_ogre_vector(final_scale));
         }
         scene_id_t rendering_backend_ogre::find_node_scene(node_id_t node){
             return scene_id_t(node.read_meta<scene_id_trait>());
@@ -393,6 +395,11 @@ namespace tasy{
 			ogre_cam->setNearClipDistance(cam.near_plane_distance);
 			ogre_cam->setFarClipDistance(cam.far_plane_distance);
             ogre_cam->setFOVy(Ogre::Radian(Ogre::Degree(cam.fov)));   
+        }
+        vec3_f32 rendering_backend_ogre::get_mesh_size_multiplier_to_convert_to_normalized_cube(Ogre::Entity* ent)
+        {
+            const Ogre::AxisAlignedBox& box = ent->getBoundingBox();
+            return ogre_to_tasy_vector(box.getSize());
         }
         void rendering_backend_ogre::update_particle_generator_emitter_data(Ogre::ParticleEmitter* emitter, particle_generator& component_data) {
             emitter->setEmissionRate(component_data.particles_per_second);
