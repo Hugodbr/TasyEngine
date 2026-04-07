@@ -58,8 +58,8 @@ namespace tasy {
 		static void add_capsule_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_capsule sc_cmp);
 
 		// --- FORCES ---
-		static void add_force(ecs& ecs, entity ent, physics_world &pw, tasy::vec3<float> force, tasy::force_mode fm);
-		static void add_torque(ecs& ecs, entity ent, physics_world &pw, tasy::vec3<float> torque, tasy::force_mode fm);
+		static void add_force(entity ent, physics_world &pw, tasy::vec3<float> force, tasy::force_mode fm);
+		static void add_torque(entity ent, physics_world &pw, tasy::vec3<float> torque, tasy::force_mode fm);
 
 		// --- COLLISIONS ---
 		// Raycast

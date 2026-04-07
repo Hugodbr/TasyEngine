@@ -199,10 +199,8 @@ namespace tasy {
 		pw.add_sensor_cmd_buffer.push_back(cmd);
 	}
 
-	void physics_api::add_force(ecs& ecs, entity ent, physics_world& pw, tasy::vec3<float> force, tasy::force_mode fm)
+	void physics_api::add_force(entity ent, physics_world& pw, tasy::vec3<float> force, tasy::force_mode fm)
 	{
-		(void)ecs; //Quitar esto cuando se vaya a usar ecs
-
 		add_force_cmd cmd;
 		cmd.entity = ent;
 		cmd.force = force;
@@ -210,10 +208,8 @@ namespace tasy {
 		pw.add_force_cmd_buffer.push_back(cmd);
 	}
 
-	void physics_api::add_torque(ecs& ecs, entity ent, physics_world& pw, tasy::vec3<float> torque, tasy::force_mode fm)
+	void physics_api::add_torque(entity ent, physics_world& pw, tasy::vec3<float> torque, tasy::force_mode fm)
 	{
-		(void)ecs; //Quitar esto cuando se vaya a usar ecs
-
 		add_torque_cmd cmd;
 		cmd.entity = ent;
 		cmd.torque = torque;

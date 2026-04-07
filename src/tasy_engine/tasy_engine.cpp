@@ -523,10 +523,10 @@ namespace tasy{
      * Adds a force/torque to be applied to an entity next simulation step
      */
     void engine::add_force(tasy::entity entity, vec3_f32 force, force_mode mode) {
-        physics_api::add_force(engine_ecs_system, entity, physical_world, force, mode);
+        physics_api::add_force(entity, physical_world, force, mode);
     }
     void engine::add_torque(tasy::entity entity, vec3_f32 torque, force_mode mode) {
-        physics_api::add_torque(engine_ecs_system, entity, physical_world, torque, mode);
+        physics_api::add_torque(entity, physical_world, torque, mode);
     }
 
     void engine::update_physics() {
