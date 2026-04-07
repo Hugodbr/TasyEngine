@@ -73,6 +73,7 @@ namespace game_physics_updated {
         if (eng->get_key(tasy::input::Key::W)) {
             tasy::log("W is pressed");
         }
+        if(eng->get_key(tasy::input::Esc)){}
 
         //return state. true if pressed
 		if (eng->get_mouse(tasy::input::Mouse_L)) {
