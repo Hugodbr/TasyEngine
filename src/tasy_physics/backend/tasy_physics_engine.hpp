@@ -277,6 +277,10 @@ namespace tasy
         void step_simulation();
         void cleanup();
 
+        // Time
+        //
+        double get_fixed_update_time() const;
+
         // Scene
         //
         void create_scene();
@@ -342,10 +346,10 @@ namespace tasy
 
         /**
         \brief Updates the future target for the kinematic body. 
-        \note Delta time is fixed.
+        \note Delta time is fixed. Orientation normalized please
         \note Movement is explicit. Physx need to be told where to put the kinematic body next.
         */
-        void update_kinematic_body_target(entity entity, vec3_f32 velocity);
+        void update_kinematic_body_target(entity entity, vec3_f32 position, quaternion_f32 orientation);
 
         // Getters
         //

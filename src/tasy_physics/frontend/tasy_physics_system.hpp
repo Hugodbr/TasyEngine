@@ -48,6 +48,8 @@ namespace tasy {
 		// Has submethods
 		void consume_commands(physics_world &physical_world);
 
+		void integrate_kinematic_bodies(ecs& engine_ecs_system);
+
 		// Clear all debug data
 		void clear_debug_data(physics_world &physical_world);
 

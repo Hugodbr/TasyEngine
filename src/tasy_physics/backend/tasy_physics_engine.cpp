@@ -126,6 +126,11 @@ namespace tasy {
 
     }
 
+    double physics_engine::get_fixed_update_time() const
+    {
+        return m_fixed_delta_time;
+    }
+
     void physics_engine::create_scene()
     {
         if (gScene != nullptr) {
@@ -498,10 +503,13 @@ namespace tasy {
         PxRigidActor* a_rigid_actor = a_actor->rigid_actor.get();
 
         PxVec3 current_pos = a_rigid_actor->getGlobalPose().p;
+        PxQuat new_orientaion(orientation.i, orientation.j, orientation.k, orientation.r);
+
+        PX_ASSERT(new_orientaion.isSane());
 
         a_actor->rigid_actor->setGlobalPose(PxTransform(
             current_pos,
-            PxQuat(orientation.i, orientation.j, orientation.k, orientation.r)
+            new_orientaion
         ));
     }
 
@@ -535,12 +543,26 @@ namespace tasy {
         (void)damp_coef;
     }
 
-    void physics_engine::update_kinematic_body_target(entity entity, vec3_f32 velocity)
+    void physics_engine::update_kinematic_body_target(entity entity, vec3_f32 position, quaternion_f32 orientation)
     {
-        (void)entity;
-        (void)velocity;
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::update_kinematic_body_target] Entity is not in the map!");
 
-        // TODO integrator
+        const actor* a_actor = it->second.get();
+
+        assert(a_actor->rb_type == RigidBodyType::KINEMATIC && "[physics_engine::update_kinematic_body_target] Entity is trying to update kinematic in physx but it's NOT KINEMATIC!");
+
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::update_kinematic_body_target] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_kinematic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_kinematic && "[physics_engine::update_kinematic_body_target] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
+        PxVec3 pos(position.x(), position.y(), position.z());
+        PxQuat quat(orientation.i, orientation.j, orientation.k, orientation.r);
+        PxTransform destination(pos, quat);
+
+        a_kinematic->setKinematicTarget(destination);        
     }
 
     float physics_engine::get_mass(entity entity) const
@@ -550,12 +572,13 @@ namespace tasy {
 
         const actor* a_actor = it->second.get();
 
-        if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
-            std::cout << "[physics_engine::get_mass] Entity " << entity << " is trying to GET mass in physx but it's dynamic!" << std::endl;
-            return false;
-        }
+        assert(a_actor->rb_type == RigidBodyType::DYNAMIC && "[physics_engine::get_mass] Entity is trying to GET mass in physx but it's not dynamic!");
 
-        PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::get_mass] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::get_mass] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
 
         return a_dynamic->getMass();
     }

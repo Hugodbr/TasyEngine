@@ -56,6 +56,8 @@ namespace tasy
 
 		consume_commands(physical_world);
 
+		integrate_kinematic_bodies(engine_ecs_system);
+
 #ifdef _DEBUG
 		clear_debug_data(physical_world);
 #endif //_DEBUG
@@ -85,6 +87,7 @@ namespace tasy
 
 		// Force update SKIPS the commented methods:
 		// 
+		//integrate_kinematic_bodies(ecs & engine_ecs_system);
 		//clear_debug_data(physical_world);
 		//clear_collision_components(engine_ecs_system);
 		//step_simulation();
@@ -136,6 +139,54 @@ namespace tasy
 		// Must be last
 		consume_entity_change_commands(physical_world);
     }
+
+	void physics_system::integrate_kinematic_bodies(ecs& engine_ecs_system)
+	{
+		auto view = engine_ecs_system.iter<position&, velocity&, orientation&, acceleration&, rigidbody_kinematic>(
+			ecs::POSITION_CMP_ID, ecs::VELOCITY_CMP_ID, ecs::ORIENTATION_CMP_ID, ecs::ACCELERATION_CMP_ID, ecs::RB_KINEMATIC_CMP_ID);
+
+		//std::cout << "integrate_kinematic_bodies " << std::endl;
+
+		double dt = m_physics_engine->get_fixed_update_time();
+
+		for (auto [entity, pos, vel, ori, acc, rb] : view)
+		{
+			assert(m_physics_engine->entity_has_actor(entity) && "[physics_system::integrate_kinematic_bodies] Should be impossible.");
+
+			// Linear -----------------------------------------------------
+			float dt_f = static_cast<float>(dt);
+			vel.linear += acc.linear * dt_f;
+			vel.linear *= std::powf(rb.linear_damping_coef, dt_f);
+			pos.pos += vel.linear * dt_f;
+
+			// Angular ----------------------------------------------------
+			// in world space
+			vel.angular_world += acc.angular_world * dt_f;
+			vel.angular_world *= std::powf(rb.angular_damping_coef, dt_f);
+			// local/body space
+			vel.angular_body += acc.angular_body * dt_f;
+			vel.angular_body *= std::powf(rb.angular_damping_coef, dt_f);
+
+			versor_f32 q = versor_f32::from(ori.orientation);
+			// body angular velocity -> world angular velocity
+			vec3_f32 angular_body_world = versor_rotate(q, vel.angular_body);
+
+			// total angular velocity in world space
+			vec3_f32 angular_total_world = vel.angular_world + angular_body_world;
+
+			// rotation from angular velocity
+			versor_f32 dq = versor_from_angular_velocity(angular_total_world, dt_f);
+
+			// integrate (world space angular velocity
+			versor_f32 q_new = dq * q;
+
+			// normalize
+			ori.orientation = q_new.into(); // orientation in world space
+
+			//std::cout << "getposPHYSX= " << m_physics_engine->get_position(entity).y() << std::endl;
+			//std::cout << "getposCOMPO= " << pos.pos.y() << std::endl;			
+		}
+	}
 
     void physics_system::clear_debug_data(physics_world &physical_world)
     {
@@ -216,10 +267,14 @@ namespace tasy
 				pos.pos = m_physics_engine->get_position(entity);
 				ori.orientation = m_physics_engine->get_orientation(entity);
 
-				if (!m_physics_engine->entity_rb_is_of_type(entity, RigidBodyType::STATIC))
+				// NOTE: NOT NEED FOR KINEMATICS
+				if (m_physics_engine->entity_rb_is_of_type(entity, RigidBodyType::DYNAMIC))
 				{
 					vel.linear = m_physics_engine->get_velocity(entity);
-					vel.angular = m_physics_engine->get_rotation(entity);
+					vel.angular_world = m_physics_engine->get_rotation(entity);
+
+					versor_f32 q = versor_f32::from(ori.orientation);
+					vel.angular_body = inverse_versor_rotate(q, vel.angular_world);
 				}
 
 				//std::cout << "getposPHYSX= " << m_physics_engine->get_position(entity).y() << std::endl;
@@ -371,6 +426,8 @@ namespace tasy
 		for (auto [entity, pos] : positions) {
 			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
 			{
+				m_physics_engine->get_position(entity);
+
 				physical_world.position_change_cmd_buffer.push_back({ entity,pos.pos });
 			}
 		}
@@ -383,7 +440,7 @@ namespace tasy
 			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
 			{
 				physical_world.velocity_change_cmd_buffer.push_back({ entity, vel.linear });
-				physical_world.rotation_change_cmd_buffer.push_back({ entity, vel.angular });
+				physical_world.rotation_change_cmd_buffer.push_back({ entity, vel.angular_body,  vel.angular_world});
 			}
 		}
     }
@@ -483,9 +540,9 @@ namespace tasy
 	void physics_system::consume_rotation_change_commands(physics_world& physical_world)
 	{
 		for (auto& cmd : physical_world.rotation_change_cmd_buffer) {
-			if (!m_physics_engine->entity_rb_is_of_type(cmd.entity, RigidBodyType::STATIC))
+			if (m_physics_engine->entity_rb_is_of_type(cmd.entity, RigidBodyType::DYNAMIC))
 			{
-				m_physics_engine->set_rotation(cmd.entity, cmd.rot);
+				m_physics_engine->set_rotation(cmd.entity, cmd.rot_world);
 			}
 		}
 	}
