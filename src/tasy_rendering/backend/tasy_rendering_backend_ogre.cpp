@@ -186,6 +186,7 @@ namespace tasy{
                 entity_storage.insert_element(ent, scene_id),
 				get_mesh_size_multiplier_to_convert_to_normalized_cube(ent)
             };
+            set_node_scale(tasy::vec3_f32{1.0,1.0,1.0}, render_ent_cmp.rendering_entity_id, render_ent_cmp.convert_to_normalized_cube_size_multiplier);
             return render_ent_cmp;
         }
         void rendering_backend_ogre::destroy_entity(const node_id_t node_id, const rendering_entity_id_t render_ent_id){
