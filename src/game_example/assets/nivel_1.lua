@@ -1,23 +1,23 @@
 local nivel = {}
 
 -- Camara con su tag
-nivel["CamaraPrincipal"] = {
-    components = {
-        tag_camera = TagCamera.new(),
-        position = Position.new(Vec3(-5.0, 5.0, 5.0)),
-        orientation = Orientation.new(),
-        scale = Scale.new(Vec3(1.0, 1.0, 1.0)),
-        camera = Camera.new()
-    }
-}
+-- nivel["CamaraPrincipal"] = {
+--     components = {
+--         tag_camera = TagCamera.new(),
+--         position = Position.new(Vec3(-5.0, 5.0, 5.0)),
+--         orientation = Orientation.new(),
+--         scale = Scale.new(Vec3(1.0, 1.0, 1.0)),
+--         camera = Camera.new()
+--     }
+-- }
 
-nivel["LuzPrincipal"] = {
-    components = {
-        -- tipo 0 (LT_POINT), color (0.35, 0.35, 0.55), distancia 1000.0
-        light = Light.new(0, Vec3(1,1,1), 1000000.0),
-        position = Position.new(Vec3(-20.0, 20.0, 20.0))
-    }
-}
+-- nivel["LuzPrincipal"] = {
+--     components = {
+--         -- tipo 0 (LT_POINT), color (0.35, 0.35, 0.55), distancia 1000.0
+--         light = Light.new(0, Vec3(1,1,1), 1000000.0),
+--         position = Position.new(Vec3(-20.0, 20.0, 20.0))
+--     }
+-- }
 
 -- jugador en la coordenada X=500
 nivel["MiJugador"] = {

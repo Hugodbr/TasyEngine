@@ -159,7 +159,7 @@ namespace tasy{
             //CREATE NODE IN OGRE SCENE
             Ogre::SceneNode* ogre_node = scene_storage.at(0)->getRootSceneNode()->createChildSceneNode();
             ogre_node->setVisible(visible);
-			ogre_node->showBoundingBox(true);
+			//ogre_node->showBoundingBox(true);
             return node_storage.insert_element(ogre_node, 0);
         }
         void rendering_backend_ogre::destroy_node(const node_id_t node_id){
