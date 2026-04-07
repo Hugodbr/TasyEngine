@@ -66,7 +66,14 @@ namespace tasy {
         auto scale_view = ecs.iter_leading<const tasy::scale&, const tasy::node&>(ecs::SCALE_CMP_ID, ecs::NODE_CMP_ID);
         for (auto [entity, comp_scale, comp_node] : scale_view) {
             if (ecs.has_component(ecs::RENDERING_ENTITY_CMP_ID, entity)) {
-				backend.set_node_scale(comp_scale.scale, comp_node.node_id, ecs.find<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, entity).convert_to_normalized_cube_size_multiplier);
+				auto render_ent = ecs.find<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, entity);
+				backend.set_node_scale(comp_scale.scale, comp_node.node_id, render_ent.convert_to_normalized_cube_size_multiplier);
+				auto box = backend.get_bounding_box_size(render_ent.rendering_entity_id);
+                /*
+                std::cout << "AABB: " << box.x() << " " << box.y() << " " << box.z() <<
+                    " == SCALE: " << comp_scale.scale.x() << " " << comp_scale.scale.y() << " " << comp_scale.scale.z() << 
+                    " ? MULT: " << render_ent.convert_to_normalized_cube_size_multiplier.x() << " " << render_ent.convert_to_normalized_cube_size_multiplier.y() << " " << render_ent.convert_to_normalized_cube_size_multiplier.z()<<'\n';
+            */
             }
             else {
                 backend.set_node_scale(comp_scale.scale, comp_node.node_id);

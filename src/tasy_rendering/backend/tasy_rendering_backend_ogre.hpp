@@ -156,7 +156,7 @@ namespace tasy{
         /**
          * This function multiplies the current scale of the node by scale_multiplier on each axis
          */
-        void scale_node(const vec3_f32 scale_multiplier, const node_id_t node_id);
+        //void scale_node(const vec3_f32 scale_multiplier, const node_id_t node_id);
         /**
          * This function sets the current scale of the node to new_scale
          */
@@ -194,6 +194,9 @@ namespace tasy{
         //-------------------------------------
         void update_particle_generator_data(particle_generator& component_data);
         void update_camera_data(const camera& cam);
+
+		tasy::vec3_f32 get_bounding_box_size(const tasy::rendering_entity_id_t& render_ent_id);
+        tasy::vec3_f32 get_bounding_box_size(const Ogre::Entity* render_ent);
     private:
         vec3_f32 get_mesh_size_multiplier_to_convert_to_normalized_cube(Ogre::Entity* ent);
 

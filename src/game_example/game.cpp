@@ -229,20 +229,21 @@ namespace game_physics_updated {
 			p_gen_data.idle_interval_max_duration = 5.0f;
 			p_gen_data.idle_interval_min_duration = 5.0f;
             */
-            engine->add_component<tasy::particle_generator>(ogre_ent, p_gen_data);
+            //engine->add_component<tasy::particle_generator>(ogre_ent, p_gen_data);
 			//engine->erase_component<tasy::rendering_entity>(ogre_ent); // Probamos a borrar el componente de renderizado y ver que no se muestra
 
             //MOVING OGRE
             //auto& ogre_scale = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, ogre_ent);
             //ogre_scale.scale = tasy::vec3_f32{ 100, 100, 100 };
             auto& ogre_pos = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
-            ogre_pos.pos = tasy::vec3_f32{ 0, 0, -500 };
+            ogre_pos.pos = tasy::vec3_f32{ 0, 0, -0 };
 
             //MOVING CAMERA
-            auto vista_camara_init = engine->iter<tag_camera>(tag_camera_id);
-            for (auto [cam_ent_id, tag] : vista_camara_init) {
+            auto vista_camara_init = engine->iter_leading<tag_camera, tasy::position>(tag_camera_id, tasy::ecs::POSITION_CMP_ID);
+            for (auto [cam_ent_id, tag, pos] : vista_camara_init) {
                 // Le decimos al motor de render que use esta entidad como cámara principal
                 engine->set_as_main_camera(cam_ent_id);
+                tasy::log(std::to_string(pos.pos.x()) + " " + std::to_string(pos.pos.y()) + " " + std::to_string(pos.pos.z()));
 				//engine->erase_component<tasy::camera>(cam_ent_id); // Probamos a borrar el componente de cámara y ver que no se mueve la cámara
             }
 
@@ -254,7 +255,7 @@ namespace game_physics_updated {
         }
         __declspec(dllexport) void update_game(tasy::engine* engine) {
             (void)engine;
-			engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent).pos.x() += 2.0f;
+			engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent).pos.x() += static_cast<float>(1.0f * engine->get_dt());
 
             auto vista_camara = engine->iter<tag_camera, tasy::position>(tag_camera_id, tasy::ecs::POSITION_CMP_ID);
             for (auto [cam_ent_id, tag, cam_pos] : vista_camara) {

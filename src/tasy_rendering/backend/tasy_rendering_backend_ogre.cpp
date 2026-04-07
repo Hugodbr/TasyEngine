@@ -159,6 +159,7 @@ namespace tasy{
             //CREATE NODE IN OGRE SCENE
             Ogre::SceneNode* ogre_node = scene_storage.at(0)->getRootSceneNode()->createChildSceneNode();
             ogre_node->setVisible(visible);
+			ogre_node->showBoundingBox(true);
             return node_storage.insert_element(ogre_node, 0);
         }
         void rendering_backend_ogre::destroy_node(const node_id_t node_id){
@@ -336,10 +337,11 @@ namespace tasy{
             oc->lookAt(tasy_to_ogre_vector(look_at_point), Ogre::Node::TransformSpace::TS_LOCAL);
             return ogre_to_tasy_quaternion(oc->getOrientation());
         }
+        /*
         void rendering_backend_ogre::scale_node(const vec3_f32 scale_multiplier, const node_id_t node_id){
             Ogre::SceneNode* oc = node_storage.get_elem(node_id);
             oc->scale(tasy_to_ogre_vector(scale_multiplier));
-        }
+        }*/
         void rendering_backend_ogre::set_node_scale(const vec3_f32 new_scale, const node_id_t node_id, const vec3_f32& normalized_scale_this_entity){
             Ogre::SceneNode* oc = node_storage.get_elem(node_id);
             tasy::vec3_f32 final_scale = normalized_scale_this_entity;
@@ -396,10 +398,20 @@ namespace tasy{
 			ogre_cam->setFarClipDistance(cam.far_plane_distance);
             ogre_cam->setFOVy(Ogre::Radian(Ogre::Degree(cam.fov)));   
         }
-        vec3_f32 rendering_backend_ogre::get_mesh_size_multiplier_to_convert_to_normalized_cube(Ogre::Entity* ent)
+        tasy::vec3_f32 rendering_backend_ogre::get_bounding_box_size(const tasy::rendering_entity_id_t& render_ent_id)
+        {
+			auto ent = entity_storage.get_elem(render_ent_id);
+            return get_bounding_box_size(ent);
+        }
+        tasy::vec3_f32 rendering_backend_ogre::get_bounding_box_size(const Ogre::Entity* ent)
         {
             const Ogre::AxisAlignedBox& box = ent->getBoundingBox();
             return ogre_to_tasy_vector(box.getSize());
+        }
+        vec3_f32 rendering_backend_ogre::get_mesh_size_multiplier_to_convert_to_normalized_cube(Ogre::Entity* ent)
+        {
+			tasy::vec3_f32 box_size = get_bounding_box_size(ent);
+            return tasy::vec3_f32{1/box_size.x(), 1 / box_size.y(), 1 / box_size.z()};
         }
         void rendering_backend_ogre::update_particle_generator_emitter_data(Ogre::ParticleEmitter* emitter, particle_generator& component_data) {
             emitter->setEmissionRate(component_data.particles_per_second);
