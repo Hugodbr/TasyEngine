@@ -72,7 +72,7 @@ namespace tasy {
 		ecs.add_component(ecs::RB_STATIC_CMP_ID, ent, rs_cmp);
 
 		if (!ecs.has_component(ecs::VELOCITY_CMP_ID, ent)) {
-			ecs.add_component<collision>(ecs::VELOCITY_CMP_ID, ent);
+			ecs.add_component<velocity>(ecs::VELOCITY_CMP_ID, ent);
 		}
 
 		add_rb_static_cmd cmd;
@@ -85,7 +85,11 @@ namespace tasy {
 		ecs.add_component(ecs::RB_DYNAMIC_CMP_ID, ent, rd_cmp);
 
 		if (!ecs.has_component(ecs::VELOCITY_CMP_ID, ent)) {
-			ecs.add_component<collision>(ecs::VELOCITY_CMP_ID, ent);
+			ecs.add_component<velocity>(ecs::VELOCITY_CMP_ID, ent);
+		}
+		// SHOULD BE READ ONLY
+		if (!ecs.has_component(ecs::ACCELERATION_CMP_ID, ent)) {
+			ecs.add_component<acceleration>(ecs::ACCELERATION_CMP_ID, ent);
 		}
 
 		add_rb_dynamic_cmd cmd;
@@ -98,7 +102,10 @@ namespace tasy {
 		ecs.add_component(ecs::RB_KINEMATIC_CMP_ID, ent, rk_cmp);
 
 		if (!ecs.has_component(ecs::VELOCITY_CMP_ID, ent)) {
-			ecs.add_component<collision>(ecs::VELOCITY_CMP_ID, ent);
+			ecs.add_component<velocity>(ecs::VELOCITY_CMP_ID, ent);
+		}
+		if (!ecs.has_component(ecs::ACCELERATION_CMP_ID, ent)) {
+			ecs.add_component<acceleration>(ecs::ACCELERATION_CMP_ID, ent);
 		}
 
 		add_rb_kinematic_cmd cmd;

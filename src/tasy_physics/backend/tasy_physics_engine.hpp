@@ -202,6 +202,7 @@
 #include <tasy_orientation.hpp>
 #include <tasy_scale.hpp>
 #include <tasy_velocity.hpp>
+#include <tasy_acceleration.hpp>
 
 #include <tasy_type_traits.hpp>
 #include <tasy_ecs.hpp>

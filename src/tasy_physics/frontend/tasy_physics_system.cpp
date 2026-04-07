@@ -10,10 +10,12 @@
 #include <backend/types/tasy_physics_plane_geometry.hpp>
 #include <tasy_position.hpp>
 #include <tasy_velocity.hpp>
+#include <tasy_acceleration.hpp>
 #include <tasy_orientation.hpp>
 #include <tasy_scale.hpp>
 #include <tasy_error.hpp>
 #include "frontend/components/tasy_physics_collision_data.hpp"
+#include <hamilton/tasy_spatial.hpp>
 
 
 namespace tasy 

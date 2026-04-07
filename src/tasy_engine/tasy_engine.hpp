@@ -20,6 +20,8 @@
 
 #include <chrono>
 #include <tasy_position.hpp>
+#include <tasy_velocity.hpp>
+#include <tasy_acceleration.hpp>
 #include <tasy_orientation.hpp>
 #include <tasy_scale.hpp>
 #include <cassert>
@@ -496,10 +498,18 @@ namespace tasy {
     inline void engine::add_component<tasy::position>(tasy::entity ent_id) {
         add_component<tasy::position>(ent_id, tasy::vec3_f32{ 0.0f, 0.0f, 0.0f });
     }
-    template <>
-    inline void engine::add_component<tasy::velocity>(tasy::entity ent_id) {
-        add_component<tasy::velocity>(ent_id, tasy::vec3_f32{ 0.0f, 0.0f, 0.0f });
-    }
+    //template <>
+    //inline void engine::add_component<tasy::velocity>(tasy::entity ent_id) {
+    //    add_component<tasy::velocity>(ent_id, 
+    //        tasy::vec3_f32{ 0.0f, 0.0f, 0.0f }, 
+    //        tasy::vec3_f32{ 0.0f, 0.0f, 0.0f }, tasy::vec3_f32{ 0.0f, 0.0f, 0.0f });
+    //}
+    //template <>
+    //inline void engine::add_component<tasy::acceleration>(tasy::entity ent_id) {
+    //    add_component<tasy::acceleration>(ent_id,
+    //        tasy::vec3_f32{ 0.0f, 0.0f, 0.0f },
+    //        tasy::vec3_f32{ 0.0f, 0.0f, 0.0f }, tasy::vec3_f32{ 0.0f, 0.0f, 0.0f });
+    //}
     template <>
     inline void engine::add_component<tasy::scale>(tasy::entity ent_id) {
         add_component<tasy::scale>(ent_id, tasy::vec3_f32{ 1.0f, 1.0f, 1.0f });
@@ -553,15 +563,19 @@ namespace tasy {
 
             add_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
-        else if constexpr (std::is_same_v<T, tasy::velocity>) {
-
-            add_component<tasy::velocity>(ecs::VELOCITY_CMP_ID, ent_id, std::forward<Params>(p)...);
-        }
         else if constexpr (std::is_same_v<T, tasy::scale>) {
 
             add_component<tasy::scale>(ecs::SCALE_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
     //PHYSICS COMPONENTS======================================================================================================================================================
+        else if constexpr (std::is_same_v<T, tasy::velocity>) {
+
+            add_component<tasy::velocity>(ecs::VELOCITY_CMP_ID, ent_id, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::acceleration>) {
+
+            add_component<tasy::acceleration>(ecs::ACCELERATION_CMP_ID, ent_id, std::forward<Params>(p)...);
+        }
         else if constexpr (std::is_same_v<T, tasy::rigidbody_static>) {
 
             static_assert(
