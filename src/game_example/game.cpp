@@ -26,6 +26,21 @@ namespace game_physics_updated {
     tasy::entity spk_ent;
     tasy::entity bank_ent;
 
+    // If you are reading this, and you are trying to create another camera you will be as good as dead if you continue the same path you were walking
+    // its a joke ;-; 
+    // Just use this one
+    tasy::entity THE_CAMERA;
+
+    void create_axis(tasy::engine* engine) {
+        for (int i = 0; i < 4; ++i) {
+			auto ent = engine->create_entity();
+			engine->add_component<tasy::rendering_entity>(ent, "cube.mesh");
+            tasy::vec3_f32 my_vec{ (i == 0) * 10.0f, (i == 1) * 10.0f, (i == 2) * 10.0f };
+			engine->add_component<tasy::position>(ent, my_vec);
+			engine->add_component<tasy::scale>(ent, tasy::vec3_f32{ 1.0f,1.0f,1.0f });
+        }
+    }
+
     void prueba_Audio(tasy::engine* engine) {
 
         tasy::log("____________________Pruebas de audio_______________________");
@@ -57,6 +72,45 @@ namespace game_physics_updated {
         engine->get_event_parameter(bank_ent, "Volumen", vol);
         engine->set_event_parameter(bank_ent, "Volumen", 1.0f);
         engine->get_event_parameter(bank_ent, "Volumen", vol);
+    }
+
+    void prueba_input(tasy::engine* eng) {
+        //return state. true if pressed
+		if (eng->get_key(tasy::input::Key::S)) {
+            tasy::log("S is pressed");
+        }
+        if (eng->get_key_down(tasy::input::Key::A)) {
+            tasy::log("A is pressed");
+        }
+        if (eng->get_key_up(tasy::input::Key::D)) {
+            tasy::log("D is pressed");
+        }
+        if (eng->get_key(tasy::input::Key::W)) {
+            tasy::log("W is pressed");
+        }
+        if(eng->get_key(tasy::input::Esc)){}
+
+        //return state. true if pressed
+		if (eng->get_mouse(tasy::input::Mouse_L)) {
+            tasy::log("Left mouse button is pressed");
+        }
+        if (eng->get_mouse(tasy::input::Mouse_M)) {
+
+        }
+        if (eng->get_mouse_down(tasy::input::Mouse_R)) {
+
+        }
+        if (eng->get_mouse_up(tasy::input::Mouse_X1)) {
+
+        }
+
+		//position and delta are in pixels, with the origin in the top left corner of the screen. 
+        auto mouse_pos = eng->get_mouse_position();
+        //Delta is the difference in position since the last frame
+		auto mouse_delta = eng->get_mouse_delta();
+        //this is a int64, ptrdiff is 64 in x64 and 32 in x32 systems
+        ptrdiff_t mouse_x_pos = mouse_pos.x();
+		tasy::log("muerte y destrucción q si no no me deja compilar: " + std::to_string(mouse_x_pos));
     }
 
     void init_lua(tasy::engine* engine) {
@@ -122,104 +176,123 @@ namespace game_physics_updated {
         }
     }
 
+    void update_lua_macro_test(tasy::engine* engine) {
+        // Aquí podríamos actualizar cosas cada frame si fuera necesario
+        engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent).pos.x() += static_cast<float>(1.0f * engine->get_dt());
+
+        // ¡LA HEMOS ENCONTRADO! 'cam_ent_id' es el ID de la cámara creada por Lua.
+        engine->look_towards_entity(THE_CAMERA, ogre_ent, tasy::vec3_f32{ 0, 1, 0 });
+        
+
+        auto& rect = engine->find_component<tasy::rect>(tasy::ecs::RECT_CMP_ID, image_ent);
+        rect.position.x() += 0.01f * (float)engine->get_dt();
+        rect.position.y() += 0.01f * (float)engine->get_dt();
+
+        if (engine->get_key_down(tasy::input::Space)) {
+            engine->toggle_rendering_entity_visibility(ogre_ent);
+        }
+	}
+
+    void init_lua_macro_test(tasy::engine* engine) {
+        tasy::log("Hello from the game!");
+
+        // LUA -----------
+        init_lua(engine);
+
+        // 2. CARGAMOS EL NIVEL DE PRUEBA
+        load_level(engine);
+
+        // RENDERING
+        //auto scene = engine->create_and_push_scene();
+
+
+        //UI-----------------------------------------------------------------------------
+        const tasy::panel pan = engine->add_new_panel(true);
+        image_ent = engine->create_entity();
+        engine->add_component<tasy::image2d>(image_ent, pan, "assets/2D/stone_bricks.png", tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{ 0.10f,0.10f }, true, true);
+        //auto image_ent2 = engine->create_entity();
+        //engine->add_component<tasy::image2d>(image_ent2, pan, "assets/2D/stone_bricks.png", tasy::vec2_f32{ 0.5,0 }, tasy::vec2_f32{ 0.10f,0.10f }, true, true);
+
+
+        auto button_ent = engine->create_entity();
+        engine->add_component<tasy::button>(button_ent, pan, "assets/2D/idle.png", "assets/2D/hovering.png", "assets/2D/pressed.png", tasy::vec2_f32{ 0.0f,0.75f }, tasy::vec2_f32{ 0.25f,0.25f }, true, false);
+
+        /*
+        const tasy::panel pan2 = engine->add_new_panel(true);
+        auto image_ent2 = engine->create_entity();
+        engine->add_component<tasy::image2d>(image_ent2, pan2, "1d_debug.png", tasy::vec2_f32{ 0.5f,0.5f }, tasy::vec2_f32{ 0.10f,0.10f }, true, true);
+
+        auto button_ent2 = engine->create_entity();
+        engine->add_component<tasy::button>(button_ent2, pan2, "spotlight_image.png", "spheremap.png", "ogrelogo-small.jpg", tasy::vec2_f32{ 0.75f,0.75f }, tasy::vec2_f32{ 0.25f,0.25f }, true, false);
+
+        engine->show_only_one_panel(pan2);
+        */
+        //-------------------------------------------------------------------------------
+
+        //TODO: try this out
+        //engine->erase_entity(image_ent);
+        //engine->unregister_component(tag_camera_id);
+
+
+
+        //Particle system creation
+        ogre_ent = engine->create_entity_with_transform();
+        engine->add_component<tasy::rendering_entity>(ogre_ent, "Sinbad.mesh");
+
+        tasy::particle_generator p_gen_data = { tasy::particle_generator::et_point, tasy::particle_generator::PT_STAR };
+        p_gen_data.quota = 500;
+        //p_gen_data.texture_name = "assets/2D/stone_bricks.png";
+        p_gen_data.particle_size = tasy::vec2_f32{ 100.0f,50.0f };
+        p_gen_data.emision_direction = tasy::vec3_f32{ 0.0f,1.0f,0.0f };
+        p_gen_data.particles_initial_velocity = 200.0f;
+        p_gen_data.angle = 30.0f;
+        p_gen_data.particles_per_second = 50.0f;
+        p_gen_data.time_to_live = 0.5f;
+        p_gen_data.start_spectrum_initial_color = tasy::vec4_f32{ 1.0f,0.0f,0.0f,1.0f };
+        p_gen_data.end_spectrum_initial_color = tasy::vec4_f32{ 0.0f,0.0f,1.0f,0.0f };
+        p_gen_data.colour_change_per_second = tasy::vec4_f32{ -0.02f,0.0f,0.0f,0.0f };
+        p_gen_data.particle_generates_with_random_rotation = true;
+        p_gen_data.particle_min_rotation_speed = 0.0f;
+        p_gen_data.particle_max_rotation_speed = 30.0f;
+        /*
+        p_gen_data.emission_interval_max_duration = 1.0f;
+        p_gen_data.emission_interval_min_duration = 1.0f;
+        p_gen_data.idle_interval_max_duration = 5.0f;
+        p_gen_data.idle_interval_min_duration = 5.0f;
+        */
+        //engine->add_component<tasy::particle_generator>(ogre_ent, p_gen_data);
+        //engine->erase_component<tasy::rendering_entity>(ogre_ent); // Probamos a borrar el componente de renderizado y ver que no se muestra
+
+        //MOVING OGRE
+        //auto& ogre_scale = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, ogre_ent);
+        //ogre_scale.scale = tasy::vec3_f32{ 100, 100, 100 };
+        auto& ogre_pos = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
+        ogre_pos.pos = tasy::vec3_f32{ 0, 0, -0 };
+
+    }
+
     extern "C" {
         __declspec(dllexport) void init_game(tasy::engine* engine) {
-            tasy::log("Hello from the game!");
 
-            // LUA -----------
-            init_lua(engine);
-
-            // 2. CARGAMOS EL NIVEL DE PRUEBA
-            load_level(engine);
-
-            // RENDERING
-            //auto scene = engine->create_and_push_scene();
-
-
-            //UI-----------------------------------------------------------------------------
-            const tasy::panel pan = engine->add_new_panel(true);
-            image_ent = engine->create_entity();
-            engine->add_component<tasy::image2d>(image_ent, pan, "assets/2D/stone_bricks.png", tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{0.10f,0.10f}, true, true);
-            //auto image_ent2 = engine->create_entity();
-            //engine->add_component<tasy::image2d>(image_ent2, pan, "assets/2D/stone_bricks.png", tasy::vec2_f32{ 0.5,0 }, tasy::vec2_f32{ 0.10f,0.10f }, true, true);
+            //CREATE CAMARA
+            engine->add_component<tasy::camera>(THE_CAMERA = engine->create_entity_with_transform());
+            float point = 12.0f;
+			engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, THE_CAMERA).pos = tasy::vec3_f32{ point, point,point };
+			engine->look_towards_point(THE_CAMERA, tasy::vec3_f32{ 0, 0, 0 }, tasy::vec3_f32{ 0, 1, 0 });
+			engine->set_as_main_camera(THE_CAMERA);
+            //CREATE LIGHT
+            engine->add_component<tasy::light>(THE_CAMERA, tasy::light::LT_POINT, tasy::vec3_f32{ 1.0f,1.0f,1.0f }, 10000.0f);
 
 
-            auto button_ent = engine->create_entity();
-            engine->add_component<tasy::button>(button_ent, pan, "assets/2D/idle.png",  "assets/2D/hovering.png", "assets/2D/pressed.png", tasy::vec2_f32{ 0.0f,0.75f }, tasy::vec2_f32{ 0.25f,0.25f }, true, false);
-            
-            /*
-            const tasy::panel pan2 = engine->add_new_panel(true);
-            auto image_ent2 = engine->create_entity();
-            engine->add_component<tasy::image2d>(image_ent2, pan2, "1d_debug.png", tasy::vec2_f32{ 0.5f,0.5f }, tasy::vec2_f32{ 0.10f,0.10f }, true, true);
 
-            auto button_ent2 = engine->create_entity();
-            engine->add_component<tasy::button>(button_ent2, pan2, "spotlight_image.png", "spheremap.png", "ogrelogo-small.jpg", tasy::vec2_f32{ 0.75f,0.75f }, tasy::vec2_f32{ 0.25f,0.25f }, true, false);
+            //PLEASE PUT YOUR EXAMPLES IN A FUNCTION BELOW=================================================
 
-            engine->show_only_one_panel(pan2);
-            */
-            //-------------------------------------------------------------------------------
-            
-            //TODO: try this out
-            //engine->erase_entity(image_ent);
-            //engine->unregister_component(tag_camera_id);
-            
-
-
-            //Particle system creation
-            ogre_ent = engine->create_entity_with_transform();
-            engine->add_component<tasy::rendering_entity>(ogre_ent, "Sinbad.mesh");
-            
-            tasy::particle_generator p_gen_data = {tasy::particle_generator::et_point};
-            p_gen_data.quota = 500;
-            //p_gen_data.texture_name = "assets/2D/stone_bricks.png";
-            p_gen_data.particle_size = tasy::vec2_f32{ 100.0f,100.0f };
-			p_gen_data.emision_direction = tasy::vec3_f32{ 0.0f,1.0f,0.0f };
-			p_gen_data.particles_initial_velocity = 200.0f;
-			p_gen_data.angle = 0.0f;
-			p_gen_data.particles_per_second = 50.0f;
-			p_gen_data.time_to_live = 2.0f;
-			p_gen_data.start_color = tasy::vec4_f32{ 1.0f,0.0f,0.0f,1.0f };
-			p_gen_data.end_color = tasy::vec4_f32{ 0.0f,0.0f,1.0f,0.0f };
-            engine->add_component<tasy::particle_generator>(ogre_ent, p_gen_data);
-			//engine->erase_component<tasy::rendering_entity>(ogre_ent); // Probamos a borrar el componente de renderizado y ver que no se muestra
-
-            //MOVING OGRE
-            auto& ogre_scale = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, ogre_ent);
-            ogre_scale.scale = tasy::vec3_f32{ 100, 100, 100 };
-            auto& ogre_pos = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
-            ogre_pos.pos = tasy::vec3_f32{ 0, 0, -500 };
-
-            //MOVING CAMERA
-            auto vista_camara_init = engine->iter<tag_camera>(tag_camera_id);
-            for (auto [cam_ent_id, tag] : vista_camara_init) {
-                // Le decimos al motor de render que use esta entidad como cámara principal
-                engine->set_as_main_camera(cam_ent_id);
-				//engine->erase_component<tasy::camera>(cam_ent_id); // Probamos a borrar el componente de cámara y ver que no se mueve la cámara
-            }
-
-            /*
-                -----------------------AUDIO-----------------------            
-            */
+			create_axis(engine);
             prueba_Audio(engine);
             
         }
         __declspec(dllexport) void update_game(tasy::engine* engine) {
             (void)engine;
-			engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent).pos.x() += 2.0f;
-
-            auto vista_camara = engine->iter<tag_camera, tasy::position>(tag_camera_id, tasy::ecs::POSITION_CMP_ID);
-            for (auto [cam_ent_id, tag, cam_pos] : vista_camara) {
-                // ¡LA HEMOS ENCONTRADO! 'cam_ent_id' es el ID de la cámara creada por Lua.
-                engine->look_towards_entity(cam_ent_id, ogre_ent, tasy::vec3_f32{ 0, 1, 0 });
-            }
-
-            auto &rect = engine->find_component<tasy::rect>(tasy::ecs::RECT_CMP_ID, image_ent);
-            rect.position.x() += 0.01f * (float)engine->get_dt();
-            rect.position.y() += 0.01f * (float)engine->get_dt();
-
-            if (engine->get_key_down(tasy::input::Space)) {
-                engine->toggle_rendering_entity_visibility(ogre_ent);
-            }
 
             //tasy::log(std::to_string(engine->get_dt()));
         }

@@ -51,6 +51,8 @@ namespace tasy {
 		void erase_camera(tasy::ecs& ecs, tasy::entity ent);
 		void erase_light(tasy::ecs& ecs, tasy::entity ent);
 		void erase_rendering_entity(tasy::ecs& ecs, tasy::entity ent_id);
+		void erase_particle_generator(tasy::ecs& ecs, tasy::entity ent_id);
+		void erase_image(tasy::ecs& ecs, tasy::entity ent_id);
 
 		//Getters related to window size
 		int get_window_width();

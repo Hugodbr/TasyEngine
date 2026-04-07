@@ -20,7 +20,6 @@ namespace tasy {
 		speaker_flags flags = speaker_flags_none;
 
 		std::uint8_t sound_name_size{ 0 };
-		speaker() = default;
 
 
 		speaker(const char* name) {

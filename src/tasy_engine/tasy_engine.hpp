@@ -489,6 +489,16 @@ namespace tasy {
         game_function* fixed_update_game=nullptr;
 
         void update_all_buttons();
+
+        void initialize_general_component_lua();
+
+        void initialize_audio_component_lua();
+
+        void initialize_UI_component_lua();
+
+        void initialize_physics_component_lua();
+
+        void initialize_engine_component_lua();
     };
 	//-----------------------------TASY ECS OVERLOADS--------------------------------
 
@@ -554,9 +564,9 @@ namespace tasy {
         //Estos ifs se comprueban en tiempo de compilación, por lo que no suponen ningún coste en tiempo de ejecución. 
         //Además, al ser constexpr, el hecho de que no se cumpla ninguna condición no es un error, sino que simplemente
         //hace que el bloque de código dentro del else final no se compile.
-        
     //BASE COMPONENTS=========================================================================================================================================================
         if constexpr (std::is_same_v<T, tasy::position>) {
+
             add_component<tasy::position>(ecs::POSITION_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::orientation>) {
@@ -675,7 +685,10 @@ namespace tasy {
 
             physics_api::add_capsule_sensor_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
-//RENDERING COMPONENTS=========================================================================================================================================================
+        else if constexpr (std::is_same_v<T, tasy::collision_data>) {
+            add_component<tasy::collision_data>(ecs::COLLISION_DATA_ID, ent_id, std::forward<Params>(p)...);
+        }
+    //RENDERING COMPONENTS=========================================================================================================================================================
         
         else if constexpr (std::is_same_v<T, tasy::node>) {
             engine_rendering_system.create_node(engine_ecs_system, ent_id, std::forward<Params>(p)...);
@@ -697,6 +710,9 @@ namespace tasy {
         }
         else if constexpr (std::is_same_v<T, tasy::button>) {
             engine_rendering_system.add_button(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v<T, tasy::rect>) {
+            add_component<tasy::rect>(ecs::RECT_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
 
     //AUDIO COMPONENTS=========================================================================================================================================================
@@ -735,10 +751,12 @@ namespace tasy {
             load(bank, tasy::BANK);
         }
         else if constexpr (std::is_same_v<T, tasy::event>) {
-
             event& event(std::forward<Params>(p)...);
             add_component<tasy::event>(ecs::EVENT_CMP_ID, ent_id, event);
-            }
+        }
+        else if constexpr (std::is_same_v<T, tasy::listener>) {
+            add_component<tasy::listener>(ecs::LISTENER_CMP_ID, ent_id, std::forward<Params>(p)...);
+        }
         else {
             static_assert(tasy::always_false_v<T>, "This overload of add_component is only meant to be used for the components of the engine.");
         }
@@ -801,13 +819,16 @@ namespace tasy {
             engine_rendering_system.erase_rendering_entity(engine_ecs_system, ent_id);
 			erase_component<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id);
         }
+        else if constexpr (std::is_same_v<T, tasy::particle_generator>) {
+            engine_rendering_system.erase_particle_generator(engine_ecs_system, ent_id);
+            erase_component<tasy::rendering_entity>(ecs::PARTICLE_GENERATOR_CMP_ID, ent_id);
+        }
         else if constexpr (std::is_same_v<T, tasy::image2d>) {
-			tasy::unimplemented_fail("Erasing image2d component is not yet implemented");
-            //engine_rendering_system.add_image(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+			engine_rendering_system.erase_image(engine_ecs_system, ent_id);
+			erase_component<tasy::image2d>(ecs::IMAGE2D_CMP_ID, ent_id);
         }
         else if constexpr (std::is_same_v<T, tasy::button>) {
-			tasy::unimplemented_fail("Erasing button component is not yet implemented");
-            //engine_rendering_system.add_button(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+			erase_component<tasy::button>(ecs::BUTTON_CMP_ID, ent_id);
         }
         //AUDIO================================================================================================================================================================
         else {

@@ -116,11 +116,12 @@ namespace tasy{
          */
         void destroy_node(const node_id_t node_id);
         /** Creates an entity with given mesh and attach it to the given Ogre::SceneNode */
-        rendering_entity_id_t create_entity(const node_id_t node_id, const std::string& mesh_name);
+        rendering_entity create_entity(const node_id_t node_id, const std::string& mesh_name);
         /** destroy all objects attached to this node.
          * TODO: This should only destroy the entity, right now destroys all objects (not nodes) that are attached to this object, that includes, cameras and lights as well
         */
         void destroy_entity(const node_id_t node_id, const rendering_entity_id_t render_ent_id);
+		void destroy_particle_generator(const node_id_t node_id, const particle_generator_id_t p_gen_id);
         /**
          * creates a camera in ogre and attaches it to the node given
          */
@@ -155,11 +156,11 @@ namespace tasy{
         /**
          * This function multiplies the current scale of the node by scale_multiplier on each axis
          */
-        void scale_node(const vec3_f32 scale_multiplier, const node_id_t node_id);
+        //void scale_node(const vec3_f32 scale_multiplier, const node_id_t node_id);
         /**
          * This function sets the current scale of the node to new_scale
          */
-        void set_node_scale(const vec3_f32 new_scale, const node_id_t node_id);
+        void set_node_scale(const vec3_f32 new_scale, const node_id_t node_id, const vec3_f32& normalized_scale_this_entity = vec3_f32{1.0f,1.0f,1.0f});
         /**
          * This function sets the quaternion orientation of the ogre node, so that it looks towards the point given in look_at_point. 
          * Specially useful in nodes with cameras.
@@ -191,9 +192,14 @@ namespace tasy{
         tasy::image2d add_image(const panel image_scene, const std::string& texture_name, const tasy::rect&, const bool visible);
         void update_image_pos(const tasy::image2d&, const tasy::rect&);
         //-------------------------------------
-        void update_particle_generator_data(const particle_generator& component_data);
+        void update_particle_generator_data(particle_generator& component_data);
         void update_camera_data(const camera& cam);
+
+		tasy::vec3_f32 get_bounding_box_size(const tasy::rendering_entity_id_t& render_ent_id);
+        tasy::vec3_f32 get_bounding_box_size(const Ogre::Entity* render_ent);
     private:
+        vec3_f32 get_mesh_size_multiplier_to_convert_to_normalized_cube(Ogre::Entity* ent);
+
         inline Ogre::Vector3 tasy_to_ogre_vector(tasy::vec3_f32 v) {
             return Ogre::Vector3(v.x(), v.y(), v.z());
         }
@@ -254,6 +260,7 @@ namespace tasy{
 			Ogre::ParticleAffector* force_affector;
 			Ogre::ParticleAffector* color_affector;
 			Ogre::ParticleAffector* scale_affector;
+			Ogre::ParticleAffector* rotation_affector;
 		};
 		scene_element_storage<particle_generator_data*> particle_generator_storage{};
         //Maybe another scene_element_storage is needed for entities
@@ -269,10 +276,11 @@ namespace tasy{
 
 
         //PARTICLE GENERATORS
-        void update_particle_generator_emitter_data(Ogre::ParticleEmitter* emitter, const particle_generator& component_data);
+        void update_particle_generator_emitter_data(Ogre::ParticleEmitter* emitter, particle_generator& component_data);
         void update_particle_generator_scale_affector_data(Ogre::ParticleAffector* scale, const particle_generator& component_data);
         void update_particle_generator_force_affector_data(Ogre::ParticleAffector* force, const particle_generator& component_data);
         void update_particle_generator_color_affector_data(Ogre::ParticleAffector* color, const particle_generator& component_data);
+		void update_particle_generator_rotation_affector_data(Ogre::ParticleAffector* rotation, const particle_generator& component_data);
     };
 }
 

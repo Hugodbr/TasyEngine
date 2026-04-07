@@ -51,3 +51,18 @@ project(tasy_engine)
                 tasy_api.hpp
                 tasy_game_api.hpp
     )
+
+    
+    install(
+        DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/tasy_engine_base_assets
+        DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+        COMPONENT engine_assets
+    )
+
+    add_custom_command(
+        TARGET tasy_engine
+        POST_BUILD
+        COMMAND ${CMAKE_COMMAND} --install ${CMAKE_BINARY_DIR} --config $<CONFIG> --component engine_assets
+        COMMENT "Installing engine base assets folder"
+        USES_TERMINAL
+    )
