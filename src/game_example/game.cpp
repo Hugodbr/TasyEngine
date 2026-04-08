@@ -288,7 +288,7 @@ namespace game_physics_updated {
             //PLEASE PUT YOUR EXAMPLES IN A FUNCTION BELOW=================================================
 
 			create_axis(engine);
-            prueba_Audio(engine);
+            //prueba_Audio(engine);
             
         }
         __declspec(dllexport) void update_game(tasy::engine* engine) {

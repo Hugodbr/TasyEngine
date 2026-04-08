@@ -59,7 +59,7 @@ namespace tasy {
 		//COPY ORIENTATIONS
         auto orientation_view = ecs.iter_leading<const tasy::orientation&, const tasy::node&>(ecs::ORIENTATION_CMP_ID, ecs::NODE_CMP_ID);
         for (auto [entity, comp_orientation, comp_node] : orientation_view) {
-            backend.set_node_orientation(comp_orientation.orientation, comp_node.node_id);
+            backend.set_node_orientation(comp_orientation.ori, comp_node.node_id);
             // std::cout << "entity: " << entity << " - updated\n";
         }
         //COPY SCALES

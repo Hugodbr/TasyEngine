@@ -236,7 +236,7 @@ namespace tasy{
             upwards
         );
         //auto quat_expected = engine_rendering_system.backend.node_look_at(point, find_component<tasy::node>(ecs::NODE_CMP_ID,ent).node_id);
-        orient.orientation = versor_pointing_dir.into();//quat_expected;
+        orient.ori = versor_pointing_dir.into();//quat_expected;
         //std::cout << "expected: " << quat_expected.i << ' ' << quat_expected.j << ' ' << quat_expected.k << ' ' << quat_expected.r<<" --> "
           //  << versor_pointing_dir.i << ' ' << versor_pointing_dir.j << ' ' << versor_pointing_dir.k << ' ' << versor_pointing_dir.r<<'\n';
     }
@@ -354,6 +354,18 @@ namespace tasy{
             }
         );
 
+        //______________Orientation______________
+
+        // We registry th orientation
+        lua_state.new_usertype<tasy::orientation>("Orientation",
+            sol::constructors<tasy::orientation()>()
+        );
+        lua_component_registry->register_component_type<tasy::orientation>("orientation",
+            [this](tasy::entity ent, tasy::orientation data) {
+                this->add_component<tasy::orientation>(ent, data);
+            }
+        );
+
         //______________scale______________
 
         lua_state.new_usertype<tasy::scale>("Scale",
@@ -405,17 +417,6 @@ namespace tasy{
             }
         );
 
-        //______________Orientation______________
-
-        // We registry th orientation
-        lua_state.new_usertype<tasy::orientation>("Orientation",
-            sol::constructors<tasy::orientation()>()
-        );
-        lua_component_registry->register_component_type<tasy::orientation>("orientation",
-            [this](tasy::entity ent, tasy::orientation data) {
-                this->add_component<tasy::orientation>(ent, data);
-            }
-        );
 
         //______________Particle_Generator______________
 
