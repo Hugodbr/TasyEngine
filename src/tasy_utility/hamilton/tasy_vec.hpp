@@ -1092,6 +1092,36 @@ namespace tasy {
             u *= s;
             return u;
         }
+
+        template <std::size_t... Is>
+        constexpr vec_type& mul_components(const vec_type& v, std::index_sequence<Is...>) {
+            ((get<Is>() *= v.template get<Is>()), ...);
+            return *this;
+        }
+
+        constexpr vec_type& operator*=(const vec_type& v) {
+            return mul_components(v, std::make_index_sequence<dimension_type_v>{});
+        }
+
+        friend constexpr vec_type operator*(vec_type a, const vec_type& b) {
+            a *= b;
+            return a;
+        }
+        template <std::size_t... Is>
+        constexpr vec_type& div_components(const vec_type& v, std::index_sequence<Is...>) {
+            ((get<Is>() /= v.template get<Is>()), ...);
+            return *this;
+        }
+
+        constexpr vec_type& operator/=(const vec_type& v) {
+            return div_components(v, std::make_index_sequence<dimension_type_v>{});
+        }
+
+        friend constexpr vec_type operator/(vec_type a, const vec_type& b) {
+            a /= b;
+            return a;
+        }
+
         /**
          * Returns u / s (scalar division).
          */
