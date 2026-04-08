@@ -202,7 +202,7 @@ namespace tasy{
             Ogre::SceneNode* ogre_node = scene_storage.at(0)->getRootSceneNode()->createChildSceneNode();
             ogre_node->setVisible(visible);
 #ifdef _DEBUG
-			ogre_node->showBoundingBox(true);
+			ogre_node->showBoundingBox(false);
 #endif // _DEBUG
             return node_storage.insert_element(ogre_node, 0);
         }
