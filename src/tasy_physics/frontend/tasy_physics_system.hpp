@@ -82,8 +82,7 @@ namespace tasy {
 		//
 		void process_dirty_position(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_velocities(ecs& engine_ecs_system, physics_world &physical_world);
-		// TODO: think about accelerations
-		//void process_dirty_acceleration(ecs& engine_ecs_system, physics_world &physical_world);
+		void process_dirty_accelerations(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_orientation(ecs& engine_ecs_system, physics_world &physical_world);
 		// TODO: Scale change must be explicit through an API. That API produces the command.
 		//void process_dirty_scale(ecs& engine_ecs_system, physics_world &physical_world);
@@ -98,6 +97,8 @@ namespace tasy {
 		void consume_orientation_change_commands(physics_world &physical_world);
 		void consume_velocity_change_commands(physics_world &physical_world);
 		void consume_rotation_change_commands(physics_world &physical_world);
+		void consume_acceleration_change_commands(physics_world &physical_world);
+		void consume_acceleration_rotation_change_commands(physics_world &physical_world);
 		// TODO: think about collider changes
 		//void consume_collider_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
 		void consume_entity_change_commands(physics_world &physical_world);

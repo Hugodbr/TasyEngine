@@ -42,21 +42,19 @@ namespace tasy
 	};
 
 	/**
-	Change the rotation
+	Change the rotation in world space
 	*/
-	struct rotation_change_cmd {
+	struct rotation_world_change_cmd {
 		entity entity;
-		vec3<float> rot_body;
 		vec3<float> rot_world;
 	};
 
 	/**
-	Change the rotation
+	Change the rotation acceleration in world space
 	*/
-	struct acc_rotation_change_cmd {
+	struct acc_rotation_world_change_cmd {
 		entity entity;
-		vec3<float> rot_body;
-		vec3<float> rot_world;
+		vec3<float> acc_rot_world;
 	};
 
 	/**

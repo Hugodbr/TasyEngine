@@ -357,8 +357,8 @@ namespace tasy
         tasy::vec3_f32 get_position(entity entity) const;
         tasy::vec3_f32 get_velocity(entity entity) const;
         tasy::vec3_f32 get_rotation(entity entity) const;
-        // Might not be needed:
-        //tasy::vec3_f32 get_acceleration(entity entity) const;
+        tasy::vec3_f32 get_acceleration(entity entity) const;
+        tasy::vec3_f32 get_angular_acceleration(entity entity) const;
         tasy::vec3_f32 get_scale(entity entity) const;
         tasy::quaternion_f32 get_orientation(entity entity) const;
 

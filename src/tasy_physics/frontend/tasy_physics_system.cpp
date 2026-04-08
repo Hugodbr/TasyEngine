@@ -106,9 +106,9 @@ namespace tasy
     {
 		// Each submethod processes a type of component
 		process_dirty_position(engine_ecs_system, physical_world);
-		process_dirty_velocities(engine_ecs_system, physical_world);
-		//process_dirty_acceleration(engine_ecs_system, physical_world);
 		process_dirty_orientation(engine_ecs_system, physical_world);
+		process_dirty_velocities(engine_ecs_system, physical_world);
+		process_dirty_accelerations(engine_ecs_system, physical_world);
 		//process_dirty_scale(engine_ecs_system, physical_world);
 		//process_dirty_colliders(engine_ecs_system, physical_world);
     }
@@ -290,10 +290,13 @@ namespace tasy
 		physical_world.add_rb_static_cmd_buffer.clear();
 		physical_world.add_rb_dynamic_cmd_buffer.clear();
 		physical_world.add_rb_kinematic_cmd_buffer.clear();
+
 		physical_world.position_change_cmd_buffer.clear();
 		physical_world.orientation_change_cmd_buffer.clear();
 		physical_world.velocity_change_cmd_buffer.clear();
-		physical_world.rotation_change_cmd_buffer.clear();
+		physical_world.acceleration_change_cmd_buffer.clear();
+		physical_world.rotation_world_change_cmd_buffer.clear();
+		physical_world.acc_rotation_world_change_cmd_buffer.clear();
 		//physical_world.scale_change_cmd_buffer.clear();
 		//physical_world.collider_change_cmd_buffer.clear();
 		physical_world.add_force_cmd_buffer.clear();
@@ -454,13 +457,52 @@ namespace tasy
 		//// produces command for acceleration change
   //  }
 
-    void physics_system::process_dirty_orientation(ecs &engine_ecs_system, physics_world &physical_world)
+    void physics_system::process_dirty_accelerations(ecs &engine_ecs_system, physics_world &physical_world)
     {
-		auto orientations = engine_ecs_system.iter<orientation>(ecs::ORIENTATION_CMP_ID);
-		for (auto [entity, ori] : orientations) {
+		auto accelerations = engine_ecs_system.iter<acceleration>(ecs::ACCELERATION_CMP_ID);
+		for (auto [entity, acc] : accelerations) {
 			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
 			{
-				physical_world.orientation_change_cmd_buffer.push_back({ entity,ori.orientation });
+				// if DYNAMIC, user could want to change acceleration manually, ignoring simulation
+				if (m_physics_engine->entity_rb_is_of_type(entity, RigidBodyType::DYNAMIC))
+				{
+					vec3_f32 acc_physics = m_physics_engine->get_acceleration(entity);
+					// Checks if the acceleration linear is almost the same, if it's NOT then the command is produced
+					if (!almost_equal(acc_physics, acc.linear, tolerance)) {
+#ifdef _DEBUG
+						std::cout << "[physics_system::process_dirty_acceleration] A Dynamic body acceleration marked as dirty is about to be set. The physics engine will CLEAR forces of type FORCE and ACCELERATION. Prefer add_force with force_mode::ACCELERATION if the intent is to keep a real simulation." << std::endl;
+#endif // _DEBUG
+						physics_api::clear_forces_of_type(entity, physical_world, force_mode_type::FORCE_ACCELERATION);
+						physical_world.acceleration_change_cmd_buffer.push_back({ entity, acc.linear });
+					}
+
+					vec3_f32 acc_rot_physics = m_physics_engine->get_angular_acceleration(entity);
+					// Checks if the acceleration angular is almost the same, if it's NOT then the command is produced
+					if (!almost_equal(acc_rot_physics, acc.angular_world, tolerance)) {
+#ifdef _DEBUG
+						std::cout << "[physics_system::process_dirty_acceleration] A Dynamic body rotation acceleration marked as dirty is about to be set.  The physics engine will CLEAR torques of type FORCE and ACCELERATION. Prefer add_torque with force_mode::ACCELERATION if the intent is to keep a real simulation." << std::endl;
+#endif // _DEBUG
+						physics_api::clear_torques_of_type(entity, physical_world, force_mode_type::FORCE_ACCELERATION);
+						physical_world.acc_rotation_world_change_cmd_buffer.push_back({ entity, acc.angular_world });
+						// For dynamic bodies the acc rotation in body/local space is read-only so we set to zero
+						//physical_world.acc_rotation_body_change_cmd_buffer.push_back({ entity, vec3_f32::zero });
+					}
+#ifdef _DEBUG
+					if (!almost_equal(vec3_f32::zero, acc.angular_body, tolerance)) {
+						std::cout << "[physics_system::process_dirty_acceleration] A Dynamic body rotation acceleration marked as dirty for BODY SPACE, but DYNAMIC bodies ignore body/local space values. You should perform the desired rotation in world space." << std::endl;
+					}
+#endif // _DEBUG
+				}
+
+				// KINEMATICS ARE PROCESSED IN INTEGRATE METHOD
+				// 
+				//// For kinematic bodies component data is KING, physx only follows
+				//else if (m_physics_engine->entity_rb_is_of_type(entity, RigidBodyType::KINEMATIC))
+				//{
+				//	physical_world.acceleration_change_cmd_buffer.push_back({ entity, acc.linear });
+				//	physical_world.acc_rotation_world_change_cmd_buffer.push_back({ entity, acc.angular_world });
+				//	physical_world.acc_rotation_body_change_cmd_buffer.push_back({ entity, acc.angular_body });
+				//}
 			}
 		}
     }
@@ -530,20 +572,36 @@ namespace tasy
     void physics_system::consume_velocity_change_commands(physics_world &physical_world)
     {
 		for (auto& cmd : physical_world.velocity_change_cmd_buffer) {
-			if (!m_physics_engine->entity_rb_is_of_type(cmd.entity, RigidBodyType::STATIC))
-			{
-				m_physics_engine->set_velocity(cmd.entity, cmd.vel);
-			}
+			assert(m_physics_engine->entity_rb_is_of_type(cmd.entity, RigidBodyType::DYNAMIC) && "[physics_system::consume_velocity_change_commands] Only valid for dynamic bodies. Something is wrong.");
+
+			m_physics_engine->set_velocity(cmd.entity, cmd.vel);
 		}
     }
 
 	void physics_system::consume_rotation_change_commands(physics_world& physical_world)
 	{
-		for (auto& cmd : physical_world.rotation_change_cmd_buffer) {
-			if (m_physics_engine->entity_rb_is_of_type(cmd.entity, RigidBodyType::DYNAMIC))
-			{
-				m_physics_engine->set_rotation(cmd.entity, cmd.rot_world);
-			}
+		for (auto& cmd : physical_world.rotation_world_change_cmd_buffer) {
+			assert(m_physics_engine->entity_rb_is_of_type(cmd.entity, RigidBodyType::DYNAMIC) && "[physics_system::consume_rotation_change_commands] Only valid for dynamic bodies. Something is wrong.");
+
+			m_physics_engine->set_rotation(cmd.entity, cmd.rot_world);
+		}
+	}
+
+	void physics_system::consume_acceleration_change_commands(physics_world& physical_world)
+	{
+		for (auto& cmd : physical_world.acceleration_change_cmd_buffer) {
+			assert(m_physics_engine->entity_rb_is_of_type(cmd.entity, RigidBodyType::DYNAMIC) && "[physics_system::consume_acceleration_change_commands] Only valid for dynamic bodies. Something is wrong.");
+
+			m_physics_engine->set_velocity(cmd.entity, cmd.acc);
+		}
+	}
+
+	void physics_system::consume_acceleration_rotation_change_commands(physics_world& physical_world)
+	{
+		for (auto& cmd : physical_world.acc_rotation_world_change_cmd_buffer) {
+			assert(m_physics_engine->entity_rb_is_of_type(cmd.entity, RigidBodyType::DYNAMIC) && "[physics_system::consume_acceleration_rotation_change_commands] Only valid for dynamic bodies. Something is wrong.");
+
+			m_physics_engine->set_velocity(cmd.entity, cmd.acc_rot_world);
 		}
 	}
 
