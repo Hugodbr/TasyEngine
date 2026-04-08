@@ -249,7 +249,10 @@ namespace tasy{
     TASY_API void engine::look_towards_entity(tasy::entity ent, tasy::entity entity_look_at, vec3_f32 upwards)
     {
         tasy::debugbreak_fail_if(!has_component(ecs::POSITION_CMP_ID, entity_look_at), "The entity you are trying to look at has no position");
-        return look_towards_point(ent, find_component<tasy::position>(ecs::POSITION_CMP_ID, entity_look_at).pos, upwards);
+        look_towards_point(ent, find_component<tasy::position>(ecs::POSITION_CMP_ID, entity_look_at).pos, upwards);
+    }
+    TASY_API void engine::look_towards_direction(tasy::entity ent, vec3_f32 direction, vec3_f32 upwards = vec3_f32{ 0.0f,1.0f,0.0f }) {
+		look_towards_point(ent, find_component<tasy::position>(ecs::POSITION_CMP_ID, ent).pos + direction, upwards);
     }
 
     void engine::set_orientation_euler_xyz_radians(tasy::entity ent, vec3_f32 euler_radians)
