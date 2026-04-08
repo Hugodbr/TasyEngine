@@ -63,6 +63,7 @@ namespace tasy {
          */
         enum cmp_ids {
             RENDERING_ENTITY_CMP_ID,
+            RENDERING_PLANE_CMP_ID,
             CAMERA_CMP_ID,
             LIGHT_CMP_ID,
 			PARTICLE_GENERATOR_CMP_ID,
