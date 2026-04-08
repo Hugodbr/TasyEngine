@@ -1,6 +1,6 @@
 local nivel = {}
 
- Camara con su tag
+-- Camara con su tag
  nivel["CamaraPrincipal"] = {
      components = {
          tag_camera = TagCamera.new(),
@@ -26,7 +26,11 @@ nivel["MiJugador"] = {
         tag_player = TagPlayer.new(),
         
         -- posicion, usa el Vec3 que le enseñamos
-        position = Position.new(Vec3(0.0, 0.0, 0.0))
+        position = Position.new(Vec3(0.0, 0.0, 0.0)),
+
+        -- prueba de audio
+        speaker = Speaker.new("sound.wav")
+
     }
 }
 
