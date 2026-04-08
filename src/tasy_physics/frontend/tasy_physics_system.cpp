@@ -134,6 +134,10 @@ namespace tasy
 		consume_velocity_change_commands(physical_world);
 		consume_rotation_change_commands(physical_world);
 
+		consume_mass_change_commands(physical_world);
+		consume_damping_change_commands(physical_world);
+		consume_max_velocity_change_commands(physical_world);
+
 		// Not sure about this:
 		//consume_collider_change_commands(engine_ecs_system, physical_world);
 
@@ -316,6 +320,10 @@ namespace tasy
 		physical_world.acc_rotation_world_change_cmd_buffer.clear();
 		//physical_world.scale_change_cmd_buffer.clear();
 		//physical_world.collider_change_cmd_buffer.clear();
+		physical_world.mass_change_cmd_buffer.clear();
+		physical_world.damping_change_cmd_buffer.clear();
+		physical_world.max_velocity_change_cmd_buffer.clear();
+
 		physical_world.add_force_cmd_buffer.clear();
 		physical_world.add_torque_cmd_buffer.clear();
 		physical_world.clear_force_cmd_buffer.clear();
@@ -684,6 +692,29 @@ namespace tasy
 			assert(m_physics_engine->entity_rb_is_of_type(cmd.entity, RigidBodyType::DYNAMIC) && "[physics_system::consume_acceleration_rotation_change_commands] Only valid for dynamic bodies. Something is wrong.");
 
 			m_physics_engine->set_velocity(cmd.entity, cmd.acc_rot_world);
+		}
+	}
+
+	void physics_system::consume_mass_change_commands(physics_world& pw)
+	{
+		for (auto& cmd : pw.mass_change_cmd_buffer) {
+			m_physics_engine->set_mass(cmd.entity, cmd.mass);
+		}
+	}
+
+	void physics_system::consume_damping_change_commands(physics_world& pw)
+	{
+		for (auto& cmd : pw.damping_change_cmd_buffer) {
+			m_physics_engine->set_linear_damping(cmd.entity, cmd.linear);
+			m_physics_engine->set_angular_damping(cmd.entity, cmd.angular);
+		}
+	}
+
+	void physics_system::consume_max_velocity_change_commands(physics_world& pw)
+	{
+		for (auto& cmd : pw.max_velocity_change_cmd_buffer) {
+			m_physics_engine->set_max_linear_velocity(cmd.entity, cmd.max_linear_velocity);
+			m_physics_engine->set_max_angular_velocity(cmd.entity, cmd.max_angular_velocity);
 		}
 	}
 

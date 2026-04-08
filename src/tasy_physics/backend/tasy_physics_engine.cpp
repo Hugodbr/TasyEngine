@@ -532,26 +532,134 @@ namespace tasy {
 
     void physics_engine::set_max_linear_velocity(entity entity, vec3_f32 velocity)
     {
-        (void)entity;
-        (void)velocity;
+        auto it = m_entity_actor_map.find(entity);
+        // if (it == m_entity_actor_map.end())
+        //     return;
+        assert(it != m_entity_actor_map.end() && "[physics_engine::set_max_linear_velocity] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        switch (a_actor->rb_type) {
+        case RigidBodyType::DYNAMIC:
+        {
+            physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+            assert(rigid_actor && "[physics_engine::set_max_linear_velocity] rigid_actor is nullptr!");
+
+            physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+            assert(a_dynamic && "[physics_engine::set_max_linear_velocity] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
+            // Get the magnitude of the vec3 (float)
+            float maxVel = velocity.norm();
+
+            a_dynamic->setMaxLinearVelocity(maxVel);
+            break;
+        }
+        case RigidBodyType::KINEMATIC:
+            std::cout << "[physics_engine::set_max_linear_velocity] Entity " << entity << " is trying to set linear max velocity in physx but it's kinematic! Kinematic bodies linear max velocity are not set in physx." << std::endl;
+            return;
+        case RigidBodyType::STATIC:
+            std::cout << "[physics_engine::set_max_linear_velocity] Entity " << entity << " is trying to set linear max velocity in physx but it's static! Are you drunk?" << std::endl;
+            return;
+        }
     }
 
     void physics_engine::set_max_angular_velocity(entity entity, vec3_f32 velocity)
     {
-        (void)entity;
-        (void)velocity;
+        auto it = m_entity_actor_map.find(entity);
+        // if (it == m_entity_actor_map.end())
+        //     return;
+        assert(it != m_entity_actor_map.end() && "[physics_engine::set_max_angular_velocity] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        switch (a_actor->rb_type) {
+        case RigidBodyType::DYNAMIC:
+        {
+            physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+            assert(rigid_actor && "[physics_engine::set_max_angular_velocity] rigid_actor is nullptr!");
+
+            physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+            assert(a_dynamic && "[physics_engine::set_max_angular_velocity] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
+            // Get the magnitude of the vec3 (float)
+            float maxVel = velocity.norm();
+
+            a_dynamic->setMaxAngularVelocity(maxVel);
+            break;
+        }
+        case RigidBodyType::KINEMATIC:
+            std::cout << "[physics_engine::set_max_angular_velocity] Entity " << entity << " is trying to set angular max velocity in physx but it's kinematic! Kinematic bodies angular max velocity are not set in physx." << std::endl;
+            return;
+        case RigidBodyType::STATIC:
+            std::cout << "[physics_engine::set_max_angular_velocity] Entity " << entity << " is trying to set angular max velocity in physx but it's static! Are you drunk?" << std::endl;
+            return;
+        }
     }
 
     void physics_engine::set_linear_damping(entity entity, float damp_coef)
     {
-        (void)entity;
-        (void)damp_coef;
+        auto it = m_entity_actor_map.find(entity);
+        // if (it == m_entity_actor_map.end())
+        //     return;
+        assert(it != m_entity_actor_map.end() && "[physics_engine::set_linear_damping] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        switch (a_actor->rb_type) {
+        case RigidBodyType::DYNAMIC:
+        {
+            physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+            assert(rigid_actor && "[physics_engine::set_linear_damping] rigid_actor is nullptr!");
+
+            physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+            assert(a_dynamic && "[physics_engine::set_linear_damping] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
+            //Protection just in case. A negative damping can cause errors
+            damp_coef = std::max(0.0f, damp_coef);
+
+            a_dynamic->setLinearDamping(damp_coef);
+            break;
+        }
+        case RigidBodyType::KINEMATIC:
+            std::cout << "[physics_engine::set_linear_damping] Entity " << entity << " is trying to set linear damping in physx but it's kinematic! Kinematic bodies linear damping are not set in physx." << std::endl;
+            return;
+        case RigidBodyType::STATIC:
+            std::cout << "[physics_engine::set_linear_damping] Entity " << entity << " is trying to set linear damping in physx but it's static! Are you drunk?" << std::endl;
+            return;
+        }
     }
 
     void physics_engine::set_angular_damping(entity entity, float damp_coef)
     {
-        (void)entity;
-        (void)damp_coef;
+        auto it = m_entity_actor_map.find(entity);
+        // if (it == m_entity_actor_map.end())
+        //     return;
+        assert(it != m_entity_actor_map.end() && "[physics_engine::set_angular_damping] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        switch (a_actor->rb_type) {
+        case RigidBodyType::DYNAMIC:
+        {
+            physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+            assert(rigid_actor && "[physics_engine::set_angular_damping] rigid_actor is nullptr!");
+
+            physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+            assert(a_dynamic && "[physics_engine::set_angular_damping] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
+            //Protection just in case. A negative damping can cause errors
+            damp_coef = std::max(0.0f, damp_coef);
+
+            a_dynamic->setAngularDamping(damp_coef);
+            break;
+        }
+        case RigidBodyType::KINEMATIC:
+            std::cout << "[physics_engine::set_angular_damping] Entity " << entity << " is trying to set angular damping in physx but it's kinematic! Kinematic bodies angular damping are not set in physx." << std::endl;
+            return;
+        case RigidBodyType::STATIC:
+            std::cout << "[physics_engine::set_angular_damping] Entity " << entity << " is trying to set linear damping in physx but it's static! Are you drunk?" << std::endl;
+            return;
+        }
     }
 
     void physics_engine::set_kinematic_body_target(entity entity, vec3_f32 position, quaternion_f32 orientation)
