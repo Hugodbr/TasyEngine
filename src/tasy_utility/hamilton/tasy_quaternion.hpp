@@ -2,7 +2,9 @@
 #define TASY_QUATERNION_HPP
 
 #include <cmath>
-#include <assert.h>
+#include <iostream>
+#include <cassert>
+
 
 namespace tasy {
 
@@ -357,6 +359,19 @@ namespace tasy {
         *this = versor<S>::from(q);
         return *this;
     }
+
+    template <typename S>
+    std::ostream& operator<<(std::ostream& os, const quaternion<S>& q) {
+        os << "quat(" << q.i << ", " << q.j << ", " << q.k << ", " << q.r << ')';
+        return os;
+    }
+
+    template <typename S>
+    std::ostream& operator<<(std::ostream& os, const versor<S>& q) {
+        os << "versor(" << q.i << ", " << q.j << ", " << q.k << ", " << q.r << ')';
+        return os;
+    }
+
 }
 
 #endif
