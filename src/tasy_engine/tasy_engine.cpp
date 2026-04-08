@@ -252,7 +252,7 @@ namespace tasy{
         return look_towards_point(ent, find_component<tasy::position>(ecs::POSITION_CMP_ID, entity_look_at).pos, upwards);
     }
 
-    TASY_API void engine::set_orientation_euler_xyz_radians(tasy::entity ent, vec3_f32 euler_radians)
+    void engine::set_orientation_euler_xyz_radians(tasy::entity ent, vec3_f32 euler_radians)
     {
         tasy::debugbreak_fail_if(!has_component(ecs::ORIENTATION_CMP_ID, ent), "This entity has no orientation component");
 
