@@ -7,6 +7,7 @@
 #include <array>
 #include <utility>
 #include <type_traits>
+#include <iostream>
 #include <compare>
 #include "../tasy_tuple.hpp"
 
@@ -22,6 +23,7 @@ namespace tasy {
         inline static constexpr auto dimension_type_v = dimension_type::value;
         using array_type = std::array<scalar_type, dimension_type_v>;
 
+        static const vec_type zero;
 
         array_type components;
 
@@ -1304,6 +1306,20 @@ namespace tasy {
     // inline constexpr auto vec<Dim, S>::operator<=>(const vec_type &other) const {
     //     return this->spaceship(other);
     // }
+
+    template <std::size_t Dim, typename S>
+    inline constexpr typename vec<Dim, S>::vec_type vec<Dim, S>::zero{};
+
+    template <std::size_t Dim, typename S>
+    std::ostream& operator<<(std::ostream& os, const vec<Dim, S>& v) {
+        os << "vec" << Dim << '(';
+        for (std::size_t i = 0; i < Dim; ++i) {
+            if (i > 0) os << ", ";
+            os << v.components[i];
+        }
+        os << ')';
+        return os;
+    }
 }
 
 #endif

@@ -38,9 +38,8 @@ namespace tasy
 			assert(type == cp.type && "[add_collider_cmd:plane] Collider add doesnt match geometry type");
 		}
 
-		entity entity{};
+		entity entity;
 		geometry_type type;
-		bool is_trigger = false;
 
 		union {
 			collider_box cb;
@@ -73,9 +72,8 @@ namespace tasy
 			assert(type == sc.type && "[add_sensor_cmd:capsule] sensor add doesnt match geometry type");
 		}
 
-		entity entity{};
+		entity entity;
 		geometry_type type;
-		bool is_trigger = true;
 
 		union {
 			sensor_box sb;
@@ -89,16 +87,15 @@ namespace tasy
 	Command to add a rigidbody static component to an entity.
 	*/
 	struct add_rb_static_cmd {
-		entity entity{};
-		// more data
+		entity entity;
 	};
 
 	/*
 	* Command to add a rigidbody dynamic to an entity
 	*/
 	struct add_rb_dynamic_cmd {
-		entity entity{};
-		float mass = 1.0f;
+		entity entity;
+		float mass;
 		
 	};
 
@@ -106,9 +103,7 @@ namespace tasy
 	* Command to add a rigidbody kinematic to an entity
 	*/
 	struct add_rb_kinematic_cmd {
-		entity entity{};
-		tasy::vec3<float> position{};
-		tasy::vec3<float> rotation{};
+		entity entity;
 	};
 
 }

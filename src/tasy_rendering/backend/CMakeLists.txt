@@ -66,8 +66,11 @@ project(tasy_rendering_ogre)
         PRIVATE
             tasy_rendering_backend_ogre.cpp
             tasy_scene_elem_storage.cpp
+            tasy_rendering_physics_debug.cpp
 
             2d_rendering/tasy_ui.cpp
+
+            utils/tasy_gizmos.cpp
         PUBLIC
             FILE_SET ${PROJECT_NAME}_HEADERS
             TYPE HEADERS
@@ -76,6 +79,7 @@ project(tasy_rendering_ogre)
                 tasy_rendering_backend_ogre.hpp
                 tasy_rendering_types.hpp
                 tasy_scene_elem_storage.hpp
+                tasy_rendering_physics_debug.hpp
 
                 components/tasy_node.hpp
                 components/tasy_camera.hpp
@@ -87,6 +91,7 @@ project(tasy_rendering_ogre)
                 2d_rendering/components/tasy_image2d.hpp
 
                 utils/tasy_rendering_ogre_path_loading.hpp
+                utils/tasy_gizmos.hpp
     )
 
     

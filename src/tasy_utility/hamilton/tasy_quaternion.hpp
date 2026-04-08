@@ -2,6 +2,9 @@
 #define TASY_QUATERNION_HPP
 
 #include <cmath>
+#include <iostream>
+#include <cassert>
+
 
 namespace tasy {
 
@@ -244,6 +247,12 @@ namespace tasy {
     }
     template <typename S>
     inline constexpr quaternion<S> quaternion<S>::reciprocal_from(const S norm_sqr) const {
+        // for debug
+        assert(norm_sqr != S(0) && "Trying to invert a quaternion with zero norm");
+        // fallback on release
+        // @ChichoRD: this fallback does not make sense
+        if (norm_sqr == S(0))
+            return versor<S>::identity;
         return conjugate() / norm_sqr;
     }
     template <typename S>
@@ -307,12 +316,20 @@ namespace tasy {
     template <typename S>
     inline constexpr versor<S> versor<S>::from_norm(const quaternion<S> &q, const S norm)
     {
-        return versor<S>(
+        // For debug
+        assert(norm != S(0) && "Trying to normalize a quaternion with zero norm");
+
+        // fallback on release
+        // @ChichoRD: this fallback does not make sense
+        if (norm == S(0))
+            return versor<S>::identity;
+
+        return versor<S>{
             q.i / norm,
             q.j / norm,
             q.k / norm,
             q.r / norm
-        );
+        };
     }
     template <typename S>
     inline versor<S> versor<S>::from(const quaternion<S> &q)  {
@@ -322,6 +339,19 @@ namespace tasy {
     inline constexpr quaternion<S> versor<S>::into() const {
         return quaternion<S>{i, j, k, r};
     }
+
+    template <typename S>
+    std::ostream& operator<<(std::ostream& os, const quaternion<S>& q) {
+        os << "quat(" << q.i << ", " << q.j << ", " << q.k << ", " << q.r << ')';
+        return os;
+    }
+
+    template <typename S>
+    std::ostream& operator<<(std::ostream& os, const versor<S>& q) {
+        os << "versor(" << q.i << ", " << q.j << ", " << q.k << ", " << q.r << ')';
+        return os;
+    }
+
 }
 
 #endif

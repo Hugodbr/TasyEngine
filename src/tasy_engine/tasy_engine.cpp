@@ -123,6 +123,9 @@ namespace tasy{
             fixed_update_game(this);
 
         engine_physics_system.fixed_update(engine_ecs_system, physical_world);
+#ifdef _DEBUG
+        engine_rendering_system.render_gizmos(physical_world.debug_data_buffer);
+#endif
         // - PHYSX TEST. DO NOT ERASE
         //std::cout << "update y: " << engine_physics_engine.get_position(1).y() << " \n";
     }
@@ -160,6 +163,11 @@ namespace tasy{
 
     void engine::demand_exit() {
         game_should_continue = false;
+    }
+
+    TASY_API tasy::vec3_f32 engine::get_AABB_size(tasy::entity ent)
+    {
+        return engine_rendering_system.backend.get_bounding_box_size(engine_ecs_system.find<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent).rendering_entity_id);
     }
     
 
@@ -236,7 +244,7 @@ namespace tasy{
             upwards
         );
         //auto quat_expected = engine_rendering_system.backend.node_look_at(point, find_component<tasy::node>(ecs::NODE_CMP_ID,ent).node_id);
-        orient.orientation = versor_pointing_dir.into();//quat_expected;
+        orient.ori = versor_pointing_dir.into();//quat_expected;
         //std::cout << "expected: " << quat_expected.i << ' ' << quat_expected.j << ' ' << quat_expected.k << ' ' << quat_expected.r<<" --> "
           //  << versor_pointing_dir.i << ' ' << versor_pointing_dir.j << ' ' << versor_pointing_dir.k << ' ' << versor_pointing_dir.r<<'\n';
     }
@@ -244,7 +252,30 @@ namespace tasy{
     TASY_API void engine::look_towards_entity(tasy::entity ent, tasy::entity entity_look_at, vec3_f32 upwards)
     {
         tasy::debugbreak_fail_if(!has_component(ecs::POSITION_CMP_ID, entity_look_at), "The entity you are trying to look at has no position");
-        return look_towards_point(ent, find_component<tasy::position>(ecs::POSITION_CMP_ID, entity_look_at).pos, upwards);
+        look_towards_point(ent, find_component<tasy::position>(ecs::POSITION_CMP_ID, entity_look_at).pos, upwards);
+    }
+    void engine::look_towards_direction(tasy::entity ent, vec3_f32 direction, vec3_f32 upwards) {
+		look_towards_point(ent, find_component<tasy::position>(ecs::POSITION_CMP_ID, ent).pos + direction, upwards);
+    }
+
+    void engine::set_orientation_euler_xyz_radians(tasy::entity ent, vec3_f32 euler_radians)
+    {
+        tasy::debugbreak_fail_if(!has_component(ecs::ORIENTATION_CMP_ID, ent), "This entity has no orientation component");
+
+        auto& orient = find_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent);
+
+        const auto qx = tasy::quaternion_from_axis_angle(tasy::vec3_f32{ 1.0f, 0.0f, 0.0f }, euler_radians.x());
+        const auto qy = tasy::quaternion_from_axis_angle(tasy::vec3_f32{ 0.0f, 1.0f, 0.0f }, euler_radians.y());
+        const auto qz = tasy::quaternion_from_axis_angle(tasy::vec3_f32{ 0.0f, 0.0f, 1.0f }, euler_radians.z());
+
+        // Combine in XYZ order and normalize to avoid drift when composing rotations.
+        orient.ori = tasy::versor_f32::from(qz * qy * qx).into();
+    }
+
+    TASY_API void engine::set_orientation_euler_xyz(tasy::entity ent, vec3_f32 euler_degrees)
+    {
+        constexpr float k_deg_to_rad = 0.01745329251994329577f;
+        set_orientation_euler_xyz_radians(ent, euler_degrees * k_deg_to_rad);
     }
 
     TASY_API tasy::panel engine::get_image_panel(tasy::entity ent_id)
@@ -296,6 +327,11 @@ namespace tasy{
 
     tasy::component engine::get_cmp_id(ecs::cmp_ids cmp_enum_value) {
         return engine_ecs_system.get_cmp_id(cmp_enum_value);
+    }
+
+    TASY_API void engine::set_sky_dome(const std::string& png_path, float curvature, float tiling, float distance, bool draw_first)
+    {
+        engine_rendering_system.backend.set_sky_dome(png_path, curvature, tiling, distance, draw_first);
     }
 
     void engine::initialize_general_component_lua()
@@ -354,6 +390,18 @@ namespace tasy{
             }
         );
 
+        //______________Orientation______________
+
+        // We registry th orientation
+        lua_state.new_usertype<tasy::orientation>("Orientation",
+            sol::constructors<tasy::orientation()>()
+        );
+        lua_component_registry->register_component_type<tasy::orientation>("orientation",
+            [this](tasy::entity ent, tasy::orientation data) {
+                this->add_component<tasy::orientation>(ent, data);
+            }
+        );
+
         //______________scale______________
 
         lua_state.new_usertype<tasy::scale>("Scale",
@@ -405,17 +453,6 @@ namespace tasy{
             }
         );
 
-        //______________Orientation______________
-
-        // We registry th orientation
-        lua_state.new_usertype<tasy::orientation>("Orientation",
-            sol::constructors<tasy::orientation()>()
-        );
-        lua_component_registry->register_component_type<tasy::orientation>("orientation",
-            [this](tasy::entity ent, tasy::orientation data) {
-                this->add_component<tasy::orientation>(ent, data);
-            }
-        );
 
         //______________Particle_Generator______________
 
@@ -452,25 +489,25 @@ namespace tasy{
     {
 
         //______________Speaker______________
-        /*lua_state.new_usertype<tasy::speaker>("speaker",
-            sol::constructors<tasy::speaker(const char* name)>()
+        lua_state.new_usertype<tasy::speaker>("Speaker",
+            sol::constructors<decltype(&tasy::make_speaker)>()
         );
 
-        lua_component_registry->register_component_type<tasy::speaker>("Speaker",
+        lua_component_registry->register_component_type<tasy::speaker>("speaker",
             [this](tasy::entity ent, tasy::speaker data) {
                 this->add_component<tasy::speaker>(ent, data);
             }
-        );*/
+        );
 
         //Speaker_core and Speaker_spatial is add automatically so we don't need to parse
 
         //______________Bank______________
 
-        //lua_state.new_usertype<tasy::bank>("bank",
+        //lua_state.new_usertype<tasy::bank>("Bank",
         //    sol::constructors<tasy::bank(const char* name)>()
         //);
 
-        //lua_component_registry->register_component_type<tasy::bank>("Bank",
+        //lua_component_registry->register_component_type<tasy::bank>("bank",
         //    [this](tasy::entity ent, tasy::bank data) {
         //        this->add_component<tasy::bank>(ent, data);
         //    }
@@ -478,11 +515,11 @@ namespace tasy{
 
         ////______________Event______________
 
-        //lua_state.new_usertype<tasy::event>("event",
+        //lua_state.new_usertype<tasy::event>("Event",
         //    sol::constructors<tasy::event(const char* name)>()
         //);
 
-        //lua_component_registry->register_component_type<tasy::event>("Event",
+        //lua_component_registry->register_component_type<tasy::event>("event",
         //    [this](tasy::entity ent, tasy::event data) {
         //        this->add_component<tasy::event>(ent, data);
         //    }
@@ -490,11 +527,11 @@ namespace tasy{
 
         ////______________Listener______________
 
-        //lua_state.new_usertype<tasy::listener>("listener",
+        //lua_state.new_usertype<tasy::listener>("Listener",
         //    sol::constructors<tasy::listener()>()
         //);
 
-        //lua_component_registry->register_component_type<tasy::listener>("Listener",
+        //lua_component_registry->register_component_type<tasy::listener>("listener",
         //    [this](tasy::entity ent, tasy::listener data) {
         //        this->add_component<tasy::listener>(ent, data);
         //    }
@@ -506,9 +543,9 @@ namespace tasy{
 
         ////______________Button______________
 
-        //lua_state.new_usertype<tasy::button>("button");
+        //lua_state.new_usertype<tasy::button>("Button");
 
-        //lua_component_registry->register_component_type<sol::table>("Button",
+        //lua_component_registry->register_component_type<sol::table>("button",
         //    [this](tasy::entity ent, sol::table data)
         //    {
         //        tasy::panel scene_id = data["scene_id"];
@@ -551,10 +588,10 @@ namespace tasy{
 
         ////______________Image2D______________
 
-        //lua_state.new_usertype<tasy::image2d>("image2d");
+        //lua_state.new_usertype<tasy::image2d>("Image2d");
 
 
-        //lua_component_registry->register_component_type<sol::table>("Image2d",
+        //lua_component_registry->register_component_type<sol::table>("image2d",
         //    [this](tasy::entity ent, sol::table data) {
 
         //        tasy::panel scene_id = data["scene_id"];
@@ -593,11 +630,11 @@ namespace tasy{
 
         ////______________Rect______________
 
-        //lua_state.new_usertype<tasy::rect>("rect",
+        //lua_state.new_usertype<tasy::rect>("Rect",
         //    sol::constructors<tasy::rect()>()
         //);
 
-        //lua_component_registry->register_component_type<tasy::rect>("Rect",
+        //lua_component_registry->register_component_type<tasy::rect>("rect",
         //    [this](tasy::entity ent, tasy::rect data) {
         //        this->add_component<tasy::rect>(ent, data);
         //    }
@@ -608,11 +645,11 @@ namespace tasy{
     {
         ////______________RB_Static______________
 
-        //lua_state.new_usertype<tasy::rigidbody_static>("rigidbody_static",
+        //lua_state.new_usertype<tasy::rigidbody_static>("Rigidbody_static",
         //    sol::constructors<tasy::rigidbody_static()>()
         //);
 
-        //lua_component_registry->register_component_type<tasy::rigidbody_static>("Rigidbody_static",
+        //lua_component_registry->register_component_type<tasy::rigidbody_static>("rigidbody_static",
         //    [this](tasy::entity ent, tasy::rigidbody_static data) {
         //        this->add_component<tasy::rigidbody_static>(ent, data);
         //    }
@@ -620,11 +657,11 @@ namespace tasy{
 
         ////______________Velocity______________
 
-        //lua_state.new_usertype<tasy::velocity>("velocity",
+        //lua_state.new_usertype<tasy::velocity>("Velocity",
         //    sol::constructors<tasy::velocity()>()
         //);
 
-        //lua_component_registry->register_component_type<tasy::velocity>("Velocity",
+        //lua_component_registry->register_component_type<tasy::velocity>("velocity",
         //    [this](tasy::entity ent, tasy::velocity data) {
         //        this->add_component<tasy::velocity>(ent, data);
         //    }
@@ -632,11 +669,11 @@ namespace tasy{
 
         ////______________RB_Dynamic______________
 
-        //lua_state.new_usertype<tasy::rigidbody_dynamic>("rigidbody_dynamic",
+        //lua_state.new_usertype<tasy::rigidbody_dynamic>("Rigidbody_dynamic",
         //    sol::constructors<tasy::rigidbody_dynamic()>()
         //);
 
-        //lua_component_registry->register_component_type<tasy::rigidbody_dynamic>("Rigidbody_dynamic",
+        //lua_component_registry->register_component_type<tasy::rigidbody_dynamic>("rigidbody_dynamic",
         //    [this](tasy::entity ent, tasy::rigidbody_dynamic data) {
         //        this->add_component<tasy::rigidbody_dynamic>(ent, data);
         //    }
@@ -644,11 +681,11 @@ namespace tasy{
 
         ////______________RB_Kinematic______________
 
-        //lua_state.new_usertype<tasy::rigidbody_kinematic>("rigidbody_kinematic",
+        //lua_state.new_usertype<tasy::rigidbody_kinematic>("Rigidbody_kinematic",
         //    sol::constructors<tasy::rigidbody_kinematic()>()
         //);
 
-        //lua_component_registry->register_component_type<tasy::rigidbody_kinematic>("Rigidbody_kinematic",
+        //lua_component_registry->register_component_type<tasy::rigidbody_kinematic>("rigidbody_kinematic",
         //    [this](tasy::entity ent, tasy::rigidbody_kinematic data) {
         //        this->add_component<tasy::rigidbody_kinematic>(ent, data);
         //    }
@@ -656,11 +693,11 @@ namespace tasy{
 
         ////______________Box_Collider______________
 
-        //lua_state.new_usertype<tasy::collider_box>("collider_box",
+        //lua_state.new_usertype<tasy::collider_box>("Collider_box",
         //    sol::constructors<tasy::collider_box()>()
         //);
 
-        //lua_component_registry->register_component_type<tasy::collider_box>("Collider_box",
+        //lua_component_registry->register_component_type<tasy::collider_box>("collider_box",
         //    [this](tasy::entity ent, tasy::collider_box data) {
         //        this->add_component<tasy::collider_box>(ent, data);
         //    }
@@ -668,11 +705,11 @@ namespace tasy{
 
         ////______________Sphere_Collider______________
 
-        //lua_state.new_usertype<tasy::collider_sphere>("collider_sphere",
+        //lua_state.new_usertype<tasy::collider_sphere>("Collider_sphere",
         //    sol::constructors<tasy::collider_sphere()>()
         //);
 
-        //lua_component_registry->register_component_type<tasy::collider_sphere>("Collider_sphere",
+        //lua_component_registry->register_component_type<tasy::collider_sphere>("collider_sphere",
         //    [this](tasy::entity ent, tasy::collider_sphere data) {
         //        this->add_component<tasy::collider_sphere>(ent, data);
         //    }
@@ -680,11 +717,11 @@ namespace tasy{
 
         ////______________Capsule_Collider______________
 
-        //lua_state.new_usertype<tasy::collider_capsule>("collider_capsule",
+        //lua_state.new_usertype<tasy::collider_capsule>("Collider_capsule",
         //    sol::constructors<tasy::collider_capsule()>()
         //);
 
-        //lua_component_registry->register_component_type<tasy::collider_capsule>("Collider_capsule",
+        //lua_component_registry->register_component_type<tasy::collider_capsule>("collider_capsule",
         //    [this](tasy::entity ent, tasy::collider_capsule data) {
         //        this->add_component<tasy::collider_capsule>(ent, data);
         //    }
@@ -692,11 +729,11 @@ namespace tasy{
 
         ////______________Box_Sensor______________
 
-        //lua_state.new_usertype<tasy::sensor_box>("sensor_box",
+        //lua_state.new_usertype<tasy::sensor_box>("Sensor_box",
         //    sol::constructors<tasy::sensor_box()>()
         //);
 
-        //lua_component_registry->register_component_type<tasy::sensor_box>("Sensor_box",
+        //lua_component_registry->register_component_type<tasy::sensor_box>("sensor_box",
         //    [this](tasy::entity ent, tasy::sensor_box data) {
         //        this->add_component<tasy::sensor_box>(ent, data);
         //    }
@@ -704,11 +741,11 @@ namespace tasy{
 
         ////______________Sphere_Sensor______________
 
-        //lua_state.new_usertype<tasy::sensor_sphere>("sensor_sphere",
+        //lua_state.new_usertype<tasy::sensor_sphere>("Sensor_sphere",
         //    sol::constructors<tasy::sensor_sphere()>()
         //);
 
-        //lua_component_registry->register_component_type<tasy::sensor_sphere>("Sensor_sphere",
+        //lua_component_registry->register_component_type<tasy::sensor_sphere>("sensor_sphere",
         //    [this](tasy::entity ent, tasy::sensor_sphere data) {
         //        this->add_component<tasy::sensor_sphere>(ent, data);
         //    }
@@ -716,11 +753,11 @@ namespace tasy{
 
         ////______________Capsule_Sensor______________
 
-        //lua_state.new_usertype<tasy::sensor_capsule>("sensor_capsule",
+        //lua_state.new_usertype<tasy::sensor_capsule>("Sensor_capsule",
         //    sol::constructors<tasy::sensor_capsule()>()
         //);
 
-        //lua_component_registry->register_component_type<tasy::sensor_capsule>("Sensor_capsule",
+        //lua_component_registry->register_component_type<tasy::sensor_capsule>("sensor_capsule",
         //    [this](tasy::entity ent, tasy::sensor_capsule data) {
         //        this->add_component<tasy::sensor_capsule>(ent, data);
         //    }
@@ -728,11 +765,11 @@ namespace tasy{
 
         ////______________Plane_Collider______________
 
-        //lua_state.new_usertype<tasy::collider_plane>("collider_plane",
+        //lua_state.new_usertype<tasy::collider_plane>("Collider_plane",
         //    sol::constructors<tasy::collider_plane()>()
         //);
 
-        //lua_component_registry->register_component_type<tasy::collider_plane>("Collider_plane",
+        //lua_component_registry->register_component_type<tasy::collider_plane>("collider_plane",
         //    [this](tasy::entity ent, tasy::collider_plane data) {
         //        this->add_component<tasy::collider_plane>(ent, data);
         //    }
@@ -740,11 +777,11 @@ namespace tasy{
 
         ////______________Collision_data______________
 
-        //lua_state.new_usertype<tasy::collision_data>("collision_data",
+        //lua_state.new_usertype<tasy::collision_data>("Collision_data",
         //    sol::constructors<tasy::collision_data()>()
         //);
 
-        //lua_component_registry->register_component_type<tasy::collision_data>("Collision_data",
+        //lua_component_registry->register_component_type<tasy::collision_data>("collision_data",
         //    [this](tasy::entity ent, tasy::collision_data data) {
         //        this->add_component<tasy::collision_data>(ent, data);
         //    }
@@ -883,10 +920,10 @@ namespace tasy{
      * Adds a force/torque to be applied to an entity next simulation step
      */
     void engine::add_force(tasy::entity entity, vec3_f32 force, force_mode mode) {
-        physics_api::add_force(engine_ecs_system, entity, physical_world, force, mode);
+        physics_api::add_force(entity, physical_world, force, mode);
     }
     void engine::add_torque(tasy::entity entity, vec3_f32 torque, force_mode mode) {
-        physics_api::add_torque(engine_ecs_system, entity, physical_world, torque, mode);
+        physics_api::add_torque(entity, physical_world, torque, mode);
     }
 
     void engine::update_physics() {

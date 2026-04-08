@@ -107,6 +107,7 @@ namespace tasy {
             mouse_button_end
         };
 
+		//ptrdiff_t is int64 in 64 bit systems and int32 in 32 bit systems, so it can hold any possible screen coordinate without overflow
         using screen_position = vec2<std::ptrdiff_t>;
 
         /**

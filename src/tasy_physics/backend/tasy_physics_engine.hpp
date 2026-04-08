@@ -191,7 +191,7 @@
 #include "backend/tasy_physics_actor.hpp"
 #include "backend/tasy_physics_callbacks.hpp"
 #include "frontend/types/tasy_physics_force_modes.hpp"
-#include "frontend/world/tasy_physics_debug_data.hpp"
+#include <tasy_physics_debug_data.hpp>
 #include "frontend/components/tasy_physics_colliders.hpp"
 #include "backend/types/tasy_physics_geometry.hpp"
 
@@ -202,14 +202,19 @@
 #include <tasy_orientation.hpp>
 #include <tasy_scale.hpp>
 #include <tasy_velocity.hpp>
+#include <tasy_acceleration.hpp>
 
 #include <tasy_type_traits.hpp>
+#include <tasy_entity.hpp>
 #include <tasy_ecs.hpp>
 
 #include <unordered_map>
 #include <frontend/components/tasy_physics_rigidbodies.hpp>
 #include <frontend/components/tasy_physics_collision_data.hpp>
 #include <backend/types/tasy_physics_box_geometry.hpp>
+
+#include <vector>
+#include "../frontend/components/tasy_physics_collision_data.hpp"
 
 using namespace physx;
 
@@ -276,6 +281,10 @@ namespace tasy
         void step_simulation();
         void cleanup();
 
+        // Time
+        //
+        double get_fixed_update_time() const;
+
         // Scene
         //
         void create_scene();
@@ -341,10 +350,10 @@ namespace tasy
 
         /**
         \brief Updates the future target for the kinematic body. 
-        \note Delta time is fixed.
+        \note Delta time is fixed. Orientation normalized please
         \note Movement is explicit. Physx need to be told where to put the kinematic body next.
         */
-        void update_kinematic_body_target(entity entity, vec3_f32 velocity);
+        void set_kinematic_body_target(entity entity, vec3_f32 position, quaternion_f32 orientation);
 
         // Getters
         //
@@ -352,8 +361,8 @@ namespace tasy
         tasy::vec3_f32 get_position(entity entity) const;
         tasy::vec3_f32 get_velocity(entity entity) const;
         tasy::vec3_f32 get_rotation(entity entity) const;
-        // Might not be needed:
-        //tasy::vec3_f32 get_acceleration(entity entity) const;
+        tasy::vec3_f32 get_acceleration(entity entity) const;
+        tasy::vec3_f32 get_angular_acceleration(entity entity) const;
         tasy::vec3_f32 get_scale(entity entity) const;
         tasy::quaternion_f32 get_orientation(entity entity) const;
 

@@ -19,6 +19,9 @@ namespace tasy {
 	private:
 		physics_engine* m_physics_engine = nullptr;
 		bool m_initialized = false;
+		
+		// Tolerance within which values are considered equal. Used for dirty check
+		static constexpr float tolerance = 0.01f;
 
 	public:
 		physics_system();
@@ -47,6 +50,8 @@ namespace tasy {
 		// ! Add component commands have already been processed!
 		// Has submethods
 		void consume_commands(physics_world &physical_world);
+
+		void integrate_kinematic_bodies(ecs& engine_ecs_system);
 
 		// Clear all debug data
 		void clear_debug_data(physics_world &physical_world);
@@ -80,8 +85,7 @@ namespace tasy {
 		//
 		void process_dirty_position(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_velocities(ecs& engine_ecs_system, physics_world &physical_world);
-		// TODO: think about accelerations
-		//void process_dirty_acceleration(ecs& engine_ecs_system, physics_world &physical_world);
+		void process_dirty_accelerations(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_orientation(ecs& engine_ecs_system, physics_world &physical_world);
 		// TODO: Scale change must be explicit through an API. That API produces the command.
 		//void process_dirty_scale(ecs& engine_ecs_system, physics_world &physical_world);
@@ -96,6 +100,11 @@ namespace tasy {
 		void consume_orientation_change_commands(physics_world &physical_world);
 		void consume_velocity_change_commands(physics_world &physical_world);
 		void consume_rotation_change_commands(physics_world &physical_world);
+		void consume_acceleration_change_commands(physics_world &physical_world);
+		void consume_acceleration_rotation_change_commands(physics_world &physical_world);
+		void consume_mass_change_commands(physics_world& pw);
+		void consume_damping_change_commands(physics_world& pw);
+		void consume_max_velocity_change_commands(physics_world& pw);
 		// TODO: think about collider changes
 		//void consume_collider_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
 		void consume_entity_change_commands(physics_world &physical_world);

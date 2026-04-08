@@ -76,6 +76,7 @@ namespace tasy {
 		//--------------------------------------------
 		std::pair<int,int> get_window_size();
 
+		void render_gizmos(const physics_debug_data&);
 	private:
 		void update_nodes_visibility(tasy::ecs& ecs);
 		void update_render_objects_transforms(tasy::ecs& ecs);

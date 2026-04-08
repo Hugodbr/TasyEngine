@@ -63,6 +63,7 @@ namespace tasy {
          */
         enum cmp_ids {
             RENDERING_ENTITY_CMP_ID,
+            //RENDERING_PLANE_CMP_ID,
             CAMERA_CMP_ID,
             LIGHT_CMP_ID,
 			PARTICLE_GENERATOR_CMP_ID,
@@ -79,8 +80,9 @@ namespace tasy {
             BUTTON_CMP_ID,      // -- UI
             IMAGE2D_CMP_ID,
             RECT_CMP_ID,        // -- end UI
-            RB_STATIC_CMP_ID, // --physics
-            VELOCITY_CMP_ID,
+            VELOCITY_CMP_ID,// --physics
+            ACCELERATION_CMP_ID,
+            RB_STATIC_CMP_ID, 
             RB_DYNAMIC_CMP_ID,
             RB_KINEMATIC_CMP_ID,
             BOX_COLLIDER_CMP_ID, 

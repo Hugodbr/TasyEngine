@@ -20,4 +20,19 @@ namespace tasy
 		vec3<float> torque;
 		force_mode f_m;
 	};
+
+	enum class force_mode_type {
+		ALL,
+		FORCE_ACCELERATION,
+		IMPULSE_VELOCITY
+	};
+
+	struct clear_force_cmd {
+		entity entity;
+		force_mode_type f_m;
+	};
+	struct clear_torque_cmd {
+		entity entity;
+		force_mode_type f_m;
+	};
 }

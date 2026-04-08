@@ -76,7 +76,7 @@ namespace tasy {
 		ecs.add_component(ecs::RB_STATIC_CMP_ID, ent, rs_cmp);
 
 		if (!ecs.has_component(ecs::VELOCITY_CMP_ID, ent)) {
-			ecs.add_component<collision>(ecs::VELOCITY_CMP_ID, ent);
+			ecs.add_component<velocity>(ecs::VELOCITY_CMP_ID, ent);
 		}
 
 		add_rb_static_cmd cmd;
@@ -89,7 +89,13 @@ namespace tasy {
 		ecs.add_component(ecs::RB_DYNAMIC_CMP_ID, ent, rd_cmp);
 
 		if (!ecs.has_component(ecs::VELOCITY_CMP_ID, ent)) {
-			ecs.add_component<collision>(ecs::VELOCITY_CMP_ID, ent);
+			auto vel = tasy::velocity();
+			ecs.add_component<velocity>(ecs::VELOCITY_CMP_ID, ent, vel);
+		}
+		// SHOULD BE READ ONLY
+		if (!ecs.has_component(ecs::ACCELERATION_CMP_ID, ent)) {
+			auto acc = tasy::acceleration();
+			ecs.add_component<acceleration>(ecs::ACCELERATION_CMP_ID, ent, acc);
 		}
 
 		add_rb_dynamic_cmd cmd;
@@ -102,7 +108,12 @@ namespace tasy {
 		ecs.add_component(ecs::RB_KINEMATIC_CMP_ID, ent, rk_cmp);
 
 		if (!ecs.has_component(ecs::VELOCITY_CMP_ID, ent)) {
-			ecs.add_component<collision>(ecs::VELOCITY_CMP_ID, ent);
+			auto vel = tasy::velocity();
+			ecs.add_component<velocity>(ecs::VELOCITY_CMP_ID, ent, vel);
+		}
+		if (!ecs.has_component(ecs::ACCELERATION_CMP_ID, ent)) {
+			auto acc = tasy::acceleration();
+			ecs.add_component<acceleration>(ecs::ACCELERATION_CMP_ID, ent, acc);
 		}
 
 		add_rb_kinematic_cmd cmd;
@@ -166,10 +177,8 @@ namespace tasy {
 		pw.add_sensor_cmd_buffer.push_back(cmd);
 	}
 
-	void physics_api::add_force(ecs& ecs, entity ent, physics_world& pw, tasy::vec3<float> force, tasy::force_mode fm)
+	void physics_api::add_force(entity ent, physics_world& pw, tasy::vec3<float> force, tasy::force_mode fm)
 	{
-		(void)ecs; //Quitar esto cuando se vaya a usar ecs
-
 		add_force_cmd cmd;
 		cmd.entity = ent;
 		cmd.force = force;
@@ -177,15 +186,45 @@ namespace tasy {
 		pw.add_force_cmd_buffer.push_back(cmd);
 	}
 
-	void physics_api::add_torque(ecs& ecs, entity ent, physics_world& pw, tasy::vec3<float> torque, tasy::force_mode fm)
+	void physics_api::add_torque(entity ent, physics_world& pw, tasy::vec3<float> torque, tasy::force_mode fm)
 	{
-		(void)ecs; //Quitar esto cuando se vaya a usar ecs
-
 		add_torque_cmd cmd;
 		cmd.entity = ent;
 		cmd.torque = torque;
 		cmd.f_m = fm;
 		pw.add_torque_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::clear_forces_of_type(entity ent, physics_world& pw, tasy::force_mode_type fmt)
+	{
+		clear_force_cmd cmd;
+		cmd.entity = ent;
+		cmd.f_m = fmt;
+		pw.clear_force_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::clear_all_forces_types(entity ent, physics_world& pw)
+	{
+		clear_force_cmd cmd;
+		cmd.entity = ent;
+		cmd.f_m = force_mode_type::ALL;
+		pw.clear_force_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::clear_torques_of_type(entity ent, physics_world& pw, tasy::force_mode_type fmt)
+	{
+		clear_torque_cmd cmd;
+		cmd.entity = ent;
+		cmd.f_m = fmt;
+		pw.clear_torque_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::clear_all_torques_types(entity ent, physics_world& pw)
+	{
+		clear_torque_cmd cmd;
+		cmd.entity = ent;
+		cmd.f_m = force_mode_type::ALL;
+		pw.clear_torque_cmd_buffer.push_back(cmd);
 	}
 
 	bool physics_api::check_raycast(physics_engine& physics_engine, const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance)
@@ -206,6 +245,51 @@ namespace tasy {
 	bool physics_api::check_capsule_overlap(physics_engine& physics_engine, const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities)
 	{
 		return physics_engine.check_capsule_overlap(center, radius, halfHeight, hitEntities);
+	}
+
+	void physics_api::set_mass(entity ent, physics_world& pw, float mass)
+	{
+		mass_change_cmd cmd;
+		cmd.entity = ent;
+		cmd.mass = mass;
+
+		pw.mass_change_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::set_linear_damping(entity ent, physics_world& pw, float lDamping)
+	{
+		damping_change_cmd cmd;
+		cmd.entity = ent;
+		cmd.linear = lDamping;
+
+		pw.damping_change_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::set_angular_damping(entity ent, physics_world& pw, float aDamping)
+	{
+		damping_change_cmd cmd;
+		cmd.entity = ent;
+		cmd.angular = aDamping;
+
+		pw.damping_change_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::set_max_linear_velocity(entity ent, physics_world& pw, tasy::vec3_f32 maxLVel)
+	{
+		max_velocity_change_cmd cmd;
+		cmd.entity = ent;
+		cmd.max_linear_velocity = maxLVel;
+
+		pw.max_velocity_change_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::set_max_angular_velocity(entity ent, physics_world& pw, tasy::vec3_f32 maxAVel)
+	{
+		max_velocity_change_cmd cmd;
+		cmd.entity = ent;
+		cmd.max_angular_velocity = maxAVel;
+
+		pw.max_velocity_change_cmd_buffer.push_back(cmd);
 	}
 
 }

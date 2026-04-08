@@ -26,6 +26,14 @@ namespace tasy
 	};
 
 	/**
+	Changes the acceleration of a PhysX entity
+	*/
+	struct acceleration_change_cmd {
+		entity entity;
+		vec3<float> acc;
+	};
+
+	/**
 	Change the orientation of a PhysX entity
 	*/
 	struct orientation_change_cmd {
@@ -34,11 +42,19 @@ namespace tasy
 	};
 
 	/**
-	Change the rotation
+	Change the rotation in world space
 	*/
-	struct rotation_change_cmd {
+	struct rotation_world_change_cmd {
 		entity entity;
-		vec3<float> rot;
+		vec3<float> rot_world;
+	};
+
+	/**
+	Change the rotation acceleration in world space
+	*/
+	struct acc_rotation_world_change_cmd {
+		entity entity;
+		vec3<float> acc_rot_world;
 	};
 
 	/**
@@ -96,6 +112,18 @@ namespace tasy
 		float mass;
 	};
 
+	struct damping_change_cmd {
+		entity entity;
+		float linear;
+		float angular;
+	};
+
+	struct max_velocity_change_cmd {
+		entity entity;
+		tasy::vec3_f32 max_linear_velocity;
+		tasy::vec3_f32 max_angular_velocity;
+	};
+
 	enum class EntityChangeType {
 		ADD,
 		REMOVE,
@@ -106,7 +134,7 @@ namespace tasy
 	* Change entity presence at the physical world
 	*/
 	struct entity_change_cmd {
-		entity entity{};
+		entity entity;
 		EntityChangeType action = EntityChangeType::NONE;
 	};
 

@@ -51,28 +51,129 @@ namespace tasy {
     template <typename S>
     quaternion<S> quaternion_look_z_up(const vec3<S> forward, const vec3<S> upwards);
 
+    /**
+     * Returns a versor (unit quaternion) that rotates an object so that its local
+     * forward direction points towards the direction `forward`, assuming the object's
+     * canonical forward axis is +Z.
+     *
+     * The resulting orientation also tries to keep the object's local up direction
+     * as aligned as possible with the direction `upwards`, reducing unwanted roll.
+     *
+     * This is the normalized version of `quaternion_look_z_up()` and is appropriate
+     * when the result will be used directly as an orientation or for rotating vectors.
+     *
+     * @param forward Direction the object should face. It does not need to be normalized.
+     *                Must be non-zero.
+     * @param upwards Reference up direction used to resolve the roll around `forward`.
+     *                It does not need to be normalized. It should not be parallel
+     *                (or nearly parallel) to `forward`.
+     *
+     * @return A versor representing the requested orientation.
+     */
+    template <typename S>
+    versor<S> versor_look_z_up(const vec3<S> forward, const vec3<S> upwards);
+
+    /**
+     * Returns a quaternion representing a rotation of `angle` radians around `axis`.
+     *
+     * The axis is normalized internally before building the quaternion.
+     *
+     * @param axis Rotation axis. It does not need to be normalized.
+     *             Must be non-zero.
+     * @param angle Rotation angle in radians.
+     *
+     * @return A quaternion representing the axis-angle rotation.
+     *
+     * @note If `axis` has zero length (or is extremely close to zero), the identity
+     *       quaternion is returned.
+     *
+     * @note The returned quaternion is a unit quaternion in normal cases, since it is
+     *       built from a normalized axis and the standard axis-angle formula.
+     */
+    template <typename S>
+    quaternion<S> quaternion_from_axis_angle(vec3<S> axis, const S angle);
+
+    /**
+     * Returns a versor (unit quaternion) representing the rotation produced by an
+     * angular velocity `w` applied during a time step `dt`.
+     *
+     * The direction of `w` defines the rotation axis, and its magnitude defines the
+     * angular speed in radians per unit of time. The rotation angle is:
+     *
+     *     angle = |w| * dt
+     *
+     * This is useful for integrating orientation from angular velocity.
+     *
+     * @param w Angular velocity vector. Its direction is the rotation axis and its
+     *          magnitude is the angular speed in radians per unit of time.
+     * @param dt Time step duration.
+     *
+     * @return A versor representing the incremental rotation over the interval `dt`.
+     *
+     * @note If `w` has zero length (or is extremely close to zero), the identity
+     *       versor is returned.
+     */
+    template <typename S>
+    versor<S> versor_from_angular_velocity(const vec3<S>& w, const S dt);
+
+    /**
+     * Returns a quaternion representing the rotation produced by an angular velocity `w`
+     * applied during a time step `dt`.
+     *
+     * The direction of `w` defines the rotation axis, and its magnitude defines the
+     * angular speed in radians per unit of time. The rotation angle is:
+     *
+     *     angle = |w| * dt
+     *
+     * This is the quaternion version of `versor_from_angular_velocity()`.
+     *
+     * @param w Angular velocity vector. Its direction is the rotation axis and its
+     *          magnitude is the angular speed in radians per unit of time.
+     * @param dt Time step duration.
+     *
+     * @return A quaternion representing the incremental rotation over the interval `dt`.
+     *
+     * @note If `w` has zero length (or is extremely close to zero), the identity
+     *       quaternion is returned.
+     *
+     * @note In normal cases the result is a unit quaternion, since it is obtained from
+     *       a versor.
+     */
+    template <typename S>
+    quaternion<S> quaternion_from_angular_velocity(const vec3<S>& w, const S dt);
 
     template <typename S>
-    versor<S> versor_axis_angle(const vec3<S> axis, const S angle) {
+    constexpr vec3<S> inverse_versor_rotate(const versor<S> uq, const vec3<S> v);
+
+
+    template <typename S>
+    versor<S> versor_axis_angle(vec3<S> axis, const S angle) {
+        const S axis_norm_sqr = axis.norm_sqr();
+        if (axis_norm_sqr <= static_cast<S>(1e-12))
+            return versor<S>::identity;
+
+        axis /= std::sqrt(axis_norm_sqr);
+
         const S half_angle = angle * static_cast<S>(0.5);
         const S s = std::sin(half_angle);
-        return versor<S>(
+
+        return versor<S>{
             axis.x() * s,
             axis.y() * s,
             axis.z() * s,
             std::cos(half_angle)
-        );
+        };
     }
 
     template <typename S>
     quaternion<S> quaternion_axis_cos(const vec3<S> axis, const S cos_angle) {
         const S sin_angle = std::sqrt(static_cast<S>(1) - cos_angle * cos_angle);
-        return quaternion<S>(
+        return quaternion<S>{
             axis.x() * sin_angle,
             axis.y() * sin_angle,
             axis.z() * sin_angle,
             cos_angle + static_cast<S>(1)
-        );
+        };
     }
 
 
@@ -95,12 +196,12 @@ namespace tasy {
         const S k = std::sqrt(vec3<S>::dot(from, from) * vec3<S>::dot(to, to));
 
         const vec3<S> axis = vec3<S>::cross(from, to);
-        return quaternion<S>(
+        return quaternion<S>{
             axis.x(),
             axis.y(),
             axis.z(),
             k_cos_theta + k
-        );
+        };
     }
 
     template <typename S>
@@ -187,9 +288,90 @@ namespace tasy {
             (up.z() - front.y()),
             (front.x() - left.z()),
             (left.y() - up.x()),
-            (1.0f + left.x() + up.y() + front.z())
+            (static_cast<S>(1) + left.x() + up.y() + front.z())
         };
     }
+
+    template <typename S>
+    quaternion<S> quaternion_from_axis_angle(vec3<S> axis, const S angle)
+    {
+        const S axis_norm_sqr = axis.norm_sqr();
+        if (axis_norm_sqr <= static_cast<S>(1e-12))
+            return quaternion<S>::identity;
+
+        axis /= std::sqrt(axis_norm_sqr);
+
+        const S half_angle = angle * static_cast<S>(0.5);
+        const S s = std::sin(half_angle);
+
+        return quaternion<S>{
+            axis.x()* s,
+            axis.y()* s,
+            axis.z()* s,
+            std::cos(half_angle)
+        };
+    }
+
+    template <typename S>
+    versor<S> versor_from_angular_velocity(const vec3<S>& w, const S dt)
+    {
+        const S w_norm_sqr = w.norm_sqr();
+        if (w_norm_sqr <= static_cast<S>(1e-12))
+            return versor<S>::identity;
+
+        const S w_norm = std::sqrt(w_norm_sqr);
+        const vec3<S> axis = w / w_norm;
+        const S angle = w_norm * dt;
+
+        return versor_axis_angle(axis, angle);
+    }
+
+    template <typename S>
+    quaternion<S> quaternion_from_angular_velocity(const vec3<S>& w, const S dt)
+    {
+        return versor_from_angular_velocity(w, dt).into();
+    }
+
+    template <typename S>
+    constexpr vec3<S> inverse_versor_rotate(const versor<S> uq, const vec3<S> v)
+    {
+        return versor_rotate(
+            versor<S>{-uq.i, -uq.j, -uq.k, uq.r},
+            v
+        );
+    }
+
+    template<typename T>
+    inline bool almost_equal(const T& a, const T& b)
+    {
+        return a == b;
+    }
+
+    inline bool almost_equal(float a, float b, float tolerance)
+    {
+        return std::abs(a - b) <= tolerance;
+    }
+
+    inline bool almost_equal(double a, double b, double tolerance)
+    {
+        return std::abs(a - b) <= tolerance;
+    }
+
+    template <typename S>
+    inline bool almost_equal(const vec3<S>& a, const vec3<S>& b, S tolerance)
+    {
+        return std::abs(a.x() - b.x()) <= tolerance &&
+            std::abs(a.y() - b.y()) <= tolerance &&
+            std::abs(a.z() - b.z()) <= tolerance;
+    }
+
+    template <typename S>
+    inline bool almost_equal(const quaternion<S>& a, const quaternion<S>& b, S tolerance)
+    {
+        S d = std::abs(a.i * b.i + a.j * b.j + a.k * b.k + a.r * b.r);
+        return (S(1) - d) <= tolerance;
+    }
+
 }
 
 #endif

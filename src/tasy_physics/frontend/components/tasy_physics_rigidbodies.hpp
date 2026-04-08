@@ -7,12 +7,10 @@
 namespace tasy {
 
 	struct rigidbody_static {
-        // rb static data
 
 	};
 
 	struct rigidbody_dynamic {
-        // rb dynamic data
 
 		float mass;
 		float density;
@@ -32,7 +30,6 @@ namespace tasy {
 	};
 
 	struct rigidbody_kinematic {
-        // rb kinematic data
 
 		float linear_damping_coef;
 		float angular_damping_coef;
