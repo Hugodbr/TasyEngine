@@ -3,10 +3,10 @@
 #include <tasy_error.hpp>
 namespace tasy {
     bool create_line
-    (Ogre::SceneManager* sceneManager, const vec3_f32& a, const vec3_f32& b, const char* name, Ogre::SceneNode* node, const char* mtrl_name)
+    (Ogre::SceneManager* sceneManager, const vec3_f32& a, const vec3_f32& b, Ogre::SceneNode* node, const char* mtrl_name)
     {
         // Creates the line and its respective node.
-        Ogre::ManualObject* line = sceneManager->createManualObject(name);
+        Ogre::ManualObject* line = sceneManager->createManualObject();
 
         // TODO: Move to debug render interface
         //// Creates a material to use when rendering lines.

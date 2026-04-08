@@ -26,20 +26,83 @@ namespace game_physics_updated {
     tasy::entity spk_ent;
     tasy::entity bank_ent;
 
+    tasy::entity happy_cube_Kin;
+    tasy::entity happy_cube_Dyn;
+    tasy::entity happy_cube_Sta;
+
     // If you are reading this, and you are trying to create another camera you will be as good as dead if you continue the same path you were walking
     // its a joke ;-; 
     // Just use this one
+    // _/\_
     tasy::entity THE_CAMERA;
 
     void create_axis(tasy::engine* engine) {
         for (int i = 0; i < 4; ++i) {
 			auto ent = engine->create_entity();
 			engine->add_component<tasy::rendering_entity>(ent, "cube.mesh");
-            tasy::vec3_f32 my_vec{ (i == 0) * 10.0f, (i == 1) * 10.0f, (i == 2) * 10.0f };
+            tasy::vec3_f32 my_vec{ (i == 0) * 1.5f, (i == 1) * 1.5f, (i == 2) * 1.5f };
 			engine->add_component<tasy::position>(ent, my_vec);
 			engine->add_component<tasy::scale>(ent, tasy::vec3_f32{ 1.0f,1.0f,1.0f });
         }
     }
+
+    void init_physics_test(tasy::engine* engine) {
+        
+        //// KINEMATIC
+        happy_cube_Kin = engine->create_entity_with_transform();
+        engine->add_component<tasy::rendering_entity>(happy_cube_Kin, "cube.mesh");
+        auto rbk = tasy::rigidbody_kinematic();
+        rbk.linear_damping_coef = 0.5;
+        engine->add_component<tasy::rigidbody_kinematic>(happy_cube_Kin, rbk);
+        tasy::collider_box cb_k;
+        cb_k.half_x = 0.5f;
+        cb_k.half_y = 0.5f;
+        cb_k.half_z = 0.5f;
+        engine->add_component<tasy::collider_box>(happy_cube_Kin, cb_k);
+        auto& pos_d = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, happy_cube_Kin);
+        pos_d.pos.y() = 3.0f;
+
+        auto& vel_k = engine->find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, happy_cube_Kin);
+        vel_k.linear.y() = 1.0f;
+        vel_k.angular_world.y() = 0.1f;
+        vel_k.angular_body.x() = 1.0f;
+
+
+        // DYNAMIC
+        //happy_cube_Dyn = engine->create_entity_with_transform();
+        //engine->add_component<tasy::rendering_entity>(happy_cube_Dyn, "cube.mesh");
+        //engine->add_component<tasy::rigidbody_dynamic>(happy_cube_Dyn);
+        //tasy::collider_box cb_d;
+        //cb_d.half_x = 0.5f;
+        //cb_d.half_y = 0.5f;
+        //cb_d.half_z = 0.5f;
+        //engine->add_component<tasy::collider_box>(happy_cube_Dyn, cb_d);
+        //auto& pos_d = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, happy_cube_Dyn);
+        //pos_d.pos.y() = 3.0f;
+
+        // STATIC
+        //happy_cube_Sta = engine->create_entity_with_transform();
+        //engine->add_component<tasy::rendering_entity>(happy_cube_Sta, "cube.mesh");
+        //engine->add_component<tasy::rigidbody_static>(happy_cube_Sta);
+        //tasy::collider_box cb_s;
+        //cb_s.half_x = 0.5f;
+        //cb_s.half_y = 0.5f;
+        //cb_s.half_z = 0.5f;
+        //engine->add_component<tasy::collider_box>(happy_cube_Sta, cb_s);
+        //auto& pos_s = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, happy_cube_Sta);
+        //pos_s.pos.y() = 0.0f;
+
+
+
+        //auto* vel = &engine->find_component_ok<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, happy_cube);
+    }
+
+    void update_physics_test(tasy::engine* engine) {
+        //auto& vel_k = engine->find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, happy_cube_Kin);
+        //vel_k.linear.y() = 1.0f;
+        (void)engine;
+    }
+
 
     void prueba_Audio(tasy::engine* engine) {
 
@@ -76,18 +139,24 @@ namespace game_physics_updated {
 
     void prueba_input(tasy::engine* eng) {
         //return state. true if pressed
+        if (eng->get_key_down(tasy::input::Key::W)) {
+            tasy::log("W is pressed");
+            //eng->add_force(happy_cube_Dyn, { 0.0f, 2000.0f, 0.0f }, tasy::force_mode::FORCE);
+
+        }
 		if (eng->get_key(tasy::input::Key::S)) {
             tasy::log("S is pressed");
         }
         if (eng->get_key_down(tasy::input::Key::A)) {
             tasy::log("A is pressed");
+            eng->add_torque(happy_cube_Dyn, { 0.0f, 2000.0f, 0.0f }, tasy::force_mode::FORCE);
         }
-        if (eng->get_key_up(tasy::input::Key::D)) {
+        if (eng->get_key_down(tasy::input::Key::D)) {
             tasy::log("D is pressed");
         }
-        if (eng->get_key(tasy::input::Key::W)) {
-            tasy::log("W is pressed");
-        }
+        //if (eng->get_key_up(tasy::input::Key::D)) {
+        //    tasy::log("D is pressed");
+        //}
         if(eng->get_key(tasy::input::Esc)){}
 
         //return state. true if pressed
@@ -109,8 +178,9 @@ namespace game_physics_updated {
         //Delta is the difference in position since the last frame
 		auto mouse_delta = eng->get_mouse_delta();
         //this is a int64, ptrdiff is 64 in x64 and 32 in x32 systems
-        ptrdiff_t mouse_x_pos = mouse_pos.x();
-		tasy::log("muerte y destrucción q si no no me deja compilar: " + std::to_string(mouse_x_pos));
+  //      ptrdiff_t mouse_x_pos = mouse_pos.x();
+		//tasy::log("muerte y destrucción q si no no me deja compilar: " + std::to_string(mouse_x_pos));
+        mouse_pos.x();
     }
 
     void init_lua(tasy::engine* engine) {
@@ -287,12 +357,17 @@ namespace game_physics_updated {
 
             //PLEASE PUT YOUR EXAMPLES IN A FUNCTION BELOW=================================================
 
-			create_axis(engine);
-            prueba_Audio(engine);
+			//create_axis(engine);
+            //prueba_Audio(engine);
+            init_physics_test(engine);
             
         }
         __declspec(dllexport) void update_game(tasy::engine* engine) {
             (void)engine;
+
+            //PLEASE PUT YOUR EXAMPLES IN A FUNCTION BELOW=================================================
+            prueba_input(engine);
+            
 
             //tasy::log(std::to_string(engine->get_dt()));
         }
@@ -301,7 +376,7 @@ namespace game_physics_updated {
             tasy::log("Goodbye from the game!");
         }
         __declspec(dllexport) void fixed_update_game(tasy::engine* engine) {
-            (void)engine;
+            update_physics_test(engine);
         }
 	}
 }
