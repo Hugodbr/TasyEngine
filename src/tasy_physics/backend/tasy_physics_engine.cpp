@@ -146,6 +146,7 @@ namespace tasy {
 
         //// Custom filter shader for contact reports. Implementation in callbacks.cpp
         sceneDesc.filterShader = contactReportFilterShader;
+        sceneDesc.staticKineFilteringMode = PxPairFilteringMode::eKEEP;
         sceneDesc.simulationEventCallback = &gContactReportCallback;
         gScene = gPhysics->createScene(sceneDesc);
 
@@ -1034,6 +1035,8 @@ namespace tasy {
                     vec3_f32{ static_cast<float>(r1), static_cast<float>(g1), static_cast<float>(b1) }
                 ));
         }
+
+        //std::cout << "size of debug: " << debug_data.debug_data_lines_buffer.size() << std::endl;
     }
 
     collision_report physics_engine::get_collision_report()
@@ -1055,8 +1058,9 @@ namespace tasy {
 
         m_collision_report.data.push_back({ ud1->entity, ud2->entity, ContactType::CONTACT });
         m_collision_report.data.push_back({ ud2->entity, ud1->entity, ContactType::CONTACT });
-
-        // std::cout << "COLLISION: en1 " << ud1->entity << " ent2 " << ud2->entity <<" \n";
+#ifdef _DEBUG
+         std::cout << "COLLISION: en1 " << ud1->entity << " ent2 " << ud2->entity <<" \n";
+#endif //_DEBUG
     }
 
     void physics_engine::notifyConstraintBreak(physx::PxConstraintInfo* constraints, physx::PxU32 count)
