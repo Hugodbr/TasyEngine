@@ -54,11 +54,7 @@ namespace game_physics_updated {
         auto rbk = tasy::rigidbody_kinematic();
         rbk.linear_damping_coef = 0.5;
         engine->add_component<tasy::rigidbody_kinematic>(happy_cube_Kin, rbk);
-        tasy::collider_box cb_k;
-        cb_k.half_x = 0.5f;
-        cb_k.half_y = 0.5f;
-        cb_k.half_z = 0.5f;
-        engine->add_component<tasy::collider_box>(happy_cube_Kin, cb_k);
+        engine->add_component<tasy::collider_box>(happy_cube_Kin);
         auto& pos_d = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, happy_cube_Kin);
         pos_d.pos.y() = 3.0f;
 
