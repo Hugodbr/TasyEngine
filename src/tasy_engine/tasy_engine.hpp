@@ -321,6 +321,8 @@ namespace tasy {
          */
         TASY_API void demand_exit();
 
+        TASY_API tasy::vec3_f32 get_AABB_size(tasy::entity ent);
+
 #pragma region Audio
 
         /**

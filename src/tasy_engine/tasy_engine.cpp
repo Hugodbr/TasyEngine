@@ -161,6 +161,11 @@ namespace tasy{
     void engine::demand_exit() {
         game_should_continue = false;
     }
+
+    TASY_API tasy::vec3_f32 engine::get_AABB_size(tasy::entity ent)
+    {
+        return engine_rendering_system.backend.get_bounding_box_size(engine_ecs_system.find<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent).rendering_entity_id);
+    }
     
 
 #pragma region Entities
