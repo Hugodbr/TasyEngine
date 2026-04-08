@@ -209,11 +209,12 @@ namespace tasy
 			m_physics_engine->set_kinematic_body_target(entity, pos.pos, ori.ori);
 		}
 	}
-
+#ifdef _DEBUG
     void physics_system::clear_debug_data(physics_world &physical_world)
     {
 		physical_world.debug_data_buffer.debug_data_lines_buffer.clear();
     }
+#endif // _DEBUG
 
     void physics_system::clear_collision_components(ecs &engine_ecs_system)
     {
@@ -237,10 +238,12 @@ namespace tasy
 		m_physics_engine->step_simulation();
     }
 
+#ifdef _DEBUG
     void physics_system::fill_debug_buffer(physics_world &physical_world)
     {
 		m_physics_engine->fill_debug_data(physical_world.debug_data_buffer);
     }
+#endif
 
 	void physics_system::add_collision_components_and_data(ecs& engine_ecs_system)
 	{

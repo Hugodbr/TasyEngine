@@ -123,7 +123,9 @@ namespace tasy{
             fixed_update_game(this);
 
         engine_physics_system.fixed_update(engine_ecs_system, physical_world);
+#ifdef _DEBUG
         engine_rendering_system.render_gizmos(physical_world.debug_data_buffer);
+#endif
         // - PHYSX TEST. DO NOT ERASE
         //std::cout << "update y: " << engine_physics_engine.get_position(1).y() << " \n";
     }
