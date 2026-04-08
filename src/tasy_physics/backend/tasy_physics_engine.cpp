@@ -5,6 +5,8 @@
 #include <backend/types/tasy_physics_plane_geometry.hpp>
 
 #include <iostream>
+#include <string>
+#include <tasy_error.hpp>
 
 
 using namespace physx;
@@ -16,9 +18,9 @@ namespace tasy {
 
     physics_engine::physics_engine(Configuration config)
         : m_initialized(false)
+        , m_fixed_delta_time(1.0/60.0)
         , m_config(config)
         , gContactReportCallback(this)
-        , m_fixed_delta_time(1.0/60.0)
     {
     }
 
@@ -337,8 +339,8 @@ namespace tasy {
         assert(rigidactor && "[physics_engine::attach_collider] Something went wrong. Entity actor doesn't have an actor!");
 
         if (shape) {
-            if (is_trigger && it->second->trigger_shape ||
-               !is_trigger && it->second->collision_shape) {
+            if ((is_trigger && it->second->trigger_shape) ||
+               (!is_trigger && it->second->collision_shape)) {
                 std::cout << "[physics_engine::attach_collider] Collider being attached with same nature (trigger/collision) as one this entity already has." << std::endl;
                 return false;
             }
@@ -447,6 +449,8 @@ namespace tasy {
         case RigidBodyType::STATIC:
             std::cout << "[physics_engine::set_velocity] Entity " << entity << " is trying to set velocity in physx but it's static! Are you drunk?" << std::endl;
             return;
+        default:
+            tasy::debugbreak_fail_message("[physics_engine::set_velocity] Entity " + std::to_string(entity) + " is trying to set velocity in physx but it has no rigidbody!");
         }
 
     }
@@ -478,6 +482,8 @@ namespace tasy {
         case RigidBodyType::STATIC:
             std::cout << "[physics_engine::set_rotation] Entity " << entity << " is trying to set rotation in physx but it's static! Are you drunk?" << std::endl;
             return;
+        default:
+            tasy::debugbreak_fail_message("[physics_engine::set_rotation] Entity " + std::to_string(entity) + " is trying to set rotation in physx but it has no rigidbody!");
         }
     }
 
@@ -542,6 +548,8 @@ namespace tasy {
         case RigidBodyType::STATIC:
             std::cout << "[physics_engine::set_max_linear_velocity] Entity " << entity << " is trying to set linear max velocity in physx but it's static! Are you drunk?" << std::endl;
             return;
+        default:
+            tasy::debugbreak_fail_message("[physics_engine::set_max_linear_velocity] Entity " + std::to_string(entity) + " is trying to set linear max velocity in physx but it has no rigidbody!");
         }
     }
 
@@ -575,6 +583,8 @@ namespace tasy {
         case RigidBodyType::STATIC:
             std::cout << "[physics_engine::set_max_angular_velocity] Entity " << entity << " is trying to set angular max velocity in physx but it's static! Are you drunk?" << std::endl;
             return;
+        default:
+            tasy::debugbreak_fail_message("[physics_engine::set_max_angular_velocity] Entity " + std::to_string(entity) + " is trying to set angular max velocity in physx but it has no rigidbody!");
         }
     }
 
@@ -608,6 +618,8 @@ namespace tasy {
         case RigidBodyType::STATIC:
             std::cout << "[physics_engine::set_linear_damping] Entity " << entity << " is trying to set linear damping in physx but it's static! Are you drunk?" << std::endl;
             return;
+        default:
+            tasy::debugbreak_fail_message("[physics_engine::set_linear_damping] Entity " + std::to_string(entity) + " is trying to set linear damping in physx but it has no rigidbody!");
         }
     }
 
@@ -639,8 +651,10 @@ namespace tasy {
             std::cout << "[physics_engine::set_angular_damping] Entity " << entity << " is trying to set angular damping in physx but it's kinematic! Kinematic bodies angular damping are not set in physx." << std::endl;
             return;
         case RigidBodyType::STATIC:
-            std::cout << "[physics_engine::set_angular_damping] Entity " << entity << " is trying to set linear damping in physx but it's static! Are you drunk?" << std::endl;
+            std::cout << "[physics_engine::set_angular_damping] Entity " << entity << " is trying to set angular damping in physx but it's static! Are you drunk?" << std::endl;
             return;
+        default:
+            tasy::debugbreak_fail_message("[physics_engine::set_angular_damping] Entity " + std::to_string(entity) + " is trying to set angular damping in physx but it has no rigidbody!");
         }
     }
 
@@ -841,6 +855,8 @@ namespace tasy {
         case tasy::force_mode::VELOCITY:
             a_dynamic->addForce(px_force, physx::PxForceMode::eVELOCITY_CHANGE);
             break;
+        default:
+			tasy::debugbreak_unreachable("fatal error: invalid force mode");
         }
     }
 
@@ -878,6 +894,8 @@ namespace tasy {
         case force_mode::VELOCITY:
             a_dynamic->addTorque(PxVec3(torque.x(), torque.y(), torque.z()), PxForceMode::eVELOCITY_CHANGE);
             break;
+        default:
+            tasy::debugbreak_unreachable("fatal error: invalid force mode");
         }
     }
 
@@ -996,25 +1014,21 @@ namespace tasy {
         {
             const PxDebugLine& line = rb.getLines()[i];
 
-            PxU32 c0 = line.color0;
+            //PxU32 c0 = line.color0;
 
-            uint8_t r0 = (c0 >> 16) & 0xFF;
-            uint8_t g0 = (c0 >> 8) & 0xFF;
-            uint8_t b0 = (c0) & 0xFF;
+            //uint8_t r0 = (c0 >> 16) & 0xFF;
+            //uint8_t g0 = (c0 >> 8) & 0xFF;
+            //uint8_t b0 = (c0) & 0xFF;
 
-            PxU32 c1 = line.color1;
-
-            uint8_t r1 = (c1 >> 16) & 0xFF;
-            uint8_t g1 = (c1 >> 8) & 0xFF;
-            uint8_t b1 = (c1) & 0xFF;
+            // TODO: Cast Px color to material
+            debug_material mtrl = MTRL_RED;
 
             debug_data.debug_data_lines_buffer.push_back(
                 debug_data_line(
                     vec3_f32{ static_cast<float>(line.pos0.x), static_cast<float>(line.pos0.y), static_cast<float>(line.pos0.z) },
-                    vec3_f32{ static_cast<float>(r0), static_cast<float>(g0), static_cast<float>(b0) },
                     vec3_f32{ static_cast<float>(line.pos1.x), static_cast<float>(line.pos1.y), static_cast<float>(line.pos1.z) },
-                    vec3_f32{ static_cast<float>(r1), static_cast<float>(g1), static_cast<float>(b1) }
-                ));
+                    mtrl
+                    ));
         }
 
         //std::cout << "size of debug: " << debug_data.debug_data_lines_buffer.size() << std::endl;

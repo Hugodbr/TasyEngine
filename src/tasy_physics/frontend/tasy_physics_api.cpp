@@ -1,6 +1,8 @@
 #include "tasy_physics_api.hpp"
 
 #include <iostream>
+#include <string>
+#include <tasy_error.hpp>
 
 namespace tasy {
 
@@ -64,6 +66,8 @@ namespace tasy {
 			add_rb_kinematic_cmp(ecs, ent, pw, rk_cmp);
 			break;
 		}
+		default:
+			tasy::debugbreak_fail_message("[physics_api::add_rb_cmp] Entity " + std::to_string(ent) + " is trying to add a rigidbody component with an invalid type!");
 		}
 	}
 
@@ -135,19 +139,19 @@ namespace tasy {
 		}
 		case geometry_type::SPHERE:
 		{
-			collider_sphere cs_cmp;
+			collider_sphere cs_cmp = make_collider_sphere_default();
 			add_sphere_collider_cmp(ecs, ent, pw, cs_cmp);
 			break;
 		}
 		case geometry_type::CAPSULE:
 		{
-			collider_capsule cc_cmp;
+			collider_capsule cc_cmp = make_collider_capsule_default();
 			add_capsule_collider_cmp(ecs, ent, pw, cc_cmp);
 			break;
 		}
 		case geometry_type::PLANE:
 		{
-			collider_plane cp_cmp;
+			collider_plane cp_cmp = make_collider_plane_default();
 			add_plane_collider_cmp(ecs, ent, pw, cp_cmp);
 			break;
 		}

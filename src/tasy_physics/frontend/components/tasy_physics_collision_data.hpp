@@ -1,6 +1,6 @@
 #pragma once
 
-#include <vector>
+#include <array>
 #include <tasy_entity.hpp>
 
 
@@ -27,7 +27,14 @@ namespace tasy {
      */
 	struct collision {
         static constexpr size_t MAX_CAPACITY = 10;
-        size_t count = 0;
-        collision_data data[MAX_CAPACITY] = {};
+        size_t count;
+        std::array<collision_data, MAX_CAPACITY> data;
 	};
+
+    inline constexpr collision make_collision_default() {
+        return collision{
+            .count = 0,
+            .data = {}
+        };
+    }
 }

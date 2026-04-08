@@ -12,7 +12,7 @@ namespace tasy {
     struct image2d{
         static inline constexpr std::size_t name_capacity = 32;
         tasy::inplace_string<name_capacity> name;
-        bool visible = false;
+        bool visible;
         image_id id;
     };
 }

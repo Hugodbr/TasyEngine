@@ -39,7 +39,7 @@ namespace tasy {
 		void onContact(const physx::PxContactPairHeader& pairHeader,
 			const physx::PxContactPair* pairs,
 			physx::PxU32 nbPairs
-		);
+		) override;
 
 		// Called when a breakable constraint breaks.
 		void onConstraintBreak(physx::PxConstraintInfo* constraints, physx::PxU32 count) override;

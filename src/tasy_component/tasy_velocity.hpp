@@ -14,9 +14,15 @@ namespace tasy
 
         // read-write for dynamic and kinematic
         vec3_f32 angular_world;
-
-        velocity() : linear(vec3_f32::zero), angular_body(vec3_f32::zero), angular_world(vec3_f32::zero) {};
     };
+
+    inline constexpr velocity make_velocity_default() {
+        return velocity{
+            .linear = vec3_f32::zero,
+            .angular_body = vec3_f32::zero,
+            .angular_world = vec3_f32::zero
+        };
+    }
 }
 
 #endif

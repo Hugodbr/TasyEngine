@@ -42,6 +42,7 @@
 #include <tasy_rect.hpp>
 
 #include "../2d_rendering/tasy_ui.hpp"
+#include "tasy_rendering_physics_debug.hpp"
 
 /**
  * ------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -92,6 +93,10 @@ namespace tasy{
         void init_ogre();
         void update();
         void end_ogre();
+
+        void load_material_for_sky_dome(const std::string& png_path);
+
+        void set_sky_dome(const std::string& png_path, float curvature, float tiling, float distance, bool draw_first);
 
         //NODES AND ENTITIES
         /**
@@ -197,6 +202,8 @@ namespace tasy{
 
 		tasy::vec3_f32 get_bounding_box_size(const tasy::rendering_entity_id_t& render_ent_id);
         tasy::vec3_f32 get_bounding_box_size(const Ogre::Entity* render_ent);
+
+        void render_gizmos(const physics_debug_data&);
     private:
         //vec3_f32 get_mesh_size_multiplier_to_convert_to_normalized_cube(Ogre::Entity* ent);
 
@@ -284,6 +291,8 @@ namespace tasy{
 
         //DEBUG GIZMOS
         Ogre::SceneNode* gizmo_node;
+
+        rendering_physics_debug debug_renderer;
     };
 }
 

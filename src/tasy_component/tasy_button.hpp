@@ -23,7 +23,7 @@ namespace tasy {
             Clicked = 1 << 2     //In button, and first frame of pressed (can be used to trigger events)
         };
         
-        std::underlying_type_t<ButtonState> state = ButtonState::Idle;
+        std::underlying_type_t<ButtonState> state;
         // static_assert(false);
         // char idle_texture[texture_name_size];
         // char hover_texture[texture_name_size];

@@ -264,7 +264,7 @@ namespace tasy {
         view_leading<Ts...> iter_leading(Components ...pools);
 
         TASY_API tasy::component get_cmp_id(ecs::cmp_ids);
-
+        TASY_API void set_sky_dome(const std::string& png_path, float curvature = 5.0f, float tiling = 8.0f, float distance = 4000.0f, bool draw_first = true);
 
 #pragma endregion
 
@@ -303,6 +303,16 @@ namespace tasy {
          */
         TASY_API void look_towards_point(tasy::entity ent, vec3_f32 point, vec3_f32 upwards = vec3_f32{ 0.0f,1.0f,0.0f });
         TASY_API void look_towards_entity(tasy::entity ent, tasy::entity entity, vec3_f32 upwards = vec3_f32{ 0.0f,1.0f,0.0f });
+		TASY_API void look_towards_direction(tasy::entity ent, vec3_f32 direction, vec3_f32 upwards = vec3_f32{ 0.0f,1.0f,0.0f });
+        
+        /**
+         * Sets entity orientation from Euler angles in radians around local X, Y and then Z axes.
+         */
+        void set_orientation_euler_xyz_radians(tasy::entity ent, vec3_f32 euler_radians);
+        /**
+         * Sets entity orientation from Euler angles in degrees around local X, Y and then Z axes.
+         */
+        TASY_API void set_orientation_euler_xyz(tasy::entity ent, vec3_f32 euler_degrees);
 
         /**
          * Creates a new scene on the engine, only visible objects are assigned to a scene.

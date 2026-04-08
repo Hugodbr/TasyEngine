@@ -528,7 +528,7 @@ namespace tasy {
     template <typename T>
     inline void any_vector::reserve(const std::size_t additional_capacity) {
         // Grow with some slack (amortized growth).
-        reserve_exact<T>(std::max(additional_capacity, size() << 1ull));
+        reserve_exact<T>((std::max)(additional_capacity, size() << 1ull));
     }
 
     template <typename T>
@@ -567,7 +567,7 @@ namespace tasy {
     template <typename T>
     inline void any_vector::shrink(const std::size_t new_capacity){
         // Never shrink below size().
-        shrink_exact<T>(std::max(new_capacity, size()));
+        shrink_exact<T>((std::max)(new_capacity, size()));
     }
 
     template <typename T>

@@ -190,13 +190,14 @@ namespace tasy
 			vec3_f32 angular_total_world = vel.angular_world + angular_body_world;
 
 			// rotation from angular velocity
+			// TODO: optimize, computations are intended to be done as quaternion and only normalize at the end or when needed
 			versor_f32 dq = versor_from_angular_velocity(angular_total_world, dt_f);
 
 			// integrate (world space angular velocity
-			versor_f32 q_new = dq * q;
+			quaternion_f32 q_new = dq.into() * q.into();
 
 			// normalize
-			ori.ori = q_new.into(); // orientation in world space
+			ori.ori = q_new; // orientation in world space
 
 			// Resets acceleration to zero. They are not conserved
 			acc.linear = vec3_f32::zero;
@@ -224,11 +225,12 @@ namespace tasy
 		}
 
 	}
-
+#ifdef _DEBUG
     void physics_system::clear_debug_data(physics_world &physical_world)
     {
 		physical_world.debug_data_buffer.debug_data_lines_buffer.clear();
     }
+#endif // _DEBUG
 
     void physics_system::clear_collision_components(ecs &engine_ecs_system)
     {
@@ -252,10 +254,12 @@ namespace tasy
 		m_physics_engine->step_simulation();
     }
 
+#ifdef _DEBUG
     void physics_system::fill_debug_buffer(physics_world &physical_world)
     {
 		m_physics_engine->fill_debug_data(physical_world.debug_data_buffer);
     }
+#endif
 
 	void physics_system::add_collision_components_and_data(ecs& engine_ecs_system)
 	{
@@ -396,6 +400,8 @@ namespace tasy
 				m_physics_engine->attach_collider(cmd.entity, plg, false);
 				break;
 			}
+			default:
+				tasy::debugbreak_unreachable("fatal error: invalid geometry type in add_collider_cmd_buffer");
 			}
 		}
 
@@ -409,7 +415,7 @@ namespace tasy
 			{
 			case geometry_type::BOX:
 			{
-				box_geometry bxg = box_geometry({ cmd.sb.half_x, cmd.sb.half_y, cmd.sb.half_z });
+				box_geometry bxg = box_geometry(vec3_f32{ cmd.sb.half_x, cmd.sb.half_y, cmd.sb.half_z });
 				if (!bxg.is_valid())
 					std::cerr << "[physics_system::consume_add_sensor_commands] Box geometry not valid!" << std::endl;
 				m_physics_engine->attach_collider(cmd.entity, bxg, true);
@@ -431,7 +437,8 @@ namespace tasy
 				m_physics_engine->attach_collider(cmd.entity, cpg, true);
 				break;
 			}
-
+			default:
+				tasy::unimplemented_fail("consume_add_sensor_commands: only BOX, SPHERE and CAPSULE sensors are supported for now");
 			}
 		}
 	}
@@ -763,6 +770,8 @@ namespace tasy
 			case EntityChangeType::DESTROY:
 				m_physics_engine->destroy_entity_actor(cmd.entity);
 				break;
+			default:
+				tasy::unimplemented_fail("consume_entity_change_commands: only ADD, REMOVE and DESTROY actions are supported for now");
 			}
 		}
 	}

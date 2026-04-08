@@ -69,6 +69,7 @@ namespace tasy {
 				auto render_ent = ecs.find<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, entity);
 				backend.set_node_scale(comp_scale.scale, comp_node.node_id/*, render_ent.convert_to_normalized_cube_size_multiplier*/);
 				auto box = backend.get_bounding_box_size(render_ent.rendering_entity_id);
+                (void)box;
                 /*
                 std::cout << "AABB: " << box.x() << " " << box.y() << " " << box.z() <<
                     " == SCALE: " << comp_scale.scale.x() << " " << comp_scale.scale.y() << " " << comp_scale.scale.z() << 
@@ -280,7 +281,10 @@ namespace tasy {
         std::pair<int,int> size = backend.get_window_size();
         return size;
     }
-
+    void rendering_frontend::render_gizmos(const physics_debug_data& data)
+    {
+        backend.render_gizmos(data);
+    }
     int rendering_frontend::get_window_width()
     {
         return window_width;

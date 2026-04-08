@@ -154,14 +154,6 @@ namespace tasy {
             p *= q;
             return p;
         }
-
-        template <typename S>
-        vec<3ull, S> rotate(const vec<3ull, S>& v) const
-        {
-            const vec<3ull, S> u{ i, j, k };
-            const vec<3ull, S> t = static_cast<S>(2) * u.cross(v);
-            return v + r * t + u.cross(t);
-        }
     };
 
     /**
@@ -194,13 +186,6 @@ namespace tasy {
          * Returns a quaternion from this versor
          */
         constexpr quaternion<S> into() const;
-
-        versor& operator*=(const versor& h);
-
-        friend versor operator*(versor p, const versor& q) {
-            p *= q;
-            return p;
-        }
     };
 
     using quaternion_f32 = quaternion<float>;
@@ -265,6 +250,7 @@ namespace tasy {
         // for debug
         assert(norm_sqr != S(0) && "Trying to invert a quaternion with zero norm");
         // fallback on release
+        // @ChichoRD: this fallback does not make sense
         if (norm_sqr == S(0))
             return versor<S>::identity;
         return conjugate() / norm_sqr;
@@ -334,6 +320,7 @@ namespace tasy {
         assert(norm != S(0) && "Trying to normalize a quaternion with zero norm");
 
         // fallback on release
+        // @ChichoRD: this fallback does not make sense
         if (norm == S(0))
             return versor<S>::identity;
 
@@ -351,13 +338,6 @@ namespace tasy {
     template <typename S>
     inline constexpr quaternion<S> versor<S>::into() const {
         return quaternion<S>{i, j, k, r};
-    }
-    template <typename S>
-    inline versor<S>& versor<S>::operator*=(const versor& h)
-    {
-        quaternion<S> q = this->into() * h.into();
-        *this = versor<S>::from(q);
-        return *this;
     }
 
     template <typename S>

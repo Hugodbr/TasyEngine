@@ -12,7 +12,7 @@ namespace game_physics_updated {
 
     // Nuestro componente de juego personalizado
     struct tag_player {
-        int player_id = 1;
+        int player_id;
     };
     struct tag_camera {};
 
@@ -173,6 +173,7 @@ namespace game_physics_updated {
         auto mouse_pos = eng->get_mouse_position();
         //Delta is the difference in position since the last frame
 		auto mouse_delta = eng->get_mouse_delta();
+        (void)mouse_delta;
         //this is a int64, ptrdiff is 64 in x64 and 32 in x32 systems
   //      ptrdiff_t mouse_x_pos = mouse_pos.x();
 		//tasy::log("muerte y destrucción q si no no me deja compilar: " + std::to_string(mouse_x_pos));
@@ -305,7 +306,10 @@ namespace game_physics_updated {
         ogre_ent = engine->create_entity_with_transform();
         engine->add_component<tasy::rendering_entity>(ogre_ent, "Sinbad.mesh");
 
-        tasy::particle_generator p_gen_data = { tasy::particle_generator::et_point, tasy::particle_generator::PT_STAR };
+        tasy::particle_generator p_gen_data{tasy::make_particle_generator_default()};
+        p_gen_data.type = tasy::particle_generator::et_point;
+        p_gen_data.particle_type = tasy::particle_generator::PT_STAR;
+
         p_gen_data.quota = 500;
         //p_gen_data.texture_name = "assets/2D/stone_bricks.png";
         p_gen_data.particle_size = tasy::vec2_f32{ 100.0f,50.0f };
@@ -337,6 +341,12 @@ namespace game_physics_updated {
 
     }
 
+    void sky_dome_creation(tasy::engine* eng) {
+        eng->set_sky_dome("assets/2D/tiling.png", 30.0f, 1.0f);
+        //LOOKS AT THE DOME
+        //eng->look_towards_direction(THE_CAMERA, tasy::vec3_f32{1,0.5f,1});
+    }
+
     extern "C" {
         __declspec(dllexport) void init_game(tasy::engine* engine) {
 
@@ -366,6 +376,7 @@ namespace game_physics_updated {
             
 
             init_physics_test(engine);
+            sky_dome_creation(engine);
             
         }
         __declspec(dllexport) void update_game(tasy::engine* engine) {
