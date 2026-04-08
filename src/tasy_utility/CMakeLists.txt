@@ -50,6 +50,8 @@ project(tasy_utility)
                 hamilton/tasy_vec.hpp
                 hamilton/tasy_quaternion.hpp
                 hamilton/tasy_spatial.hpp
+
+                tasy_physics_debug_data.hpp
     )
     source_group(
         TREE ${CMAKE_CURRENT_SOURCE_DIR}
@@ -75,4 +77,7 @@ project(tasy_utility)
             hamilton/tasy_vec.hpp
             hamilton/tasy_quaternion.hpp
             hamilton/tasy_spatial.hpp
+
+            tasy_physics_debug_data.hpp
+
     )
