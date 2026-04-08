@@ -182,7 +182,7 @@ namespace tasy
 			vel.angular_body += acc.angular_body * dt_f;
 			vel.angular_body *= std::powf(rb.angular_damping_coef, dt_f);
 
-			versor_f32 q = versor_f32::from(ori.orientation);
+			versor_f32 q = versor_f32::from(ori.ori);
 			// body angular velocity -> world angular velocity
 			vec3_f32 angular_body_world = versor_rotate(q, vel.angular_body);
 
@@ -196,7 +196,7 @@ namespace tasy
 			versor_f32 q_new = dq * q;
 
 			// normalize
-			ori.orientation = q_new.into(); // orientation in world space
+			ori.ori = q_new.into(); // orientation in world space
 
 			// Resets acceleration to zero. They are not conserved
 			acc.linear = vec3_f32::zero;
@@ -206,7 +206,7 @@ namespace tasy
 			////std::cout << "getposPHYSX= " << m_physics_engine->get_position(entity).y() << std::endl;
 			////std::cout << "getposCOMPO= " << pos.pos.y() << std::endl;
 			// 
-			m_physics_engine->set_kinematic_body_target(entity, pos.pos, ori.orientation);
+			m_physics_engine->set_kinematic_body_target(entity, pos.pos, ori.ori);
 		}
 	}
 
@@ -291,7 +291,7 @@ namespace tasy
 				if (!m_physics_engine->entity_rb_is_of_type(entity, RigidBodyType::STATIC))
 				{
 					pos.pos = m_physics_engine->get_position(entity);
-					ori.orientation = m_physics_engine->get_orientation(entity);
+					ori.ori = m_physics_engine->get_orientation(entity);
 
 					if (m_physics_engine->entity_rb_is_of_type(entity, RigidBodyType::DYNAMIC))
 					{
@@ -488,8 +488,8 @@ namespace tasy
 				if (!m_physics_engine->entity_rb_is_of_type(entity, RigidBodyType::KINEMATIC)) {
 					quaternion_f32 ori_physics = m_physics_engine->get_orientation(entity);
 					// Checks if the orientation is almost the same, if it's NOT then the command is produced
-					if (!almost_equal(ori_physics, ori.orientation, tolerance)) {
-						physical_world.orientation_change_cmd_buffer.push_back({ entity, ori.orientation });
+					if (!almost_equal(ori_physics, ori.ori, tolerance)) {
+						physical_world.orientation_change_cmd_buffer.push_back({ entity, ori.ori });
 					}
 				}
 			}
