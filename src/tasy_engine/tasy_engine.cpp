@@ -394,7 +394,7 @@ namespace tasy{
 
         // We registry th orientation
         lua_state.new_usertype<tasy::orientation>("Orientation",
-            sol::constructors<tasy::orientation()>()
+            sol::constructors<decltype(tasy::make_orientation_default)>()
         );
         lua_component_registry->register_component_type<tasy::orientation>("orientation",
             [this](tasy::entity ent, tasy::orientation data) {
@@ -490,7 +490,7 @@ namespace tasy{
 
         //______________Speaker______________
         lua_state.new_usertype<tasy::speaker>("Speaker",
-            sol::constructors<decltype(&tasy::make_speaker)>()
+            sol::constructors<decltype(tasy::make_speaker)>()
         );
 
         lua_component_registry->register_component_type<tasy::speaker>("speaker",
