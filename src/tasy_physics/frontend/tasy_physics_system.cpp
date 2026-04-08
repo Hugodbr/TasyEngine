@@ -430,18 +430,46 @@ namespace tasy
 
 	// =================================================================================================
 	// Process dirty components to produce commands
+
     void physics_system::process_dirty_position(ecs &engine_ecs_system, physics_world &physical_world)
     {
 		auto positions = engine_ecs_system.iter<position>(ecs::POSITION_CMP_ID);
 		for (auto [entity, pos] : positions) {
 			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
 			{
-				m_physics_engine->get_position(entity);
-
-				physical_world.position_change_cmd_buffer.push_back({ entity,pos.pos });
+				// if NOT kinematic:
+				// Kinematic bodies are always dirty.
+				// User may change the position of a static body initially, but shouldn't keep doing it.
+				if (!m_physics_engine->entity_rb_is_of_type(entity, RigidBodyType::KINEMATIC)) {
+					vec3_f32 pos_physics = m_physics_engine->get_position(entity);
+					// Checks if the position is almost the same, if it's NOT then the command is produced
+					if (!almost_equal(pos_physics, pos.pos, tolerance)) {
+						physical_world.position_change_cmd_buffer.push_back({ entity, pos.pos });
+					}					
+				}
 			}
 		}
     }
+
+	void physics_system::process_dirty_orientation(ecs& engine_ecs_system, physics_world& physical_world)
+	{
+		auto orientations = engine_ecs_system.iter<orientation>(ecs::ORIENTATION_CMP_ID);
+		for (auto [entity, ori] : orientations) {
+			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
+			{
+				// if NOT kinematic:
+				// Kinematic bodies are always dirty.
+				// User may change the orientation of a static body initially, but shouldn't keep doing it.
+				if (!m_physics_engine->entity_rb_is_of_type(entity, RigidBodyType::KINEMATIC)) {
+					quaternion_f32 ori_physics = m_physics_engine->get_orientation(entity);
+					// Checks if the orientation is almost the same, if it's NOT then the command is produced
+					if (!almost_equal(ori_physics, ori.orientation, tolerance)) {
+						physical_world.orientation_change_cmd_buffer.push_back({ entity, ori.orientation });
+					}
+				}
+			}
+		}
+	}
 
     void physics_system::process_dirty_velocities(ecs &engine_ecs_system, physics_world &physical_world)
     {
@@ -598,13 +626,15 @@ namespace tasy
     void physics_system::consume_position_change_commands(physics_world &physical_world)
     {
 		for (auto& cmd : physical_world.position_change_cmd_buffer) {
+			assert(!m_physics_engine->entity_rb_is_of_type(cmd.entity, RigidBodyType::KINEMATIC) && "[physics_system::consume_position_change_commands] Only valid for dynamic or static bodies. Something is wrong.");
 			m_physics_engine->set_position(cmd.entity, cmd.pos);
 		}
     }
 
 	void physics_system::consume_orientation_change_commands(physics_world& physical_world)
 	{
-		for (auto& cmd : physical_world.orientation_change_cmd_buffer){
+		for (auto& cmd : physical_world.orientation_change_cmd_buffer) {
+			assert(!m_physics_engine->entity_rb_is_of_type(cmd.entity, RigidBodyType::KINEMATIC) && "[physics_system::consume_orientation_change_commands] Only valid for dynamic or static bodies. Something is wrong.");
 			m_physics_engine->set_orientation(cmd.entity, cmd.ori);
 		}
 	}
