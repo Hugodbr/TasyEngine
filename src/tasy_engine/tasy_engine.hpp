@@ -642,8 +642,9 @@ namespace tasy {
         else if constexpr (std::is_same_v<T, tasy::collider_sphere>) {
 
             static_assert(
-                (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::collider_sphere> && ...)),
-                "collider_sphere expects one collider_sphere!"
+                (sizeof...(Params) == 0 || sizeof...(Params) == 1
+                    && (std::is_same_v<std::decay_t<Params>, tasy::collider_sphere> && ...)),
+                "collider_sphere expects one collider_sphere or no additional arguments if the intent is to use AABB size!"
                 );
 
              physics_api::add_sphere_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);

@@ -160,7 +160,7 @@ namespace tasy{
         /**
          * This function sets the current scale of the node to new_scale
          */
-        void set_node_scale(const vec3_f32 new_scale, const node_id_t node_id, const vec3_f32& normalized_scale_this_entity = vec3_f32{1.0f,1.0f,1.0f});
+        void set_node_scale(const vec3_f32 new_scale, const node_id_t node_id/*, const vec3_f32& normalized_scale_this_entity = vec3_f32{1.0f,1.0f,1.0f}*/);
         /**
          * This function sets the quaternion orientation of the ogre node, so that it looks towards the point given in look_at_point. 
          * Specially useful in nodes with cameras.
@@ -198,7 +198,7 @@ namespace tasy{
 		tasy::vec3_f32 get_bounding_box_size(const tasy::rendering_entity_id_t& render_ent_id);
         tasy::vec3_f32 get_bounding_box_size(const Ogre::Entity* render_ent);
     private:
-        vec3_f32 get_mesh_size_multiplier_to_convert_to_normalized_cube(Ogre::Entity* ent);
+        //vec3_f32 get_mesh_size_multiplier_to_convert_to_normalized_cube(Ogre::Entity* ent);
 
         inline Ogre::Vector3 tasy_to_ogre_vector(tasy::vec3_f32 v) {
             return Ogre::Vector3(v.x(), v.y(), v.z());

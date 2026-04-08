@@ -219,6 +219,7 @@ namespace tasy
     struct Configuration {
         // TODO
         // define substeps and stuff
+        // PxVec3 gravity = PxVec3(0.0f, 0.0f, 0.0f);
         PxVec3 gravity = PxVec3(0.0f, -9.8f, 0.0f);
     };
 

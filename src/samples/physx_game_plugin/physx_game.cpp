@@ -107,9 +107,7 @@ namespace game_physics_updated {
         tasy::rigidbody_dynamic rbd;
         engine->add_component<tasy::rigidbody_dynamic>(ogre_ent, rbd);
         tasy::collider_box cb;
-        cb.half_x = 5.0f;
-        cb.half_y = 5.0f;
-        cb.half_z = 5.0f;
+        cb.half_extends = { 0.5f, 0.5f, 0.5f };
         engine->add_component<tasy::collider_box>(ogre_ent, cb);
 
         auto pos = engine->find_component_ok<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
@@ -178,18 +176,38 @@ namespace game_physics_updated {
 
         //// KINEMATIC
         happy_cube_Kin = engine->create_entity_with_transform();
-        engine->add_component<tasy::rendering_entity>(happy_cube_Kin, "cube.mesh");
+        engine->add_component<tasy::rendering_entity>(happy_cube_Kin, "Sinbad.mesh");
+        auto aabb_kin = engine->get_AABB_size(happy_cube_Kin);
+        std::cout << "aabb happy cube kin: " << aabb_kin << std::endl;
+        auto& s_k = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, happy_cube_Kin);
+        std::cout << "original scale happy cube kin: " << s_k.scale << std::endl;
+        // If I want it to have height 1
+        // If scale.x = scale.y = scale.z the model has original proportions
+        // The following operation on scale (scale/scalar) implies conserved porportions:
+        std::cout << "aabb_kin.x(): " << aabb_kin.x() << std::endl;
+        float final_height = 1.0f; // the height I want the model to have 
+        s_k.scale = s_k.scale/aabb_kin.x() * final_height; // aabb.x() * 2 means normalizing all components to x size and then scaling by 2 => x = 2
+        std::cout << "scale / float happy cube kin: " << s_k.scale << std::endl;
+        std::cout << "happy kin current size: " << s_k.scale * aabb_kin << std::endl;
+
+
         auto rbk = tasy::rigidbody_kinematic();
+        //auto rbk = tasy::rigidbody_dynamic();
         rbk.linear_damping_coef = 0.5f;
         rbk.angular_damping_coef = 0.5f;
         engine->add_component<tasy::rigidbody_kinematic>(happy_cube_Kin, rbk);
-        tasy::collider_box cb_k;
-        cb_k.half_x = 0.5f;
-        cb_k.half_y = 0.5f;
-        cb_k.half_z = 0.5f;
-        engine->add_component<tasy::collider_box>(happy_cube_Kin, cb_k);
-        //auto& pos_d = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, happy_cube_Kin);
-        //pos_d.pos.y() = 3.0f;
+        //engine->add_component<tasy::rigidbody_dynamic>(happy_cube_Kin, rbk);
+        //tasy::collider_box cb_k;
+        //engine->add_component<tasy::collider_box>(happy_cube_Kin, cb_k);
+        engine->add_component<tasy::collider_box>(happy_cube_Kin);
+        auto& col_k = engine->find_component<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, happy_cube_Kin);
+        std::cout << "happy cube kin collider: "  << col_k.half_extends << std::endl;
+        std::cout << "happy cube kin collider2x: "  << col_k.half_extends * 2 << std::endl;
+        auto& pos_d = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, happy_cube_Kin);
+        pos_d.pos.y() = 2.0f;
+
+        //auto& vel_k = engine->find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, happy_cube_Kin);
+        //vel_k.linear.y() = -0.5f;
 
         //auto& vel_k = engine->find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, happy_cube_Kin);
         //vel_k.linear.y() = 1.0f;
@@ -210,16 +228,22 @@ namespace game_physics_updated {
         //pos_d.pos.y() = 3.0f;
 
         // STATIC
-        //happy_cube_Sta = engine->create_entity_with_transform();
-        //engine->add_component<tasy::rendering_entity>(happy_cube_Sta, "cube.mesh");
-        //engine->add_component<tasy::rigidbody_static>(happy_cube_Sta);
+        happy_cube_Sta = engine->create_entity_with_transform();
+        engine->add_component<tasy::rendering_entity>(happy_cube_Sta, "cube.mesh");
+        auto& s_s = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, happy_cube_Sta);
+        auto aabb_s = engine->get_AABB_size(happy_cube_Sta);
+        std::cout << "aabb cube original: " << aabb_s << std::endl;
+        s_s.scale /= aabb_s.x(); // aabb.x() * 1 means normalizing all components to x size and then scaling by 1 => x = 1
+        std::cout << "cube: scale / float: " << s_s.scale << std::endl;
+        std::cout << "cube current size: " << s_s.scale * aabb_s << std::endl;
+        s_s.scale = { 10.0f, s_s.scale.y(), 10.0f };
+        engine->add_component<tasy::rigidbody_static>(happy_cube_Sta);
+        //engine->add_component<tasy::rigidbody_dynamic>(happy_cube_Sta);
         //tasy::collider_box cb_s;
-        //cb_s.half_x = 0.5f;
-        //cb_s.half_y = 0.5f;
-        //cb_s.half_z = 0.5f;
-        //engine->add_component<tasy::collider_box>(happy_cube_Sta, cb_s);
-        //auto& pos_s = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, happy_cube_Sta);
-        //pos_s.pos.y() = 0.0f;
+        //cb_s.half_extends = tasy::vec3_f32::one * 0.5f;
+        engine->add_component<tasy::collider_box>(happy_cube_Sta);
+        auto& pos_s = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, happy_cube_Sta);
+        pos_s.pos.y() = -1.0f;
 
 
 
@@ -227,8 +251,8 @@ namespace game_physics_updated {
     }
 
     void fixed_update_kinematic_test(tasy::engine* engine) {
-        //auto& vel_k = engine->find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, happy_cube_Kin);
-        //vel_k.linear.y() = 1.0f;
+        auto& vel_k = engine->find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, happy_cube_Kin);
+        vel_k.linear.y() = -0.5f;
         (void)engine;
     }
 
@@ -237,33 +261,43 @@ namespace game_physics_updated {
         //return state. true if pressed
         if (eng->get_key(tasy::input::Key::W)) {
 
-            auto& acc = eng->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, happy_cube_Kin);
-            acc.angular_body.x() = 10.0f;
+            //auto& acc = eng->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, happy_cube_Kin);
+            //acc.angular_body.x() = 10.0f;
 
             //auto& vel_k = engine->find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, happy_cube_Kin);
             //vel_k.linear.y() = 1.0f;
             //vel_k.angular_world.y() = 0.1f;
             //vel_k.angular_body.x() = 1.0f;
 
+
+            //eng->add_torque(happy_cube_Kin, { 0.0f, 0.0f, -1.0f }, tasy::force_mode::FORCE);
         }
         if (eng->get_key(tasy::input::Key::S)) {
-            auto& acc = eng->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, happy_cube_Kin);
-            acc.angular_body.x() = -10.0f;
+            //auto& acc = eng->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, happy_cube_Kin);
+            //acc.angular_body.x() = -10.0f;
+            //eng->add_torque(happy_cube_Kin, { 0.0f, 0.0f, 1.0f }, tasy::force_mode::FORCE);
         }
         if (eng->get_key(tasy::input::Key::A)) {
-            auto& acc = eng->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, happy_cube_Kin);
-            acc.angular_body.y() = -10.0f;
+            //auto& acc = eng->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, happy_cube_Kin);
+            //acc.angular_body.y() = -10.0f;
+            //eng->add_torque(happy_cube_Kin, { 0.0f, 1.0f, 0.0f }, tasy::force_mode::FORCE);
         }
         if (eng->get_key(tasy::input::Key::D)) {
-            auto& acc = eng->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, happy_cube_Kin);
-            acc.angular_body.y() = 10.0f;
+            //auto& acc = eng->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, happy_cube_Kin);
+            //acc.angular_body.y() = 10.0f;
+            //eng->add_torque(happy_cube_Kin, { 0.0f, -1.0f, 0.0f }, tasy::force_mode::FORCE);
         }
         if (eng->get_key(tasy::input::Key::Space)) {
-            auto& acc = eng->find_component<tasy::velocity>(tasy::ecs::ACCELERATION_CMP_ID, happy_cube_Kin);
-            acc.linear.y() = 10.0f;
+            //auto& acc = eng->find_component<tasy::velocity>(tasy::ecs::ACCELERATION_CMP_ID, happy_cube_Kin);
+            //acc.linear.y() = 50.0f;
+            //eng->add_force(happy_cube_Kin, { 0.0f, 1.0f, 0.0f }, tasy::force_mode::VELOCITY);
         }
 
-        if (eng->get_key(tasy::input::Esc)) {}
+
+        if (eng->get_key(tasy::input::Up)) {
+            auto& acc = eng->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, happy_cube_Kin);
+            acc.linear.x() = 10.0f;
+        }
 
         //return state. true if pressed
         if (eng->get_mouse(tasy::input::Mouse_L)) {
@@ -296,19 +330,45 @@ namespace game_physics_updated {
         {
             tasy::log("Hello from the PHYSX game!");
 
+            init_kinematic_test(engine);
+
+            //====================
+            // Camera that follows
+            // ===================
+            //auto camera_follower = happy_cube_Kin;
+            //engine->add_component<tasy::camera>(camera_follower);
+            //auto& pos_d = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, camera_follower);
+            //pos_d.pos = { 0.0f, 0.0f, 5.0f };
+
+            //auto& cam_d = engine->find_component<tasy::camera>(tasy::ecs::CAMERA_CMP_ID, camera_follower);
+            //cam_d.fov = 45.0f;
+
+            //engine->look_towards_point(camera_follower, tasy::vec3_f32{ 0, 0, 0 }, tasy::vec3_f32{ 0, 1, 0 });
+            //engine->set_as_main_camera(camera_follower);
+
+
+            //====================
+            // Static camera
+            // ===================
             //CREATE CAMARA
             engine->add_component<tasy::camera>(THE_CAMERA = engine->create_entity_with_transform());
-            float point = 12.0f;
-            engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, THE_CAMERA).pos = tasy::vec3_f32{ point, point,point };
+
+            auto& cam_d = engine->find_component<tasy::camera>(tasy::ecs::CAMERA_CMP_ID, THE_CAMERA);
+            cam_d.fov = 45.0f;
+
+            float point = 5.0f;
+            engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, THE_CAMERA).pos = tasy::vec3_f32{ point, 0.0f, point };
             engine->look_towards_point(THE_CAMERA, tasy::vec3_f32{ 0, 0, 0 }, tasy::vec3_f32{ 0, 1, 0 });
             engine->set_as_main_camera(THE_CAMERA);
+
+            //==============================================================================================
             //CREATE LIGHT
             engine->add_component<tasy::light>(THE_CAMERA, tasy::light::LT_POINT, tasy::vec3_f32{ 1.0f,1.0f,1.0f }, 10000.0f);
 
             //PLEASE PUT YOUR EXAMPLES IN A FUNCTION BELOW=================================================
 
             //init_raycast_test(engine);
-            init_kinematic_test(engine);
+
         }
 
         __declspec(dllexport) void update_game(tasy::engine* engine) 

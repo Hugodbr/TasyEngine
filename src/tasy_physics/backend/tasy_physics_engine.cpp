@@ -9,16 +9,6 @@
 
 using namespace physx;
 
-//static bool isDynamicGeometry(PxGeometryType::Enum type)
-//{
-//    return type == PxGeometryType::eBOX
-//        || type == PxGeometryType::eSPHERE
-//        || type == PxGeometryType::eCAPSULE
-//        || type == PxGeometryType::eCONVEXCORE
-//        || type == PxGeometryType::eCUSTOM
-//        || type == PxGeometryType::eCONVEXMESH;
-//}
-
 static const PxShapeFlags simulation = PxShapeFlag::eVISUALIZATION | PxShapeFlag::eSCENE_QUERY_SHAPE | PxShapeFlag::eSIMULATION_SHAPE;
 static const PxShapeFlags trigger    = PxShapeFlag::eVISUALIZATION | PxShapeFlag::eSCENE_QUERY_SHAPE | PxShapeFlag::eTRIGGER_SHAPE;
 
@@ -62,15 +52,6 @@ namespace tasy {
         // Default material
         gMaterial = gPhysics->createMaterial(0.5f, 0.5f, 0.6f);
 
-        //PxSceneDesc sceneDesc(gPhysics->getTolerancesScale());
-        //sceneDesc.gravity = PxVec3(0.0f, -9.8f, 0.0f);
-        //gDispatcher = PxDefaultCpuDispatcherCreate(2);
-        //sceneDesc.cpuDispatcher = gDispatcher;
-
-        //// Custom filter shader for contact reports. Implementation in callbacks.cpp
-        //sceneDesc.filterShader = contactReportFilterShader;
-        //sceneDesc.simulationEventCallback = &gContactReportCallback;
-        //gScene = gPhysics->createScene(sceneDesc);
 
 #ifdef _DEBUG
         std::cout << "Physics Engine initialized." << std::endl; 
@@ -1168,7 +1149,8 @@ namespace tasy {
         //PxOverlapBuffer saves info like:
         //- getNbTouches: Max number of touches
         //- getTouches: The real collision
-        physx::PxOverlapBuffer hitBuffer;
+        physx::PxOverlapHit hitBufferData[64];
+        physx::PxOverlapBuffer hitBuffer(hitBufferData, 64);
 
         //Transform data to vector3 in Physx format
         physx::PxVec3 pxCenter(center.x(), center.y(), center.z());
@@ -1205,7 +1187,8 @@ namespace tasy {
         //PxOverlapBuffer saves info like:
         //- getNbTouches: Max number of touches
         //- getTouches: The real collision
-        physx::PxOverlapBuffer hitBuffer;
+        physx::PxOverlapHit hitBufferData[64];
+        physx::PxOverlapBuffer hitBuffer(hitBufferData, 64);
 
         //Transform data to vector3 in Physx format
         physx::PxVec3 pxCenter(center.x(), center.y(), center.z());
@@ -1243,7 +1226,8 @@ namespace tasy {
         //PxOverlapBuffer saves info like:
         //- getNbTouches: Max number of touches
         //- getTouches: The real collision
-        physx::PxOverlapBuffer hitBuffer;
+        physx::PxOverlapHit hitBufferData[64];
+        physx::PxOverlapBuffer hitBuffer(hitBufferData, 64);
 
         //Transform data to vector3 in Physx format
         physx::PxVec3 pxCenter(center.x(), center.y(), center.z());
