@@ -22,6 +22,10 @@ namespace tasy {
         inline static constexpr auto dimension_type_v = dimension_type::value;
         using array_type = std::array<scalar_type, dimension_type_v>;
 
+        inline static constexpr vec_type zero = [] {
+            vec_type v{};
+            return v;
+            }();
 
         array_type components;
 
