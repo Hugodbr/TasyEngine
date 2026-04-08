@@ -1020,19 +1020,12 @@ namespace tasy {
             uint8_t g0 = (c0 >> 8) & 0xFF;
             uint8_t b0 = (c0) & 0xFF;
 
-            PxU32 c1 = line.color1;
-
-            uint8_t r1 = (c1 >> 16) & 0xFF;
-            uint8_t g1 = (c1 >> 8) & 0xFF;
-            uint8_t b1 = (c1) & 0xFF;
-
             debug_data.debug_data_lines_buffer.push_back(
                 debug_data_line(
                     vec3_f32{ static_cast<float>(line.pos0.x), static_cast<float>(line.pos0.y), static_cast<float>(line.pos0.z) },
-                    vec3_f32{ static_cast<float>(r0), static_cast<float>(g0), static_cast<float>(b0) },
                     vec3_f32{ static_cast<float>(line.pos1.x), static_cast<float>(line.pos1.y), static_cast<float>(line.pos1.z) },
-                    vec3_f32{ static_cast<float>(r1), static_cast<float>(g1), static_cast<float>(b1) }
-                ));
+                    vec3_f32{ static_cast<float>(r0), static_cast<float>(g0), static_cast<float>(b0) }
+                    ));
         }
     }
 
