@@ -19,6 +19,9 @@ namespace tasy {
 	private:
 		physics_engine* m_physics_engine = nullptr;
 		bool m_initialized = false;
+		
+		// Tolerance within which values are considered equal. Used for dirty check
+		static constexpr float tolerance = 0.01f;
 
 	public:
 		physics_system();

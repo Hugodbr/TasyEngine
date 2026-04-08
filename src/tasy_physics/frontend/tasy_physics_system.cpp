@@ -265,21 +265,25 @@ namespace tasy
 		{
 			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
 			{
-				pos.pos = m_physics_engine->get_position(entity);
-				ori.orientation = m_physics_engine->get_orientation(entity);
-
-				// NOTE: NOT NEED FOR KINEMATICS
-				if (m_physics_engine->entity_rb_is_of_type(entity, RigidBodyType::DYNAMIC))
+				// if NOT static, because physx wont move static anyway
+				// BUT physics will resolve kinematic bodies collisions, which means their resolution should be brought to the component data orientation and position
+				if (!m_physics_engine->entity_rb_is_of_type(entity, RigidBodyType::STATIC))
 				{
-					vel.linear = m_physics_engine->get_velocity(entity);
-					vel.angular_world = m_physics_engine->get_rotation(entity);
+					pos.pos = m_physics_engine->get_position(entity);
+					ori.orientation = m_physics_engine->get_orientation(entity);
 
-					versor_f32 q = versor_f32::from(ori.orientation);
-					vel.angular_body = inverse_versor_rotate(q, vel.angular_world);
+					if (m_physics_engine->entity_rb_is_of_type(entity, RigidBodyType::DYNAMIC))
+					{
+						vel.linear = m_physics_engine->get_velocity(entity);
+						vel.angular_world = m_physics_engine->get_rotation(entity);
+
+						// Angular velocity (rotation) in body/local space are not used by dynamic bodies
+						vel.angular_body = vec3_f32::zero;
+					}
+					//std::cout << "getposPHYSX= " << m_physics_engine->get_position(entity).y() << std::endl;
+					//std::cout << "getposCOMPO= " << pos.pos.y() << std::endl;
 				}
 
-				//std::cout << "getposPHYSX= " << m_physics_engine->get_position(entity).y() << std::endl;
-				//std::cout << "getposCOMPO= " << pos.pos.y() << std::endl;
 			}
 		}
     }
