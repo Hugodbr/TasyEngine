@@ -1,7 +1,7 @@
 #pragma once
 
 #include <vector>
-#include <frontend/world/tasy_physics_debug_data.hpp>
+#include <tasy_physics_debug_data.hpp>
 #include <frontend/world/commands/tasy_physics_cmd_components.hpp>
 #include <frontend/world/commands/tasy_physics_cmd_forces.hpp>
 #include <frontend/world/commands/tasy_physics_cmd_changes.hpp>

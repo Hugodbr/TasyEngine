@@ -85,7 +85,6 @@ project(tasy_physics)
                 frontend/components/tasy_physics_sensors.hpp
                 frontend/types/tasy_physics_force_modes.hpp
                 frontend/types/tasy_physics_geometries.hpp
-                frontend/world/tasy_physics_debug_data.hpp
                 frontend/world/tasy_physics_worlds.hpp
                 frontend/world/commands/tasy_physics_cmd_components.hpp
                 frontend/world/commands/tasy_physics_cmd_forces.hpp
@@ -122,7 +121,6 @@ project(tasy_physics)
             frontend/components/tasy_physics_sensors.hpp
             frontend/types/tasy_physics_force_modes.hpp
             frontend/types/tasy_physics_geometries.hpp
-            frontend/world/tasy_physics_debug_data.hpp
             frontend/world/tasy_physics_worlds.hpp
             frontend/world/commands/tasy_physics_cmd_components.hpp
             frontend/world/commands/tasy_physics_cmd_forces.hpp
