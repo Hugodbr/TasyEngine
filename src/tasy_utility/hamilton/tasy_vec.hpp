@@ -22,10 +22,7 @@ namespace tasy {
         inline static constexpr auto dimension_type_v = dimension_type::value;
         using array_type = std::array<scalar_type, dimension_type_v>;
 
-        inline static constexpr vec_type zero = [] {
-            vec_type v{};
-            return v;
-            }();
+        static const vec_type zero;
 
         array_type components;
 
@@ -1308,6 +1305,9 @@ namespace tasy {
     // inline constexpr auto vec<Dim, S>::operator<=>(const vec_type &other) const {
     //     return this->spaceship(other);
     // }
+
+    template <std::size_t Dim, typename S>
+    inline constexpr typename vec<Dim, S>::vec_type vec<Dim, S>::zero{};
 }
 
 #endif
