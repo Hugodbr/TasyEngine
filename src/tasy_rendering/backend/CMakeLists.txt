@@ -68,6 +68,8 @@ project(tasy_rendering_ogre)
             tasy_scene_elem_storage.cpp
 
             2d_rendering/tasy_ui.cpp
+
+            utils/tasy_gizmos.cpp
         PUBLIC
             FILE_SET ${PROJECT_NAME}_HEADERS
             TYPE HEADERS

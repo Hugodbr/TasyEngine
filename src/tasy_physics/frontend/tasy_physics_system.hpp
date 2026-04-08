@@ -102,6 +102,9 @@ namespace tasy {
 		void consume_rotation_change_commands(physics_world &physical_world);
 		void consume_acceleration_change_commands(physics_world &physical_world);
 		void consume_acceleration_rotation_change_commands(physics_world &physical_world);
+		void consume_mass_change_commands(physics_world& pw);
+		void consume_damping_change_commands(physics_world& pw);
+		void consume_max_velocity_change_commands(physics_world& pw);
 		// TODO: think about collider changes
 		//void consume_collider_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
 		void consume_entity_change_commands(physics_world &physical_world);

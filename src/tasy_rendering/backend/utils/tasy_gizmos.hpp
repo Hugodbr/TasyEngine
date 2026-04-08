@@ -11,6 +11,6 @@ namespace tasy {
 	*
 	* @returns Whether the mesh was created correctly.
 	*/
-	bool create_line( Ogre::SceneManager*, const vec3_f32&, const vec3_f32&, const char*, Ogre::SceneNode*, const char*);
+	bool create_line( Ogre::SceneManager*, const vec3_f32&, const vec3_f32&, Ogre::SceneNode*, const char*);
 }
 #endif // !TASY_GIZMOS

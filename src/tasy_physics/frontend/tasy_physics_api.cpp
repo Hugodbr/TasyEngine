@@ -273,4 +273,49 @@ namespace tasy {
 		return physics_engine.check_capsule_overlap(center, radius, halfHeight, hitEntities);
 	}
 
+	void physics_api::set_mass(entity ent, physics_world& pw, float mass)
+	{
+		mass_change_cmd cmd;
+		cmd.entity = ent;
+		cmd.mass = mass;
+
+		pw.mass_change_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::set_linear_damping(entity ent, physics_world& pw, float lDamping)
+	{
+		damping_change_cmd cmd;
+		cmd.entity = ent;
+		cmd.linear = lDamping;
+
+		pw.damping_change_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::set_angular_damping(entity ent, physics_world& pw, float aDamping)
+	{
+		damping_change_cmd cmd;
+		cmd.entity = ent;
+		cmd.angular = aDamping;
+
+		pw.damping_change_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::set_max_linear_velocity(entity ent, physics_world& pw, tasy::vec3_f32 maxLVel)
+	{
+		max_velocity_change_cmd cmd;
+		cmd.entity = ent;
+		cmd.max_linear_velocity = maxLVel;
+
+		pw.max_velocity_change_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::set_max_angular_velocity(entity ent, physics_world& pw, tasy::vec3_f32 maxAVel)
+	{
+		max_velocity_change_cmd cmd;
+		cmd.entity = ent;
+		cmd.max_angular_velocity = maxAVel;
+
+		pw.max_velocity_change_cmd_buffer.push_back(cmd);
+	}
+
 }
