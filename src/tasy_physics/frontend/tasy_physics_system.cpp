@@ -154,11 +154,21 @@ namespace tasy
 		{
 			assert(m_physics_engine->entity_has_actor(entity) && "[physics_system::integrate_kinematic_bodies] Should be impossible.");
 
+			std::cout << "=========================================================" << std::endl;
+			std::cout << "position = " << pos.pos.x() << ", " << pos.pos.y() << ", " << pos.pos.z() << ", " << std::endl;
+			std::cout << "velocity = " << vel.linear.x() << ", " << vel.linear.y() << ", " << vel.linear.z() << ", " << std::endl;
+			std::cout << "--------------------------------------------------------" << std::endl;
+
+
 			// Linear -----------------------------------------------------
 			float dt_f = static_cast<float>(dt);
 			vel.linear += acc.linear * dt_f;
 			vel.linear *= std::powf(rb.linear_damping_coef, dt_f);
 			pos.pos += vel.linear * dt_f;
+
+			std::cout << "position = " << pos.pos.x() << ", " << pos.pos.y() << ", " << pos.pos.z() << ", " << std::endl;
+			std::cout << "velocity = " << vel.linear.x() << ", " << vel.linear.y() << ", " << vel.linear.z() << ", " << std::endl;
+			std::cout << "=========================================================" << std::endl;
 
 			// Angular ----------------------------------------------------
 			// in world space
@@ -184,8 +194,10 @@ namespace tasy
 			// normalize
 			ori.orientation = q_new.into(); // orientation in world space
 
-			//std::cout << "getposPHYSX= " << m_physics_engine->get_position(entity).y() << std::endl;
-			//std::cout << "getposCOMPO= " << pos.pos.y() << std::endl;			
+			////std::cout << "getposPHYSX= " << m_physics_engine->get_position(entity).y() << std::endl;
+			////std::cout << "getposCOMPO= " << pos.pos.y() << std::endl;
+			// 
+			m_physics_engine->set_kinematic_body_target(entity, pos.pos, ori.orientation);
 		}
 	}
 

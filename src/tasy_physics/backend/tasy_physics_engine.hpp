@@ -349,7 +349,7 @@ namespace tasy
         \note Delta time is fixed. Orientation normalized please
         \note Movement is explicit. Physx need to be told where to put the kinematic body next.
         */
-        void update_kinematic_body_target(entity entity, vec3_f32 position, quaternion_f32 orientation);
+        void set_kinematic_body_target(entity entity, vec3_f32 position, quaternion_f32 orientation);
 
         // Getters
         //

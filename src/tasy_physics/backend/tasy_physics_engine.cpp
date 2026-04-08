@@ -554,20 +554,20 @@ namespace tasy {
         (void)damp_coef;
     }
 
-    void physics_engine::update_kinematic_body_target(entity entity, vec3_f32 position, quaternion_f32 orientation)
+    void physics_engine::set_kinematic_body_target(entity entity, vec3_f32 position, quaternion_f32 orientation)
     {
         auto it = m_entity_actor_map.find(entity);
-        assert(it != m_entity_actor_map.end() && "[physics_engine::update_kinematic_body_target] Entity is not in the map!");
+        assert(it != m_entity_actor_map.end() && "[physics_engine::set_kinematic_body_target] Entity is not in the map!");
 
         const actor* a_actor = it->second.get();
 
-        assert(a_actor->rb_type == RigidBodyType::KINEMATIC && "[physics_engine::update_kinematic_body_target] Entity is trying to update kinematic in physx but it's NOT KINEMATIC!");
+        assert(a_actor->rb_type == RigidBodyType::KINEMATIC && "[physics_engine::set_kinematic_body_target] Entity is trying to update kinematic in physx but it's NOT KINEMATIC!");
 
         physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
-        assert(rigid_actor && "[physics_engine::update_kinematic_body_target] rigid_actor is nullptr!");
+        assert(rigid_actor && "[physics_engine::set_kinematic_body_target] rigid_actor is nullptr!");
 
         physx::PxRigidDynamic* a_kinematic = rigid_actor->is<physx::PxRigidDynamic>();
-        assert(a_kinematic && "[physics_engine::update_kinematic_body_target] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+        assert(a_kinematic && "[physics_engine::set_kinematic_body_target] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
 
         PxVec3 pos(position.x(), position.y(), position.z());
         PxQuat quat(orientation.i, orientation.j, orientation.k, orientation.r);
