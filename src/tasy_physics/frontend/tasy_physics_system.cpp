@@ -445,20 +445,44 @@ namespace tasy
 		for (auto [entity, vel] : velocities) {
 			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
 			{
-				physical_world.velocity_change_cmd_buffer.push_back({ entity, vel.linear });
-				physical_world.rotation_change_cmd_buffer.push_back({ entity, vel.angular_body,  vel.angular_world});
+				// if DYNAMIC, user could want to change velocity manually, ignoring simulation
+				if (m_physics_engine->entity_rb_is_of_type(entity, RigidBodyType::DYNAMIC)) 
+				{
+					vec3_f32 vel_physics = m_physics_engine->get_velocity(entity);
+					// Checks if the velocity linear is almost the same, if it's NOT then the command is produced
+					if (!almost_equal(vel_physics, vel.linear, tolerance)) {
+#ifdef _DEBUG
+						std::cout << "[physics_system::process_dirty_velocities] A Dynamic body velocity marked as dirty is about to be set. The physics engine might ignore forces acting on this body by doing that. Prefer add_force with force_mode::VELOCITY if the intent is to keep a real simulation." << std::endl;
+#endif // _DEBUG
+						physical_world.velocity_change_cmd_buffer.push_back({ entity, vel.linear });
+					}
+
+					vec3_f32 rot_physics = m_physics_engine->get_rotation(entity);
+					// Checks if the velocity angular is almost the same, if it's NOT then the command is produced
+					if (!almost_equal(rot_physics, vel.angular_world, tolerance)) {
+#ifdef _DEBUG
+						std::cout << "[physics_system::process_dirty_velocities] A Dynamic body rotation marked as dirty is about to be set. The physics engine might ignore forces acting on this body by doing that. Prefer add_force with force_mode::VELOCITY if the intent is to keep a real simulation." << std::endl;
+#endif // _DEBUG
+						physical_world.rotation_world_change_cmd_buffer.push_back({ entity, vel.angular_world });
+					}
+#ifdef _DEBUG
+					if (!almost_equal(vec3_f32::zero, vel.angular_body, tolerance)) {
+						std::cout << "[physics_system::process_dirty_velocities] A Dynamic body rotation marked as dirty for BODY SPACE, but DYNAMIC bodies ignore body/local space values. You should perform the desired rotation in world space." << std::endl;
+					}
+#endif // _DEBUG
+				}
+
+				// KINEMATICS ARE PROCESSED IN INTEGRATE METHOD
+				// 
+				//else if (m_physics_engine->entity_rb_is_of_type(entity, RigidBodyType::KINEMATIC)) 
+				//{
+				//	physical_world.velocity_change_cmd_buffer.push_back({ entity, vel.linear });
+				//	physical_world.rotation_world_change_cmd_buffer.push_back({ entity, vel.angular_world });
+				//	physical_world.rotation_body_change_cmd_buffer.push_back({ entity, vel.angular_body });
+				//}
 			}
 		}
     }
-
-  //  void physics_system::process_dirty_acceleration(ecs &engine_ecs_system, physics_world &physical_world)
-  //  {
-		//(void)engine_ecs_system;
-		//(void)physical_world;
-		//// engine_ecs_system.iter<acceleration>();
-		//// Queries ecs for entities that have physical components and that have dirty acceleration components
-		//// produces command for acceleration change
-  //  }
 
     void physics_system::process_dirty_accelerations(ecs &engine_ecs_system, physics_world &physical_world)
     {
