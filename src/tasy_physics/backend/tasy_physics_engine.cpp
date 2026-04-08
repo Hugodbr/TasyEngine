@@ -322,6 +322,17 @@ namespace tasy {
             case geometry_type::PLANE:
             {
                 std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
+                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
+                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
+                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
+                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
+                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
+                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
+                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
+                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
+                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
+                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
+                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
 
                 const tasy::plane_geometry* pln = dynamic_cast<const tasy::plane_geometry*>(&geometry);
 

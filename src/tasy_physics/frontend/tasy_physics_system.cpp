@@ -319,7 +319,7 @@ namespace tasy
 				box_geometry bxg = box_geometry({ cmd.cb.half_x, cmd.cb.half_y, cmd.cb.half_z });
 				if (!bxg.is_valid())
 					std::cerr << "[physics_system::consume_add_collider_commands] Box geometry not valid!" << std::endl;
-				m_physics_engine->attach_collider(cmd.entity, bxg, cmd.cb.is_trigger);
+				m_physics_engine->attach_collider(cmd.entity, bxg, false);
 				break;
 			}
 			case geometry_type::SPHERE:
@@ -327,7 +327,7 @@ namespace tasy
 				sphere_geometry spg = sphere_geometry(cmd.cs.radius);
 				if (!spg.is_valid())
 					std::cerr << "[physics_system::consume_add_collider_commands] Sphere geometry not valid!" << std::endl;
-				m_physics_engine->attach_collider(cmd.entity, spg, cmd.cs.is_trigger);
+				m_physics_engine->attach_collider(cmd.entity, spg, false);
 				break;
 			}
 			case geometry_type::CAPSULE:
@@ -335,7 +335,7 @@ namespace tasy
 				capsule_geometry cpg = capsule_geometry(cmd.cc.radius, cmd.cc.half_height);
 				if (!cpg.is_valid())
 					std::cerr << "[physics_system::consume_add_collider_commands] Capsule geometry not valid!" << std::endl;
-				m_physics_engine->attach_collider(cmd.entity, cpg, cmd.cc.is_trigger);
+				m_physics_engine->attach_collider(cmd.entity, cpg, false);
 				break;
 			}
 			case geometry_type::PLANE:
@@ -343,7 +343,7 @@ namespace tasy
 				plane_geometry plg = plane_geometry(cmd.cp.normal, cmd.cp.distance);
 				if (!plg.is_valid())
 					std::cerr << "[physics_system::consume_add_collider_commands] Plane geometry not valid!" << std::endl;
-				m_physics_engine->attach_collider(cmd.entity, plg, cmd.is_trigger);
+				m_physics_engine->attach_collider(cmd.entity, plg, false);
 				break;
 			}
 			}
@@ -362,7 +362,7 @@ namespace tasy
 				box_geometry bxg = box_geometry({ cmd.sb.half_x, cmd.sb.half_y, cmd.sb.half_z });
 				if (!bxg.is_valid())
 					std::cerr << "[physics_system::consume_add_sensor_commands] Box geometry not valid!" << std::endl;
-				m_physics_engine->attach_collider(cmd.entity, bxg, cmd.is_trigger);
+				m_physics_engine->attach_collider(cmd.entity, bxg, true);
 				break;
 			}
 			case geometry_type::SPHERE:
@@ -370,7 +370,7 @@ namespace tasy
 				sphere_geometry spg = sphere_geometry(cmd.ss.radius);
 				if (!spg.is_valid())
 					std::cerr << "[physics_system::consume_add_sensor_commands] Sphere geometry not valid!" << std::endl;
-				m_physics_engine->attach_collider(cmd.entity, spg, cmd.is_trigger);
+				m_physics_engine->attach_collider(cmd.entity, spg, true);
 				break;
 			}
 			case geometry_type::CAPSULE:
@@ -378,7 +378,7 @@ namespace tasy
 				capsule_geometry cpg = capsule_geometry(cmd.sc.radius, cmd.sc.half_height);
 				if (!cpg.is_valid())
 					std::cerr << "[physics_system::consume_add_sensor_commands] Capsule geometry not valid!" << std::endl;
-				m_physics_engine->attach_collider(cmd.entity, cpg, cmd.is_trigger);
+				m_physics_engine->attach_collider(cmd.entity, cpg, true);
 				break;
 			}
 
