@@ -206,8 +206,23 @@ namespace tasy
 			////std::cout << "getposPHYSX= " << m_physics_engine->get_position(entity).y() << std::endl;
 			////std::cout << "getposCOMPO= " << pos.pos.y() << std::endl;
 			// 
-			m_physics_engine->set_kinematic_body_target(entity, pos.pos, ori.ori);
+			const auto& cb = engine_ecs_system.find<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, entity);
+			std::vector<tasy::entity> overlaps;
+			m_physics_engine->check_box_overlap(pos.pos, cb.half_extends * 1.0f, overlaps);
+
+			bool other_hit = false;
+			for (auto e : overlaps) {
+				// Con esto no te detectas a ti mismo
+				if (e != entity) {
+					//std::cout << "hit Entity: " << e << std::endl;
+					other_hit = true;
+				}
+			}
+			if (!other_hit)
+				m_physics_engine->set_kinematic_body_target(entity, pos.pos, ori.ori);
+
 		}
+
 	}
 
     void physics_system::clear_debug_data(physics_world &physical_world)
