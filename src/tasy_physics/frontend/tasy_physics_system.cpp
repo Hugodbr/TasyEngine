@@ -4,6 +4,7 @@
 #include <algorithm>
 
 #include <frontend/components/tasy_physics_colliders.hpp>
+#include <frontend/tasy_physics_api.hpp>
 #include <backend/types/tasy_physics_box_geometry.hpp>
 #include <backend/types/tasy_physics_sphere_geometry.hpp>
 #include <backend/types/tasy_physics_capsule_geometry.hpp>
@@ -301,6 +302,8 @@ namespace tasy
 		//physical_world.collider_change_cmd_buffer.clear();
 		physical_world.add_force_cmd_buffer.clear();
 		physical_world.add_torque_cmd_buffer.clear();
+		physical_world.clear_force_cmd_buffer.clear();
+		physical_world.clear_torque_cmd_buffer.clear();
 		physical_world.entity_change_cmd_buffer.clear();
 		// clear all wold command buffers. All was processed but physics system at this point for this frame
     }
@@ -541,9 +544,14 @@ namespace tasy
 
 	// =================================================================================================
 	// Consume commands
+
     void physics_system::consume_add_force_commands(physics_world &physical_world)
     {
 		for (auto& cmd : physical_world.add_force_cmd_buffer) {
+			if (m_physics_engine->entity_rb_is_of_type(cmd.entity, RigidBodyType::KINEMATIC)) {
+				std::cout << "[physics_system::consume_add_force_commands] Only valid for dynamic or static bodies, not kinematic. Sorry, I don't make the rules." << std::endl;
+				return;
+			}
 			m_physics_engine->add_force(cmd.entity, cmd.force, cmd.f_m);
 		}
     }
@@ -551,6 +559,10 @@ namespace tasy
 	void physics_system::consume_add_torque_commands(physics_world& physical_world)
 	{
 		for (auto& cmd : physical_world.add_torque_cmd_buffer) {
+			if (m_physics_engine->entity_rb_is_of_type(cmd.entity, RigidBodyType::KINEMATIC)) {
+				std::cout << "[physics_system::consume_add_torque_commands] Only valid for dynamic or static bodies, not kinematic. Sorry, I don't make the rules." << std::endl;
+				return;
+			}
 			m_physics_engine->add_torque(cmd.entity, cmd.torque, cmd.f_m);
 		}
 	}

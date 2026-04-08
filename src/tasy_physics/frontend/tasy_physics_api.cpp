@@ -221,6 +221,38 @@ namespace tasy {
 		pw.add_torque_cmd_buffer.push_back(cmd);
 	}
 
+	void physics_api::clear_forces_of_type(entity ent, physics_world& pw, tasy::force_mode_type fmt)
+	{
+		clear_force_cmd cmd;
+		cmd.entity = ent;
+		cmd.f_m = fmt;
+		pw.clear_force_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::clear_all_forces_types(entity ent, physics_world& pw)
+	{
+		clear_force_cmd cmd;
+		cmd.entity = ent;
+		cmd.f_m = force_mode_type::ALL;
+		pw.clear_force_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::clear_torques_of_type(entity ent, physics_world& pw, tasy::force_mode_type fmt)
+	{
+		clear_torque_cmd cmd;
+		cmd.entity = ent;
+		cmd.f_m = fmt;
+		pw.clear_torque_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::clear_all_torques_types(entity ent, physics_world& pw)
+	{
+		clear_torque_cmd cmd;
+		cmd.entity = ent;
+		cmd.f_m = force_mode_type::ALL;
+		pw.clear_torque_cmd_buffer.push_back(cmd);
+	}
+
 	bool physics_api::check_raycast(physics_engine& physics_engine, const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance)
 	{
 		return physics_engine.check_raycast(origin, dir, distance, hitEntity, hitDistance);

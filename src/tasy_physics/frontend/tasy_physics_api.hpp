@@ -60,6 +60,10 @@ namespace tasy {
 		// --- FORCES ---
 		static void add_force(entity ent, physics_world &pw, tasy::vec3<float> force, tasy::force_mode fm);
 		static void add_torque(entity ent, physics_world &pw, tasy::vec3<float> torque, tasy::force_mode fm);
+		static void clear_forces_of_type(entity ent, physics_world &pw, tasy::force_mode_type fmt);
+		static void clear_all_forces_types(entity ent, physics_world &pw);
+		static void clear_torques_of_type(entity ent, physics_world &pw, tasy::force_mode_type fmt);
+		static void clear_all_torques_types(entity ent, physics_world &pw);
 
 		// --- COLLISIONS ---
 		// Raycast
