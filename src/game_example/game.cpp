@@ -344,6 +344,9 @@ namespace game_physics_updated {
     extern "C" {
         __declspec(dllexport) void init_game(tasy::engine* engine) {
 
+            init_lua(engine);
+            load_level(engine);
+
             //CREATE CAMARA
             engine->add_component<tasy::camera>(THE_CAMERA = engine->create_entity_with_transform());
             float point = 12.0f;
@@ -359,6 +362,13 @@ namespace game_physics_updated {
 
 			//create_axis(engine);
             //prueba_Audio(engine);
+
+            auto spk = engine->iter_leading<tasy::speaker>(tasy::ecs::SPEAKER_CMP_ID);
+            for (auto [entity, speaker] : spk) {
+                engine->play_sound(entity);
+            }
+            
+
             init_physics_test(engine);
             
         }
