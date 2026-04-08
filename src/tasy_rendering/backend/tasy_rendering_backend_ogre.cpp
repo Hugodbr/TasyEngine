@@ -156,6 +156,46 @@ namespace tasy{
         }
     }
 
+    void rendering_backend_ogre::load_material_for_sky_dome(const std::string& png_path)
+    {
+		add_path_to_ogre_resource_loading(png_path);
+        
+        std::string file_name = extract_file_name_from_file_path(png_path);
+		std::string file_grp = extract_folder_path_from_file_path(png_path);
+
+        Ogre::TextureManager& tm = Ogre::TextureManager::getSingleton();
+        if (tm.resourceExists(file_name)) return;
+
+        Ogre::Image img;
+        img.load(file_name, file_grp);
+
+        Ogre::TextureManager::getSingleton().loadImage(
+            png_path,
+            file_grp,
+            img
+        );
+
+        Ogre::MaterialPtr mat =
+            Ogre::MaterialManager::getSingleton().create(png_path, file_grp);
+
+        Ogre::Technique* tech = mat->getTechnique(0);
+        Ogre::Pass* pass = tech->getPass(0);
+
+        pass->setLightingEnabled(false);
+        pass->setDepthWriteEnabled(false);
+        pass->setDepthCheckEnabled(false);
+
+        Ogre::TextureUnitState* tus = pass->createTextureUnitState(file_name);
+        tus->setTextureAddressingMode(Ogre::TextureUnitState::TAM_CLAMP);
+    }
+
+    void rendering_backend_ogre::set_sky_dome(const std::string& png_path, float curvature, float tiling, float distance, bool draw_first)
+    {
+		load_material_for_sky_dome(png_path);
+
+		scene_storage.at(0)->setSkyDome(true, png_path, curvature, tiling, distance, draw_first);
+    }
+
     //NODES AND ENTITIES =============================================================================================================
         node_id_t rendering_backend_ogre::create_node(bool visible){
             //CREATE NODE IN OGRE SCENE

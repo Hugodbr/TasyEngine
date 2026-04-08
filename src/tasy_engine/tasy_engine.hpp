@@ -264,7 +264,7 @@ namespace tasy {
         view_leading<Ts...> iter_leading(Components ...pools);
 
         TASY_API tasy::component get_cmp_id(ecs::cmp_ids);
-
+        TASY_API void set_sky_dome(const std::string& png_path, float curvature = 5.0f, float tiling = 8.0f, float distance = 4000.0f, bool draw_first = true);
 
 #pragma endregion
 

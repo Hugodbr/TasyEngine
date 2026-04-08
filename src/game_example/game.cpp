@@ -341,6 +341,12 @@ namespace game_physics_updated {
 
     }
 
+    void sky_dome_creation(tasy::engine* eng) {
+        eng->set_sky_dome("assets/2D/tiling.png", 30.0f, 1.0f);
+        //LOOKS AT THE DOME
+        //eng->look_towards_direction(THE_CAMERA, tasy::vec3_f32{1,0.5f,1});
+    }
+
     extern "C" {
         __declspec(dllexport) void init_game(tasy::engine* engine) {
 
@@ -370,6 +376,7 @@ namespace game_physics_updated {
             
 
             init_physics_test(engine);
+            sky_dome_creation(engine);
             
         }
         __declspec(dllexport) void update_game(tasy::engine* engine) {

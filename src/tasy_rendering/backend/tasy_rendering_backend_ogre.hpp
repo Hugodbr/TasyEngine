@@ -94,6 +94,10 @@ namespace tasy{
         void update();
         void end_ogre();
 
+        void load_material_for_sky_dome(const std::string& png_path);
+
+        void set_sky_dome(const std::string& png_path, float curvature, float tiling, float distance, bool draw_first);
+
         //NODES AND ENTITIES
         /**
          * Pushes scene to the top of the scene stack, returns the id of the scene just created

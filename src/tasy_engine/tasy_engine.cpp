@@ -327,6 +327,11 @@ namespace tasy{
         return engine_ecs_system.get_cmp_id(cmp_enum_value);
     }
 
+    TASY_API void engine::set_sky_dome(const std::string& png_path, float curvature, float tiling, float distance, bool draw_first)
+    {
+        engine_rendering_system.backend.set_sky_dome(png_path, curvature, tiling, distance, draw_first);
+    }
+
     void engine::initialize_general_component_lua()
     {
 
