@@ -24,6 +24,7 @@ namespace tasy {
         using array_type = std::array<scalar_type, dimension_type_v>;
 
         static const vec_type zero;
+        static const vec_type one;
 
         array_type components;
 
@@ -1339,6 +1340,13 @@ namespace tasy {
 
     template <std::size_t Dim, typename S>
     inline constexpr typename vec<Dim, S>::vec_type vec<Dim, S>::zero{};
+
+    template <std::size_t Dim, typename S>
+    inline constexpr typename vec<Dim, S>::vec_type vec<Dim, S>::one = [] {
+        typename vec<Dim, S>::vec_type v{};
+        for (auto& c : v.components) c = S(1);
+        return v;
+        }();
 
     template <std::size_t Dim, typename S>
     std::ostream& operator<<(std::ostream& os, const vec<Dim, S>& v) {
