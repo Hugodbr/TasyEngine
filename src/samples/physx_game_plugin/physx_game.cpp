@@ -168,7 +168,9 @@ namespace game_physics_updated {
             }
         }
     }
+
 #pragma endregion raycast_test
+
 
 
 #pragma region kinematic_test
@@ -178,20 +180,21 @@ namespace game_physics_updated {
         happy_cube_Kin = engine->create_entity_with_transform();
         engine->add_component<tasy::rendering_entity>(happy_cube_Kin, "cube.mesh");
         auto rbk = tasy::rigidbody_kinematic();
-        rbk.linear_damping_coef = 0.5;
+        rbk.linear_damping_coef = 0.5f;
+        rbk.angular_damping_coef = 0.5f;
         engine->add_component<tasy::rigidbody_kinematic>(happy_cube_Kin, rbk);
         tasy::collider_box cb_k;
         cb_k.half_x = 0.5f;
         cb_k.half_y = 0.5f;
         cb_k.half_z = 0.5f;
         engine->add_component<tasy::collider_box>(happy_cube_Kin, cb_k);
-        auto& pos_d = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, happy_cube_Kin);
-        pos_d.pos.y() = 3.0f;
+        //auto& pos_d = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, happy_cube_Kin);
+        //pos_d.pos.y() = 3.0f;
 
-        auto& vel_k = engine->find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, happy_cube_Kin);
-        vel_k.linear.y() = 1.0f;
-        vel_k.angular_world.y() = 0.1f;
-        vel_k.angular_body.x() = 1.0f;
+        //auto& vel_k = engine->find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, happy_cube_Kin);
+        //vel_k.linear.y() = 1.0f;
+        //vel_k.angular_world.y() = 0.1f;
+        //vel_k.angular_body.x() = 1.0f;
 
 
         // DYNAMIC
@@ -228,6 +231,63 @@ namespace game_physics_updated {
         //vel_k.linear.y() = 1.0f;
         (void)engine;
     }
+
+
+    void update_kinematic_input(tasy::engine* eng) {
+        //return state. true if pressed
+        if (eng->get_key(tasy::input::Key::W)) {
+
+            auto& acc = eng->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, happy_cube_Kin);
+            acc.angular_body.x() = 10.0f;
+
+            //auto& vel_k = engine->find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, happy_cube_Kin);
+            //vel_k.linear.y() = 1.0f;
+            //vel_k.angular_world.y() = 0.1f;
+            //vel_k.angular_body.x() = 1.0f;
+
+        }
+        if (eng->get_key(tasy::input::Key::S)) {
+            auto& acc = eng->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, happy_cube_Kin);
+            acc.angular_body.x() = -10.0f;
+        }
+        if (eng->get_key(tasy::input::Key::A)) {
+            auto& acc = eng->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, happy_cube_Kin);
+            acc.angular_body.y() = -10.0f;
+        }
+        if (eng->get_key(tasy::input::Key::D)) {
+            auto& acc = eng->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, happy_cube_Kin);
+            acc.angular_body.y() = 10.0f;
+        }
+        if (eng->get_key(tasy::input::Key::Space)) {
+            auto& acc = eng->find_component<tasy::velocity>(tasy::ecs::ACCELERATION_CMP_ID, happy_cube_Kin);
+            acc.linear.y() = 10.0f;
+        }
+
+        if (eng->get_key(tasy::input::Esc)) {}
+
+        //return state. true if pressed
+        if (eng->get_mouse(tasy::input::Mouse_L)) {
+            tasy::log("Left mouse button is pressed");
+        }
+        if (eng->get_mouse(tasy::input::Mouse_M)) {
+
+        }
+        if (eng->get_mouse_down(tasy::input::Mouse_R)) {
+
+        }
+        if (eng->get_mouse_up(tasy::input::Mouse_X1)) {
+
+        }
+
+        //position and delta are in pixels, with the origin in the top left corner of the screen. 
+        auto mouse_pos = eng->get_mouse_position();
+        //Delta is the difference in position since the last frame
+        auto mouse_delta = eng->get_mouse_delta();
+        //this is a int64, ptrdiff is 64 in x64 and 32 in x32 systems
+  //      ptrdiff_t mouse_x_pos = mouse_pos.x();
+        //tasy::log("muerte y destrucción q si no no me deja compilar: " + std::to_string(mouse_x_pos));
+        mouse_pos.x();
+    }
 #pragma endregion kinematic_test
 
     extern "C" {
@@ -253,8 +313,8 @@ namespace game_physics_updated {
 
         __declspec(dllexport) void update_game(tasy::engine* engine) 
         {
-            update_input(engine);
-
+            //update_input(engine);
+            update_kinematic_input(engine);
             (void)engine;
         }
 

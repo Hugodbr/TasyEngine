@@ -158,10 +158,10 @@ namespace tasy
 		{
 			assert(m_physics_engine->entity_has_actor(entity) && "[physics_system::integrate_kinematic_bodies] Should be impossible.");
 
-			std::cout << "=========================================================" << std::endl;
-			std::cout << "position = " << pos.pos.x() << ", " << pos.pos.y() << ", " << pos.pos.z() << ", " << std::endl;
-			std::cout << "velocity = " << vel.linear.x() << ", " << vel.linear.y() << ", " << vel.linear.z() << ", " << std::endl;
-			std::cout << "--------------------------------------------------------" << std::endl;
+			//std::cout << "=========================================================" << std::endl;
+			//std::cout << "position = " << pos.pos.x() << ", " << pos.pos.y() << ", " << pos.pos.z() << ", " << std::endl;
+			//std::cout << "velocity = " << vel.linear.x() << ", " << vel.linear.y() << ", " << vel.linear.z() << ", " << std::endl;
+			//std::cout << "--------------------------------------------------------" << std::endl;
 
 
 			// Linear -----------------------------------------------------
@@ -170,9 +170,9 @@ namespace tasy
 			vel.linear *= std::powf(rb.linear_damping_coef, dt_f);
 			pos.pos += vel.linear * dt_f;
 
-			std::cout << "position = " << pos.pos.x() << ", " << pos.pos.y() << ", " << pos.pos.z() << ", " << std::endl;
-			std::cout << "velocity = " << vel.linear.x() << ", " << vel.linear.y() << ", " << vel.linear.z() << ", " << std::endl;
-			std::cout << "=========================================================" << std::endl;
+			//std::cout << "position = " << pos.pos.x() << ", " << pos.pos.y() << ", " << pos.pos.z() << ", " << std::endl;
+			//std::cout << "velocity = " << vel.linear.x() << ", " << vel.linear.y() << ", " << vel.linear.z() << ", " << std::endl;
+			//std::cout << "=========================================================" << std::endl;
 
 			// Angular ----------------------------------------------------
 			// in world space
@@ -197,6 +197,11 @@ namespace tasy
 
 			// normalize
 			ori.orientation = q_new.into(); // orientation in world space
+
+			// Resets acceleration to zero. They are not conserved
+			acc.linear = vec3_f32::zero;
+			acc.angular_body = vec3_f32::zero;
+			acc.angular_world = vec3_f32::zero;
 
 			////std::cout << "getposPHYSX= " << m_physics_engine->get_position(entity).y() << std::endl;
 			////std::cout << "getposCOMPO= " << pos.pos.y() << std::endl;
