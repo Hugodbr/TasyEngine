@@ -627,11 +627,17 @@ namespace tasy {
         else if constexpr (std::is_same_v<T, tasy::collider_box>) {
 
             static_assert(
-                (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::collider_box> && ...)),
-                "collider_box expects one collider_box!"
+                (sizeof...(Params) == 0 || sizeof...(Params) == 1
+                    && (std::is_same_v<std::decay_t<Params>, tasy::collider_box> && ...)),
+                "collider_box expects one collider_box or no additional arguments if the intent is to use AABB size!!"
                 );
-
-            physics_api::add_box_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
+            if constexpr (sizeof...(Params) == 0)
+                physics_api::add_collider_cmp(engine_ecs_system, ent_id, physical_world, geometry_type::BOX,
+                    engine_rendering_system.backend.get_bounding_box_size(
+                        engine_ecs_system.find<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id).rendering_entity_id)
+                );
+            else
+                physics_api::add_box_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::collider_sphere>) {
 

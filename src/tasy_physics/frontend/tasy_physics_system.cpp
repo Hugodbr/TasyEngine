@@ -351,7 +351,7 @@ namespace tasy
 			{
 			case geometry_type::BOX:
 			{
-				box_geometry bxg = box_geometry({ cmd.cb.half_x, cmd.cb.half_y, cmd.cb.half_z });
+				box_geometry bxg = box_geometry(cmd.cb.half_extends);
 				if (!bxg.is_valid())
 					std::cerr << "[physics_system::consume_add_collider_commands] Box geometry not valid!" << std::endl;
 				m_physics_engine->attach_collider(cmd.entity, bxg, false);

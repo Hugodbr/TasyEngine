@@ -117,35 +117,42 @@ namespace tasy {
 		pw.add_rb_kinematic_cmd_buffer.push_back(cmd);
 	}
 
-	//void physics_api::add_collider_cmp(ecs& ecs, entity ent, physics_world& pw, geometry_type geo_type)
-	//{
-	//	switch (geo_type) {
-	//	case geometry_type::BOX:
-	//	{
-	//		collider_box cb_cmp;
-	//		add_box_collider_cmp(ecs, ent, pw, cb_cmp);
-	//		break;
-	//	}
-	//	case geometry_type::SPHERE:
-	//	{
-	//		collider_sphere cs_cmp;
-	//		add_sphere_collider_cmp(ecs, ent, pw, cs_cmp);
-	//		break;
-	//	}
-	//	case geometry_type::CAPSULE:
-	//	{
-	//		collider_capsule cc_cmp;
-	//		add_capsule_collider_cmp(ecs, ent, pw, cc_cmp);
-	//		break;
-	//	}
-	//	case geometry_type::PLANE:
-	//	{
-	//		collider_plane cp_cmp;
-	//		add_plane_collider_cmp(ecs, ent, pw, cp_cmp);
-	//		break;
-	//	}
-	//	}
-	//}
+	void physics_api::add_collider_cmp(ecs& ecs, entity ent, physics_world& pw, geometry_type geo_type, vec3_f32 aabb)
+	{
+		switch (geo_type) {
+		case geometry_type::BOX:
+		{
+			// MULTIPLY BY SCALE
+			const auto& sc = ecs.find<tasy::scale>(tasy::ecs::SCALE_CMP_ID, ent);
+			std::cout << "scale en add collider: " << sc.scale << std::endl;
+
+			collider_box cb_cmp;
+			cb_cmp.half_extends = aabb * sc.scale / 2.0f;
+			std::cout << "halfexc add collider: " << cb_cmp.half_extends << std::endl;
+
+			add_box_collider_cmp(ecs, ent, pw, cb_cmp);
+			break;
+		}
+		case geometry_type::SPHERE:
+		{
+			collider_sphere cs_cmp;
+			add_sphere_collider_cmp(ecs, ent, pw, cs_cmp);
+			break;
+		}
+		case geometry_type::CAPSULE:
+		{
+			collider_capsule cc_cmp;
+			add_capsule_collider_cmp(ecs, ent, pw, cc_cmp);
+			break;
+		}
+		case geometry_type::PLANE:
+		{
+			collider_plane cp_cmp;
+			add_plane_collider_cmp(ecs, ent, pw, cp_cmp);
+			break;
+		}
+		}
+	}
 
 	void physics_api::add_box_collider_cmp(ecs& ecs, entity ent, physics_world &pw, collider_box cb_cmp)
 	{
