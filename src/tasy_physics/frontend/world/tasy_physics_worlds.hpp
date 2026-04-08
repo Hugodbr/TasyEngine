@@ -1,7 +1,7 @@
 #pragma once
 
 #include <vector>
-#include <frontend/world/tasy_physics_debug_data.hpp>
+#include <tasy_physics_debug_data.hpp>
 #include <frontend/world/commands/tasy_physics_cmd_components.hpp>
 #include <frontend/world/commands/tasy_physics_cmd_forces.hpp>
 #include <frontend/world/commands/tasy_physics_cmd_changes.hpp>
@@ -39,8 +39,11 @@ namespace tasy
 		std::vector<rotation_world_change_cmd> rotation_world_change_cmd_buffer {};
 		std::vector<acc_rotation_world_change_cmd> acc_rotation_world_change_cmd_buffer {};
 		//std::vector<collider_change_cmd> collider_change_cmd_buffer {};
-		//std::vector<mass_change_cmd> mass_change_cmd_buffer {};
+		std::vector<mass_change_cmd> mass_change_cmd_buffer {};
+		std::vector<damping_change_cmd> damping_change_cmd_buffer{};
+		std::vector<max_velocity_change_cmd> max_velocity_change_cmd_buffer{};
 		std::vector<entity_change_cmd> entity_change_cmd_buffer {};
+
 
 		// forces
 		std::vector<add_force_cmd> add_force_cmd_buffer {};

@@ -1,10 +1,8 @@
 #pragma once
 
-#include <tasy_any_vector.hpp>
 #include <backend/tasy_physics_engine.hpp>
 #include <frontend/tasy_physics_system.hpp>
 #include <frontend/world/tasy_physics_worlds.hpp>
-#include <frontend/types/tasy_physics_geometries.hpp>
 #include <frontend/types/tasy_physics_force_modes.hpp>
 #include <frontend/components/tasy_physics_rigidbodies.hpp>
 #include <frontend/components/tasy_physics_colliders.hpp>
@@ -73,6 +71,13 @@ namespace tasy {
 		static bool check_box_overlap(physics_engine& physics_engine, const tasy::vec3<float>& center, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities);
 		static bool check_capsule_overlap(physics_engine& physics_engine, const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities);
 
+
+		// --- SETTERS FOR DYNAMIC BODIES ---
+		static void set_mass(entity ent, physics_world& pw, float mass);
+		static void set_linear_damping(entity ent, physics_world& pw, float lDamping);
+		static void set_angular_damping(entity ent, physics_world& pw, float aDamping);
+		static void set_max_linear_velocity(entity ent, physics_world& pw, tasy::vec3_f32 maxLVel);
+		static void set_max_angular_velocity(entity ent, physics_world& pw, tasy::vec3_f32 MaxAVel);
 	};
 
 }

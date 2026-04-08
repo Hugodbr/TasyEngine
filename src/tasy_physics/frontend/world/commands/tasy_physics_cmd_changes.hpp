@@ -112,6 +112,18 @@ namespace tasy
 		float mass;
 	};
 
+	struct damping_change_cmd {
+		entity entity;
+		float linear;
+		float angular;
+	};
+
+	struct max_velocity_change_cmd {
+		entity entity;
+		tasy::vec3_f32 max_linear_velocity;
+		tasy::vec3_f32 max_angular_velocity;
+	};
+
 	enum class EntityChangeType {
 		ADD,
 		REMOVE,

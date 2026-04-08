@@ -191,7 +191,7 @@
 #include "backend/tasy_physics_actor.hpp"
 #include "backend/tasy_physics_callbacks.hpp"
 #include "frontend/types/tasy_physics_force_modes.hpp"
-#include "frontend/world/tasy_physics_debug_data.hpp"
+#include <tasy_physics_debug_data.hpp>
 #include "frontend/components/tasy_physics_colliders.hpp"
 #include "backend/types/tasy_physics_geometry.hpp"
 

@@ -281,6 +281,9 @@ namespace tasy{
         void update_particle_generator_force_affector_data(Ogre::ParticleAffector* force, const particle_generator& component_data);
         void update_particle_generator_color_affector_data(Ogre::ParticleAffector* color, const particle_generator& component_data);
 		void update_particle_generator_rotation_affector_data(Ogre::ParticleAffector* rotation, const particle_generator& component_data);
+
+        //DEBUG GIZMOS
+        Ogre::SceneNode* gizmo_node;
     };
 }
 

@@ -108,6 +108,8 @@ namespace tasy{
         light_storage.push_back_scene();
 		particle_generator_storage.push_back_scene();
         entity_storage.push_back_scene();
+
+        gizmo_node = scene_storage.at(0)->getRootSceneNode()->createChildSceneNode();
         
 		load_default_resources();
     }
