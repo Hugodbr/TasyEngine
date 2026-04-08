@@ -1014,17 +1014,20 @@ namespace tasy {
         {
             const PxDebugLine& line = rb.getLines()[i];
 
-            PxU32 c0 = line.color0;
+            //PxU32 c0 = line.color0;
 
-            uint8_t r0 = (c0 >> 16) & 0xFF;
-            uint8_t g0 = (c0 >> 8) & 0xFF;
-            uint8_t b0 = (c0) & 0xFF;
+            //uint8_t r0 = (c0 >> 16) & 0xFF;
+            //uint8_t g0 = (c0 >> 8) & 0xFF;
+            //uint8_t b0 = (c0) & 0xFF;
+
+            // TODO: Cast Px color to material
+            debug_material mtrl = MTRL_RED;
 
             debug_data.debug_data_lines_buffer.push_back(
                 debug_data_line(
                     vec3_f32{ static_cast<float>(line.pos0.x), static_cast<float>(line.pos0.y), static_cast<float>(line.pos0.z) },
                     vec3_f32{ static_cast<float>(line.pos1.x), static_cast<float>(line.pos1.y), static_cast<float>(line.pos1.z) },
-                    vec3_f32{ static_cast<float>(r0), static_cast<float>(g0), static_cast<float>(b0) }
+                    mtrl
                     ));
         }
     }

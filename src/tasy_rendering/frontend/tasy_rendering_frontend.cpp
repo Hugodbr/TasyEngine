@@ -280,7 +280,10 @@ namespace tasy {
         std::pair<int,int> size = backend.get_window_size();
         return size;
     }
-
+    void rendering_frontend::render_gizmos(const physics_debug_data& data)
+    {
+        backend.render_gizmos(data);
+    }
     int rendering_frontend::get_window_width()
     {
         return window_width;

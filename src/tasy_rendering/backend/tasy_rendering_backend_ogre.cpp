@@ -413,6 +413,11 @@ namespace tasy{
             const Ogre::AxisAlignedBox& box = ent->getBoundingBox();
             return ogre_to_tasy_vector(box.getSize());
         }
+        void rendering_backend_ogre::render_gizmos(const physics_debug_data& debug_data)
+        {
+            debug_renderer.reset_gizmos(gizmo_node);
+            debug_renderer.draw_gizmos(scene_storage.at(0), gizmo_node, debug_data);
+        }
         vec3_f32 rendering_backend_ogre::get_mesh_size_multiplier_to_convert_to_normalized_cube(Ogre::Entity* ent)
         {
 			tasy::vec3_f32 box_size = get_bounding_box_size(ent);
