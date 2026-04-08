@@ -34,10 +34,10 @@ namespace tasy{
         engine_physics_system.init(&engine_physics_engine);
 
         // - PHYSX TEST. DO NOT ERASE
-        //engine_physics_engine.create_scene();
+        engine_physics_engine.create_scene();
         //engine_physics_engine.create_rigid_dynamic(1);
         //engine_physics_engine.attach_collider(1, box_geometry(10.0f, 10.0f, 10.0f));
-        //engine_physics_engine.set_position(1, { 0.0f, 50.0f, 0.0f });
+        //engine_physics_engine.set_position(1, { 0.0f, 40.0f, 0.0f });
         //engine_physics_engine.add_entity_actor_to_scene(1);
         ////engine_physics_engine.add_force(1, { 0.0f, 30.0f, 0.0f }, force_mode::IMPULSE);
         ////std::cout << "init y: " << engine_physics_engine.get_position(1).y() << std::endl;
@@ -52,73 +52,7 @@ namespace tasy{
         lua_component_registry = new tasy::ComponentRegistry();
         tasy::LuaBinder::init_lua(lua_state);
 
-        // Enseñamos los tipos a lua
-
-        // Vec3 se complica un poco por como esta creado... las componentes son funciones.
-        // Enseñamos el Vector a Lua (Con Factories y Properties para esquivar las sobrecargas)
-        lua_state.new_usertype<tasy::vec3_f32>("Vec3",
-
-            // 1. FACTORY: Le enseñamos cómo construir un Vec3 desde Lua
-            sol::call_constructor, sol::factories(
-                []() { return tasy::vec3_f32{}; },
-                [](float x, float y, float z) { return tasy::vec3_f32{ x, y, z }; }
-            ),
-
-            // 2. PROPERTIES: Usamos lambdas para llamar a la función x() correcta
-            "x", sol::property(
-                [](const tasy::vec3_f32& v) -> float { return v.x(); }, // Getter (Leer)
-                [](tasy::vec3_f32& v, float val) { v.x() = val; } // Setter (Escribir)
-            ),
-            "y", sol::property(
-                [](const tasy::vec3_f32& v) -> float { return v.y(); },
-                [](tasy::vec3_f32& v, float val) { v.y() = val; }
-            ),
-            "z", sol::property(
-                [](const tasy::vec3_f32& v) -> float { return v.z(); },
-                [](tasy::vec3_f32& v, float val) { v.z() = val; }
-            )
-        );
-
-        lua_state.new_usertype<tasy::position>("Position",
-            sol::constructors<tasy::position(), tasy::position(tasy::vec3_f32)>(),
-            "pos", &tasy::position::pos
-        );
-
-        // Registramos pasándole una Lambda que llama al engine
-        lua_component_registry->register_component_type<tasy::position>("position",
-            [this](tasy::entity ent, tasy::position data) {
-                // Esto llamará a TU función con la lógica especial del motor
-                this->add_component<tasy::position>(ent, data);
-            }
-        );
-
-        // Registramos scale
-        lua_state.new_usertype<tasy::scale>("Scale",
-            sol::constructors<tasy::scale(), tasy::scale(tasy::vec3_f32)>(),
-            "scale", &tasy::scale::scale
-        );
-
-        lua_component_registry->register_component_type<tasy::scale>("scale",
-            [this](tasy::entity ent, tasy::scale data) {
-                this->add_component<tasy::scale>(ent, data);
-            }
-        );
-
-        // 2. Registramos RenderingEntity (Usando un struct Puente)
-        // Definimos un struct temporal solo para poder leer el string de Lua cómodamente
-        struct LuaRenderingProxy { std::string mesh_name; };
-
-        lua_state.new_usertype<LuaRenderingProxy>("RenderingEntity",
-            sol::constructors<LuaRenderingProxy(std::string)>(),
-            "mesh_name", &LuaRenderingProxy::mesh_name
-        );
-
-        lua_component_registry->register_component_type<LuaRenderingProxy>("rendering_entity",
-            [this](tasy::entity ent, LuaRenderingProxy data) {
-                // Aquí usamos el string que viene de Lua para llamar a la función de Ogre
-                this->add_component<tasy::rendering_entity>(ent, data.mesh_name);
-            }
-        );
+        initialize_engine_component_lua();
 
         //LOAD GAME
         // FIXME: define these (this conditional logic) in helper module
@@ -168,7 +102,7 @@ namespace tasy{
         if(update_game) 
             update_game(this);
 
-		//engine_audio.update();
+		engine_audio.update();
 
 		while (time_since_last_fixed_update >= time_between_fixed_updates) {
             fixed_update();
@@ -227,36 +161,6 @@ namespace tasy{
     void engine::demand_exit() {
         game_should_continue = false;
     }
-
-    bool engine::load(const char resource_name[32], TASY_RESOURCE_TYPE resource_type)
-    {
-        bool load_result = false;
-        switch (resource_type)
-        {
-        case MESH:
-            //load_result = loquesea.load_mesh(resource_name);
-            tasy::unimplemented_fail("Mesh loading is not yet implemented");
-            break;
-        case IMAGE:
-        case MATERIAL:
-            //load_result = TasyUI::crearMaterial(resource_name);
-            break;
-        case SOUND:
-            // load_result = engine_audio.load_sound(resource_key);
-            tasy::unimplemented_fail("Sound loading is not yet implemented");
-            break;
-        case MUSIC:
-            // load_result = engine_audio.load_music(resource_key);
-            tasy::unimplemented_fail("Music loading is not yet implemented");
-            break;
-        default:
-            tasy::debugbreak_fail_message("resource_type in call to load is not a valid TASY_RESOURCE_TYPE");
-        }
-
-        if (!load_result) tasy::debugbreak_fail_message("Failed to load resource named \"" + std::string(resource_name) + "\"");
-
-        return load_result;
-    }   
     
 
 #pragma region Entities
@@ -300,6 +204,7 @@ namespace tasy{
     }
 
     void engine::erase_entity(tasy::entity entity_id) {
+		//erase_all_entity_components(entity_id);
         engine_ecs_system.erase_entity(entity_id);
     }
 
@@ -393,14 +298,475 @@ namespace tasy{
         return engine_ecs_system.get_cmp_id(cmp_enum_value);
     }
 
+    void engine::initialize_general_component_lua()
+    {
+
+        //______________VEC3______________
+
+        // Vec3 is complicated... the components are functions.
+        // teach the vec to Lua (With Factories and Properties for dodge the overloads)
+        lua_state.new_usertype<tasy::vec3_f32>("Vec3",
+
+            // 1. FACTORY: teach how to build a Vec3 from Lua
+            sol::call_constructor, sol::factories(
+                []() { return tasy::vec3_f32{}; },
+                [](float x, float y, float z) { return tasy::vec3_f32{ x, y, z }; }
+            ),
+
+            // 2. PROPERTIES: We use lambdas to call the correct function x()
+            "x", sol::property(
+                [](const tasy::vec3_f32& v) -> float { return v.x(); }, // Getter
+                [](tasy::vec3_f32& v, float val) { v.x() = val; } // Setter
+            ),
+            "y", sol::property(
+                [](const tasy::vec3_f32& v) -> float { return v.y(); },
+                [](tasy::vec3_f32& v, float val) { v.y() = val; }
+            ),
+            "z", sol::property(
+                [](const tasy::vec3_f32& v) -> float { return v.z(); },
+                [](tasy::vec3_f32& v, float val) { v.z() = val; }
+            )
+        );
+        //______________Node______________
+
+        lua_state.new_usertype<tasy::node>("Node");
+
+         // Register wirh a Lambda that call the engine
+        lua_component_registry->register_component_type<bool>("node",
+            [this](tasy::entity ent, bool visible) {
+                // this call our function whith the special engine logic
+                this->add_component<tasy::node>(ent, visible);
+            }
+        );
+
+        //______________Position______________
+
+        lua_state.new_usertype<tasy::position>("Position",
+            sol::constructors<tasy::position(), tasy::position(tasy::vec3_f32)>(),
+            "pos", &tasy::position::pos
+        );
+
+        // We regestry wirh a Lambda that call the engine
+        lua_component_registry->register_component_type<tasy::position>("position",
+            [this](tasy::entity ent, tasy::position data) {
+                // this call our function whith the special engine logic
+                this->add_component<tasy::position>(ent, data);
+            }
+        );
+
+        //______________scale______________
+
+        lua_state.new_usertype<tasy::scale>("Scale",
+            sol::constructors<tasy::scale(), tasy::scale(tasy::vec3_f32)>(),
+            "scale", &tasy::scale::scale
+        );
+
+        lua_component_registry->register_component_type<tasy::scale>("scale",
+            [this](tasy::entity ent, tasy::scale data) {
+                this->add_component<tasy::scale>(ent, data);
+            }
+        );
+
+        //______________Rendering_Entity______________
+
+        // Register RenderingEntity(Use an struct)
+            // Define a temporal struct just to reed the string from lua
+        struct LuaRenderingProxy { std::string mesh_name; };
+
+        lua_state.new_usertype<LuaRenderingProxy>("RenderingEntity",
+            sol::constructors<LuaRenderingProxy(std::string)>(),
+            "mesh_name", &LuaRenderingProxy::mesh_name
+        );
+
+        lua_component_registry->register_component_type<LuaRenderingProxy>("rendering_entity",
+            [this](tasy::entity ent, LuaRenderingProxy data) {
+                // use de lua string to call the ogre function
+                this->add_component<tasy::rendering_entity>(ent, data.mesh_name);
+            }
+        );
+
+        //______________Light______________
+        // Register the light (Proxy to the color, distance and type)
+        struct Lua_Light_Proxy {
+            int type; // 0 -> LT_POINT
+            tasy::vec3_f32 color;
+            float distance;
+        };
+        lua_state.new_usertype<Lua_Light_Proxy>("Light",
+            sol::constructors<Lua_Light_Proxy(int, tasy::vec3_f32, float)>(),
+            "type", &Lua_Light_Proxy::type,
+            "color", &Lua_Light_Proxy::color,
+            "distance", &Lua_Light_Proxy::distance
+        );
+        lua_component_registry->register_component_type<Lua_Light_Proxy>("light",
+            [this](tasy::entity ent, Lua_Light_Proxy data) {
+                // Cast the Lua int to an stric enum of C++
+                this->add_component<tasy::light>(ent, (tasy::light::types)data.type, data.color, data.distance);
+            }
+        );
+
+        //______________Orientation______________
+
+        // We registry th orientation
+        lua_state.new_usertype<tasy::orientation>("Orientation",
+            sol::constructors<tasy::orientation()>()
+        );
+        lua_component_registry->register_component_type<tasy::orientation>("orientation",
+            [this](tasy::entity ent, tasy::orientation data) {
+                this->add_component<tasy::orientation>(ent, data);
+            }
+        );
+
+        //______________Particle_Generator______________
+
+        /*
+        // We registry th orientation
+        lua_state.new_usertype<tasy::particle_generator>("Particle_generator",
+            sol::constructors<tasy::particle_generator()>()
+        );
+        */
+
+        // We register wirh a Lambda that call the engine
+        lua_component_registry->register_component_type<tasy::particle_generator>("particle_generator",
+            [this](tasy::entity ent, tasy::particle_generator data) {
+                // this call our function whith the special engine logic
+                this->add_component<tasy::particle_generator>(ent, data);
+            }
+        );
+
+        //______________Camera______________
+
+        // Register the camera
+        struct LuaCameraProxy {};
+        lua_state.new_usertype<LuaCameraProxy>("Camera",
+            sol::constructors<LuaCameraProxy()>()
+        );
+        lua_component_registry->register_component_type<LuaCameraProxy>("camera",
+            [this](tasy::entity ent, LuaCameraProxy /*data*/) {
+                this->add_component<tasy::camera>(ent);
+            }
+        );
+    }
+
+    void engine::initialize_audio_component_lua()
+    {
+
+        //______________Speaker______________
+        /*lua_state.new_usertype<tasy::speaker>("speaker",
+            sol::constructors<tasy::speaker(const char* name)>()
+        );
+
+        lua_component_registry->register_component_type<tasy::speaker>("Speaker",
+            [this](tasy::entity ent, tasy::speaker data) {
+                this->add_component<tasy::speaker>(ent, data);
+            }
+        );*/
+
+        //Speaker_core and Speaker_spatial is add automatically so we don't need to parse
+
+        //______________Bank______________
+
+        //lua_state.new_usertype<tasy::bank>("bank",
+        //    sol::constructors<tasy::bank(const char* name)>()
+        //);
+
+        //lua_component_registry->register_component_type<tasy::bank>("Bank",
+        //    [this](tasy::entity ent, tasy::bank data) {
+        //        this->add_component<tasy::bank>(ent, data);
+        //    }
+        //);
+
+        ////______________Event______________
+
+        //lua_state.new_usertype<tasy::event>("event",
+        //    sol::constructors<tasy::event(const char* name)>()
+        //);
+
+        //lua_component_registry->register_component_type<tasy::event>("Event",
+        //    [this](tasy::entity ent, tasy::event data) {
+        //        this->add_component<tasy::event>(ent, data);
+        //    }
+        //);
+
+        ////______________Listener______________
+
+        //lua_state.new_usertype<tasy::listener>("listener",
+        //    sol::constructors<tasy::listener()>()
+        //);
+
+        //lua_component_registry->register_component_type<tasy::listener>("Listener",
+        //    [this](tasy::entity ent, tasy::listener data) {
+        //        this->add_component<tasy::listener>(ent, data);
+        //    }
+        //);
+    }
+
+    void engine::initialize_UI_component_lua()
+    {
+
+        ////______________Button______________
+
+        //lua_state.new_usertype<tasy::button>("button");
+
+        //lua_component_registry->register_component_type<sol::table>("Button",
+        //    [this](tasy::entity ent, sol::table data)
+        //    {
+        //        tasy::panel scene_id = data["scene_id"];
+        //        std::string default_image = data["default_image"];
+        //        std::string hovering_image = data["hovering_image"];
+        //        std::string clicked_image = data["clicked_image"];
+        //        bool visible = data.get_or("visible", true);
+
+        //        //ExtraParameters
+        //        if (data["pos"].valid() && data["size"].valid()) {
+        //            tasy::vec2_f32 pos = data["pos"];
+        //            tasy::vec2_f32 size = data["size"];
+        //            bool center = data.get_or("center", false);
+
+        //            this->add_component<tasy::button>(
+        //                ent,
+        //                scene_id,
+        //                default_image,
+        //                hovering_image,
+        //                clicked_image,
+        //                pos,
+        //                size,
+        //                visible,
+        //                center
+        //            );
+        //        }
+        //        else {
+        //            this->add_component<tasy::button>(
+        //                ent,
+        //                scene_id,
+        //                default_image,
+        //                hovering_image,
+        //                clicked_image,
+        //                visible
+        //            );
+        //        }
+        //        
+        //    }
+        //);
+
+        ////______________Image2D______________
+
+        //lua_state.new_usertype<tasy::image2d>("image2d");
+
+
+        //lua_component_registry->register_component_type<sol::table>("Image2d",
+        //    [this](tasy::entity ent, sol::table data) {
+
+        //        tasy::panel scene_id = data["scene_id"];
+        //        std::string image_name = data["image_name"];
+        //        
+        //        bool visible = data.get_or("visible", true);
+
+        //        //ExtraParameters
+        //        if (data["pos"].valid() && data["size"].valid()) {
+        //            tasy::vec2_f32 pos = data["pos"];
+        //            tasy::vec2_f32 size = data["size"];
+        //            bool center = data.get_or("center", false);
+
+        //            this->add_component<tasy::image2d>(
+        //                ent,
+        //                scene_id,
+        //                image_name,
+        //                pos,
+        //                size,
+        //                visible,
+        //                center
+        //            );
+        //        }
+        //        else {
+        //            this->add_component<tasy::image2d>(
+        //                ent,
+        //                scene_id,
+        //                image_name,
+        //                visible
+        //            );
+        //        }
+
+        //        
+        //    }
+        //);
+
+        ////______________Rect______________
+
+        //lua_state.new_usertype<tasy::rect>("rect",
+        //    sol::constructors<tasy::rect()>()
+        //);
+
+        //lua_component_registry->register_component_type<tasy::rect>("Rect",
+        //    [this](tasy::entity ent, tasy::rect data) {
+        //        this->add_component<tasy::rect>(ent, data);
+        //    }
+        //);
+    }
+
+    void engine::initialize_physics_component_lua()
+    {
+        ////______________RB_Static______________
+
+        //lua_state.new_usertype<tasy::rigidbody_static>("rigidbody_static",
+        //    sol::constructors<tasy::rigidbody_static()>()
+        //);
+
+        //lua_component_registry->register_component_type<tasy::rigidbody_static>("Rigidbody_static",
+        //    [this](tasy::entity ent, tasy::rigidbody_static data) {
+        //        this->add_component<tasy::rigidbody_static>(ent, data);
+        //    }
+        //);
+
+        ////______________Velocity______________
+
+        //lua_state.new_usertype<tasy::velocity>("velocity",
+        //    sol::constructors<tasy::velocity()>()
+        //);
+
+        //lua_component_registry->register_component_type<tasy::velocity>("Velocity",
+        //    [this](tasy::entity ent, tasy::velocity data) {
+        //        this->add_component<tasy::velocity>(ent, data);
+        //    }
+        //);
+
+        ////______________RB_Dynamic______________
+
+        //lua_state.new_usertype<tasy::rigidbody_dynamic>("rigidbody_dynamic",
+        //    sol::constructors<tasy::rigidbody_dynamic()>()
+        //);
+
+        //lua_component_registry->register_component_type<tasy::rigidbody_dynamic>("Rigidbody_dynamic",
+        //    [this](tasy::entity ent, tasy::rigidbody_dynamic data) {
+        //        this->add_component<tasy::rigidbody_dynamic>(ent, data);
+        //    }
+        //);
+
+        ////______________RB_Kinematic______________
+
+        //lua_state.new_usertype<tasy::rigidbody_kinematic>("rigidbody_kinematic",
+        //    sol::constructors<tasy::rigidbody_kinematic()>()
+        //);
+
+        //lua_component_registry->register_component_type<tasy::rigidbody_kinematic>("Rigidbody_kinematic",
+        //    [this](tasy::entity ent, tasy::rigidbody_kinematic data) {
+        //        this->add_component<tasy::rigidbody_kinematic>(ent, data);
+        //    }
+        //);
+
+        ////______________Box_Collider______________
+
+        //lua_state.new_usertype<tasy::collider_box>("collider_box",
+        //    sol::constructors<tasy::collider_box()>()
+        //);
+
+        //lua_component_registry->register_component_type<tasy::collider_box>("Collider_box",
+        //    [this](tasy::entity ent, tasy::collider_box data) {
+        //        this->add_component<tasy::collider_box>(ent, data);
+        //    }
+        //);
+
+        ////______________Sphere_Collider______________
+
+        //lua_state.new_usertype<tasy::collider_sphere>("collider_sphere",
+        //    sol::constructors<tasy::collider_sphere()>()
+        //);
+
+        //lua_component_registry->register_component_type<tasy::collider_sphere>("Collider_sphere",
+        //    [this](tasy::entity ent, tasy::collider_sphere data) {
+        //        this->add_component<tasy::collider_sphere>(ent, data);
+        //    }
+        //);
+
+        ////______________Capsule_Collider______________
+
+        //lua_state.new_usertype<tasy::collider_capsule>("collider_capsule",
+        //    sol::constructors<tasy::collider_capsule()>()
+        //);
+
+        //lua_component_registry->register_component_type<tasy::collider_capsule>("Collider_capsule",
+        //    [this](tasy::entity ent, tasy::collider_capsule data) {
+        //        this->add_component<tasy::collider_capsule>(ent, data);
+        //    }
+        //);
+
+        ////______________Box_Sensor______________
+
+        //lua_state.new_usertype<tasy::sensor_box>("sensor_box",
+        //    sol::constructors<tasy::sensor_box()>()
+        //);
+
+        //lua_component_registry->register_component_type<tasy::sensor_box>("Sensor_box",
+        //    [this](tasy::entity ent, tasy::sensor_box data) {
+        //        this->add_component<tasy::sensor_box>(ent, data);
+        //    }
+        //);
+
+        ////______________Sphere_Sensor______________
+
+        //lua_state.new_usertype<tasy::sensor_sphere>("sensor_sphere",
+        //    sol::constructors<tasy::sensor_sphere()>()
+        //);
+
+        //lua_component_registry->register_component_type<tasy::sensor_sphere>("Sensor_sphere",
+        //    [this](tasy::entity ent, tasy::sensor_sphere data) {
+        //        this->add_component<tasy::sensor_sphere>(ent, data);
+        //    }
+        //);
+
+        ////______________Capsule_Sensor______________
+
+        //lua_state.new_usertype<tasy::sensor_capsule>("sensor_capsule",
+        //    sol::constructors<tasy::sensor_capsule()>()
+        //);
+
+        //lua_component_registry->register_component_type<tasy::sensor_capsule>("Sensor_capsule",
+        //    [this](tasy::entity ent, tasy::sensor_capsule data) {
+        //        this->add_component<tasy::sensor_capsule>(ent, data);
+        //    }
+        //);
+
+        ////______________Plane_Collider______________
+
+        //lua_state.new_usertype<tasy::collider_plane>("collider_plane",
+        //    sol::constructors<tasy::collider_plane()>()
+        //);
+
+        //lua_component_registry->register_component_type<tasy::collider_plane>("Collider_plane",
+        //    [this](tasy::entity ent, tasy::collider_plane data) {
+        //        this->add_component<tasy::collider_plane>(ent, data);
+        //    }
+        //);
+
+        ////______________Collision_data______________
+
+        //lua_state.new_usertype<tasy::collision_data>("collision_data",
+        //    sol::constructors<tasy::collision_data()>()
+        //);
+
+        //lua_component_registry->register_component_type<tasy::collision_data>("Collision_data",
+        //    [this](tasy::entity ent, tasy::collision_data data) {
+        //        this->add_component<tasy::collision_data>(ent, data);
+        //    }
+        //);
+
+    }
+
+    void engine::initialize_engine_component_lua() {
+
+
+        initialize_general_component_lua();
+
+        initialize_audio_component_lua();
+
+        initialize_UI_component_lua();
+
+        initialize_physics_component_lua();
+    }
+
 #pragma endregion
 
 #pragma region Audio
-    void engine::load_all_sounds()
-    {
-        engine_audio.load_all_sounds(engine_ecs_system);
-        engine_audio.load_all_banks(engine_ecs_system);
-    }
 
     bool engine::play_sound(tasy::entity entID)
     {
@@ -408,26 +774,30 @@ namespace tasy{
         return sound_played;
     }
 
-    TASY_API void engine::play_event(audio::event_handle event)
+    TASY_API void engine::play_event(tasy::entity entID)
     {
-        engine_audio.play_event(event);
+        auto& evt = engine_ecs_system.find<tasy::event>(ecs::EVENT_CMP_ID, entID);
+        engine_audio.load_event(evt);
+        engine_audio.play_event(audio::event_handle{ evt.instance });
     }
 
-    TASY_API bool engine::set_event_parameter(audio::event_handle event, const std::string& parameter_name, float f_value) {
+    TASY_API bool engine::set_event_parameter(tasy::entity entID, const std::string& parameter_name, float f_value) {
 
-        bool parameter_changed = engine_audio.set_event_parameter(event, parameter_name, f_value);
+        auto& evt = engine_ecs_system.find<tasy::event>(ecs::EVENT_CMP_ID, entID);
+        bool parameter_changed = engine_audio.set_event_parameter(audio::event_handle{ evt.instance }, parameter_name, f_value);
         return parameter_changed;
     }
 
-    TASY_API bool engine::get_event_parameter(audio::event_handle event, const std::string& parameter_name, float &f_value) {
+    TASY_API bool engine::get_event_parameter(tasy::entity entID, const std::string& parameter_name, float &f_value) {
 
-        bool parameter_changed = engine_audio.get_event_parameter(event, parameter_name, f_value);
+        auto& evt = engine_ecs_system.find<tasy::event>(ecs::EVENT_CMP_ID, entID);
+        bool parameter_changed = engine_audio.get_event_parameter(audio::event_handle{ evt.instance }, parameter_name, f_value);
         return parameter_changed;
     }
 
     TASY_API void engine::audio_update()
     {
-        //engine_audio.update();
+        engine_audio.update();
     }
 
 #pragma endregion
@@ -478,15 +848,18 @@ namespace tasy{
     void engine::update_all_buttons()
     {
         std::pair<int, int> screen_size = get_screen_size();
-        auto buttons_view = engine_ecs_system.iter_leading<tasy::button&, const tasy::image2d&, const tasy::rect_centered&>(
+        auto buttons_view = engine_ecs_system.iter_leading<tasy::button&, const tasy::image2d&, const tasy::rect&>(
             ecs::BUTTON_CMP_ID,
             ecs::IMAGE2D_CMP_ID,
             ecs::RECT_CMP_ID
         );
         for (auto [entity_id, button, image, rect] : buttons_view) {
-            if (!image.visible || engine_rendering_system.backend.tasy_ui.is_panel_visible(get_image_panel(entity_id))) continue;
+            if (!image.visible || !engine_rendering_system.backend.tasy_ui.is_panel_visible(get_image_panel(entity_id))) continue;
             // FIXME: choose
-            engine_input.update_button_centered(button, rect, screen_size.first, screen_size.second);
+            if (rect.center)
+                engine_input.update_button_centered(button, rect, screen_size.first, screen_size.second);
+            else
+                engine_input.update_button_corner(button, rect, screen_size.first, screen_size.second);
         }
     }
 
@@ -503,6 +876,9 @@ namespace tasy{
 
 #pragma region physics
 
+    void engine::create_physical_world() {
+        physics_api::create_world(engine_physics_engine);
+    }
     /**
      * Adds a force/torque to be applied to an entity next simulation step
      */
@@ -511,6 +887,28 @@ namespace tasy{
     }
     void engine::add_torque(tasy::entity entity, vec3_f32 torque, force_mode mode) {
         physics_api::add_torque(engine_ecs_system, entity, physical_world, torque, mode);
+    }
+
+    void engine::update_physics() {
+        physics_api::update_now(engine_ecs_system, physical_world, engine_physics_system);
+    }
+
+    bool engine::check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance)
+    {
+        return physics_api::check_raycast(engine_physics_engine, origin, dir, distance, hitEntity, hitDistance);
+    }
+
+    bool engine::check_sphere_overlap(const tasy::vec3<float>& center, float radius, std::vector<entity>& hitEntities)
+    {
+        return physics_api::check_sphere_overlap(engine_physics_engine, center, radius, hitEntities);
+    }
+    bool engine::check_box_overlap(const tasy::vec3<float>& center, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities)
+    {
+        return physics_api::check_box_overlap(engine_physics_engine, center, halfSide, hitEntities);
+    }
+    bool engine::check_capsule_overlap(const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities)
+    {
+        return physics_api::check_capsule_overlap(engine_physics_engine, center, radius, halfHeight, hitEntities);
     }
 
 

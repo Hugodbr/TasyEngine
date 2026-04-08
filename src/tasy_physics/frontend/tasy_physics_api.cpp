@@ -1,10 +1,11 @@
 #include "tasy_physics_api.hpp"
 
 #include <iostream>
+#include <string>
+#include <tasy_error.hpp>
 
 namespace tasy {
 
-	// PUBLIC
 	void physics_api::create_world(physics_engine& physics_engine)
 	{
 		physics_engine.create_scene();
@@ -13,6 +14,35 @@ namespace tasy {
 	void physics_api::destroy_world(physics_engine& physics_engine)
 	{
 		physics_engine.destroy_scene();
+	}
+
+	void physics_api::mark_to_destroy_physical_entity(entity entity, physics_world& pw)
+	{
+		entity_change_cmd cmd;
+		cmd.entity = entity;
+		cmd.action = EntityChangeType::DESTROY;
+		pw.entity_change_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::mark_to_remove_physical_entity_from_world(entity entity, physics_world& pw)
+	{
+		entity_change_cmd cmd;
+		cmd.entity = entity;
+		cmd.action = EntityChangeType::REMOVE;
+		pw.entity_change_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::mark_to_add_physical_entity_to_world(entity entity, physics_world& pw)
+	{
+		entity_change_cmd cmd;
+		cmd.entity = entity;
+		cmd.action = EntityChangeType::ADD;
+		pw.entity_change_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::update_now(ecs& ecs, physics_world& pw, physics_system& physics_system)
+	{
+		physics_system.force_update(ecs, pw);
 	}
 
 	void physics_api::add_rb_cmp(ecs& ecs, entity ent, physics_world& pw, RigidBodyType rb_type)
@@ -36,12 +66,18 @@ namespace tasy {
 			add_rb_kinematic_cmp(ecs, ent, pw, rk_cmp);
 			break;
 		}
+		default:
+			tasy::debugbreak_fail_message("[physics_api::add_rb_cmp] Entity " + std::to_string(ent) + " is trying to add a rigidbody component with an invalid type!");
 		}
 	}
 
 	void physics_api::add_rb_static_cmp(ecs& ecs, entity ent, physics_world& pw, rigidbody_static& rs_cmp)
 	{
 		ecs.add_component(ecs::RB_STATIC_CMP_ID, ent, rs_cmp);
+
+		if (!ecs.has_component(ecs::VELOCITY_CMP_ID, ent)) {
+			ecs.add_component<collision>(ecs::VELOCITY_CMP_ID, ent);
+		}
 
 		add_rb_static_cmd cmd;
 		cmd.entity = ent;
@@ -52,6 +88,10 @@ namespace tasy {
 	{
 		ecs.add_component(ecs::RB_DYNAMIC_CMP_ID, ent, rd_cmp);
 
+		if (!ecs.has_component(ecs::VELOCITY_CMP_ID, ent)) {
+			ecs.add_component<collision>(ecs::VELOCITY_CMP_ID, ent);
+		}
+
 		add_rb_dynamic_cmd cmd;
 		cmd.entity = ent;
 		pw.add_rb_dynamic_cmd_buffer.push_back(cmd);
@@ -61,94 +101,13 @@ namespace tasy {
 	{
 		ecs.add_component(ecs::RB_KINEMATIC_CMP_ID, ent, rk_cmp);
 
+		if (!ecs.has_component(ecs::VELOCITY_CMP_ID, ent)) {
+			ecs.add_component<collision>(ecs::VELOCITY_CMP_ID, ent);
+		}
+
 		add_rb_kinematic_cmd cmd;
 		cmd.entity = ent;
 		pw.add_rb_kinematic_cmd_buffer.push_back(cmd);
-	}
-
-
-
-	//void physics_api::add_rb_cmp(ecs& ecs, entity ent, physics_world& pw, RigidBodyType rb_type)
-	//{
-	//	if (!has_rigidbody(ecs, ent)) {
-	//		//if (!has_actor(ecs, ent))
-	//		//{
-	//		//	physics_api::add_actor_cmp(ecs, ecs::ACTOR_CMP_ID, ent);
-	//		//}
-	//		//else
-	//		//{
-	//		//	std::cout << "Already has Actor" << std::endl;
-	//		//}
-
-	//		switch (rb_type)
-	//		{
-	//		case tasy::STATIC:
-	//			rigidbody_static rs;
-	//			ecs.add_component(ecs::RB_STATIC_CMP_ID, ent, rs);
-
-	//			add_rb_static_cmd cmd;
-	//			cmd.entity = ent;
-	//			// TODO other data
-	//			pw.add_rb_static_cmd_buffer.push_back(cmd);
-
-	//			break;
-	//		case tasy::DYNAMIC:
-	//			rigidbody_dynamic rd,
-	//			ecs.add_component(ecs::RB_DYNAMIC_CMP_ID, ent, rd);
-
-	//			add_rb_dynamic_cmd cmd;
-	//			cmd.entity = ent;
-	//			// TODO other data
-	//			pw.add_rb_dynamic_cmd_buffer.push_back(cmd);
-
-	//			break;
-	//		case tasy::KINEMATIC:
-	//			rigidbody_kinematic rk,
-	//			ecs.add_component(ecs::RB_KINEMATIC_CMP_ID, ent, rk);
-
-	//			add_rb_kinematic_cmd cmd;
-	//			cmd.entity = ent;
-	//			// TODO other data
-	//			pw.add_rb_kinematic_cmd_buffer.push_back(cmd);
-
-	//			break;
-	//		default:
-	//			break;
-	//		}
-	//	}
-	//	else {
-	//		std::cout << "Already has RB" << std::endl;
-	//	}
-	//}
-
-	void physics_api::add_collider_cmp(ecs& ecs, entity ent, physics_world& pw, geometry_type geo_type)
-	{
-		switch (geo_type) {
-		case geometry_type::BOX:
-		{
-			collider_box cb_cmp = make_collider_box_default();
-			add_box_collider_cmp(ecs, ent, pw, cb_cmp);
-			break;
-		}
-		case geometry_type::SPHERE:
-		{
-			collider_sphere cs_cmp = make_collider_sphere_default();
-			add_sphere_collider_cmp(ecs, ent, pw, cs_cmp);
-			break;
-		}
-		case geometry_type::CAPSULE:
-		{
-			collider_capsule cc_cmp = make_collider_capsule_default();
-			add_capsule_collider_cmp(ecs, ent, pw, cc_cmp);
-			break;
-		}
-		case geometry_type::PLANE:
-		{
-			collider_plane cp_cmp = make_collider_plane_default();
-			add_plane_collider_cmp(ecs, ent, pw, cp_cmp);
-			break;
-		}
-		}
 	}
 
 	void physics_api::add_box_collider_cmp(ecs& ecs, entity ent, physics_world &pw, collider_box cb_cmp)
@@ -183,6 +142,30 @@ namespace tasy {
 		pw.add_collider_cmd_buffer.push_back(cmd);
 	}
 
+	void physics_api::add_box_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_box sb_cmp)
+	{
+		ecs.add_component(ecs::BOX_SENSOR_CMP_ID, ent, sb_cmp);
+
+		add_sensor_cmd cmd(ent, sb_cmp.type, sb_cmp);
+		pw.add_sensor_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::add_sphere_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_sphere ss_cmp)
+	{
+		ecs.add_component(ecs::SPHERE_SENSOR_CMP_ID, ent, ss_cmp);
+
+		add_sensor_cmd cmd(ent, ss_cmp.type, ss_cmp);
+		pw.add_sensor_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::add_capsule_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_capsule sc_cmp)
+	{
+		ecs.add_component(ecs::CAPSULE_SENSOR_CMP_ID, ent, sc_cmp);
+
+		add_sensor_cmd cmd(ent, sc_cmp.type, sc_cmp);
+		pw.add_sensor_cmd_buffer.push_back(cmd);
+	}
+
 	void physics_api::add_force(ecs& ecs, entity ent, physics_world& pw, tasy::vec3<float> force, tasy::force_mode fm)
 	{
 		(void)ecs; //Quitar esto cuando se vaya a usar ecs
@@ -205,17 +188,24 @@ namespace tasy {
 		pw.add_torque_cmd_buffer.push_back(cmd);
 	}
 
-	// PRIVATE
+	bool physics_api::check_raycast(physics_engine& physics_engine, const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance)
+	{
+		return physics_engine.check_raycast(origin, dir, distance, hitEntity, hitDistance);
+	}
 
-	//bool physics_api::has_rigidbody(ecs& ecs, entity ent)
-	//{
-	//	return (ecs.has_component(ecs::RB_STATIC_CMP_ID   , ent)
-	//		 || ecs.has_component(ecs::RB_DYNAMIC_CMP_ID  , ent)
-	//		 || ecs.has_component(ecs::RB_KINEMATIC_CMP_ID, ent));
-	//}
+	bool physics_api::check_sphere_overlap(physics_engine& physics_engine, const tasy::vec3<float>& center, float radius, std::vector<entity>& hitEntities)
+	{
+		return physics_engine.check_sphere_overlap(center, radius, hitEntities);
+	}
 
-	//bool physics_api::has_actor(ecs& ecs, entity ent)
-	//{
-	//	return (ecs.has_component(ecs::ACTOR_CMP_ID, ent));
-	//}
+	bool physics_api::check_box_overlap(physics_engine& physics_engine, const tasy::vec3<float>& center, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities)
+	{
+		return physics_engine.check_box_overlap(center, halfSide, hitEntities);
+	}
+
+	bool physics_api::check_capsule_overlap(physics_engine& physics_engine, const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities)
+	{
+		return physics_engine.check_capsule_overlap(center, radius, halfHeight, hitEntities);
+	}
+
 }

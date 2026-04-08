@@ -4,7 +4,6 @@
 #include <hamilton/tasy_vec.hpp>
 
 namespace tasy{
-    // FIXME: Move to tasy_physics or tasy_component
     struct velocity{
         vec3_f32 linear;
         vec3_f32 angular;

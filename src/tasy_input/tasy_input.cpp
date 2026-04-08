@@ -261,14 +261,12 @@ namespace tasy
     */
 
     static void update_button_inside(const input &in, button &b) {
-        if (in.get_mouse_down(input::Mouse_L)) {
+        b.state = button::Hovered;
+        if (in.get_mouse(input::Mouse_L))
             b.state |= button::Pressed;
+        if (in.get_mouse_down(input::Mouse_L))
             b.state |= button::Clicked;
-        } else if (in.get_mouse(input::Mouse_L)) {
-            b.state |= button::Pressed;
-        } else {
-            b.state |= button::Hovered;
-        }
+
     }
     static inline void update_button_outside(button &b) {
         b.state = button::Idle;
@@ -283,7 +281,7 @@ namespace tasy
         });
 
         //Reset click each frame
-        button.state &= ~button::Clicked;
+        button.state = button::None;
         // button.state = button::Idle;
 
         //If inside
@@ -306,7 +304,7 @@ namespace tasy
         });
 
         //Reset click each frame
-        button.state &= ~button::Clicked;
+        button.state = button::None;
         // button.state = button::Idle;
 
         //If inside

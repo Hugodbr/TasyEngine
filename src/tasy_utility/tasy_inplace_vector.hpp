@@ -195,7 +195,7 @@ namespace tasy {
         inline constexpr void reserve(const capacity_type additional_capacity);
         inline constexpr void shrink_exact(const capacity_type new_capacity);
         inline constexpr void shrink(const capacity_type new_capacity);
-        static inline constexpr void shrink_to_fit();
+        inline constexpr void shrink_to_fit();
 
         inline constexpr void push(const value_type& value);
         inline constexpr void push(value_type&& value);

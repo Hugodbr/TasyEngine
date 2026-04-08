@@ -12,6 +12,7 @@ namespace tasy {
 		backend.init_ogre();
     }
     void rendering_frontend::update(tasy::ecs& ecs) {
+		update_cameras_data(ecs);
         update_nodes_visibility(ecs);
         update_render_objects_transforms(ecs);
         update_image_pos_n_scale(ecs);
@@ -90,19 +91,14 @@ namespace tasy {
     {
         auto button_view = ecs.iter_leading<const tasy::button&, tasy::image2d&>(ecs::BUTTON_CMP_ID, ecs::IMAGE2D_CMP_ID);
         for (auto [entity, button, image] : button_view) {
-            switch (button.state) {
-            case tasy::button::Hovered: {
-                image.name = button.hover_texture;
-                break;
-            }
-            case tasy::button::Idle: {
-                image.name = button.idle_texture;
-                break;
-            }
-            case tasy::button::Pressed: {
+            if (is_button_pressed(button)) {
                 image.name = button.pressed_texture;
-                break;
+			}
+            else if (is_button_hovered(button)) {
+                image.name = button.hover_texture;
             }
+            else {
+				image.name = button.idle_texture;
             }
         }
 
@@ -117,20 +113,29 @@ namespace tasy {
 		ecs.add_component(tasy::ecs::NODE_CMP_ID, ent, tasy::node(backend.create_node(visible), visible));
     }
 
-    void rendering_frontend::create_camera(tasy::ecs& ecs, tasy::entity ent)
+    void rendering_frontend::create_camera(tasy::ecs& ecs, tasy::entity ent, float fov, float near_plane_distance, float far_plane_distance)
     {
-		if (!ecs.has_component(ecs::ecs::NODE_CMP_ID, ent)) {
+        if (!ecs.has_component(ecs::ecs::NODE_CMP_ID, ent)) {
             create_node(ecs, ent);
         }
-		ecs.add_component(
-            tasy::ecs::CAMERA_CMP_ID, 
-            ent, 
+        tasy::camera cam_component{ 
             backend.create_camera(
                 ecs.find<tasy::node>(
                     ecs::ecs::NODE_CMP_ID,
                     ent
-                ).node_id
-            )
+                ).node_id,
+                fov, 
+                near_plane_distance, 
+                far_plane_distance
+            ), 
+            fov, 
+            near_plane_distance, 
+            far_plane_distance 
+        };
+        ecs.add_component(
+            tasy::ecs::CAMERA_CMP_ID,
+            ent,
+            cam_component
         );
     }
 
@@ -171,12 +176,72 @@ namespace tasy {
             tasy::debugbreak_fail_message("El nombre de la malla sobrepasa el límite de caracteres establecido por tasy::rendering_entity::max_mesh_name_size");
         }
 		rendering_entity render_entity{};
-        strcpy_s(render_entity.mesh_name, mesh_name.c_str());
-        backend.create_entity(node.node_id, mesh_name);
+        render_entity.mesh_name = mesh_name;
+        render_entity.rendering_entity_id = backend.create_entity(node.node_id, mesh_name);
         ecs.add_component(
-            tasy::ecs::ENTITY_CMP_ID,
+            tasy::ecs::RENDERING_ENTITY_CMP_ID,
             ent,
 			render_entity
+		);
+    }
+
+
+    void rendering_frontend::create_particle_generator(tasy::ecs& ecs, tasy::entity ent_id, particle_generator& particle_gen_data)
+    {
+        if (!ecs.has_component(ecs::ecs::NODE_CMP_ID, ent_id)) {
+            create_node(ecs, ent_id);
+        }
+        tasy::node& node = ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent_id);
+
+        backend.create_particle_generator(node.node_id, particle_gen_data);
+        ecs.add_component(
+            tasy::ecs::PARTICLE_GENERATOR_CMP_ID,
+            ent_id,
+            particle_gen_data
+    	);
+	}
+
+    void rendering_frontend::erase_node(tasy::ecs& ecs, tasy::entity ent)
+    {
+        tasy::debugbreak_fail_if(!ecs.has_component(ecs::CAMERA_CMP_ID, ent), "THIS ENTITY HAD A CAMERA. A CAMERA CANNOT EXIST WITHOUT A NODE COMPONENT");
+        tasy::debugbreak_fail_if(!ecs.has_component(ecs::LIGHT_CMP_ID, ent), "THIS ENTITY HAD A LIGHT. A LIGHT CANNOT EXIST WITHOUT A NODE COMPONENT");
+		tasy::debugbreak_fail_if(!ecs.has_component(ecs::RENDERING_ENTITY_CMP_ID, ent), "THIS ENTITY HAD A RENDERING ENTITY. A RENDERING ENTITY CANNOT EXIST WITHOUT A NODE COMPONENT");
+        
+        backend.destroy_node(ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent).node_id);
+    }
+
+    void rendering_frontend::erase_camera(tasy::ecs& ecs, tasy::entity ent)
+    {
+        backend.destroy_camera(
+            ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent).node_id,
+            ecs.find<tasy::camera>(ecs::CAMERA_CMP_ID, ent).camera_id
+		);
+    }
+
+    void rendering_frontend::erase_light(tasy::ecs& ecs, tasy::entity ent)
+    {
+        backend.destroy_light(
+            ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent).node_id,
+            ecs.find<tasy::light>(ecs::LIGHT_CMP_ID, ent).light_id
+        );
+    }
+
+    void rendering_frontend::erase_rendering_entity(tasy::ecs& ecs, tasy::entity ent_id)
+    {
+        backend.destroy_entity(
+            ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent_id).node_id,
+            ecs.find<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id).rendering_entity_id
+		);
+    }
+    void rendering_frontend::erase_particle_generator(tasy::ecs& ecs, tasy::entity ent_id) {
+        backend.destroy_particle_generator(
+            ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent_id).node_id,
+            ecs.find<tasy::particle_generator>(ecs::PARTICLE_GENERATOR_CMP_ID, ent_id).particle_generator_id
+        );
+    }
+    void rendering_frontend::erase_image(tasy::ecs& ecs, tasy::entity ent_id) {
+        backend.tasy_ui.erase_image(
+            ecs.find<tasy::image2d>(ecs::ecs::IMAGE2D_CMP_ID, ent_id)
 		);
     }
 
@@ -186,9 +251,17 @@ namespace tasy {
 
     void rendering_frontend::update_particle_generators(tasy::ecs& ecs)
     {
-		const auto& view = ecs.iter_leading<const tasy::particle_generator&>(ecs::PARTICLE_GENERATOR_CMP_ID);
+		auto view = ecs.iter_leading<tasy::particle_generator&>(ecs::PARTICLE_GENERATOR_CMP_ID);
         for (auto [entity_id, generator_cmp] : view) {
 			backend.update_particle_generator_data(generator_cmp);
+        }
+    }
+
+    void rendering_frontend::update_cameras_data(tasy::ecs& ecs)
+    {
+        const auto& view = ecs.iter_leading<const tasy::camera&>(ecs::CAMERA_CMP_ID);
+        for (auto [entity_id, camera_cmp] : view) {
+            backend.update_camera_data(camera_cmp);
         }
     }
 

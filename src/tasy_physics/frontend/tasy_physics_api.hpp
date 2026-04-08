@@ -6,6 +6,7 @@
 #include <frontend/types/tasy_physics_geometries.hpp>
 #include <frontend/components/tasy_physics_rigidbodies.hpp>
 #include <frontend/components/tasy_physics_colliders.hpp>
+#include <frontend/components/tasy_physics_sensors.hpp>
 #include <frontend/types/tasy_physics_force_modes.hpp>
 #include <frontend/world/tasy_physics_worlds.hpp>
 #include <backend/tasy_physics_engine.hpp>
@@ -22,6 +23,14 @@ namespace tasy {
 		// Destoy physical world associated to a scene
 		static void destroy_world(physics_engine& physics_engine);
 
+		// Produces commands to perform these actions when its safe
+		static void mark_to_destroy_physical_entity(entity entity, physics_world& pw);
+		static void mark_to_remove_physical_entity_from_world(entity entity, physics_world& pw);
+		static void mark_to_add_physical_entity_to_world(entity entity, physics_world& pw);
+
+		//
+		static void update_now(ecs& ecs, physics_world& pw, physics_system& physics_system);
+
 		// --- RIGIDBODY ---
 		// User adds the rb component with default configuration and maybe configuring next after adding to the entity.
 		static void add_rb_cmp(ecs& ecs, entity ent, physics_world &pw, RigidBodyType rb_type);
@@ -30,11 +39,8 @@ namespace tasy {
 		static void add_rb_dynamic_cmp(ecs& ecs, entity ent, physics_world &pw, rigidbody_dynamic& rd_cmp);
 		static void add_rb_kinematic_cmp(ecs& ecs, entity ent, physics_world &pw, rigidbody_kinematic& rk_cmp);
 
-		//SUGERENCIA PARA RECOGER TODOS LOS RBs
-		//static void add_rb_cmp(ecs& ecs, entity ent, physics_world& pw, RigidBodyType rb_type);
-
 		// --- COLLIDERS ---
-		static void add_collider_cmp(ecs& ecs, entity ent, physics_world &pw, geometry_type geo_type);
+		//static void add_collider_cmp(ecs& ecs, entity ent, physics_world &pw, geometry_type geo_type);
 		//Box shape
 		static void add_box_collider_cmp(ecs& ecs, entity ent, physics_world &pw, collider_box cb_cmp);
 		//Sphere shape
@@ -44,37 +50,25 @@ namespace tasy {
 		//Plane shape
 		static void add_plane_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_plane cp_cmp);
 
+		// --- SENSORS ---
+		//Box shape
+		static void add_box_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_box sb_cmp);
+		//Sphere shape
+		static void add_sphere_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_sphere ss_cmp);
+		//Capsule shape
+		static void add_capsule_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_capsule sc_cmp);
+
 		// --- FORCES ---
 		static void add_force(ecs& ecs, entity ent, physics_world &pw, tasy::vec3<float> force, tasy::force_mode fm);
 		static void add_torque(ecs& ecs, entity ent, physics_world &pw, tasy::vec3<float> torque, tasy::force_mode fm);
 
-	private:
-
-		//static bool has_rigidbody(ecs& ecs, entity ent);
-
-		//static bool has_actor(ecs& ecs, entity ent);
-
-		//Posibles metodos que el usuario podria necesitar
-		/*  // GENERAL
-			add_rigidbody (dyn, static, kinematic)
-			add_type_collider (box, sphere(?) O un (add_collider(ecs, entity, physics_world, geometry_type...))
-			add_actor
-
-			// GETTERS Y SETTERS
-			set_position
-			set_velocity
-			set_orientation
-			get_position
-			get_velocity
-			get_orientation
-		    set_mass
-
-			// FUERZAS
-			add_force
-			add_velocity
-			add_torque
-
-		*/
+		// --- COLLISIONS ---
+		// Raycast
+		static bool check_raycast(physics_engine& physics_engine, const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance);
+		// Overlap in different shapes
+		static bool check_sphere_overlap(physics_engine& physics_engine, const tasy::vec3<float>& center, float radius, std::vector<entity>& hitEntities);
+		static bool check_box_overlap(physics_engine& physics_engine, const tasy::vec3<float>& center, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities);
+		static bool check_capsule_overlap(physics_engine& physics_engine, const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities);
 
 	};
 

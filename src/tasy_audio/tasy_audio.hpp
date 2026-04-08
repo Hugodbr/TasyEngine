@@ -1,8 +1,11 @@
 #pragma once
 #include "tasy_speaker.hpp"
+#include "tasy_speaker_core.hpp"
+#include "tasy_speaker_spatial.hpp"
 #include "tasy_bank.hpp"
+#include "tasy_event.hpp"
+#include "tasy_listener.hpp"
 
-//#include <tasy_position.hpp>
 #include <tasy_ecs.hpp>
 #include <hamilton/tasy_vec.hpp>
 
@@ -71,10 +74,12 @@ namespace tasy {
 
         std::string root{};   //Root for the paths of the sounds
 
+        void load_master_bank();
+
     public:    // NOTE: no longer accepts ecs, we request it when we need it
 
         struct event_handle {
-            FMOD::Studio::EventInstance* instance{};
+            void* instance = nullptr;
         };
 
         void init();    // Create and init the system
@@ -84,39 +89,36 @@ namespace tasy {
 
 #pragma region Events
 
-    void load_all_banks(const tasy::ecs &ecs);
+        void load_all_banks();
 
-    void load_bank(const std::string& bank_name, tasy::BANK_FLAGS flags);
+        void load_bank(const bank& bank);
 
-    // PRE:     The event is not empty and valid in FMOD
-    // POST:    The event is loaded and ready to play
-    event_handle load_event(const std::string& event);
+        // PRE:     The event is not empty and valid in FMOD
+        // POST:    The event is loaded and ready to play
+        void load_event(event& event);
 
-    // PRE:     The event is loaded
-    // POST:    The event is playing
-    void play_event(event_handle event);
+        // PRE:     The event is loaded
+        // POST:    The event is playing
+        void play_event(event_handle event);
 
-    // PRE:     The event is playing
-    // POST:    The event is stopped
-    void stop_event(event_handle event);
+        // PRE:     The event is playing
+        // POST:    The event is stopped
+        void stop_event(event_handle event);
 
-    bool get_event_parameter(audio::event_handle event, const std::string& event_parameter, float &parameter);
+        bool get_event_parameter(audio::event_handle event, const std::string& event_parameter, float &parameter);
 
-    bool set_event_parameter(audio::event_handle event, const std::string& parameter_name, float f_value);
+        bool set_event_parameter(audio::event_handle event, const std::string& parameter_name, float f_value);
 
-    void stop_all_events();
+        void stop_all_events();
 
 #pragma endregion
 
 #pragma region Sounds
-    
-    // Load the sound of all the entities with speaker
-    void load_all_sounds(const tasy::ecs &ecs);
 
     // Load and save a new sound
     // PRE:     The speaker is not empty and valid
     // POST:    The sound is loaded and ready to play
-    void load_sound(const tasy::speaker& spk);
+    void load_sound(const speaker& spk);
 
     // Play a sound that is must be loaded before with load_sound
     // The key is the name of the sound without the extension

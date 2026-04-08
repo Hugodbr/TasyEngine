@@ -106,6 +106,10 @@ namespace tasy{
         node_storage.push_back_scene();
         camera_storage.push_back_scene();
         light_storage.push_back_scene();
+		particle_generator_storage.push_back_scene();
+        entity_storage.push_back_scene();
+        
+		load_default_resources();
     }
 
     void rendering_backend_ogre::update(){
@@ -157,28 +161,58 @@ namespace tasy{
             ogre_node->setVisible(visible);
             return node_storage.insert_element(ogre_node, 0);
         }
-        void rendering_backend_ogre::erase_node(const node_id_t node_id){
+        void rendering_backend_ogre::destroy_node(const node_id_t node_id){
             scene_id_t scene_id = find_node_scene(node_id);
-            if(scene_id >= scene_storage.size()){
-                assert(false && "Error: Trying to erase a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::erase_node");
-                exit(EXIT_FAILURE);
+            if(scene_id >= scene_storage.size()) tasy_unlikely{
+                tasy::debugbreak_fail_message("Error: Trying to erase a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::erase_node");
             }
             scene_storage.at(scene_id)->destroySceneNode(node_storage.get_elem(node_id));
             node_storage.erase_elem(node_id);
         }
-        void rendering_backend_ogre::create_entity(const node_id_t node_id, const std::string& mesh_name){
+        rendering_entity_id_t rendering_backend_ogre::create_entity(const node_id_t node_id, const std::string& mesh_name){
             tasy::add_path_to_ogre_resource_loading(mesh_name);
 
             scene_id_t scene_id = find_node_scene(node_id);
+            if (scene_id >= scene_storage.size()) {
+                assert(false && "Error: Trying to create a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::create_node");
+                exit(EXIT_FAILURE);
+            }
+            Ogre::Entity* ent = scene_storage.at(scene_id)->createEntity(extract_file_name_from_file_path(mesh_name));
+            node_storage.get_elem(node_id)->attachObject(ent);
+            return entity_storage.insert_element(ent, scene_id);//camera_storage.insert_element(cam, scene_id);
+            /*
+            scene_id_t scene_id = find_node_scene(node_id);
             std::string file_name = extract_file_name_from_file_path(mesh_name);
-            Ogre::Entity* ogre_entity = scene_storage.at(scene_id)->createEntity(file_name);
+			tasy::rendering_entity_id_t render_entity_id = entity_storage.insert_element(scene_storage.at(scene_id)->createEntity(file_name), scene_id);
+			Ogre::Entity* ogre_entity = entity_storage.get_elem(render_entity_id);
             node_storage.get_elem(node_id)->attachObject(ogre_entity);
-            std::cout << ogre_entity->getSubEntity(0)->getMaterialName() << std::endl;
+            return render_entity_id;
+            */
         }
-        void rendering_backend_ogre::destroy_entity(const node_id_t node_id){
-            node_storage.get_elem(node_id)->destroyAllObjects();
+        void rendering_backend_ogre::destroy_entity(const node_id_t node_id, const rendering_entity_id_t render_ent_id){
+            Ogre::Entity* ent = entity_storage.get_elem(render_ent_id);
+            
+			//add here what the unimplemented fail says, that is, check if the entity we are destroying is the main entity of a viewport, and if that's the case, erase the viewport as well. If not, just destroy the entity as normal
+            
+            node_storage.get_elem(node_id)->detachObject(ent);
+            Ogre::SceneManager* scene = scene_storage.at(find_node_scene(node_id));
+            scene->destroyEntity(ent);
+            entity_storage.erase_elem(render_ent_id);
         }
-        camera_id_t rendering_backend_ogre::create_camera(const node_id_t node_id){
+        void rendering_backend_ogre::destroy_particle_generator(const node_id_t node_id, const particle_generator_id_t p_gen_id)
+        {
+			Ogre::SceneNode* node = node_storage.get_elem(node_id);
+            
+			auto* pgdata = particle_generator_storage.get_elem(p_gen_id);
+
+            node->detachObject(pgdata->ogre_particle_system);
+            Ogre::SceneManager* scene = scene_storage.at(find_node_scene(node_id));
+			scene->destroyParticleSystem(pgdata->ogre_particle_system);
+
+            particle_generator_storage.erase_elem(p_gen_id);
+            delete pgdata;
+        }
+        camera_id_t rendering_backend_ogre::create_camera(const node_id_t node_id, float fov, float near_plane_dist, float far_plane_dist){
             scene_id_t scene_id = find_node_scene(node_id);
             if(scene_id >= scene_storage.size()){
                 assert(false && "Error: Trying to create a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::create_node");
@@ -186,8 +220,28 @@ namespace tasy{
             }
             Ogre::Camera* cam = scene_storage.at(scene_id)->createCamera(std::to_string(number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping));
             ++number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping;
+			cam->setFarClipDistance(far_plane_dist);
+			cam->setNearClipDistance(near_plane_dist);
+            cam->setFOVy(Ogre::Radian(Ogre::Degree(fov)));
             node_storage.get_elem(node_id)->attachObject(cam);
             return camera_storage.insert_element(cam, scene_id);
+        }
+        void rendering_backend_ogre::destroy_camera(const node_id_t node_id, const camera_id_t camera_id)
+        {
+            Ogre::Camera* camera = camera_storage.get_elem(camera_id);
+
+			//Add here what the unimplemented fail says, that is, check if the camera we are destroying is the main camera, and if that's the case, erase the viewport as well. If not, just destroy the camera as normal
+            if(camera == main_camera){
+                window->removeAllViewports();
+                main_camera = nullptr;
+			}
+
+            node_storage.get_elem(node_id)->detachObject(camera);
+            Ogre::SceneManager* scene = scene_storage.at(find_node_scene(node_id));
+            scene->destroyCamera(camera);
+			camera_storage.erase_elem(camera_id);
+
+//            tasy::unimplemented_fail("Should check if it's the main camera, and erase the viewport if that's the case");
         }
         light_id_t rendering_backend_ogre::create_light(const node_id_t node_id, const tasy::light::types type, const vec3_f32 light_color, const float range){
             scene_id_t scene_id = find_node_scene(node_id);
@@ -201,6 +255,14 @@ namespace tasy{
             node_storage.get_elem(node_id)->attachObject(light);
             return light_storage.insert_element(light,scene_id);
         }
+        void rendering_backend_ogre::destroy_light(const node_id_t node_id, const light_id_t light_id)
+        {
+            Ogre::Light* my_light = light_storage.get_elem(light_id);
+            node_storage.get_elem(node_id)->detachObject(my_light);
+            Ogre::SceneManager* scene = scene_storage.at(find_node_scene(node_id));
+            scene->destroyLight(my_light);
+			light_storage.erase_elem(light_id);
+        }
         void rendering_backend_ogre::create_particle_generator(const node_id_t node_id, particle_generator& generator)
         {
             scene_id_t scene_id = find_node_scene(node_id);
@@ -208,30 +270,45 @@ namespace tasy{
                 assert(false && "Error: Trying to create a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::create_node");
                 exit(EXIT_FAILURE);
             }
-			particle_generator_data& pgdata = *new particle_generator_data;
-			pgdata.ogre_particle_system = scene_storage.at(scene_id)->createParticleSystem(std::to_string(number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping), generator.quota);
-			
-            pgdata.ogre_emitter = pgdata.ogre_particle_system->addEmitter(particle_generator::emitter_type_name[generator.type]);
-            pgdata.ogre_emitter->setPosition(Ogre::Vector3(0, 0, 0));
 
-			pgdata.color_affector = pgdata.ogre_particle_system->addAffector("ColourFader");
+            Ogre::MaterialPtr mat =
+                Ogre::MaterialManager::getSingleton().getByName(tasy::particle_generator::particle_type_name[generator.particle_type], default_tasy_ogre_grp);
+            if (!mat && mat->isLoaded())
+                debugbreak_fail_message("Error: could not be loaded the material for this particle generator");
+			mat->getTechnique(0)->getPass(0)->setVertexColourTracking(Ogre::TVC_DIFFUSE);
 
-			pgdata.force_affector = pgdata.ogre_particle_system->addAffector("LinearForce");
-            pgdata.force_affector->setParameter("force_application", "add");
 
-			pgdata.scale_affector = pgdata.ogre_particle_system->addAffector("Scaler");
-
-            node_storage.get_elem(node_id)->attachObject(pgdata.ogre_particle_system);
+			particle_generator_data* pgdata = new particle_generator_data;
+			pgdata->ogre_particle_system = scene_storage.at(scene_id)->createParticleSystem(std::to_string(++number_to_add_in_names_so_that_ogre_does_not_implode_cause_it_loves_stringtyping), generator.quota);
+            pgdata->ogre_particle_system->setVisible(true);
+            pgdata->ogre_particle_system->setCullIndividually(false);
             
-            generator.particle_generator_id = particle_generator_storage.insert_element(&pgdata, scene_id);
+			pgdata->ogre_particle_system->setMaterialName(mat->getName());
+            //pgdata->ogre_particle_system->
+
+            pgdata->ogre_emitter = pgdata->ogre_particle_system->addEmitter(particle_generator::emitter_type_name[generator.type]);
+            pgdata->ogre_emitter->setPosition(Ogre::Vector3(0, 0, 0));
+
+			pgdata->color_affector = pgdata->ogre_particle_system->addAffector("ColourFader");
+
+			pgdata->force_affector = pgdata->ogre_particle_system->addAffector("LinearForce");
+            pgdata->force_affector->setParameter("force_application", "add");
+
+			pgdata->scale_affector = pgdata->ogre_particle_system->addAffector("Scaler");
+
+			pgdata->rotation_affector = pgdata->ogre_particle_system->addAffector("Rotator");
+            pgdata->rotation_affector->setParameter("rotation_range_start", "0");
+
+            node_storage.get_elem(node_id)->attachObject(pgdata->ogre_particle_system);
+            
+            generator.particle_generator_id = particle_generator_storage.insert_element(pgdata, scene_id);
             update_particle_generator_data(generator);
         }
         void rendering_backend_ogre::set_as_main_camera(const camera_id_t cam_id){
             window->removeAllViewports();
-            window->addViewport(camera_storage.get_elem(cam_id))->setMaterialScheme(Ogre::RTShader::ShaderGenerator::DEFAULT_SCHEME_NAME);
-            
-            //scene s = find_node_scene(cam_id);
-            //tasy_ui.set_scene_as_active(s);
+			auto camera = camera_storage.get_elem(cam_id);
+            window->addViewport(camera)->setMaterialScheme(Ogre::RTShader::ShaderGenerator::DEFAULT_SCHEME_NAME);
+            main_camera = camera;
         }
         vec3_f32 rendering_backend_ogre::get_node_position(const node_id_t node_id){
             Ogre::Node* on = node_storage.get_elem(node_id);
@@ -301,36 +378,52 @@ namespace tasy{
 
 
         //PARTICLE GENERATORS--------------------------------------------------------------------------------------------------------------------------------
-        void rendering_backend_ogre::update_particle_generator_data(const particle_generator& component_data) {
+        void rendering_backend_ogre::update_particle_generator_data(particle_generator& component_data) {
 			const auto& pgdata = *particle_generator_storage.get_elem(component_data.particle_generator_id);
             pgdata.ogre_particle_system->setDefaultDimensions(component_data.particle_size.x(), component_data.particle_size.y());
-            //Texture
-            add_path_to_ogre_resource_loading(component_data.texture_name);
-            std::string only_image_name = tasy::extract_file_name_from_file_path(component_data.texture_name);
-            tasy_ui.crearMaterial(only_image_name);
-            pgdata.ogre_particle_system->setMaterialName(only_image_name, Ogre::ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME);
-
             update_particle_generator_emitter_data(pgdata.ogre_emitter, component_data);
 			update_particle_generator_color_affector_data(pgdata.color_affector, component_data);
 			update_particle_generator_force_affector_data(pgdata.force_affector, component_data);
 			update_particle_generator_scale_affector_data(pgdata.scale_affector, component_data);
+			update_particle_generator_rotation_affector_data(pgdata.rotation_affector, component_data);
         }
-        void rendering_backend_ogre::update_particle_generator_emitter_data(Ogre::ParticleEmitter* emitter, const particle_generator& component_data) {
+        void rendering_backend_ogre::update_camera_data(const camera& cam)
+        {
+            auto ogre_cam = camera_storage.get_elem(cam.camera_id);
+			ogre_cam->setNearClipDistance(cam.near_plane_distance);
+			ogre_cam->setFarClipDistance(cam.far_plane_distance);
+            ogre_cam->setFOVy(Ogre::Radian(Ogre::Degree(cam.fov)));   
+        }
+        void rendering_backend_ogre::update_particle_generator_emitter_data(Ogre::ParticleEmitter* emitter, particle_generator& component_data) {
             emitter->setEmissionRate(component_data.particles_per_second);
             emitter->setDirection(tasy_to_ogre_vector(component_data.emision_direction));
             emitter->setAngle(Ogre::Radian(component_data.angle));
 			emitter->setTimeToLive(component_data.time_to_live);
 			emitter->setParticleVelocity(component_data.particles_initial_velocity);
 			emitter->setColour(
-                Ogre::ColourValue(component_data.start_color.x(), component_data.start_color.y(), component_data.start_color.z(), component_data.start_color.w()),
-                Ogre::ColourValue(component_data.end_color.x(), component_data.end_color.y(), component_data.end_color.z(), component_data.end_color.w())
+                Ogre::ColourValue(component_data.start_spectrum_initial_color.x(), component_data.start_spectrum_initial_color.y(), component_data.start_spectrum_initial_color.z(), component_data.start_spectrum_initial_color.w()),
+                Ogre::ColourValue(component_data.end_spectrum_initial_color.x(), component_data.end_spectrum_initial_color.y(), component_data.end_spectrum_initial_color.z(), component_data.end_spectrum_initial_color.w())
             );
+            if(component_data.last_frame_active != component_data.active){
+				emitter->setEnabled(component_data.active);
+				component_data.last_frame_active = component_data.active;
+            }
+            /*
+            debugbreak_fail_if(component_data.emission_interval_min_duration > component_data.emission_interval_max_duration, "min_duration is greater than max duration");
+			emitter->setMinDuration(component_data.emission_interval_min_duration);
+			emitter->setMaxDuration(component_data.emission_interval_max_duration);
+
+            debugbreak_fail_if(component_data.idle_interval_min_duration > component_data.idle_interval_max_duration, "min_duration is greater than max duration");
+			emitter->setMinRepeatDelay(component_data.idle_interval_min_duration);
+			emitter->setMaxRepeatDelay(component_data.idle_interval_max_duration);
+            */
         }
         void rendering_backend_ogre::update_particle_generator_scale_affector_data(Ogre::ParticleAffector* scale, const particle_generator& component_data) {
-			scale->setParameter("rate", std::to_string(component_data.particle_scale_per_tick));
+			scale->setParameter("rate", std::to_string(component_data.particle_scale_per_second));
+			scale->setParameter("scale_range", std::to_string(component_data.particle_min_initial_size)+" "+ std::to_string(component_data.particle_max_initial_size));
         }
         void rendering_backend_ogre::update_particle_generator_force_affector_data(Ogre::ParticleAffector* force, const particle_generator& component_data) {
-            auto& force_mod = component_data.force_for_particles_per_tick;
+            auto& force_mod = component_data.force_for_particles_per_second;
             force->setParameter(
                 "force_vector", 
                 std::to_string(force_mod.x())+" "+
@@ -339,10 +432,21 @@ namespace tasy{
             );
         }
         void rendering_backend_ogre::update_particle_generator_color_affector_data(Ogre::ParticleAffector* color, const particle_generator& component_data) {
-			auto& color_mod = component_data.colour_change_per_tick;
+			auto& color_mod = component_data.colour_change_per_second;
             color->setParameter("red", std::to_string(color_mod.x()));
             color->setParameter("green", std::to_string(color_mod.y()));
             color->setParameter("blue", std::to_string(color_mod.z()));
             color->setParameter("alpha", std::to_string(color_mod.w()));
+        }
+        void rendering_backend_ogre::update_particle_generator_rotation_affector_data(Ogre::ParticleAffector* rotation, const particle_generator& component_data)
+        {
+			rotation->setParameter("rotation_speed_range_start", std::to_string(component_data.particle_min_rotation_speed));
+			rotation->setParameter("rotation_speed_range_end", std::to_string(component_data.particle_max_rotation_speed));
+            if (component_data.particle_generates_with_random_rotation) {
+                rotation->setParameter("rotation_range_end", "360");
+            }
+            else {
+                rotation->setParameter("rotation_range_end", "0");
+            }
         }
 }

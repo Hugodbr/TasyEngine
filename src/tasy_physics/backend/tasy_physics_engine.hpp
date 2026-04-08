@@ -146,7 +146,7 @@
 //#include "PxSceneDesc.h"
 //#include "PxSceneLock.h"
 //#include "PxShape.h"
-//#include "PxSimulationEventCallback.h"
+#include "PxSimulationEventCallback.h"
 //#include "PxSimulationStatistics.h"
 //#include "PxSoftBody.h" //deprecated, include PxDeformableVolume.h
 //#include "PxVisualizationParameter.h"
@@ -188,7 +188,8 @@
 
 //#include <PxPhysicsAPI.h>
 
-#include "backend/components/tasy_physics_actor.hpp"
+#include "backend/tasy_physics_actor.hpp"
+#include "backend/tasy_physics_callbacks.hpp"
 #include "frontend/types/tasy_physics_force_modes.hpp"
 #include "frontend/world/tasy_physics_debug_data.hpp"
 #include "frontend/components/tasy_physics_colliders.hpp"
@@ -207,6 +208,7 @@
 
 #include <unordered_map>
 #include <frontend/components/tasy_physics_rigidbodies.hpp>
+#include <frontend/components/tasy_physics_collision_data.hpp>
 #include <backend/types/tasy_physics_box_geometry.hpp>
 
 using namespace physx;
@@ -219,7 +221,9 @@ namespace tasy
         PxVec3 gravity = PxVec3(0.0f, -9.8f, 0.0f);
     };
 
-
+    struct collision_report {
+        std::vector<collision_data> data{};
+    };
 
     class physics_engine
     {
@@ -256,7 +260,10 @@ namespace tasy
 
         // PxSimulationEventCallback: Custom callback class to handle simulation events.
         // Two actors colliding, trigger events, constraint breaks, etc.
-        //ContactReportCallback           gContactReportCallback;
+        ContactReportCallback gContactReportCallback;
+
+        // Container to store collisions that happend after a simulation step
+        collision_report m_collision_report{};
 
         // Entity map: what entity is what actor in physx
         std::unordered_map<tasy::entity, std::unique_ptr<tasy::actor>> m_entity_actor_map;
@@ -273,11 +280,17 @@ namespace tasy
         //
         void create_scene();
         void destroy_scene();
+        bool has_scene();
 
         // Add/remove actor to/from scene
         //
         bool add_entity_actor_to_scene(tasy::entity entity);
         bool remove_entity_actor_from_scene(tasy::entity entity);
+
+        // Check if an entity has an actor representation in physx
+        bool entity_has_actor(entity entity);
+        // Returns whether a rb is the in param type
+        bool entity_rb_is_of_type(entity entity, RigidBodyType type);
 
         // Destroy actor permanently
         //
@@ -291,7 +304,7 @@ namespace tasy
 
         // Collliders
         //
-        bool attach_collider(tasy::entity entity, const tasy::geometry &geometry, bool is_trigger = false);
+        bool attach_collider(tasy::entity entity, const tasy::geometry &geometry, bool is_trigger);
 
         // Setters
         //
@@ -363,6 +376,33 @@ namespace tasy
 
         // Debug
         void fill_debug_data(physics_debug_data& debug_data);
+
+        // Collision
+        // returns a copy of the collsion report and clears current one
+        collision_report get_collision_report();
+
+
+        // Contact
+        // 
+        // Notification methods called by ContactReportCallback
+        void notifyContact(physx::PxActor* actor1, physx::PxActor* actor2);
+        void notifyConstraintBreak(physx::PxConstraintInfo* constraints, physx::PxU32 count);
+        void notifyWake(physx::PxActor** actors, physx::PxU32 count);
+        void notifySleep(physx::PxActor** actors, physx::PxU32 count);
+        void notifyTriggerEnter(physx::PxTriggerPair* pairs, physx::PxU32 count);
+        void notifyTriggerExit(physx::PxTriggerPair* pairs, physx::PxU32 count);
+        void notifyAdvance(const physx::PxRigidBody* const* bodies, const physx::PxTransform* poses, const physx::PxU32 count);
+
+        // Non-Physical Collsions
+        //Raycast works projecting a line from the origin towards the direction given
+        bool check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance);
+        
+        //Seguramente luego pueda hacer una union de todos los tipos de overlap, pero por lo pronto, dependen de la 
+        //geometria, asi que voy a hacer varios metodos
+        //Overlap works with the intersection between several geometries
+        bool check_sphere_overlap(const tasy::vec3<float>& center, float radius, std::vector<entity>& hitEntities);
+        bool check_box_overlap(const tasy::vec3<float>& center, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities);
+        bool check_capsule_overlap(const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities);
 
     private:
         /**

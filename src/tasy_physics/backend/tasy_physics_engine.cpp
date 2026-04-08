@@ -1,8 +1,11 @@
 #include "backend/tasy_physics_engine.hpp"
 
-
+#include <backend/types/tasy_physics_sphere_geometry.hpp>
+#include <backend/types/tasy_physics_capsule_geometry.hpp>
+#include <backend/types/tasy_physics_plane_geometry.hpp>
 
 #include <iostream>
+#include <string>
 
 
 using namespace physx;
@@ -24,7 +27,9 @@ namespace tasy {
 
     physics_engine::physics_engine(Configuration config)
         : m_initialized(false)
+        , m_fixed_delta_time(1.0/60.0)
         , m_config(config)
+        , gContactReportCallback(this)
     {
     }
 
@@ -136,8 +141,8 @@ namespace tasy {
         sceneDesc.filterShader = PxDefaultSimulationFilterShader;
 
         //// Custom filter shader for contact reports. Implementation in callbacks.cpp
-        //sceneDesc.filterShader = contactReportFilterShader;
-        //sceneDesc.simulationEventCallback = &gContactReportCallback;
+        sceneDesc.filterShader = contactReportFilterShader;
+        sceneDesc.simulationEventCallback = &gContactReportCallback;
         gScene = gPhysics->createScene(sceneDesc);
 
         gScene->setVisualizationParameter(PxVisualizationParameter::eSCALE, 1.0f);
@@ -153,6 +158,11 @@ namespace tasy {
         PX_RELEASE(gScene);
         PX_RELEASE(gDispatcher);
         PX_RELEASE(gMaterial);
+    }
+
+    bool physics_engine::has_scene()
+    {
+        return gScene;
     }
 
     bool physics_engine::add_entity_actor_to_scene(tasy::entity entity)
@@ -191,6 +201,23 @@ namespace tasy {
         return true;
     }
 
+    bool physics_engine::entity_has_actor(entity entity)
+    {
+        auto it = m_entity_actor_map.find(entity);
+        return it != m_entity_actor_map.end();
+    }
+
+    bool physics_engine::entity_rb_is_of_type(entity entity, RigidBodyType type)
+    {
+        auto it = m_entity_actor_map.find(entity);
+        if (it == m_entity_actor_map.end())
+            return false;
+
+        const actor* a_actor = it->second.get();
+
+        return a_actor->rb_type == type;
+    }
+
     bool physics_engine::destroy_entity_actor(tasy::entity entity)
     {
         auto it = m_entity_actor_map.find(entity);
@@ -215,7 +242,7 @@ namespace tasy {
         bool created_rb_dyn = create_pxrigidactor(entity, RigidBodyType::DYNAMIC);
         assert(created_rb_dyn && "[create_rigid_dynamic] Something went wrong when creating a pxrigidactor.");
 
-        return true;
+        return created_rb_dyn;
     }
 
     bool physics_engine::create_rigid_static(tasy::entity entity)
@@ -223,7 +250,7 @@ namespace tasy {
         bool created_rb_static = create_pxrigidactor(entity, RigidBodyType::STATIC);
         assert(created_rb_static && "[create_rigid_static] Something went wrong when creating a pxrigidactor.");
 
-        return true;
+        return created_rb_static;
     }
 
     bool physics_engine::create_rigid_kinematic(tasy::entity entity)
@@ -231,18 +258,12 @@ namespace tasy {
         bool created_rb_kinematic = create_pxrigidactor(entity, RigidBodyType::KINEMATIC);
         assert(created_rb_kinematic && "[create_rigid_kinematic] Something went wrong when creating a pxrigidactor.");
 
-        return true;
+        return created_rb_kinematic;
     }
 
 
     bool physics_engine::attach_collider(tasy::entity entity, const tasy::geometry& geometry, bool is_trigger)
     {
-        //if (!is_trigger && !m_entity_actor_map.contains(entity)) {
-        //    std::cout << "[physics_engine::attach_collider] Entity "
-        //        << entity << " trying to attach a collider, but is doesn't have a rigidbody component and neither is a sensor(trigger), which is ilegal!" << std::endl;
-        //    return false;
-        //}
-
         auto it = m_entity_actor_map.find(entity);
         assert(it != m_entity_actor_map.end() && "[physics_engine::attach_collider] Entity is not in the map!");
         if (it == m_entity_actor_map.end())
@@ -257,9 +278,54 @@ namespace tasy {
                 const tasy::box_geometry* box = dynamic_cast<const tasy::box_geometry*>(&geometry);
 
                 assert(box && "[physics_engine::attach_collider] Invalid geometry type: not a box!");
+                assert(box->is_valid() && "[physics_engine::attach_collider] Invalid geometry type box!");
 
                 shape = gPhysics->createShape(
                     PxBoxGeometry(box->half_extents.x(), box->half_extents.y(), box->half_extents.z()),
+                    *gMaterial,
+                    true,
+                    is_trigger ? trigger : simulation);
+                break;
+            }
+            case geometry_type::SPHERE:
+            {
+                const tasy::sphere_geometry* sph = dynamic_cast<const tasy::sphere_geometry*>(&geometry);
+
+                assert(sph && "[physics_engine::attach_collider] Invalid geometry type: not a sphere!");
+                assert(sph->is_valid() && "[physics_engine::attach_collider] Invalid geometry type sphere!");
+
+                shape = gPhysics->createShape(
+                    PxSphereGeometry(sph->radius),
+                    *gMaterial,
+                    true,
+                    is_trigger ? trigger : simulation);
+                break;
+            }
+            case geometry_type::CAPSULE:
+            {
+                const tasy::capsule_geometry* cap = dynamic_cast<const tasy::capsule_geometry*>(&geometry);
+
+                assert(cap && "[physics_engine::attach_collider] Invalid geometry type: not a capsule!");
+                assert(cap->is_valid() && "[physics_engine::attach_collider] Invalid geometry type capsule!");
+
+                shape = gPhysics->createShape(
+                    PxCapsuleGeometry(cap->radius, cap->half_height),
+                    *gMaterial,
+                    true,
+                    is_trigger ? trigger : simulation);
+                break;
+            }
+            case geometry_type::PLANE:
+            {
+                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
+
+                const tasy::plane_geometry* pln = dynamic_cast<const tasy::plane_geometry*>(&geometry);
+
+                assert(pln && "[physics_engine::attach_collider] Invalid geometry type: not a plane!");
+                assert(pln->is_valid() && "[physics_engine::attach_collider] Invalid geometry type plane!");
+
+                shape = gPhysics->createShape(
+                    PxPlaneGeometry(),
                     *gMaterial,
                     true,
                     is_trigger ? trigger : simulation);
@@ -274,6 +340,12 @@ namespace tasy {
         assert(rigidactor && "[physics_engine::attach_collider] Something went wrong. Entity actor doesn't have an actor!");
 
         if (shape) {
+            if ((is_trigger && it->second->trigger_shape) ||
+               (!is_trigger && it->second->collision_shape)) {
+                std::cout << "[physics_engine::attach_collider] Collider being attached with same nature (trigger/collision) as one this entity already has." << std::endl;
+                return false;
+            }
+            is_trigger ? it->second->trigger_shape = shape : it->second->collision_shape = shape;
             rigidactor->attachShape(*shape);
             shape->release();
         }
@@ -319,7 +391,12 @@ namespace tasy {
             return false;
         }
 
-        PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::set_mass] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::set_mass] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
         PxRigidBodyExt::setMassAndUpdateInertia(*a_dynamic, mass);
 
         return true;
@@ -328,10 +405,12 @@ namespace tasy {
     void physics_engine::set_position(entity entity, tasy::vec3_f32 position)
     {
 #ifdef _DEBUG
-        std::cout << "[physics_engine::set_position][WARNING] Entity " << entity << " is trying to have its position set. This is fine to initial setup, but shouldn't be used to move any body. Statics shouldn't be moved; Dynamics should be simulated by forces of some king; Kinematics use targets to move." << std::endl;
+        //std::cout << "[physics_engine::set_position][WARNING] Entity " << entity << " is trying to have its position set. This is fine to initial setup, but shouldn't be used to move any body. Statics shouldn't be moved; Dynamics should be simulated by forces of some king; Kinematics use targets to move." << std::endl;
 #endif // _DEBUG
 
         auto it = m_entity_actor_map.find(entity);
+        // if (it == m_entity_actor_map.end())
+        //     return;
         assert(it != m_entity_actor_map.end() && "[physics_engine::set_position] Entity is not in the map!");
 
         const actor* a_actor = it->second.get();
@@ -347,6 +426,8 @@ namespace tasy {
     void physics_engine::set_velocity(entity entity, tasy::vec3_f32 velocity)
     {
         auto it = m_entity_actor_map.find(entity);
+        // if (it == m_entity_actor_map.end())
+        //     return;
         assert(it != m_entity_actor_map.end() && "[physics_engine::set_velocity] Entity is not in the map!");
 
         const actor* a_actor = it->second.get();
@@ -354,7 +435,12 @@ namespace tasy {
         switch (a_actor->rb_type) {
         case RigidBodyType::DYNAMIC:
         {
-            PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+            physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+            assert(rigid_actor && "[physics_engine::set_velocity] rigid_actor is nullptr!");
+
+            physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+            assert(a_dynamic && "[physics_engine::set_velocity] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
             a_dynamic->setLinearVelocity(PxVec3(velocity.x(), velocity.y(), velocity.z()));
             break;
         }
@@ -364,6 +450,8 @@ namespace tasy {
         case RigidBodyType::STATIC:
             std::cout << "[physics_engine::set_velocity] Entity " << entity << " is trying to set velocity in physx but it's static! Are you drunk?" << std::endl;
             return;
+        default:
+            tasy::debugbreak_fail_message("[physics_engine::set_velocity] Entity " + std::to_string(entity) + " is trying to set velocity in physx but it has no rigidbody!");
         }
 
     }
@@ -371,6 +459,8 @@ namespace tasy {
     void physics_engine::set_rotation(entity entity, tasy::vec3_f32 velocity)
     {
         auto it = m_entity_actor_map.find(entity);
+        // if (it == m_entity_actor_map.end())
+        //     return;
         assert(it != m_entity_actor_map.end() && "[physics_engine::set_rotation] Entity is not in the map!");
 
         const actor* a_actor = it->second.get();
@@ -378,7 +468,12 @@ namespace tasy {
         switch (a_actor->rb_type) {
         case RigidBodyType::DYNAMIC:
         {
-            PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+            physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+            assert(rigid_actor && "[physics_engine::set_rotation] rigid_actor is nullptr!");
+
+            physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+            assert(a_dynamic && "[physics_engine::set_rotation] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
             a_dynamic->setAngularVelocity(PxVec3(velocity.x(), velocity.y(), velocity.z()));
             break;
         }
@@ -388,16 +483,20 @@ namespace tasy {
         case RigidBodyType::STATIC:
             std::cout << "[physics_engine::set_rotation] Entity " << entity << " is trying to set rotation in physx but it's static! Are you drunk?" << std::endl;
             return;
+        default:
+            tasy::debugbreak_fail_message("[physics_engine::set_rotation] Entity " + std::to_string(entity) + " is trying to set rotation in physx but it has no rigidbody!");
         }
     }
 
     void physics_engine::set_orientation(entity entity, tasy::quaternion_f32 orientation)
     {
 #ifdef _DEBUG
-        std::cout << "[physics_engine::set_orientation][WARNING] Entity " << entity << " is trying to have its orientation set. This is fine to initial setup, but shouldn't be used to rotate any body. Statics shouldn't be moved; Dynamics should be simulated by forces of some king; Kinematics use targets to move." << std::endl;
+        //std::cout << "[physics_engine::set_orientation][WARNING] Entity " << entity << " is trying to have its orientation set. This is fine to initial setup, but shouldn't be used to rotate any body. Statics shouldn't be moved; Dynamics should be simulated by forces of some king; Kinematics use targets to move." << std::endl;
 #endif // _DEBUG
 
         auto it = m_entity_actor_map.find(entity);
+        // if (it == m_entity_actor_map.end())
+        //     return;
         assert(it != m_entity_actor_map.end() && "[physics_engine::set_orientation] Entity is not in the map!");
 
         const actor* a_actor = it->second.get();
@@ -490,7 +589,12 @@ namespace tasy {
             return vec3_f32();
         }
 
-        PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::get_velocity] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::get_velocity] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
         PxVec3 a_vel = a_dynamic->getLinearVelocity();
 
         return { a_vel.x, a_vel.y, a_vel.z };
@@ -508,7 +612,12 @@ namespace tasy {
             return vec3_f32();
         }
 
-        PxRigidDynamic* a_dynamic = dynamic_cast<PxRigidDynamic*>(a_actor->rigid_actor.get());
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::get_rotation] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::get_rotation] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
         PxVec3 a_rot = a_dynamic->getAngularVelocity();
 
         return { a_rot.x, a_rot.y, a_rot.z };
@@ -743,4 +852,239 @@ namespace tasy {
                 ));
         }
     }
+
+    collision_report physics_engine::get_collision_report()
+    {
+        collision_report report = std::move(m_collision_report);
+        m_collision_report = {};
+
+        return report;
+    }
+
+    void physics_engine::notifyContact(physx::PxActor* actor1, physx::PxActor* actor2)
+    {
+        auto* ud1 = static_cast<physx_user_data*>(actor1->userData);
+        auto* ud2 = static_cast<physx_user_data*>(actor2->userData);
+
+        assert(ud1 && ud2 && "[physics_engine::notifyContact] Nullptr at userData. Something is wrong.");
+        if (!ud1 || !ud2) 
+            return;
+
+        m_collision_report.data.push_back({ ud1->entity, ud2->entity, ContactType::CONTACT });
+        m_collision_report.data.push_back({ ud2->entity, ud1->entity, ContactType::CONTACT });
+
+        // std::cout << "COLLISION: en1 " << ud1->entity << " ent2 " << ud2->entity <<" \n";
+    }
+
+    void physics_engine::notifyConstraintBreak(physx::PxConstraintInfo* constraints, physx::PxU32 count)
+    {
+        PX_UNUSED(constraints);
+        PX_UNUSED(count);
+
+
+    }
+
+    void physics_engine::notifyWake(physx::PxActor** actors, physx::PxU32 count)
+    {
+        PX_UNUSED(actors);
+        PX_UNUSED(count);
+
+
+    }
+
+    void physics_engine::notifySleep(physx::PxActor** actors, physx::PxU32 count)
+    {
+        PX_UNUSED(actors);
+        PX_UNUSED(count);
+
+
+    }
+
+    void physics_engine::notifyTriggerEnter(physx::PxTriggerPair* pairs, physx::PxU32 count)
+    {
+        for (physx::PxU32 i = 0; i < count; ++i) {
+            auto* ud_trigger = static_cast<physx_user_data*>(pairs[i].triggerActor->userData);
+            auto* ud_other = static_cast<physx_user_data*>(pairs[i].otherActor->userData);
+
+            assert(ud_trigger && ud_other && "[physics_engine::notifyTriggerEnter] Nullptr at userData. Something is wrong.");
+            if (!ud_trigger || !ud_other)
+                return;
+
+            m_collision_report.data.push_back({ ud_trigger->entity, ud_other->entity, ContactType::TRIGGER_ENTER });
+
+            // std::cout << "enter trigger: en1 " << ud_trigger->entity << " ent2 " << ud_other->entity << " \n";
+
+        }
+    }
+
+    void physics_engine::notifyTriggerExit(physx::PxTriggerPair* pairs, physx::PxU32 count)
+    {
+        for (physx::PxU32 i = 0; i < count; ++i) {
+            auto* ud_trigger = static_cast<physx_user_data*>(pairs[i].triggerActor->userData);
+            auto* ud_other = static_cast<physx_user_data*>(pairs[i].otherActor->userData);
+
+            assert(ud_trigger && ud_other && "[physics_engine::notifyTriggerExit] Nullptr at userData. Something is wrong.");
+            if (!ud_trigger || !ud_other)
+                return;
+
+            m_collision_report.data.push_back({ ud_trigger->entity, ud_other->entity, ContactType::TRIGGER_EXIT });
+        }
+    }
+
+    void physics_engine::notifyAdvance(const physx::PxRigidBody* const* bodies, const physx::PxTransform* poses, const physx::PxU32 count)
+    {
+        PX_UNUSED(bodies);
+        PX_UNUSED(poses);
+        PX_UNUSED(count);
+
+    }
+
+    bool physics_engine::check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance)
+    {
+        //Saves raycast information in buffer Hit
+        //PxRaycastBuffer saves info like:
+        //- hit.block: first actor collided in the littlest distance.
+        //- hit.hasBlock: there is collision or not.
+        physx::PxRaycastBuffer hit;
+
+        //Transform data to vector3 in Physx format
+        physx::PxVec3 pxOrigin(origin.x(), origin.y(), origin.z());
+        physx::PxVec3 pxDir(dir.x(), dir.y(), dir.z());
+        pxDir.normalize();
+
+        //Use Raycast from Physx
+        bool status = gScene->raycast(pxOrigin, pxDir, distance, hit);
+
+        //Checks collision (hit.hasBlock determines the existance of the collision)
+        if (status && hit.hasBlock) {
+
+            //Returns the entity collided
+            physx::PxActor* actor = hit.block.actor;
+
+            physx_user_data* usedData = static_cast<physx_user_data*>(actor->userData);
+            hitEntity = usedData->entity;
+
+            //Distance to impact
+            hitDistance = hit.block.distance; 
+
+            //There was a collision
+            return true;
+        }
+
+        //Default is false
+        return false;
+    }
+
+    bool physics_engine::check_sphere_overlap(const tasy::vec3<float>& center, float radius, std::vector<entity>& hitEntities)
+    {
+        //Saves raycast information in buffer Hit
+        //PxOverlapBuffer saves info like:
+        //- getNbTouches: Max number of touches
+        //- getTouches: The real collision
+        physx::PxOverlapBuffer hitBuffer;
+
+        //Transform data to vector3 in Physx format
+        physx::PxVec3 pxCenter(center.x(), center.y(), center.z());
+        physx::PxSphereGeometry sphereGeom(radius);
+        physx::PxTransform transform(pxCenter);
+
+        //Use Overlap from Physx
+        bool status = gScene->overlap(sphereGeom, transform, hitBuffer);
+
+        //Checks collision
+        if (status) {
+            // Clean entities list before filling again
+            hitEntities.clear();
+
+            //Check all actors that overlapped with us, and add them to the entities list
+            for (PxU32 i = 0; i < hitBuffer.getNbTouches(); ++i) {
+                PxActor* actor = hitBuffer.getTouches()[i].actor;
+
+                auto* ud = static_cast<physx_user_data*>(actor->userData);
+                hitEntities.push_back(ud->entity);
+            }
+
+            //There was a collision
+            return true;
+        }
+
+        //Default is false
+        return false;
+    }
+
+    bool physics_engine::check_box_overlap(const tasy::vec3<float>& center, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities)
+    {
+        //Saves raycast information in buffer Hit
+        //PxOverlapBuffer saves info like:
+        //- getNbTouches: Max number of touches
+        //- getTouches: The real collision
+        physx::PxOverlapBuffer hitBuffer;
+
+        //Transform data to vector3 in Physx format
+        physx::PxVec3 pxCenter(center.x(), center.y(), center.z());
+        physx::PxVec3 pxHalf(halfSide.x(), halfSide.y(), halfSide.z());
+        physx::PxBoxGeometry boxGeom(pxHalf);
+        physx::PxTransform transform(pxCenter);
+
+        //Use Overlap from Physx
+        bool status = gScene->overlap(boxGeom, transform, hitBuffer);
+
+        //Checks collision
+        if (status) {
+            // Clean entities list before filling again
+            hitEntities.clear();
+
+            //Check all actors that overlapped with us, and add them to the entities list
+            for (PxU32 i = 0; i < hitBuffer.getNbTouches(); ++i) {
+                PxActor* actor = hitBuffer.getTouches()[i].actor;
+
+                auto* ud = static_cast<physx_user_data*>(actor->userData);
+                hitEntities.push_back(ud->entity);
+            }
+
+            //There was a collision
+            return true;
+        }
+
+        //Default is false
+        return false;
+    }
+
+    bool physics_engine::check_capsule_overlap(const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities)
+    {
+        //Saves raycast information in buffer Hit
+        //PxOverlapBuffer saves info like:
+        //- getNbTouches: Max number of touches
+        //- getTouches: The real collision
+        physx::PxOverlapBuffer hitBuffer;
+
+        //Transform data to vector3 in Physx format
+        physx::PxVec3 pxCenter(center.x(), center.y(), center.z());
+        physx::PxCapsuleGeometry capsuleGeom(radius, halfHeight);
+        physx::PxTransform transform(pxCenter);
+
+        //Use Overlap from Physx
+        bool status = gScene->overlap(capsuleGeom, transform, hitBuffer);
+
+        //Checks collision
+        if (status) {
+            // Clean entities list before filling again
+            hitEntities.clear();
+
+            //Check all actors that overlapped with us, and add them to the entities list
+            for (PxU32 i = 0; i < hitBuffer.getNbTouches(); ++i) {
+                PxActor* actor = hitBuffer.getTouches()[i].actor;
+
+                auto* ud = static_cast<physx_user_data*>(actor->userData);
+                hitEntities.push_back(ud->entity);
+            }
+
+            //There was a collision
+            return true;
+        }
+
+        //Default is false
+        return false;
+    }
+
 }

@@ -62,26 +62,33 @@ namespace tasy {
          * ```
          */
         enum cmp_ids {
-            NODE_CMP_ID,
-            ENTITY_CMP_ID,
+            RENDERING_ENTITY_CMP_ID,
             CAMERA_CMP_ID,
             LIGHT_CMP_ID,
 			PARTICLE_GENERATOR_CMP_ID,
+            NODE_CMP_ID,
             POSITION_CMP_ID,
             ORIENTATION_CMP_ID,
             SCALE_CMP_ID,
-            SPEAKER_CMP_ID,
+            SPEAKER_CMP_ID, // --audio
+            SPEAKER_CORE_CMP_ID,
+            SPEAKER_SPATIAL_CMP_ID,
             BANK_CMP_ID,
-            LISTENER_CMP_ID,
-            BUTTON_CMP_ID,
+            EVENT_CMP_ID,
+            LISTENER_CMP_ID,    // -- end audio
+            BUTTON_CMP_ID,      // -- UI
             IMAGE2D_CMP_ID,
-            RECT_CMP_ID,
+            RECT_CMP_ID,        // -- end UI
             RB_STATIC_CMP_ID, // --physics
+            VELOCITY_CMP_ID,
             RB_DYNAMIC_CMP_ID,
             RB_KINEMATIC_CMP_ID,
             BOX_COLLIDER_CMP_ID, 
             SPHERE_COLLIDER_CMP_ID, 
-            CAPSULE_COLLIDER_CMP_ID, 
+            CAPSULE_COLLIDER_CMP_ID,
+            BOX_SENSOR_CMP_ID,
+            SPHERE_SENSOR_CMP_ID,
+            CAPSULE_SENSOR_CMP_ID,
             PLANE_COLLIDER_CMP_ID,
             COLLISION_DATA_ID, // -- end physics
             //Add here your components
@@ -107,6 +114,7 @@ namespace tasy {
         //ENTITIES
         tasy::entity create_entity();
         void erase_entity(tasy::entity ent);
+		//void erase_all_entity_components(tasy::entity ent);
 
         // BUG: this allows only for components in the tasy::ecs::cmp_id enum to be queried, disallowing user-components
         template <typename ...Ts, typename ...Components>

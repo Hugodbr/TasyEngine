@@ -37,6 +37,9 @@ project(tasy_audio)
                 tasy_bank.hpp
                 tasy_listener.hpp
                 tasy_speaker.hpp
+                tasy_speaker_core.hpp
+                tasy_speaker_spatial.hpp
+                tasy_event.hpp
     )
 
     include(cmake/fetch_fmod.cmake)
