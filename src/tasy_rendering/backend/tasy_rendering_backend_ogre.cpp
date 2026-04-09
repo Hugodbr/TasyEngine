@@ -210,7 +210,8 @@ namespace tasy{
         }
         world_image rendering_backend_ogre::create_world_image(const node_id_t node_id, const std::string& texture_name)
         {
-            world_image img{ texture_name };
+            world_image img;
+            img.image_name = texture_name;
 
 			load_material_for_sky_dome(texture_name);
 
