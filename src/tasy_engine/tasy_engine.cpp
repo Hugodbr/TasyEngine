@@ -278,6 +278,28 @@ namespace tasy{
         set_orientation_euler_xyz_radians(ent, euler_degrees * k_deg_to_rad);
     }
 
+    TASY_API void engine::rotate_orientation_euler_xyz(tasy::entity ent, vec3_f32 euler_degrees)
+    {
+        tasy::debugbreak_fail_if(!has_component(ecs::ORIENTATION_CMP_ID, ent), "This entity has no orientation component");
+
+        auto& orient = find_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent);
+
+        constexpr float k_deg_to_rad = 0.01745329251994329577f;
+        const auto euler_radians = euler_degrees * k_deg_to_rad;
+
+        const auto qx = tasy::quaternion_from_axis_angle(tasy::vec3_f32{ 1.0f, 0.0f, 0.0f }, euler_radians.x());
+        const auto qy = tasy::quaternion_from_axis_angle(tasy::vec3_f32{ 0.0f, 1.0f, 0.0f }, euler_radians.y());
+        const auto qz = tasy::quaternion_from_axis_angle(tasy::vec3_f32{ 0.0f, 0.0f, 1.0f }, euler_radians.z());
+
+        auto delta = qz;
+        delta *= qy;
+        delta *= qx;
+
+        auto current = orient.ori;
+        current *= delta;
+        orient.ori = tasy::versor_f32::from(current).into();
+    }
+
     TASY_API tasy::panel engine::get_image_panel(tasy::entity ent_id)
     {
         return engine_rendering_system.get_image_panel(engine_ecs_system, ent_id);
