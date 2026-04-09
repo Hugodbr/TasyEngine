@@ -1053,7 +1053,7 @@ namespace tasy {
         m_collision_report.data.push_back({ ud1->entity, ud2->entity, ContactType::CONTACT });
         m_collision_report.data.push_back({ ud2->entity, ud1->entity, ContactType::CONTACT });
 #ifdef _DEBUG
-         std::cout << "COLLISION: en1 " << ud1->entity << " ent2 " << ud2->entity <<" \n";
+        //  std::cout << "COLLISION: en1 " << ud1->entity << " ent2 " << ud2->entity <<" \n";
 #endif //_DEBUG
     }
 

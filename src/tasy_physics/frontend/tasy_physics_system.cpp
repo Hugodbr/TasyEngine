@@ -168,6 +168,7 @@ namespace tasy
 
 			// Linear -----------------------------------------------------
 			float dt_f = static_cast<float>(dt);
+			//std::cout << "acc linear = " << acc.linear << std::endl;
 			vel.linear += acc.linear * dt_f;
 			vel.linear *= std::powf(rb.linear_damping_coef, dt_f);
 			pos.pos += vel.linear * dt_f;
@@ -225,11 +226,11 @@ namespace tasy
 			// 
 			// X dir
 			overlaps.clear();
-			m_physics_engine->check_box_overlap(pos_dx + previous_pos, cb.half_extends * 1.0f, overlaps);
+			m_physics_engine->check_box_overlap_pose(pos_dx + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
 
 			for (auto e : overlaps) {
 				// Con esto no te detectas a ti mismo
-				if (e != entity /* && entity is static!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!*/) {
+				if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
 					//std::cout << "hit Entity: " << e << std::endl;
 					other_hit = true;
 					other_entities.insert(e);
@@ -242,11 +243,11 @@ namespace tasy
 			// Y dir
 			other_hit = false;
 			overlaps.clear();
-			m_physics_engine->check_box_overlap(pos_dy + previous_pos, cb.half_extends * 1.0f, overlaps);
+			m_physics_engine->check_box_overlap_pose(pos_dy + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
 
 			for (auto e : overlaps) {
 				// Con esto no te detectas a ti mismo
-				if (e != entity) {
+				if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
 					//std::cout << "hit Entity: " << e << std::endl;
 					other_hit = true;
 					other_entities.insert(e);
@@ -259,17 +260,18 @@ namespace tasy
 			// Z dir
 			other_hit = false;
 			overlaps.clear();
-			m_physics_engine->check_box_overlap(pos_dz + previous_pos, cb.half_extends * 1.0f, overlaps);
+			m_physics_engine->check_box_overlap_pose(pos_dz + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
 
 			for (auto e : overlaps) {
 				// Con esto no te detectas a ti mismo
-				if (e != entity) {
+				if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
 					//std::cout << "hit Entity: " << e << std::endl;
 					other_hit = true;
 					other_entities.insert(e);
 				}
 			}
 
+			//////
 			if (!other_hit)
 				next_pos += pos_dz;
 
@@ -277,29 +279,6 @@ namespace tasy
 				//std::cout << "other e: " << e << std::endl;
 				m_physics_engine->notifyContact_between_entities(entity, other_entity);
 			} 
-
-
-			// X AXIS
-			other_hit = false;
-			overlaps.clear();
-			m_physics_engine->check_box_overlap(pos_dz + previous_pos, cb.half_extends * 1.0f, overlaps);
-
-			for (auto e : overlaps) {
-				// Con esto no te detectas a ti mismo
-				if (e != entity) {
-					//std::cout << "hit Entity: " << e << std::endl;
-					other_hit = true;
-					other_entities.insert(e);
-				}
-			}
-
-			if (!other_hit)
-				next_pos += pos_dz;
-
-			for (auto other_entity : other_entities) {
-				//std::cout << "other e: " << e << std::endl;
-				m_physics_engine->notifyContact_between_entities(entity, other_entity);
-			}
 
 
 			m_physics_engine->set_kinematic_body_target(entity, next_pos, ori.ori);
