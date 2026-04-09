@@ -99,7 +99,6 @@ namespace game_physics_updated {
         (void)engine;
     }
 
-
     void prueba_Audio(tasy::engine* engine) {
 
         tasy::log("____________________Pruebas de audio_______________________");
@@ -347,6 +346,62 @@ namespace game_physics_updated {
         //eng->look_towards_direction(THE_CAMERA, tasy::vec3_f32{1,0.5f,1});
     }
 
+    void prueba_first_person_camera(tasy::engine* engine)
+    {
+        engine->add_component<tasy::camera>(THE_CAMERA = engine->create_entity_with_transform());
+        float point = 12.0f;
+        engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, THE_CAMERA).pos = tasy::vec3_f32{ point, point, point };
+        engine->look_towards_point(THE_CAMERA, tasy::vec3_f32{ 0, 0, 0 }, tasy::vec3_f32{ 0, 1, 0 });
+        engine->set_as_main_camera(THE_CAMERA);
+    }
+
+    //Regarding Skyvengers, we gotta update the rotation with the player's plane rotation and a
+    //little lerp, to slow it up. 
+    void prueba_third_person_camera(tasy::engine* engine)
+    {
+        engine->add_component<tasy::camera>(THE_CAMERA = engine->create_entity_with_transform());
+        engine->set_as_main_camera(THE_CAMERA);
+
+        //In update thirt_person_camera, it is positioned accordingly to players pos
+    }
+
+    void update_third_person_camera(tasy::engine* engine)
+    {
+        // Posicion
+        tasy::position& player_pos_cmp = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
+
+        tasy::vec3_f32 player_pos = player_pos_cmp.pos;
+
+        // Forward del player 
+        auto& player_ori = engine->find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, ogre_ent);
+
+        // Convertimos orientacion a forward (siendo el frontal -z)
+        tasy::versor_f32 q = tasy::versor_f32::from(player_ori.ori);
+        tasy::vec3_f32 forward = versor_rotate(q, { 0, 0, -1 });
+
+        // Parametros de camara
+        float distance = 10.0f;
+        float height = 5.0f;
+
+        // Camera Position
+        tasy::vec3_f32 cam_pos = 
+            player_pos                       //X
+            + tasy::vec3_f32{ 0, height, 0 } //Y
+            - forward * distance;            //Z
+
+        // Apply Camera Position
+        auto& cam_pos_cmp = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, THE_CAMERA);
+
+        cam_pos_cmp.pos = cam_pos;
+
+        // Look at player
+        engine->look_towards_point(
+            THE_CAMERA,
+            player_pos,
+            tasy::vec3_f32{ 0, 1, 0 }
+        );
+    }
+
     extern "C" {
         __declspec(dllexport) void init_game(tasy::engine* engine) {
 
@@ -354,11 +409,12 @@ namespace game_physics_updated {
             load_level(engine);
 
             //CREATE CAMARA
-            engine->add_component<tasy::camera>(THE_CAMERA = engine->create_entity_with_transform());
-            float point = 12.0f;
-			engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, THE_CAMERA).pos = tasy::vec3_f32{ point, point,point };
-			engine->look_towards_point(THE_CAMERA, tasy::vec3_f32{ 0, 0, 0 }, tasy::vec3_f32{ 0, 1, 0 });
-			engine->set_as_main_camera(THE_CAMERA);
+
+            //Choose your camera type:
+            //prueba_first_person_camera(engine);
+            prueba_third_person_camera(engine);
+
+
             //CREATE LIGHT
             engine->add_component<tasy::light>(THE_CAMERA, tasy::light::LT_POINT, tasy::vec3_f32{ 1.0f,1.0f,1.0f }, 10000.0f);
 
@@ -385,6 +441,9 @@ namespace game_physics_updated {
             //PLEASE PUT YOUR EXAMPLES IN A FUNCTION BELOW=================================================
             prueba_input(engine);
             
+
+            update_third_person_camera(engine);
+
 
             //tasy::log(std::to_string(engine->get_dt()));
         }
