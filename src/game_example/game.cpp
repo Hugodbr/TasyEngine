@@ -144,7 +144,7 @@ namespace game_physics_updated {
         }
         if (eng->get_key_down(tasy::input::Key::A)) {
             tasy::log("A is pressed");
-            eng->add_torque(happy_cube_Dyn, { 0.0f, 2000.0f, 0.0f }, tasy::force_mode::FORCE);
+            //eng->add_torque(happy_cube_Dyn, { 0.0f, 2000.0f, 0.0f }, tasy::force_mode::FORCE);
         }
         if (eng->get_key_down(tasy::input::Key::D)) {
             tasy::log("D is pressed");
