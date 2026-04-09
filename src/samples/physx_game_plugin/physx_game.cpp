@@ -260,8 +260,8 @@ namespace game_physics_updated {
     void update_kinematic_input(tasy::engine* eng) {
         //return state. true if pressed
         if (eng->get_key(tasy::input::Key::W)) {
-
             //auto& acc = eng->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, happy_cube_Kin);
+            //acc.linear.x() = 10.0f;
             //acc.angular_body.x() = 10.0f;
 
             //auto& vel_k = engine->find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, happy_cube_Kin);
@@ -269,8 +269,12 @@ namespace game_physics_updated {
             //vel_k.angular_world.y() = 0.1f;
             //vel_k.angular_body.x() = 1.0f;
 
-
             //eng->add_torque(happy_cube_Kin, { 0.0f, 0.0f, -1.0f }, tasy::force_mode::FORCE);
+
+            auto& acc = eng->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, happy_cube_Kin);
+            acc.linear.z() = 10.0f;
+            // get forward for the current orientation
+            // acc.lienar = forward * acc_mag
         }
         if (eng->get_key(tasy::input::Key::S)) {
             //auto& acc = eng->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, happy_cube_Kin);
@@ -297,6 +301,10 @@ namespace game_physics_updated {
         if (eng->get_key(tasy::input::Up)) {
             auto& acc = eng->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, happy_cube_Kin);
             acc.linear.x() = 10.0f;
+        }
+        if (eng->get_key(tasy::input::Down)) {
+            auto& acc = eng->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, happy_cube_Kin);
+            acc.linear.z() = 10.0f;
         }
 
         //return state. true if pressed

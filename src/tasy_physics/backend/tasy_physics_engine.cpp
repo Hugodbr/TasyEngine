@@ -1058,6 +1058,26 @@ namespace tasy {
 #endif //_DEBUG
     }
 
+    void physics_engine::notifyContact_between_entities(entity ent1, entity ent2)
+    {
+        auto it1 = m_entity_actor_map.find(ent1);
+        assert(it1 != m_entity_actor_map.end() && "[physics_engine::add_entity_actor_to_scene] Entity is not in the map!");
+        if (it1 == m_entity_actor_map.end())
+            return;
+        auto it2 = m_entity_actor_map.find(ent2);
+        assert(it2 != m_entity_actor_map.end() && "[physics_engine::add_entity_actor_to_scene] Entity is not in the map!");
+        if (it2 == m_entity_actor_map.end())
+            return;
+
+
+
+        physx::PxRigidActor* rigidactor1 = it1->second->rigid_actor.get();
+        physx::PxRigidActor* rigidactor2 = it2->second->rigid_actor.get();
+
+
+        notifyContact(rigidactor1, rigidactor2);
+    }
+
     void physics_engine::notifyConstraintBreak(physx::PxConstraintInfo* constraints, physx::PxU32 count)
     {
         PX_UNUSED(constraints);
@@ -1209,6 +1229,46 @@ namespace tasy {
         physx::PxVec3 pxHalf(halfSide.x(), halfSide.y(), halfSide.z());
         physx::PxBoxGeometry boxGeom(pxHalf);
         physx::PxTransform transform(pxCenter);
+
+        //Use Overlap from Physx
+        bool status = gScene->overlap(boxGeom, transform, hitBuffer);
+
+        //Checks collision
+        if (status) {
+            // Clean entities list before filling again
+            hitEntities.clear();
+
+            //Check all actors that overlapped with us, and add them to the entities list
+            for (PxU32 i = 0; i < hitBuffer.getNbTouches(); ++i) {
+                PxActor* actor = hitBuffer.getTouches()[i].actor;
+
+                auto* ud = static_cast<physx_user_data*>(actor->userData);
+                hitEntities.push_back(ud->entity);
+            }
+
+            //There was a collision
+            return true;
+        }
+
+        //Default is false
+        return false;
+    }
+
+    bool physics_engine::check_box_overlap_pose(const tasy::vec3<float>& center, const tasy::quaternion<float>& orientation, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities)
+    {
+        //Saves raycast information in buffer Hit
+        //PxOverlapBuffer saves info like:
+        //- getNbTouches: Max number of touches
+        //- getTouches: The real collision
+        physx::PxOverlapHit hitBufferData[64];
+        physx::PxOverlapBuffer hitBuffer(hitBufferData, 64);
+
+        //Transform data to vector3 in Physx format
+        physx::PxVec3 pxCenter(center.x(), center.y(), center.z());
+        physx::PxQuat pxOrientation(orientation.i, orientation.j, orientation.k, orientation.r);
+        physx::PxVec3 pxHalf(halfSide.x(), halfSide.y(), halfSide.z());
+        physx::PxBoxGeometry boxGeom(pxHalf);
+        physx::PxTransform transform(pxCenter, pxOrientation);
 
         //Use Overlap from Physx
         bool status = gScene->overlap(boxGeom, transform, hitBuffer);
