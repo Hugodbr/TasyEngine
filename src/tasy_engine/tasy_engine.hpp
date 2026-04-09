@@ -313,6 +313,10 @@ namespace tasy {
          * Sets entity orientation from Euler angles in degrees around local X, Y and then Z axes.
          */
         TASY_API void set_orientation_euler_xyz(tasy::entity ent, vec3_f32 euler_degrees);
+        /**
+         * Rotates entity orientation by Euler angles in degrees around local X, Y and then Z axes.
+         */
+        TASY_API void rotate_orientation_euler_xyz(tasy::entity ent, vec3_f32 euler_degrees);
 
         /**
          * Creates a new scene on the engine, only visible objects are assigned to a scene.
@@ -721,6 +725,9 @@ namespace tasy {
         else if constexpr (std::is_same_v<T, tasy::rendering_entity>) {
             engine_rendering_system.create_rendering_entity(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }
+        else if constexpr (std::is_same_v<T, tasy::world_image>) {
+            engine_rendering_system.create_world_image(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+            }
         else if constexpr (std::is_same_v<T, tasy::particle_generator>) {
 			engine_rendering_system.create_particle_generator(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }

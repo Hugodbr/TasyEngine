@@ -99,7 +99,6 @@ namespace game_physics_updated {
         (void)engine;
     }
 
-
     void prueba_Audio(tasy::engine* engine) {
 
         tasy::log("____________________Pruebas de audio_______________________");
@@ -145,7 +144,7 @@ namespace game_physics_updated {
         }
         if (eng->get_key_down(tasy::input::Key::A)) {
             tasy::log("A is pressed");
-            eng->add_torque(happy_cube_Dyn, { 0.0f, 2000.0f, 0.0f }, tasy::force_mode::FORCE);
+            //eng->add_torque(happy_cube_Dyn, { 0.0f, 2000.0f, 0.0f }, tasy::force_mode::FORCE);
         }
         if (eng->get_key_down(tasy::input::Key::D)) {
             tasy::log("D is pressed");
@@ -346,6 +345,93 @@ namespace game_physics_updated {
         //LOOKS AT THE DOME
         //eng->look_towards_direction(THE_CAMERA, tasy::vec3_f32{1,0.5f,1});
     }
+    tasy::entity world_image_test_ent;
+    //This will throw if the camera is not created previous to this call
+    void prueba_world_image(tasy::engine* eng) {
+		world_image_test_ent = eng->create_entity_with_transform();
+		eng->add_component<tasy::world_image>(world_image_test_ent, "assets/2D/stone_bricks.png");
+		eng->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, world_image_test_ent).pos = tasy::vec3_f32{ 0,0,0 };
+		eng->look_towards_entity(world_image_test_ent, THE_CAMERA, tasy::vec3_f32{ 0,1,0 });
+    }
+    void update_prueba_world_image(tasy::engine* eng) {
+        auto& pos = eng->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, world_image_test_ent);
+	
+        if (eng->get_key(tasy::input::Key::W)) {
+			pos.pos += tasy::vec3_f32{ 0,0,1 } * 5.0f * (float)eng->get_dt();
+        }
+        if (eng->get_key(tasy::input::Key::S)) {
+            pos.pos += tasy::vec3_f32{ 0,0,-1 } * 5.0f * (float)eng->get_dt();
+        }
+        if (eng->get_key(tasy::input::Key::A)) {
+            pos.pos += tasy::vec3_f32{ 1,0,0 } * 5.0f * (float)eng->get_dt();
+        }
+        if (eng->get_key(tasy::input::Key::D)) {
+            pos.pos += tasy::vec3_f32{ -1,0,0 } * 5.0f * (float)eng->get_dt();
+        }
+        if (eng->get_key(tasy::input::Key::Space)) {
+            pos.pos += tasy::vec3_f32{ 0,1,0 } * 5.0f * (float)eng->get_dt();
+        }
+        if (eng->get_key(tasy::input::Key::LControl)) {
+            pos.pos += tasy::vec3_f32{ 0,-1,0 } * 5.0f * (float)eng->get_dt();
+        }
+        eng->look_towards_entity(world_image_test_ent, THE_CAMERA, tasy::vec3_f32{ 0,1,0 });
+    }
+
+    void prueba_first_person_camera(tasy::engine* engine)
+    {
+        engine->add_component<tasy::camera>(THE_CAMERA = engine->create_entity_with_transform());
+        float point = 12.0f;
+        engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, THE_CAMERA).pos = tasy::vec3_f32{ point, point, point };
+        engine->look_towards_point(THE_CAMERA, tasy::vec3_f32{ 0, 0, 0 }, tasy::vec3_f32{ 0, 1, 0 });
+        engine->set_as_main_camera(THE_CAMERA);
+    }
+
+    //Regarding Skyvengers, we gotta update the rotation with the player's plane rotation and a
+    //little lerp, to slow it up. 
+    void prueba_third_person_camera(tasy::engine* engine)
+    {
+        engine->add_component<tasy::camera>(THE_CAMERA = engine->create_entity_with_transform());
+        engine->set_as_main_camera(THE_CAMERA);
+
+        //In update thirt_person_camera, it is positioned accordingly to players pos
+    }
+
+    void update_third_person_camera(tasy::engine* engine)
+    {
+        // Posicion
+        tasy::position& player_pos_cmp = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
+
+        tasy::vec3_f32 player_pos = player_pos_cmp.pos;
+
+        // Forward del player 
+        auto& player_ori = engine->find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, ogre_ent);
+
+        // Convertimos orientacion a forward (siendo el frontal -z)
+        tasy::versor_f32 q = tasy::versor_f32::from(player_ori.ori);
+        tasy::vec3_f32 forward = versor_rotate(q, { 0, 0, -1 });
+
+        // Parametros de camara
+        float distance = 10.0f;
+        float height = 5.0f;
+
+        // Camera Position
+        tasy::vec3_f32 cam_pos = 
+            player_pos                       //X
+            + tasy::vec3_f32{ 0, height, 0 } //Y
+            - forward * distance;            //Z
+
+        // Apply Camera Position
+        auto& cam_pos_cmp = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, THE_CAMERA);
+
+        cam_pos_cmp.pos = cam_pos;
+
+        // Look at player
+        engine->look_towards_point(
+            THE_CAMERA,
+            player_pos,
+            tasy::vec3_f32{ 0, 1, 0 }
+        );
+    }
 
     extern "C" {
         __declspec(dllexport) void init_game(tasy::engine* engine) {
@@ -354,11 +440,12 @@ namespace game_physics_updated {
             load_level(engine);
 
             //CREATE CAMARA
-            engine->add_component<tasy::camera>(THE_CAMERA = engine->create_entity_with_transform());
-            float point = 12.0f;
-			engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, THE_CAMERA).pos = tasy::vec3_f32{ point, point,point };
-			engine->look_towards_point(THE_CAMERA, tasy::vec3_f32{ 0, 0, 0 }, tasy::vec3_f32{ 0, 1, 0 });
-			engine->set_as_main_camera(THE_CAMERA);
+
+            //Choose your camera type:
+            prueba_first_person_camera(engine);
+            //prueba_third_person_camera(engine);
+
+
             //CREATE LIGHT
             engine->add_component<tasy::light>(THE_CAMERA, tasy::light::LT_POINT, tasy::vec3_f32{ 1.0f,1.0f,1.0f }, 10000.0f);
 
@@ -377,7 +464,7 @@ namespace game_physics_updated {
 
             init_physics_test(engine);
             sky_dome_creation(engine);
-            
+			prueba_world_image(engine);
         }
         __declspec(dllexport) void update_game(tasy::engine* engine) {
             (void)engine;
@@ -385,6 +472,9 @@ namespace game_physics_updated {
             //PLEASE PUT YOUR EXAMPLES IN A FUNCTION BELOW=================================================
             prueba_input(engine);
             
+            update_prueba_world_image(engine);
+            //update_third_person_camera(engine);
+
 
             //tasy::log(std::to_string(engine->get_dt()));
         }
