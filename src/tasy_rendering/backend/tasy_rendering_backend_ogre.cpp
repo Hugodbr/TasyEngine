@@ -228,6 +228,17 @@ namespace tasy{
 
             return img;
         }
+        void rendering_backend_ogre::destroy_world_image(const node_id_t node_id, const world_image_id_t img_id)
+        {
+            Ogre::Entity* ent = entity_storage.get_elem(img_id);
+
+            //add here what the unimplemented fail says, that is, check if the entity we are destroying is the main entity of a viewport, and if that's the case, erase the viewport as well. If not, just destroy the entity as normal
+
+            node_storage.get_elem(node_id)->detachObject(ent);
+            Ogre::SceneManager* scene = scene_storage.at(find_node_scene(node_id));
+            scene->destroyEntity(ent);
+            world_image_storage.erase_elem(img_id);
+        }
         void rendering_backend_ogre::destroy_node(const node_id_t node_id){
             scene_id_t scene_id = find_node_scene(node_id);
             if(scene_id >= scene_storage.size()) tasy_unlikely{

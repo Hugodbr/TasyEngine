@@ -116,14 +116,15 @@ namespace tasy{
          * Will throw if scene does nos exist
          */
         node_id_t create_node(bool visible);
-
-		world_image create_world_image(const node_id_t node_id, const std::string& texture_name);
-
         /**
          * Erases a node with given id.
          * Will throw if the node does not exist
          */
         void destroy_node(const node_id_t node_id);
+        
+        world_image create_world_image(const node_id_t node_id, const std::string& texture_name);
+		void destroy_world_image(const node_id_t node_id, const world_image_id_t img_id);
+        
         /** Creates an entity with given mesh and attach it to the given Ogre::SceneNode */
         rendering_entity create_entity(const node_id_t node_id, const std::string& mesh_name);
         /** destroy all objects attached to this node.
