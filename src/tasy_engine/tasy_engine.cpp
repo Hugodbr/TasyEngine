@@ -291,8 +291,13 @@ namespace tasy{
         const auto qy = tasy::quaternion_from_axis_angle(tasy::vec3_f32{ 0.0f, 1.0f, 0.0f }, euler_radians.y());
         const auto qz = tasy::quaternion_from_axis_angle(tasy::vec3_f32{ 0.0f, 0.0f, 1.0f }, euler_radians.z());
 
-        const auto delta = tasy::versor_f32::from(qz * qy * qx);
-        orient.ori = (tasy::versor_f32::from(orient.ori) * delta).into();
+        auto delta = qz;
+        delta *= qy;
+        delta *= qx;
+
+        auto current = orient.ori;
+        current *= delta;
+        orient.ori = tasy::versor_f32::from(current).into();
     }
 
     TASY_API tasy::panel engine::get_image_panel(tasy::entity ent_id)
