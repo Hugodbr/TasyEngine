@@ -112,6 +112,7 @@ namespace tasy{
         gizmo_node = scene_storage.at(0)->getRootSceneNode()->createChildSceneNode();
         
 		load_default_resources();
+        create_base_plane_mesh();
     }
 
     void rendering_backend_ogre::update(){
@@ -205,6 +206,27 @@ namespace tasy{
 			ogre_node->showBoundingBox(false);
 #endif // _DEBUG
             return node_storage.insert_element(ogre_node, 0);
+        }
+        world_image rendering_backend_ogre::create_world_image(const node_id_t node_id, const std::string& texture_name)
+        {
+            world_image img{ texture_name };
+
+			load_material_for_sky_dome(texture_name);
+
+            scene_id_t scene_id = find_node_scene(node_id);
+            if (scene_id >= scene_storage.size()) {
+                assert(false && "Error: Trying to create a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::create_node");
+                exit(EXIT_FAILURE);
+            }
+
+			Ogre::Entity* ent= scene_storage.at(scene_id)->createEntity(base_plane_mesh_name);
+			ent->setMaterialName(texture_name);
+
+			img.world_image_id = world_image_storage.insert_element(ent, 0);
+
+			node_storage.get_elem(node_id)->attachObject(ent);
+
+            return img;
         }
         void rendering_backend_ogre::destroy_node(const node_id_t node_id){
             scene_id_t scene_id = find_node_scene(node_id);
@@ -518,5 +540,18 @@ namespace tasy{
             else {
                 rotation->setParameter("rotation_range_end", "0");
             }
+        }
+
+        void rendering_backend_ogre::create_base_plane_mesh() {
+            auto& mm = Ogre::MeshManager::getSingleton();
+            debugbreak_fail_if(mm.resourceExists(base_plane_mesh_name), "This function is being called twice. That should never happen");
+            Ogre::Plane plane(Ogre::Vector3::NEGATIVE_UNIT_Z, 0);
+            
+            mm.createPlane(
+                base_plane_mesh_name,
+				default_tasy_ogre_grp,
+                plane,
+				1.0f, 1.0f
+            );
         }
 }

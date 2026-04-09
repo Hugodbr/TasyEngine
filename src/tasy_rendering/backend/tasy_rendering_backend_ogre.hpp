@@ -39,6 +39,7 @@
 #include <components/tasy_camera.hpp>
 #include "components/tasy_particle_generator.hpp"
 #include <components/tasy_rendering_entity.hpp>
+#include "components/tasy_world_image.hpp"
 #include <tasy_rect.hpp>
 
 #include "../2d_rendering/tasy_ui.hpp"
@@ -115,6 +116,9 @@ namespace tasy{
          * Will throw if scene does nos exist
          */
         node_id_t create_node(bool visible);
+
+		world_image create_world_image(const node_id_t node_id, const std::string& texture_name);
+
         /**
          * Erases a node with given id.
          * Will throw if the node does not exist
@@ -261,6 +265,8 @@ namespace tasy{
          */
         scene_element_storage<Ogre::Light*> light_storage{};
 
+        scene_element_storage<Ogre::Entity*> world_image_storage{};
+
         struct particle_generator_data{
             Ogre::ParticleSystem* ogre_particle_system;
 			Ogre::ParticleEmitter* ogre_emitter;
@@ -293,6 +299,9 @@ namespace tasy{
         Ogre::SceneNode* gizmo_node;
 
         rendering_physics_debug debug_renderer;
+
+		const std::string base_plane_mesh_name = "tasy_base_plane.mesh";
+        void create_base_plane_mesh();
     };
 }
 
