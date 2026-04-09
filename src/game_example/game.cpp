@@ -345,6 +345,37 @@ namespace game_physics_updated {
         //LOOKS AT THE DOME
         //eng->look_towards_direction(THE_CAMERA, tasy::vec3_f32{1,0.5f,1});
     }
+    tasy::entity world_image_test_ent;
+    //This will throw if the camera is not created previous to this call
+    void prueba_world_image(tasy::engine* eng) {
+		world_image_test_ent = eng->create_entity_with_transform();
+		eng->add_component<tasy::world_image>(world_image_test_ent, "assets/2D/stone_bricks.png");
+		eng->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, world_image_test_ent).pos = tasy::vec3_f32{ 0,0,0 };
+		eng->look_towards_entity(world_image_test_ent, THE_CAMERA, tasy::vec3_f32{ 0,1,0 });
+    }
+    void update_prueba_world_image(tasy::engine* eng) {
+        auto& pos = eng->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, world_image_test_ent);
+	
+        if (eng->get_key(tasy::input::Key::W)) {
+			pos.pos += tasy::vec3_f32{ 0,0,1 } * 5.0f * (float)eng->get_dt();
+        }
+        if (eng->get_key(tasy::input::Key::S)) {
+            pos.pos += tasy::vec3_f32{ 0,0,-1 } * 5.0f * (float)eng->get_dt();
+        }
+        if (eng->get_key(tasy::input::Key::A)) {
+            pos.pos += tasy::vec3_f32{ 1,0,0 } * 5.0f * (float)eng->get_dt();
+        }
+        if (eng->get_key(tasy::input::Key::D)) {
+            pos.pos += tasy::vec3_f32{ -1,0,0 } * 5.0f * (float)eng->get_dt();
+        }
+        if (eng->get_key(tasy::input::Key::Space)) {
+            pos.pos += tasy::vec3_f32{ 0,1,0 } * 5.0f * (float)eng->get_dt();
+        }
+        if (eng->get_key(tasy::input::Key::LControl)) {
+            pos.pos += tasy::vec3_f32{ 0,-1,0 } * 5.0f * (float)eng->get_dt();
+        }
+        eng->look_towards_entity(world_image_test_ent, THE_CAMERA, tasy::vec3_f32{ 0,1,0 });
+    }
 
     void prueba_first_person_camera(tasy::engine* engine)
     {
@@ -411,8 +442,8 @@ namespace game_physics_updated {
             //CREATE CAMARA
 
             //Choose your camera type:
-            //prueba_first_person_camera(engine);
-            prueba_third_person_camera(engine);
+            prueba_first_person_camera(engine);
+            //prueba_third_person_camera(engine);
 
 
             //CREATE LIGHT
@@ -433,7 +464,7 @@ namespace game_physics_updated {
 
             init_physics_test(engine);
             sky_dome_creation(engine);
-            
+			prueba_world_image(engine);
         }
         __declspec(dllexport) void update_game(tasy::engine* engine) {
             (void)engine;
@@ -441,8 +472,8 @@ namespace game_physics_updated {
             //PLEASE PUT YOUR EXAMPLES IN A FUNCTION BELOW=================================================
             prueba_input(engine);
             
-
-            update_third_person_camera(engine);
+            update_prueba_world_image(engine);
+            //update_third_person_camera(engine);
 
 
             //tasy::log(std::to_string(engine->get_dt()));

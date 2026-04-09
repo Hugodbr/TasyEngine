@@ -725,6 +725,9 @@ namespace tasy {
         else if constexpr (std::is_same_v<T, tasy::rendering_entity>) {
             engine_rendering_system.create_rendering_entity(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }
+        else if constexpr (std::is_same_v<T, tasy::world_image>) {
+            engine_rendering_system.create_world_image(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+            }
         else if constexpr (std::is_same_v<T, tasy::particle_generator>) {
 			engine_rendering_system.create_particle_generator(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }

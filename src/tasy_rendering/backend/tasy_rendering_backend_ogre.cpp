@@ -108,6 +108,7 @@ namespace tasy{
         light_storage.push_back_scene();
 		particle_generator_storage.push_back_scene();
         entity_storage.push_back_scene();
+		world_image_storage.push_back_scene();
 
         gizmo_node = scene_storage.at(0)->getRootSceneNode()->createChildSceneNode();
         
@@ -222,7 +223,7 @@ namespace tasy{
 			Ogre::Entity* ent= scene_storage.at(scene_id)->createEntity(base_plane_mesh_name);
 			ent->setMaterialName(texture_name);
 
-			img.world_image_id = world_image_storage.insert_element(ent, 0);
+			img.world_image_id = world_image_storage.insert_element(ent, scene_id);
 
 			node_storage.get_elem(node_id)->attachObject(ent);
 

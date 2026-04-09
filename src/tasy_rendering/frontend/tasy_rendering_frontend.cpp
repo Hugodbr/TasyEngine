@@ -196,6 +196,23 @@ namespace tasy {
 		);
     }
 
+    void rendering_frontend::create_world_image(tasy::ecs& ecs, tasy::entity ent_id, const std::string& texture_name)
+    {
+        if (!ecs.has_component(ecs::ecs::NODE_CMP_ID, ent_id)) {
+            create_node(ecs, ent_id);
+        }
+        tasy::node& node = ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent_id);
+
+        if (texture_name.size() > tasy::world_image::max_name_size) {
+            tasy::debugbreak_fail_message("El nombre de la malla sobrepasa el límite de caracteres establecido por tasy::rendering_entity::max_mesh_name_size");
+        }
+        ecs.add_component(
+            tasy::ecs::WORLD_IMAGE,
+            ent_id,
+            backend.create_world_image(node.node_id, texture_name)
+        );
+    }
+
 
     void rendering_frontend::create_particle_generator(tasy::ecs& ecs, tasy::entity ent_id, particle_generator& particle_gen_data)
     {
