@@ -108,10 +108,12 @@ namespace tasy{
         light_storage.push_back_scene();
 		particle_generator_storage.push_back_scene();
         entity_storage.push_back_scene();
+		world_image_storage.push_back_scene();
 
         gizmo_node = scene_storage.at(0)->getRootSceneNode()->createChildSceneNode();
         
 		load_default_resources();
+        create_base_plane_mesh();
     }
 
     void rendering_backend_ogre::update(){
@@ -156,13 +158,87 @@ namespace tasy{
         }
     }
 
+    void rendering_backend_ogre::load_material_for_sky_dome(const std::string& png_path)
+    {
+		add_path_to_ogre_resource_loading(png_path);
+        
+        std::string file_name = extract_file_name_from_file_path(png_path);
+		std::string file_grp = extract_folder_path_from_file_path(png_path);
+
+        Ogre::TextureManager& tm = Ogre::TextureManager::getSingleton();
+        if (tm.resourceExists(file_name)) return;
+
+        Ogre::Image img;
+        img.load(file_name, file_grp);
+
+        Ogre::TextureManager::getSingleton().loadImage(
+            png_path,
+            file_grp,
+            img
+        );
+
+        Ogre::MaterialPtr mat =
+            Ogre::MaterialManager::getSingleton().create(png_path, file_grp);
+
+        Ogre::Technique* tech = mat->getTechnique(0);
+        Ogre::Pass* pass = tech->getPass(0);
+
+        pass->setLightingEnabled(false);
+        pass->setDepthWriteEnabled(false);
+        pass->setDepthCheckEnabled(false);
+
+        Ogre::TextureUnitState* tus = pass->createTextureUnitState(file_name);
+        tus->setTextureAddressingMode(Ogre::TextureUnitState::TAM_CLAMP);
+    }
+
+    void rendering_backend_ogre::set_sky_dome(const std::string& png_path, float curvature, float tiling, float distance, bool draw_first)
+    {
+		load_material_for_sky_dome(png_path);
+
+		scene_storage.at(0)->setSkyDome(true, png_path, curvature, tiling, distance, draw_first);
+    }
+
     //NODES AND ENTITIES =============================================================================================================
         node_id_t rendering_backend_ogre::create_node(bool visible){
             //CREATE NODE IN OGRE SCENE
             Ogre::SceneNode* ogre_node = scene_storage.at(0)->getRootSceneNode()->createChildSceneNode();
             ogre_node->setVisible(visible);
-			//ogre_node->showBoundingBox(true);
+#ifdef _DEBUG
+			ogre_node->showBoundingBox(false);
+#endif // _DEBUG
             return node_storage.insert_element(ogre_node, 0);
+        }
+        world_image rendering_backend_ogre::create_world_image(const node_id_t node_id, const std::string& texture_name)
+        {
+            world_image img{ texture_name };
+
+			load_material_for_sky_dome(texture_name);
+
+            scene_id_t scene_id = find_node_scene(node_id);
+            if (scene_id >= scene_storage.size()) {
+                assert(false && "Error: Trying to create a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::create_node");
+                exit(EXIT_FAILURE);
+            }
+
+			Ogre::Entity* ent= scene_storage.at(scene_id)->createEntity(base_plane_mesh_name);
+			ent->setMaterialName(texture_name);
+
+			img.world_image_id = world_image_storage.insert_element(ent, scene_id);
+
+			node_storage.get_elem(node_id)->attachObject(ent);
+
+            return img;
+        }
+        void rendering_backend_ogre::destroy_world_image(const node_id_t node_id, const world_image_id_t img_id)
+        {
+            Ogre::Entity* ent = entity_storage.get_elem(img_id);
+
+            //add here what the unimplemented fail says, that is, check if the entity we are destroying is the main entity of a viewport, and if that's the case, erase the viewport as well. If not, just destroy the entity as normal
+
+            node_storage.get_elem(node_id)->detachObject(ent);
+            Ogre::SceneManager* scene = scene_storage.at(find_node_scene(node_id));
+            scene->destroyEntity(ent);
+            world_image_storage.erase_elem(img_id);
         }
         void rendering_backend_ogre::destroy_node(const node_id_t node_id){
             scene_id_t scene_id = find_node_scene(node_id);
@@ -186,9 +262,9 @@ namespace tasy{
             rendering_entity render_ent_cmp{
                 mesh_name,
                 entity_storage.insert_element(ent, scene_id),
-				get_mesh_size_multiplier_to_convert_to_normalized_cube(ent)
+				//get_mesh_size_multiplier_to_convert_to_normalized_cube(ent)
             };
-            set_node_scale(tasy::vec3_f32{1.0,1.0,1.0}, render_ent_cmp.rendering_entity_id, render_ent_cmp.convert_to_normalized_cube_size_multiplier);
+            //set_node_scale(tasy::vec3_f32{1.0,1.0,1.0}, render_ent_cmp.rendering_entity_id, render_ent_cmp.convert_to_normalized_cube_size_multiplier);
             return render_ent_cmp;
         }
         void rendering_backend_ogre::destroy_entity(const node_id_t node_id, const rendering_entity_id_t render_ent_id){
@@ -345,13 +421,14 @@ namespace tasy{
             Ogre::SceneNode* oc = node_storage.get_elem(node_id);
             oc->scale(tasy_to_ogre_vector(scale_multiplier));
         }*/
-        void rendering_backend_ogre::set_node_scale(const vec3_f32 new_scale, const node_id_t node_id, const vec3_f32& normalized_scale_this_entity){
+        void rendering_backend_ogre::set_node_scale(const vec3_f32 new_scale, const node_id_t node_id/*, const vec3_f32& normalized_scale_this_entity*/ ) {
             Ogre::SceneNode* oc = node_storage.get_elem(node_id);
-            tasy::vec3_f32 final_scale = normalized_scale_this_entity;
-			final_scale.x() *= new_scale.x();
-			final_scale.y() *= new_scale.y();
-			final_scale.z() *= new_scale.z();
-            oc->setScale(tasy_to_ogre_vector(final_scale));
+   //         tasy::vec3_f32 final_scale = normalized_scale_this_entity;
+			//final_scale.x() *= new_scale.x();
+			//final_scale.y() *= new_scale.y();
+			//final_scale.z() *= new_scale.z();
+            //oc->setScale(tasy_to_ogre_vector(final_scale));
+            oc->setScale(tasy_to_ogre_vector(new_scale));
         }
         scene_id_t rendering_backend_ogre::find_node_scene(node_id_t node){
             return scene_id_t(node.read_meta<scene_id_trait>());
@@ -411,11 +488,16 @@ namespace tasy{
             const Ogre::AxisAlignedBox& box = ent->getBoundingBox();
             return ogre_to_tasy_vector(box.getSize());
         }
-        vec3_f32 rendering_backend_ogre::get_mesh_size_multiplier_to_convert_to_normalized_cube(Ogre::Entity* ent)
+        void rendering_backend_ogre::render_gizmos(const physics_debug_data& debug_data)
         {
-			tasy::vec3_f32 box_size = get_bounding_box_size(ent);
-            return tasy::vec3_f32{1/box_size.x(), 1 / box_size.y(), 1 / box_size.z()};
+            debug_renderer.reset_gizmos(gizmo_node);
+            debug_renderer.draw_gizmos(scene_storage.at(0), gizmo_node, debug_data);
         }
+   //     vec3_f32 rendering_backend_ogre::get_mesh_size_multiplier_to_convert_to_normalized_cube(Ogre::Entity* ent)
+   //     {
+			//tasy::vec3_f32 box_size = get_bounding_box_size(ent);
+   //         return tasy::vec3_f32{1/box_size.x(), 1 / box_size.y(), 1 / box_size.z()};
+   //     }
         void rendering_backend_ogre::update_particle_generator_emitter_data(Ogre::ParticleEmitter* emitter, particle_generator& component_data) {
             emitter->setEmissionRate(component_data.particles_per_second);
             emitter->setDirection(tasy_to_ogre_vector(component_data.emision_direction));
@@ -470,5 +552,18 @@ namespace tasy{
             else {
                 rotation->setParameter("rotation_range_end", "0");
             }
+        }
+
+        void rendering_backend_ogre::create_base_plane_mesh() {
+            auto& mm = Ogre::MeshManager::getSingleton();
+            debugbreak_fail_if(mm.resourceExists(base_plane_mesh_name), "This function is being called twice. That should never happen");
+            Ogre::Plane plane(Ogre::Vector3::NEGATIVE_UNIT_Z, 0);
+            
+            mm.createPlane(
+                base_plane_mesh_name,
+				default_tasy_ogre_grp,
+                plane,
+				1.0f, 1.0f
+            );
         }
 }

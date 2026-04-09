@@ -62,23 +62,24 @@ namespace tasy {
          * ```
          */
         enum cmp_ids {
-            RENDERING_ENTITY_CMP_ID,
+            POSITION_CMP_ID, // --base
+            ORIENTATION_CMP_ID,
+            SCALE_CMP_ID, // --end base
+            RENDERING_ENTITY_CMP_ID, // --rendering
+            WORLD_IMAGE,
             CAMERA_CMP_ID,
             LIGHT_CMP_ID,
 			PARTICLE_GENERATOR_CMP_ID,
-            NODE_CMP_ID,
-            POSITION_CMP_ID,
-            ORIENTATION_CMP_ID,
-            SCALE_CMP_ID,
+			NODE_CMP_ID, // -- end rendering
+            BUTTON_CMP_ID,      // -- UI
+            IMAGE2D_CMP_ID,
+            RECT_CMP_ID,        // -- end UI
             SPEAKER_CMP_ID, // --audio
             SPEAKER_CORE_CMP_ID,
             SPEAKER_SPATIAL_CMP_ID,
             BANK_CMP_ID,
             EVENT_CMP_ID,
             LISTENER_CMP_ID,    // -- end audio
-            BUTTON_CMP_ID,      // -- UI
-            IMAGE2D_CMP_ID,
-            RECT_CMP_ID,        // -- end UI
             VELOCITY_CMP_ID,// --physics
             ACCELERATION_CMP_ID,
             RB_STATIC_CMP_ID, 

@@ -5,19 +5,11 @@
 #include <backend/types/tasy_physics_plane_geometry.hpp>
 
 #include <iostream>
+#include <string>
+#include <tasy_error.hpp>
 
 
 using namespace physx;
-
-//static bool isDynamicGeometry(PxGeometryType::Enum type)
-//{
-//    return type == PxGeometryType::eBOX
-//        || type == PxGeometryType::eSPHERE
-//        || type == PxGeometryType::eCAPSULE
-//        || type == PxGeometryType::eCONVEXCORE
-//        || type == PxGeometryType::eCUSTOM
-//        || type == PxGeometryType::eCONVEXMESH;
-//}
 
 static const PxShapeFlags simulation = PxShapeFlag::eVISUALIZATION | PxShapeFlag::eSCENE_QUERY_SHAPE | PxShapeFlag::eSIMULATION_SHAPE;
 static const PxShapeFlags trigger    = PxShapeFlag::eVISUALIZATION | PxShapeFlag::eSCENE_QUERY_SHAPE | PxShapeFlag::eTRIGGER_SHAPE;
@@ -26,9 +18,9 @@ namespace tasy {
 
     physics_engine::physics_engine(Configuration config)
         : m_initialized(false)
+        , m_fixed_delta_time(1.0/60.0)
         , m_config(config)
         , gContactReportCallback(this)
-        , m_fixed_delta_time(1.0/60.0)
     {
     }
 
@@ -62,15 +54,6 @@ namespace tasy {
         // Default material
         gMaterial = gPhysics->createMaterial(0.5f, 0.5f, 0.6f);
 
-        //PxSceneDesc sceneDesc(gPhysics->getTolerancesScale());
-        //sceneDesc.gravity = PxVec3(0.0f, -9.8f, 0.0f);
-        //gDispatcher = PxDefaultCpuDispatcherCreate(2);
-        //sceneDesc.cpuDispatcher = gDispatcher;
-
-        //// Custom filter shader for contact reports. Implementation in callbacks.cpp
-        //sceneDesc.filterShader = contactReportFilterShader;
-        //sceneDesc.simulationEventCallback = &gContactReportCallback;
-        //gScene = gPhysics->createScene(sceneDesc);
 
 #ifdef _DEBUG
         std::cout << "Physics Engine initialized." << std::endl; 
@@ -146,6 +129,7 @@ namespace tasy {
 
         //// Custom filter shader for contact reports. Implementation in callbacks.cpp
         sceneDesc.filterShader = contactReportFilterShader;
+        sceneDesc.staticKineFilteringMode = PxPairFilteringMode::eKEEP;
         sceneDesc.simulationEventCallback = &gContactReportCallback;
         gScene = gPhysics->createScene(sceneDesc);
 
@@ -355,8 +339,8 @@ namespace tasy {
         assert(rigidactor && "[physics_engine::attach_collider] Something went wrong. Entity actor doesn't have an actor!");
 
         if (shape) {
-            if (is_trigger && it->second->trigger_shape ||
-               !is_trigger && it->second->collision_shape) {
+            if ((is_trigger && it->second->trigger_shape) ||
+               (!is_trigger && it->second->collision_shape)) {
                 std::cout << "[physics_engine::attach_collider] Collider being attached with same nature (trigger/collision) as one this entity already has." << std::endl;
                 return false;
             }
@@ -465,6 +449,8 @@ namespace tasy {
         case RigidBodyType::STATIC:
             std::cout << "[physics_engine::set_velocity] Entity " << entity << " is trying to set velocity in physx but it's static! Are you drunk?" << std::endl;
             return;
+        default:
+            tasy::debugbreak_fail_message("[physics_engine::set_velocity] Entity " + std::to_string(entity) + " is trying to set velocity in physx but it has no rigidbody!");
         }
 
     }
@@ -496,6 +482,8 @@ namespace tasy {
         case RigidBodyType::STATIC:
             std::cout << "[physics_engine::set_rotation] Entity " << entity << " is trying to set rotation in physx but it's static! Are you drunk?" << std::endl;
             return;
+        default:
+            tasy::debugbreak_fail_message("[physics_engine::set_rotation] Entity " + std::to_string(entity) + " is trying to set rotation in physx but it has no rigidbody!");
         }
     }
 
@@ -560,6 +548,8 @@ namespace tasy {
         case RigidBodyType::STATIC:
             std::cout << "[physics_engine::set_max_linear_velocity] Entity " << entity << " is trying to set linear max velocity in physx but it's static! Are you drunk?" << std::endl;
             return;
+        default:
+            tasy::debugbreak_fail_message("[physics_engine::set_max_linear_velocity] Entity " + std::to_string(entity) + " is trying to set linear max velocity in physx but it has no rigidbody!");
         }
     }
 
@@ -593,6 +583,8 @@ namespace tasy {
         case RigidBodyType::STATIC:
             std::cout << "[physics_engine::set_max_angular_velocity] Entity " << entity << " is trying to set angular max velocity in physx but it's static! Are you drunk?" << std::endl;
             return;
+        default:
+            tasy::debugbreak_fail_message("[physics_engine::set_max_angular_velocity] Entity " + std::to_string(entity) + " is trying to set angular max velocity in physx but it has no rigidbody!");
         }
     }
 
@@ -626,6 +618,8 @@ namespace tasy {
         case RigidBodyType::STATIC:
             std::cout << "[physics_engine::set_linear_damping] Entity " << entity << " is trying to set linear damping in physx but it's static! Are you drunk?" << std::endl;
             return;
+        default:
+            tasy::debugbreak_fail_message("[physics_engine::set_linear_damping] Entity " + std::to_string(entity) + " is trying to set linear damping in physx but it has no rigidbody!");
         }
     }
 
@@ -657,8 +651,10 @@ namespace tasy {
             std::cout << "[physics_engine::set_angular_damping] Entity " << entity << " is trying to set angular damping in physx but it's kinematic! Kinematic bodies angular damping are not set in physx." << std::endl;
             return;
         case RigidBodyType::STATIC:
-            std::cout << "[physics_engine::set_angular_damping] Entity " << entity << " is trying to set linear damping in physx but it's static! Are you drunk?" << std::endl;
+            std::cout << "[physics_engine::set_angular_damping] Entity " << entity << " is trying to set angular damping in physx but it's static! Are you drunk?" << std::endl;
             return;
+        default:
+            tasy::debugbreak_fail_message("[physics_engine::set_angular_damping] Entity " + std::to_string(entity) + " is trying to set angular damping in physx but it has no rigidbody!");
         }
     }
 
@@ -859,6 +855,8 @@ namespace tasy {
         case tasy::force_mode::VELOCITY:
             a_dynamic->addForce(px_force, physx::PxForceMode::eVELOCITY_CHANGE);
             break;
+        default:
+			tasy::debugbreak_unreachable("fatal error: invalid force mode");
         }
     }
 
@@ -896,6 +894,8 @@ namespace tasy {
         case force_mode::VELOCITY:
             a_dynamic->addTorque(PxVec3(torque.x(), torque.y(), torque.z()), PxForceMode::eVELOCITY_CHANGE);
             break;
+        default:
+            tasy::debugbreak_unreachable("fatal error: invalid force mode");
         }
     }
 
@@ -1014,26 +1014,23 @@ namespace tasy {
         {
             const PxDebugLine& line = rb.getLines()[i];
 
-            PxU32 c0 = line.color0;
+            uint32_t c0 = line.color0;
 
-            uint8_t r0 = (c0 >> 16) & 0xFF;
-            uint8_t g0 = (c0 >> 8) & 0xFF;
-            uint8_t b0 = (c0) & 0xFF;
+            //uint8_t r0 = (c0 >> 16) & 0xFF;
+            //uint8_t g0 = (c0 >> 8) & 0xFF;
+            //uint8_t b0 = (c0) & 0xFF;
 
-            PxU32 c1 = line.color1;
-
-            uint8_t r1 = (c1 >> 16) & 0xFF;
-            uint8_t g1 = (c1 >> 8) & 0xFF;
-            uint8_t b1 = (c1) & 0xFF;
+            // TODO: Cast Px color to material
 
             debug_data.debug_data_lines_buffer.push_back(
                 debug_data_line(
                     vec3_f32{ static_cast<float>(line.pos0.x), static_cast<float>(line.pos0.y), static_cast<float>(line.pos0.z) },
-                    vec3_f32{ static_cast<float>(r0), static_cast<float>(g0), static_cast<float>(b0) },
                     vec3_f32{ static_cast<float>(line.pos1.x), static_cast<float>(line.pos1.y), static_cast<float>(line.pos1.z) },
-                    vec3_f32{ static_cast<float>(r1), static_cast<float>(g1), static_cast<float>(b1) }
-                ));
+                    c0
+                    ));
         }
+
+        //std::cout << "size of debug: " << debug_data.debug_data_lines_buffer.size() << std::endl;
     }
 
     collision_report physics_engine::get_collision_report()
@@ -1055,8 +1052,9 @@ namespace tasy {
 
         m_collision_report.data.push_back({ ud1->entity, ud2->entity, ContactType::CONTACT });
         m_collision_report.data.push_back({ ud2->entity, ud1->entity, ContactType::CONTACT });
-
-        // std::cout << "COLLISION: en1 " << ud1->entity << " ent2 " << ud2->entity <<" \n";
+#ifdef _DEBUG
+         std::cout << "COLLISION: en1 " << ud1->entity << " ent2 " << ud2->entity <<" \n";
+#endif //_DEBUG
     }
 
     void physics_engine::notifyConstraintBreak(physx::PxConstraintInfo* constraints, physx::PxU32 count)
@@ -1164,7 +1162,8 @@ namespace tasy {
         //PxOverlapBuffer saves info like:
         //- getNbTouches: Max number of touches
         //- getTouches: The real collision
-        physx::PxOverlapBuffer hitBuffer;
+        physx::PxOverlapHit hitBufferData[64];
+        physx::PxOverlapBuffer hitBuffer(hitBufferData, 64);
 
         //Transform data to vector3 in Physx format
         physx::PxVec3 pxCenter(center.x(), center.y(), center.z());
@@ -1201,7 +1200,8 @@ namespace tasy {
         //PxOverlapBuffer saves info like:
         //- getNbTouches: Max number of touches
         //- getTouches: The real collision
-        physx::PxOverlapBuffer hitBuffer;
+        physx::PxOverlapHit hitBufferData[64];
+        physx::PxOverlapBuffer hitBuffer(hitBufferData, 64);
 
         //Transform data to vector3 in Physx format
         physx::PxVec3 pxCenter(center.x(), center.y(), center.z());
@@ -1239,7 +1239,8 @@ namespace tasy {
         //PxOverlapBuffer saves info like:
         //- getNbTouches: Max number of touches
         //- getTouches: The real collision
-        physx::PxOverlapBuffer hitBuffer;
+        physx::PxOverlapHit hitBufferData[64];
+        physx::PxOverlapBuffer hitBuffer(hitBufferData, 64);
 
         //Transform data to vector3 in Physx format
         physx::PxVec3 pxCenter(center.x(), center.y(), center.z());

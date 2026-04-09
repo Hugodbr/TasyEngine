@@ -39,9 +39,11 @@
 #include <components/tasy_camera.hpp>
 #include "components/tasy_particle_generator.hpp"
 #include <components/tasy_rendering_entity.hpp>
+#include "components/tasy_world_image.hpp"
 #include <tasy_rect.hpp>
 
 #include "../2d_rendering/tasy_ui.hpp"
+#include "tasy_rendering_physics_debug.hpp"
 
 /**
  * ------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -93,6 +95,10 @@ namespace tasy{
         void update();
         void end_ogre();
 
+        void load_material_for_sky_dome(const std::string& png_path);
+
+        void set_sky_dome(const std::string& png_path, float curvature, float tiling, float distance, bool draw_first);
+
         //NODES AND ENTITIES
         /**
          * Pushes scene to the top of the scene stack, returns the id of the scene just created
@@ -115,6 +121,10 @@ namespace tasy{
          * Will throw if the node does not exist
          */
         void destroy_node(const node_id_t node_id);
+        
+        world_image create_world_image(const node_id_t node_id, const std::string& texture_name);
+		void destroy_world_image(const node_id_t node_id, const world_image_id_t img_id);
+        
         /** Creates an entity with given mesh and attach it to the given Ogre::SceneNode */
         rendering_entity create_entity(const node_id_t node_id, const std::string& mesh_name);
         /** destroy all objects attached to this node.
@@ -160,7 +170,7 @@ namespace tasy{
         /**
          * This function sets the current scale of the node to new_scale
          */
-        void set_node_scale(const vec3_f32 new_scale, const node_id_t node_id, const vec3_f32& normalized_scale_this_entity = vec3_f32{1.0f,1.0f,1.0f});
+        void set_node_scale(const vec3_f32 new_scale, const node_id_t node_id/*, const vec3_f32& normalized_scale_this_entity = vec3_f32{1.0f,1.0f,1.0f}*/);
         /**
          * This function sets the quaternion orientation of the ogre node, so that it looks towards the point given in look_at_point. 
          * Specially useful in nodes with cameras.
@@ -197,8 +207,10 @@ namespace tasy{
 
 		tasy::vec3_f32 get_bounding_box_size(const tasy::rendering_entity_id_t& render_ent_id);
         tasy::vec3_f32 get_bounding_box_size(const Ogre::Entity* render_ent);
+
+        void render_gizmos(const physics_debug_data&);
     private:
-        vec3_f32 get_mesh_size_multiplier_to_convert_to_normalized_cube(Ogre::Entity* ent);
+        //vec3_f32 get_mesh_size_multiplier_to_convert_to_normalized_cube(Ogre::Entity* ent);
 
         inline Ogre::Vector3 tasy_to_ogre_vector(tasy::vec3_f32 v) {
             return Ogre::Vector3(v.x(), v.y(), v.z());
@@ -254,6 +266,8 @@ namespace tasy{
          */
         scene_element_storage<Ogre::Light*> light_storage{};
 
+        scene_element_storage<Ogre::Entity*> world_image_storage{};
+
         struct particle_generator_data{
             Ogre::ParticleSystem* ogre_particle_system;
 			Ogre::ParticleEmitter* ogre_emitter;
@@ -284,6 +298,11 @@ namespace tasy{
 
         //DEBUG GIZMOS
         Ogre::SceneNode* gizmo_node;
+
+        rendering_physics_debug debug_renderer;
+
+		const std::string base_plane_mesh_name = "tasy_base_plane.mesh";
+        void create_base_plane_mesh();
     };
 }
 

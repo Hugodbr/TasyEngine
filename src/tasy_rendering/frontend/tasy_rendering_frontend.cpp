@@ -67,8 +67,9 @@ namespace tasy {
         for (auto [entity, comp_scale, comp_node] : scale_view) {
             if (ecs.has_component(ecs::RENDERING_ENTITY_CMP_ID, entity)) {
 				auto render_ent = ecs.find<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, entity);
-				backend.set_node_scale(comp_scale.scale, comp_node.node_id, render_ent.convert_to_normalized_cube_size_multiplier);
+				backend.set_node_scale(comp_scale.scale, comp_node.node_id/*, render_ent.convert_to_normalized_cube_size_multiplier*/);
 				auto box = backend.get_bounding_box_size(render_ent.rendering_entity_id);
+                (void)box;
                 /*
                 std::cout << "AABB: " << box.x() << " " << box.y() << " " << box.z() <<
                     " == SCALE: " << comp_scale.scale.x() << " " << comp_scale.scale.y() << " " << comp_scale.scale.z() << 
@@ -195,6 +196,23 @@ namespace tasy {
 		);
     }
 
+    void rendering_frontend::create_world_image(tasy::ecs& ecs, tasy::entity ent_id, const std::string& texture_name)
+    {
+        if (!ecs.has_component(ecs::ecs::NODE_CMP_ID, ent_id)) {
+            create_node(ecs, ent_id);
+        }
+        tasy::node& node = ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent_id);
+
+        if (texture_name.size() > tasy::world_image::max_name_size) {
+            tasy::debugbreak_fail_message("El nombre de la malla sobrepasa el límite de caracteres establecido por tasy::rendering_entity::max_mesh_name_size");
+        }
+        ecs.add_component(
+            tasy::ecs::WORLD_IMAGE,
+            ent_id,
+            backend.create_world_image(node.node_id, texture_name)
+        );
+    }
+
 
     void rendering_frontend::create_particle_generator(tasy::ecs& ecs, tasy::entity ent_id, particle_generator& particle_gen_data)
     {
@@ -280,7 +298,10 @@ namespace tasy {
         std::pair<int,int> size = backend.get_window_size();
         return size;
     }
-
+    void rendering_frontend::render_gizmos(const physics_debug_data& data)
+    {
+        backend.render_gizmos(data);
+    }
     int rendering_frontend::get_window_width()
     {
         return window_width;

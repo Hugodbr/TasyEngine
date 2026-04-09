@@ -45,6 +45,7 @@ namespace tasy {
 		void create_camera(tasy::ecs& ecs, tasy::entity ent, float fov = 90, float near_plane_distance = 0.1f, float far_plane_distance = 100000.0f);
 		void create_light(tasy::ecs& ecs, tasy::entity ent, tasy::light::types light_type = tasy::light::LT_POINT, vec3_f32 light_color = vec3_f32{ 1,1,1 }, float range=1000);
 		void create_rendering_entity(tasy::ecs& ecs, tasy::entity ent_id, const std::string& mesh_name);
+		void create_world_image(tasy::ecs& ecs, tasy::entity ent_id, const std::string& texture_name);
 		void create_particle_generator(tasy::ecs& ecs, tasy::entity ent_id, particle_generator& particle_gen_data);
 	
 		void erase_node(tasy::ecs& ecs, tasy::entity ent);
@@ -76,6 +77,7 @@ namespace tasy {
 		//--------------------------------------------
 		std::pair<int,int> get_window_size();
 
+		void render_gizmos(const physics_debug_data&);
 	private:
 		void update_nodes_visibility(tasy::ecs& ecs);
 		void update_render_objects_transforms(tasy::ecs& ecs);

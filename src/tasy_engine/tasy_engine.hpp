@@ -264,7 +264,7 @@ namespace tasy {
         view_leading<Ts...> iter_leading(Components ...pools);
 
         TASY_API tasy::component get_cmp_id(ecs::cmp_ids);
-
+        TASY_API void set_sky_dome(const std::string& png_path, float curvature = 5.0f, float tiling = 8.0f, float distance = 4000.0f, bool draw_first = true);
 
 #pragma endregion
 
@@ -303,6 +303,20 @@ namespace tasy {
          */
         TASY_API void look_towards_point(tasy::entity ent, vec3_f32 point, vec3_f32 upwards = vec3_f32{ 0.0f,1.0f,0.0f });
         TASY_API void look_towards_entity(tasy::entity ent, tasy::entity entity, vec3_f32 upwards = vec3_f32{ 0.0f,1.0f,0.0f });
+		TASY_API void look_towards_direction(tasy::entity ent, vec3_f32 direction, vec3_f32 upwards = vec3_f32{ 0.0f,1.0f,0.0f });
+        
+        /**
+         * Sets entity orientation from Euler angles in radians around local X, Y and then Z axes.
+         */
+        void set_orientation_euler_xyz_radians(tasy::entity ent, vec3_f32 euler_radians);
+        /**
+         * Sets entity orientation from Euler angles in degrees around local X, Y and then Z axes.
+         */
+        TASY_API void set_orientation_euler_xyz(tasy::entity ent, vec3_f32 euler_degrees);
+        /**
+         * Rotates entity orientation by Euler angles in degrees around local X, Y and then Z axes.
+         */
+        TASY_API void rotate_orientation_euler_xyz(tasy::entity ent, vec3_f32 euler_degrees);
 
         /**
          * Creates a new scene on the engine, only visible objects are assigned to a scene.
@@ -320,6 +334,8 @@ namespace tasy {
          * After this function is called the game loop will cease and cleanup() will be called. Calling end_game() in the process
          */
         TASY_API void demand_exit();
+
+        TASY_API tasy::vec3_f32 get_AABB_size(tasy::entity ent);
 
 #pragma region Audio
 
@@ -625,17 +641,24 @@ namespace tasy {
         else if constexpr (std::is_same_v<T, tasy::collider_box>) {
 
             static_assert(
-                (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::collider_box> && ...)),
-                "collider_box expects one collider_box!"
+                (sizeof...(Params) == 0 || sizeof...(Params) == 1
+                    && (std::is_same_v<std::decay_t<Params>, tasy::collider_box> && ...)),
+                "collider_box expects one collider_box or no additional arguments if the intent is to use AABB size!!"
                 );
-
-            physics_api::add_box_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
+            if constexpr (sizeof...(Params) == 0)
+                physics_api::add_collider_cmp(engine_ecs_system, ent_id, physical_world, geometry_type::BOX,
+                    engine_rendering_system.backend.get_bounding_box_size(
+                        engine_ecs_system.find<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id).rendering_entity_id)
+                );
+            else
+                physics_api::add_box_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::collider_sphere>) {
 
             static_assert(
-                (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::collider_sphere> && ...)),
-                "collider_sphere expects one collider_sphere!"
+                (sizeof...(Params) == 0 || sizeof...(Params) == 1
+                    && (std::is_same_v<std::decay_t<Params>, tasy::collider_sphere> && ...)),
+                "collider_sphere expects one collider_sphere or no additional arguments if the intent is to use AABB size!"
                 );
 
              physics_api::add_sphere_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
@@ -702,6 +725,9 @@ namespace tasy {
         else if constexpr (std::is_same_v<T, tasy::rendering_entity>) {
             engine_rendering_system.create_rendering_entity(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }
+        else if constexpr (std::is_same_v<T, tasy::world_image>) {
+            engine_rendering_system.create_world_image(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+            }
         else if constexpr (std::is_same_v<T, tasy::particle_generator>) {
 			engine_rendering_system.create_particle_generator(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }

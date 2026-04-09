@@ -123,6 +123,9 @@ namespace tasy{
             fixed_update_game(this);
 
         engine_physics_system.fixed_update(engine_ecs_system, physical_world);
+#ifdef _DEBUG
+        engine_rendering_system.render_gizmos(physical_world.debug_data_buffer);
+#endif
         // - PHYSX TEST. DO NOT ERASE
         //std::cout << "update y: " << engine_physics_engine.get_position(1).y() << " \n";
     }
@@ -160,6 +163,11 @@ namespace tasy{
 
     void engine::demand_exit() {
         game_should_continue = false;
+    }
+
+    TASY_API tasy::vec3_f32 engine::get_AABB_size(tasy::entity ent)
+    {
+        return engine_rendering_system.backend.get_bounding_box_size(engine_ecs_system.find<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent).rendering_entity_id);
     }
     
 
@@ -244,7 +252,52 @@ namespace tasy{
     TASY_API void engine::look_towards_entity(tasy::entity ent, tasy::entity entity_look_at, vec3_f32 upwards)
     {
         tasy::debugbreak_fail_if(!has_component(ecs::POSITION_CMP_ID, entity_look_at), "The entity you are trying to look at has no position");
-        return look_towards_point(ent, find_component<tasy::position>(ecs::POSITION_CMP_ID, entity_look_at).pos, upwards);
+        look_towards_point(ent, find_component<tasy::position>(ecs::POSITION_CMP_ID, entity_look_at).pos, upwards);
+    }
+    void engine::look_towards_direction(tasy::entity ent, vec3_f32 direction, vec3_f32 upwards) {
+		look_towards_point(ent, find_component<tasy::position>(ecs::POSITION_CMP_ID, ent).pos + direction, upwards);
+    }
+
+    void engine::set_orientation_euler_xyz_radians(tasy::entity ent, vec3_f32 euler_radians)
+    {
+        tasy::debugbreak_fail_if(!has_component(ecs::ORIENTATION_CMP_ID, ent), "This entity has no orientation component");
+
+        auto& orient = find_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent);
+
+        const auto qx = tasy::quaternion_from_axis_angle(tasy::vec3_f32{ 1.0f, 0.0f, 0.0f }, euler_radians.x());
+        const auto qy = tasy::quaternion_from_axis_angle(tasy::vec3_f32{ 0.0f, 1.0f, 0.0f }, euler_radians.y());
+        const auto qz = tasy::quaternion_from_axis_angle(tasy::vec3_f32{ 0.0f, 0.0f, 1.0f }, euler_radians.z());
+
+        // Combine in XYZ order and normalize to avoid drift when composing rotations.
+        orient.ori = tasy::versor_f32::from(qz * qy * qx).into();
+    }
+
+    TASY_API void engine::set_orientation_euler_xyz(tasy::entity ent, vec3_f32 euler_degrees)
+    {
+        constexpr float k_deg_to_rad = 0.01745329251994329577f;
+        set_orientation_euler_xyz_radians(ent, euler_degrees * k_deg_to_rad);
+    }
+
+    TASY_API void engine::rotate_orientation_euler_xyz(tasy::entity ent, vec3_f32 euler_degrees)
+    {
+        tasy::debugbreak_fail_if(!has_component(ecs::ORIENTATION_CMP_ID, ent), "This entity has no orientation component");
+
+        auto& orient = find_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent);
+
+        constexpr float k_deg_to_rad = 0.01745329251994329577f;
+        const auto euler_radians = euler_degrees * k_deg_to_rad;
+
+        const auto qx = tasy::quaternion_from_axis_angle(tasy::vec3_f32{ 1.0f, 0.0f, 0.0f }, euler_radians.x());
+        const auto qy = tasy::quaternion_from_axis_angle(tasy::vec3_f32{ 0.0f, 1.0f, 0.0f }, euler_radians.y());
+        const auto qz = tasy::quaternion_from_axis_angle(tasy::vec3_f32{ 0.0f, 0.0f, 1.0f }, euler_radians.z());
+
+        auto delta = qz;
+        delta *= qy;
+        delta *= qx;
+
+        auto current = orient.ori;
+        current *= delta;
+        orient.ori = tasy::versor_f32::from(current).into();
     }
 
     TASY_API tasy::panel engine::get_image_panel(tasy::entity ent_id)
@@ -296,6 +349,11 @@ namespace tasy{
 
     tasy::component engine::get_cmp_id(ecs::cmp_ids cmp_enum_value) {
         return engine_ecs_system.get_cmp_id(cmp_enum_value);
+    }
+
+    TASY_API void engine::set_sky_dome(const std::string& png_path, float curvature, float tiling, float distance, bool draw_first)
+    {
+        engine_rendering_system.backend.set_sky_dome(png_path, curvature, tiling, distance, draw_first);
     }
 
     void engine::initialize_general_component_lua()
@@ -358,7 +416,7 @@ namespace tasy{
 
         // We registry th orientation
         lua_state.new_usertype<tasy::orientation>("Orientation",
-            sol::constructors<tasy::orientation()>()
+            sol::constructors<decltype(tasy::make_orientation_default)>()
         );
         lua_component_registry->register_component_type<tasy::orientation>("orientation",
             [this](tasy::entity ent, tasy::orientation data) {
@@ -454,7 +512,7 @@ namespace tasy{
 
         //______________Speaker______________
         lua_state.new_usertype<tasy::speaker>("Speaker",
-            sol::constructors<tasy::speaker(const char* name)>()
+            sol::constructors<decltype(tasy::make_speaker)>()
         );
 
         lua_component_registry->register_component_type<tasy::speaker>("speaker",

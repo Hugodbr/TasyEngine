@@ -86,6 +86,7 @@ project(tasy_rendering_ogre)
                 components/tasy_light.hpp
                 components/tasy_rendering_entity.hpp
                 components/tasy_particle_generator.hpp
+                components/tasy_world_image.hpp
 
                 2d_rendering/tasy_ui.hpp
                 2d_rendering/components/tasy_image2d.hpp

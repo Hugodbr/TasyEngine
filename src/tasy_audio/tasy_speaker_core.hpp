@@ -7,10 +7,13 @@ namespace tasy {
 	using speaker_volume = float;
 
 	struct speaker_core {
-
-		speaker_volume volume = 1;
-
+		speaker_volume volume;
 	};
+	inline constexpr speaker_core make_speaker_core_default() {
+		return speaker_core{
+			.volume = 1.0f
+		};
+	}
 }
 
 #endif

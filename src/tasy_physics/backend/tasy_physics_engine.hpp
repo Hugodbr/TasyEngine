@@ -205,12 +205,16 @@
 #include <tasy_acceleration.hpp>
 
 #include <tasy_type_traits.hpp>
+#include <tasy_entity.hpp>
 #include <tasy_ecs.hpp>
 
 #include <unordered_map>
 #include <frontend/components/tasy_physics_rigidbodies.hpp>
 #include <frontend/components/tasy_physics_collision_data.hpp>
 #include <backend/types/tasy_physics_box_geometry.hpp>
+
+#include <vector>
+#include "../frontend/components/tasy_physics_collision_data.hpp"
 
 using namespace physx;
 
@@ -219,6 +223,7 @@ namespace tasy
     struct Configuration {
         // TODO
         // define substeps and stuff
+        // PxVec3 gravity = PxVec3(0.0f, 0.0f, 0.0f);
         PxVec3 gravity = PxVec3(0.0f, -9.8f, 0.0f);
     };
 

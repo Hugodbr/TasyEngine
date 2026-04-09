@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <limits>
 #include <array>
+#include <string_view>
+#include <tasy_inplace_string.hpp>
 
 namespace tasy {	
 	struct speaker {
@@ -16,17 +18,22 @@ namespace tasy {
 		};
 
 		inline static constexpr std::size_t sound_name_capacity{32};
-		std::array<char, sound_name_capacity> sound_name{};
-		speaker_flags flags = speaker_flags_none;
-
-		std::uint8_t sound_name_size{ 0 };
-
-
-		speaker(const char* name) {
-			sound_name_size = (std::uint8_t)std::min(std::strlen(name), sound_name_capacity);
-			std::memcpy(sound_name.data(), name, sound_name_size);
-		}
+		tasy::inplace_string<sound_name_capacity> sound_name;
+		speaker_flags flags;
 	};
+
+	inline constexpr speaker make_speaker_default() {
+		return speaker{
+			.sound_name{},
+			.flags = speaker::speaker_flags_none
+		};
+	}
+	inline constexpr speaker make_speaker(const std::string_view sound_name, speaker::speaker_flags flags) {
+		return speaker{
+			.sound_name{sound_name},
+			.flags = flags
+		};
+	}
 }
 
 #endif

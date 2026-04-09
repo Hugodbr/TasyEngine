@@ -328,8 +328,9 @@ namespace tasy {
 
     void audio::unload_all_sounds()
     {
-        for (auto it = m_sounds.begin(), it_end = m_sounds.end(); it != it_end; it++)
-            unload_sound(it->first);
+        for (auto it = m_sounds.begin(), it_end = m_sounds.end(); it != it_end; it++) {
+            it->second->release();
+        }
 
         m_sounds.clear();
     }

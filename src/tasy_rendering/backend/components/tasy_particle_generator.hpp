@@ -44,10 +44,10 @@ namespace tasy{
         };
 
 		//Set this one on creation line this: tasy::particle_generator p_gen_data = {tasy::particle_generator::et_point, tasy::particle_generator::PT_SMOKE};
-        const emitter_type type = et_point;
-		const particle_type particle_type = PT_SOFT_CIRCLE;
+        emitter_type type;
+		particle_type particle_type;
 
-        bool active = true;
+        bool active;
         
         //Only touch the following if you want a
 		//BURST PARTICLE GENERATOR (emit a certain number of particles at once and then stop) 
@@ -78,21 +78,77 @@ namespace tasy{
         tasy::vec4_f32 end_spectrum_initial_color;
 
         //AFFECTORS
-        vec3_f32 force_for_particles_per_second = {0.0f,0.0f,0.0f};
-        vec4_f32 colour_change_per_second = {0.0f,0.0f,0.0f,0.0f};
+        vec3_f32 force_for_particles_per_second;
+        vec4_f32 colour_change_per_second;
         //SIZE
-		float particle_min_initial_size = 1.0f;
-		float particle_max_initial_size = 1.0f;
-		float particle_scale_per_second = 1.0f;
+		float particle_min_initial_size;
+		float particle_max_initial_size;
+		float particle_scale_per_second;
         //ROTATION
-        float particle_min_rotation_speed = 0;
-        float particle_max_rotation_speed = 0;
-		bool particle_generates_with_random_rotation = false;
+        float particle_min_rotation_speed;
+        float particle_max_rotation_speed;
+		bool particle_generates_with_random_rotation;
 
 		//DO NOT MODIFY THIS, this is used internally to keep track of wich particle generator this component is associated with
 		particle_generator_id_t particle_generator_id;
 
     //DONT TOUCH THIS DIRECTLY, this is used internally
-        bool last_frame_active = true;
+        bool last_frame_active;
     };
+
+    inline constexpr particle_generator make_particle_generator_default() {
+        return particle_generator{
+		//Set this one on creation line this: tasy::particle_generator p_gen_data = {tasy::particle_generator::et_point, tasy::particle_generator::PT_SMOKE};
+        .type = particle_generator::et_point,
+		.particle_type = particle_generator::PT_SOFT_CIRCLE,
+
+        .active = true,
+        
+        //Only touch the following if you want a
+		//BURST PARTICLE GENERATOR (emit a certain number of particles at once and then stop) 
+        /*
+        float emission_interval_min_duration = 0;
+		float emission_interval_max_duration = 0;
+		float idle_interval_min_duration = 0;
+        float idle_interval_max_duration = 0;
+        */
+
+
+        //Max number of simultaneous particles
+        .quota = 0,
+        //Name of the texture to use for the particles
+        .particle_size{0.0f, 0.0f},
+		//This is supossing the rotation is Quat::identity, otherwise it will the rotate with the entity orientation
+		.emision_direction{0.0f, 0.0f, 0.0f},
+        .particles_initial_velocity = 0.0f,
+		//in degrees, the angle of deviation in which particles will be emitted, This means particles can deviate [-angle, +angle] degrees from the emision_direction
+        .angle = 0.0f,
+		.particles_per_second = 0.0f,
+
+        .time_to_live = 0.0f,
+
+        //range from 0 to 1
+		.start_spectrum_initial_color{0.0f, 0.0f, 0.0f, 0.0f},
+        //range from 0 to 1
+        .end_spectrum_initial_color{0.0f, 0.0f, 0.0f, 0.0f},
+
+        //AFFECTORS
+        .force_for_particles_per_second{0.0f,0.0f,0.0f},
+        .colour_change_per_second{0.0f,0.0f,0.0f,0.0f},
+        //SIZE
+		.particle_min_initial_size = 1.0f,
+		.particle_max_initial_size = 1.0f,
+		.particle_scale_per_second = 1.0f,
+        //ROTATION
+        .particle_min_rotation_speed = 0,
+        .particle_max_rotation_speed = 0,
+		.particle_generates_with_random_rotation = false,
+
+		//DO NOT MODIFY THIS, this is used internally to keep track of wich particle generator this component is associated with
+		.particle_generator_id{(std::numeric_limits<particle_generator_id_t>::max)()},
+
+    //DONT TOUCH THIS DIRECTLY, this is used internally
+        .last_frame_active = true,
+        };
+    }
 }

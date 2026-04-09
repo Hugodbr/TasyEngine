@@ -1,0 +1,15 @@
+material tasy/debug_yellow
+{
+    technique
+    {
+        pass
+        {
+            depth_check off
+            scene_blend alpha_blend
+            cull_hardware none
+            cull_software none
+            diffuse 1 1 0 1
+            emissive 1 1 0 1
+        }
+    }
+}
