@@ -641,8 +641,8 @@ namespace tasy {
         else if constexpr (std::is_same_v<T, tasy::collider_box>) {
 
             static_assert(
-                (sizeof...(Params) == 0 || sizeof...(Params) == 1
-                    && (std::is_same_v<std::decay_t<Params>, tasy::collider_box> && ...)),
+                (sizeof...(Params) == 0 || (sizeof...(Params) == 1
+                    && (std::is_same_v<std::decay_t<Params>, tasy::collider_box> && ...))),
                 "collider_box expects one collider_box or no additional arguments if the intent is to use AABB size!!"
                 );
             if constexpr (sizeof...(Params) == 0)
@@ -656,8 +656,8 @@ namespace tasy {
         else if constexpr (std::is_same_v<T, tasy::collider_sphere>) {
 
             static_assert(
-                (sizeof...(Params) == 0 || sizeof...(Params) == 1
-                    && (std::is_same_v<std::decay_t<Params>, tasy::collider_sphere> && ...)),
+                (sizeof...(Params) == 0 || (sizeof...(Params) == 1
+                    && (std::is_same_v<std::decay_t<Params>, tasy::collider_sphere> && ...))),
                 "collider_sphere expects one collider_sphere or no additional arguments if the intent is to use AABB size!"
                 );
 

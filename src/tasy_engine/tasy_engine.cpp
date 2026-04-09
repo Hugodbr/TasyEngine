@@ -416,7 +416,8 @@ namespace tasy{
 
         // We registry th orientation
         lua_state.new_usertype<tasy::orientation>("Orientation",
-            sol::constructors<decltype(tasy::make_orientation_default)>()
+            sol::constructors<tasy::orientation(), tasy::orientation(tasy::quaternion_f32)>(),
+            "make_orientation_default", sol::factories(make_orientation_default)
         );
         lua_component_registry->register_component_type<tasy::orientation>("orientation",
             [this](tasy::entity ent, tasy::orientation data) {

@@ -221,7 +221,7 @@ namespace game_physics_updated {
 
             tasy::log("Cargando nivel_1.lua...");
             // Ejecutamos el script y recogemos la tabla
-            sol::table nivel_data = engine->lua_state.script_file("assets/nivel_1.lua"); // de momento lo dejo asi, la ruta es un poco guarra pero es para probar...
+            sol::table nivel_data = engine->lua_state.script_file("assets/nivel_1.lua");
 
             // Recorremos la tabla creando las entidades
             for (auto& pair : nivel_data) {
@@ -396,6 +396,35 @@ namespace game_physics_updated {
         //In update thirt_person_camera, it is positioned accordingly to players pos
     }
 
+    // Como ahora las creamos con lua, buscamos esas entidades para la config inicial
+// Como ahora las creamos con lua, buscamos esas entidades para la config inicial
+    void bind_lua_entities(tasy::engine* engine) {
+
+        // camara
+        auto vista_camara = engine->iter<tag_camera>(tag_camera_id);
+        for (auto [cam_ent_id, tag] : vista_camara) {
+            THE_CAMERA = cam_ent_id;
+            engine->set_as_main_camera(THE_CAMERA);
+            engine->look_towards_point(THE_CAMERA, tasy::vec3_f32{ 0, 0, 0 }, tasy::vec3_f32{ 0, 1, 0 });
+        }
+
+        // jugador exigiendo que tenga position y orientation para que Ogre no crashee
+        auto vista_jugador = engine->iter<tag_player, tasy::position, tasy::orientation>(
+            tag_player_id, tasy::ecs::POSITION_CMP_ID, tasy::ecs::ORIENTATION_CMP_ID
+        );
+
+        for (auto [jug_ent_id, tag, pos, ori] : vista_jugador) {
+            world_image_test_ent = jug_ent_id;
+        }
+
+        // 3. Provisional (hasta que haga el binding en el engine del componete visual)
+        // Solo lo hacemos si hemos encontrado un jugador válido
+        if (world_image_test_ent != tasy::entity{}) {
+            engine->add_component<tasy::world_image>(world_image_test_ent, "assets/2D/stone_bricks.png");
+            engine->look_towards_entity(world_image_test_ent, THE_CAMERA, tasy::vec3_f32{ 0,1,0 });
+        }
+    }
+
     void update_third_person_camera(tasy::engine* engine)
     {
         // Posicion
@@ -442,14 +471,14 @@ namespace game_physics_updated {
             //CREATE CAMARA
 
             //Choose your camera type:
-            prueba_first_person_camera(engine);
+            //prueba_first_person_camera(engine);
             //prueba_third_person_camera(engine);
 
 
             //CREATE LIGHT
-            engine->add_component<tasy::light>(THE_CAMERA, tasy::light::LT_POINT, tasy::vec3_f32{ 1.0f,1.0f,1.0f }, 10000.0f);
+            //engine->add_component<tasy::light>(THE_CAMERA, tasy::light::LT_POINT, tasy::vec3_f32{ 1.0f,1.0f,1.0f }, 10000.0f);
 
-
+            bind_lua_entities(engine);
 
             //PLEASE PUT YOUR EXAMPLES IN A FUNCTION BELOW=================================================
 
@@ -464,7 +493,7 @@ namespace game_physics_updated {
 
             init_physics_test(engine);
             sky_dome_creation(engine);
-			prueba_world_image(engine);
+			//prueba_world_image(engine);
         }
         __declspec(dllexport) void update_game(tasy::engine* engine) {
             (void)engine;
