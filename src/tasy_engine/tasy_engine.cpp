@@ -300,6 +300,38 @@ namespace tasy{
         orient.ori = tasy::versor_f32::from(current).into();
     }
 
+    TASY_API tasy::vec3_f32 engine::forward(tasy::orientation ori)
+    {
+        const auto versor = tasy::versor_f32::from(ori.ori);
+        const auto forward = tasy::versor_rotate(versor, tasy::vec3_f32{ 0, 0, 1.0 });
+
+        return forward;
+    }
+
+    TASY_API tasy::vec3_f32 engine::right(tasy::orientation ori)
+    {
+        const auto versor = tasy::versor_f32::from(ori.ori);
+        const auto right = tasy::versor_rotate(versor, tasy::vec3_f32{ 1.0, 0, 0 });
+
+        return right;
+    }
+
+    TASY_API tasy::vec3_f32 engine::forward_projected(tasy::orientation ori)
+    {
+        constexpr auto up = tasy::vec3_f32{ 0, 1.0, 0 };
+        const auto forward_projected = (forward(ori) - forward(ori).dot(up) * up).normalized();
+
+        return forward_projected;
+    }
+
+    TASY_API tasy::vec3_f32 engine::right_projected(tasy::orientation ori)
+    {
+        constexpr auto up = tasy::vec3_f32{ 0, 1.0, 0 };
+        const auto right_projected = (right(ori) - right(ori).dot(up) * up).normalized();
+
+        return right_projected;
+    }
+
     TASY_API tasy::panel engine::get_image_panel(tasy::entity ent_id)
     {
         return engine_rendering_system.get_image_panel(engine_ecs_system, ent_id);
@@ -504,6 +536,22 @@ namespace tasy{
         lua_component_registry->register_component_type<LuaCameraProxy>("camera",
             [this](tasy::entity ent, LuaCameraProxy /*data*/) {
                 this->add_component<tasy::camera>(ent);
+            }
+        );
+
+        //______________World_Image______________
+
+        struct LuaWorldImageProxy { std::string image_name; }; // estaria guay añadirle otras propiedades: bool visible, float opacity
+
+        lua_state.new_usertype<LuaWorldImageProxy>("WorldImage",
+            sol::constructors<LuaWorldImageProxy(std::string)>(),
+            "image_name", &LuaWorldImageProxy::image_name
+        );
+
+        lua_component_registry->register_component_type<LuaWorldImageProxy>("world_image",
+            [this](tasy::entity ent, LuaWorldImageProxy data) {
+                // Inyectamos el componente visual con el string que nos llega desde Lua
+                this->add_component<tasy::world_image>(ent, data.image_name);
             }
         );
     }
