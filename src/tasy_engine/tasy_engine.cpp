@@ -971,6 +971,11 @@ namespace tasy{
         return physics_api::check_capsule_overlap(engine_physics_engine, center, radius, halfHeight, hitEntities);
     }
 
+    void engine::set_screen_size(vec2<int> window_size) {
+		engine_rendering_system.backend.set_screen_size(window_size);
+        //engine_input.
+    }
+
 
 #pragma endregion
 

@@ -158,6 +158,11 @@ namespace tasy{
         }
     }
 
+    void rendering_backend_ogre::set_screen_size(tasy::vec2<int> screen_size)
+    {
+		window->resize(static_cast<unsigned int>(screen_size.x()), static_cast<unsigned int>(screen_size.y()));
+    }
+
     void rendering_backend_ogre::load_material_for_sky_dome(const std::string& png_path)
     {
 		add_path_to_ogre_resource_loading(png_path);

@@ -464,8 +464,7 @@ namespace tasy {
         */
         TASY_API bool check_capsule_overlap(const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities);
 
-
-        
+        TASY_API void set_screen_size(vec2<int> window_size);
 
 #pragma endregion
 
