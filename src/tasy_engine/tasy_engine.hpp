@@ -318,6 +318,12 @@ namespace tasy {
          */
         TASY_API void rotate_orientation_euler_xyz(tasy::entity ent, vec3_f32 euler_degrees);
 
+
+        TASY_API tasy::vec3_f32 forward(tasy::orientation ori);
+        TASY_API tasy::vec3_f32 right(tasy::orientation ori);
+        TASY_API tasy::vec3_f32 forward_projected(tasy::orientation ori);
+        TASY_API tasy::vec3_f32 right_projected(tasy::orientation ori);
+
         /**
          * Creates a new scene on the engine, only visible objects are assigned to a scene.
          * Scenes are treated like a stack. The one active is the upper one, and the only operations possible are push or pop to the top of the scene stack
