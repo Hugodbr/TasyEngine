@@ -297,6 +297,38 @@ namespace tasy{
         orient.ori = tasy::versor_f32::from(current).into();
     }
 
+    TASY_API tasy::vec3_f32 engine::forward(tasy::orientation ori)
+    {
+        const auto versor = tasy::versor_f32::from(ori.ori);
+        const auto forward = tasy::versor_rotate(versor, tasy::vec3_f32{ 0, 0, 1.0 });
+
+        return forward;
+    }
+
+    TASY_API tasy::vec3_f32 engine::right(tasy::orientation ori)
+    {
+        const auto versor = tasy::versor_f32::from(ori.ori);
+        const auto right = tasy::versor_rotate(versor, tasy::vec3_f32{ 1.0, 0, 0 });
+
+        return right;
+    }
+
+    TASY_API tasy::vec3_f32 engine::forward_projected(tasy::orientation ori)
+    {
+        constexpr auto up = tasy::vec3_f32{ 0, 1.0, 0 };
+        const auto forward_projected = (forward(ori) - forward(ori).dot(up) * up).normalized();
+
+        return forward_projected;
+    }
+
+    TASY_API tasy::vec3_f32 engine::right_projected(tasy::orientation ori)
+    {
+        constexpr auto up = tasy::vec3_f32{ 0, 1.0, 0 };
+        const auto right_projected = (right(ori) - right(ori).dot(up) * up).normalized();
+
+        return right_projected;
+    }
+
     TASY_API tasy::panel engine::get_image_panel(tasy::entity ent_id)
     {
         return engine_rendering_system.get_image_panel(engine_ecs_system, ent_id);
@@ -482,6 +514,10 @@ namespace tasy{
         physics_api::update_now(engine_ecs_system, physical_world, engine_physics_system);
     }
 
+    void engine::lock_rb_dynamic_axis(tasy::entity entity, bool state, tasy::Axis_Lock axis_lock) {
+        physics_api::lock_axis(entity, state, axis_lock, engine_physics_engine);
+    }
+
     bool engine::check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance)
     {
         return physics_api::check_raycast(engine_physics_engine, origin, dir, distance, hitEntity, hitDistance);
@@ -498,6 +534,11 @@ namespace tasy{
     bool engine::check_capsule_overlap(const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities)
     {
         return physics_api::check_capsule_overlap(engine_physics_engine, center, radius, halfHeight, hitEntities);
+    }
+
+    void engine::set_screen_size(vec2<int> window_size) {
+		engine_rendering_system.backend.set_screen_size(window_size);
+        //engine_input.
     }
 
 

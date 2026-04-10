@@ -323,6 +323,8 @@ namespace tasy {
                 assert(pln && "[physics_engine::attach_collider] Invalid geometry type: not a plane!");
                 assert(pln->is_valid() && "[physics_engine::attach_collider] Invalid geometry type plane!");
 
+                (void)pln;
+
                 shape = gPhysics->createShape(
                     PxPlaneGeometry(),
                     *gMaterial,
@@ -1053,8 +1055,28 @@ namespace tasy {
         m_collision_report.data.push_back({ ud1->entity, ud2->entity, ContactType::CONTACT });
         m_collision_report.data.push_back({ ud2->entity, ud1->entity, ContactType::CONTACT });
 #ifdef _DEBUG
-         std::cout << "COLLISION: en1 " << ud1->entity << " ent2 " << ud2->entity <<" \n";
+        //  std::cout << "COLLISION: en1 " << ud1->entity << " ent2 " << ud2->entity <<" \n";
 #endif //_DEBUG
+    }
+
+    void physics_engine::notifyContact_between_entities(entity ent1, entity ent2)
+    {
+        auto it1 = m_entity_actor_map.find(ent1);
+        assert(it1 != m_entity_actor_map.end() && "[physics_engine::add_entity_actor_to_scene] Entity is not in the map!");
+        if (it1 == m_entity_actor_map.end())
+            return;
+        auto it2 = m_entity_actor_map.find(ent2);
+        assert(it2 != m_entity_actor_map.end() && "[physics_engine::add_entity_actor_to_scene] Entity is not in the map!");
+        if (it2 == m_entity_actor_map.end())
+            return;
+
+
+
+        physx::PxRigidActor* rigidactor1 = it1->second->rigid_actor.get();
+        physx::PxRigidActor* rigidactor2 = it2->second->rigid_actor.get();
+
+
+        notifyContact(rigidactor1, rigidactor2);
     }
 
     void physics_engine::notifyConstraintBreak(physx::PxConstraintInfo* constraints, physx::PxU32 count)
@@ -1233,6 +1255,46 @@ namespace tasy {
         return false;
     }
 
+    bool physics_engine::check_box_overlap_pose(const tasy::vec3<float>& center, const tasy::quaternion<float>& orientation, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities)
+    {
+        //Saves raycast information in buffer Hit
+        //PxOverlapBuffer saves info like:
+        //- getNbTouches: Max number of touches
+        //- getTouches: The real collision
+        physx::PxOverlapHit hitBufferData[64];
+        physx::PxOverlapBuffer hitBuffer(hitBufferData, 64);
+
+        //Transform data to vector3 in Physx format
+        physx::PxVec3 pxCenter(center.x(), center.y(), center.z());
+        physx::PxQuat pxOrientation(orientation.i, orientation.j, orientation.k, orientation.r);
+        physx::PxVec3 pxHalf(halfSide.x(), halfSide.y(), halfSide.z());
+        physx::PxBoxGeometry boxGeom(pxHalf);
+        physx::PxTransform transform(pxCenter, pxOrientation);
+
+        //Use Overlap from Physx
+        bool status = gScene->overlap(boxGeom, transform, hitBuffer);
+
+        //Checks collision
+        if (status) {
+            // Clean entities list before filling again
+            hitEntities.clear();
+
+            //Check all actors that overlapped with us, and add them to the entities list
+            for (PxU32 i = 0; i < hitBuffer.getNbTouches(); ++i) {
+                PxActor* actor = hitBuffer.getTouches()[i].actor;
+
+                auto* ud = static_cast<physx_user_data*>(actor->userData);
+                hitEntities.push_back(ud->entity);
+            }
+
+            //There was a collision
+            return true;
+        }
+
+        //Default is false
+        return false;
+    }
+
     bool physics_engine::check_capsule_overlap(const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities)
     {
         //Saves raycast information in buffer Hit
@@ -1269,6 +1331,48 @@ namespace tasy {
 
         //Default is false
         return false;
+    }
+
+    void physics_engine::lock_axis(entity entity, bool value, Axis_Lock lock)
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::lock_axis] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
+            std::cout << "[physics_engine::lock_axis] Entity " << entity << " is trying to set density in physx but it's not dynamic!" << std::endl;
+            return;
+        }
+
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::lock_axis] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::lock_axis] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
+        switch (lock) {
+        case Axis_Lock::LOCK_LINEAR_X:
+            a_dynamic->setRigidDynamicLockFlag(PxRigidDynamicLockFlag::eLOCK_LINEAR_X, value);
+            break;
+        case Axis_Lock::LOCK_LINEAR_Y:
+            a_dynamic->setRigidDynamicLockFlag(PxRigidDynamicLockFlag::eLOCK_LINEAR_Y, value);
+            break;
+        case Axis_Lock::LOCK_LINEAR_Z:
+            a_dynamic->setRigidDynamicLockFlag(PxRigidDynamicLockFlag::eLOCK_LINEAR_Z, value);
+            break;
+        case Axis_Lock::LOCK_ANGULAR_X:
+            a_dynamic->setRigidDynamicLockFlag(PxRigidDynamicLockFlag::eLOCK_ANGULAR_X, value);
+            break;
+        case Axis_Lock::LOCK_ANGULAR_Y:
+            a_dynamic->setRigidDynamicLockFlag(PxRigidDynamicLockFlag::eLOCK_ANGULAR_Y, value);
+            break;
+        case Axis_Lock::LOCK_ANGULAR_Z:
+            a_dynamic->setRigidDynamicLockFlag(PxRigidDynamicLockFlag::eLOCK_ANGULAR_Z, value);
+            break;
+        }
+        
+
     }
 
 }

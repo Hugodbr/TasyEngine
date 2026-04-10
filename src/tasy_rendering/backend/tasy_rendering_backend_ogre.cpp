@@ -158,6 +158,11 @@ namespace tasy{
         }
     }
 
+    void rendering_backend_ogre::set_screen_size(tasy::vec2<int> screen_size)
+    {
+		window->resize(static_cast<unsigned int>(screen_size.x()), static_cast<unsigned int>(screen_size.y()));
+    }
+
     void rendering_backend_ogre::load_material_for_sky_dome(const std::string& png_path)
     {
 		add_path_to_ogre_resource_loading(png_path);
@@ -210,7 +215,8 @@ namespace tasy{
         }
         world_image rendering_backend_ogre::create_world_image(const node_id_t node_id, const std::string& texture_name)
         {
-            world_image img{ texture_name };
+            world_image img;
+            img.image_name = texture_name;
 
 			load_material_for_sky_dome(texture_name);
 

@@ -264,6 +264,11 @@ namespace tasy {
 		pw.clear_torque_cmd_buffer.push_back(cmd);
 	}
 
+	void physics_api::lock_axis(entity ent, bool state, Axis_Lock lock, physics_engine& physics_engine)
+	{
+		physics_engine.lock_axis(ent, state, lock);
+	}
+
 	bool physics_api::check_raycast(physics_engine& physics_engine, const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance)
 	{
 		return physics_engine.check_raycast(origin, dir, distance, hitEntity, hitDistance);

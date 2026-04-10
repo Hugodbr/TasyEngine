@@ -396,6 +396,7 @@ namespace tasy
         // 
         // Notification methods called by ContactReportCallback
         void notifyContact(physx::PxActor* actor1, physx::PxActor* actor2);
+        void notifyContact_between_entities(entity ent1, entity ent2);
         void notifyConstraintBreak(physx::PxConstraintInfo* constraints, physx::PxU32 count);
         void notifyWake(physx::PxActor** actors, physx::PxU32 count);
         void notifySleep(physx::PxActor** actors, physx::PxU32 count);
@@ -412,7 +413,10 @@ namespace tasy
         //Overlap works with the intersection between several geometries
         bool check_sphere_overlap(const tasy::vec3<float>& center, float radius, std::vector<entity>& hitEntities);
         bool check_box_overlap(const tasy::vec3<float>& center, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities);
+        bool check_box_overlap_pose(const tasy::vec3<float>& center, const tasy::quaternion<float>& orientation, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities);
         bool check_capsule_overlap(const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities);
+
+        void lock_axis(entity ent, bool state, Axis_Lock lock);
 
     private:
         /**

@@ -95,6 +95,8 @@ namespace tasy{
         void update();
         void end_ogre();
 
+        void set_screen_size(tasy::vec2<int> screen_size);
+
         void load_material_for_sky_dome(const std::string& png_path);
 
         void set_sky_dome(const std::string& png_path, float curvature, float tiling, float distance, bool draw_first);

@@ -22,7 +22,9 @@ project(physx_game_plugin)
         physx_game_plugin 
         PRIVATE
             physx_game.cpp
-
+            ray_cast_test.hpp
+            sample_angry_balls.hpp
+            sample_skyvengers.hpp
     )
 
 

@@ -316,6 +316,12 @@ namespace tasy {
          */
         TASY_API void rotate_orientation_euler_xyz(tasy::entity ent, vec3_f32 euler_degrees);
 
+
+        TASY_API tasy::vec3_f32 forward(tasy::orientation ori);
+        TASY_API tasy::vec3_f32 right(tasy::orientation ori);
+        TASY_API tasy::vec3_f32 forward_projected(tasy::orientation ori);
+        TASY_API tasy::vec3_f32 right_projected(tasy::orientation ori);
+
         /**
          * Creates a new scene on the engine, only visible objects are assigned to a scene.
          * Scenes are treated like a stack. The one active is the upper one, and the only operations possible are push or pop to the top of the scene stack
@@ -445,6 +451,8 @@ namespace tasy {
          * Forces an update in physics system so actions have an effect now.
          */
         TASY_API void update_physics();
+
+        TASY_API void lock_rb_dynamic_axis(tasy::entity entity, bool state, tasy::Axis_Lock axis_lock);
         /**
          * Raycast collision detection
         */
@@ -462,8 +470,7 @@ namespace tasy {
         */
         TASY_API bool check_capsule_overlap(const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities);
 
-
-        
+        TASY_API void set_screen_size(vec2<int> window_size);
 
 #pragma endregion
 
@@ -634,8 +641,8 @@ namespace tasy {
         else if constexpr (std::is_same_v<T, tasy::collider_box>) {
 
             static_assert(
-                (sizeof...(Params) == 0 || sizeof...(Params) == 1
-                    && (std::is_same_v<std::decay_t<Params>, tasy::collider_box> && ...)),
+                (sizeof...(Params) == 0 || (sizeof...(Params) == 1
+                    && (std::is_same_v<std::decay_t<Params>, tasy::collider_box> && ...))),
                 "collider_box expects one collider_box or no additional arguments if the intent is to use AABB size!!"
                 );
             if constexpr (sizeof...(Params) == 0)
@@ -649,8 +656,8 @@ namespace tasy {
         else if constexpr (std::is_same_v<T, tasy::collider_sphere>) {
 
             static_assert(
-                (sizeof...(Params) == 0 || sizeof...(Params) == 1
-                    && (std::is_same_v<std::decay_t<Params>, tasy::collider_sphere> && ...)),
+                (sizeof...(Params) == 0 || (sizeof...(Params) == 1
+                    && (std::is_same_v<std::decay_t<Params>, tasy::collider_sphere> && ...))),
                 "collider_sphere expects one collider_sphere or no additional arguments if the intent is to use AABB size!"
                 );
 
