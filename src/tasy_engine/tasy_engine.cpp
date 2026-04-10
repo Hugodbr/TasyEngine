@@ -506,6 +506,22 @@ namespace tasy{
                 this->add_component<tasy::camera>(ent);
             }
         );
+
+        //______________World_Image______________
+
+        struct LuaWorldImageProxy { std::string image_name; }; // estaria guay añadirle otras propiedades: bool visible, float opacity
+
+        lua_state.new_usertype<LuaWorldImageProxy>("WorldImage",
+            sol::constructors<LuaWorldImageProxy(std::string)>(),
+            "image_name", &LuaWorldImageProxy::image_name
+        );
+
+        lua_component_registry->register_component_type<LuaWorldImageProxy>("world_image",
+            [this](tasy::entity ent, LuaWorldImageProxy data) {
+                // Inyectamos el componente visual con el string que nos llega desde Lua
+                this->add_component<tasy::world_image>(ent, data.image_name);
+            }
+        );
     }
 
     void engine::initialize_audio_component_lua()

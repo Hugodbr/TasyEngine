@@ -1,5 +1,14 @@
 local nivel = {}
 
+-- Configuración general
+nivel["Configuracion"] = {
+    sky_dome = { 
+        textura = "assets/2D/tiling.png", 
+        curvatura = 30.0, 
+        repeticion = 1.0 
+    }
+}
+
 -- Camara con su tag
  nivel["CamaraPrincipal"] = {
      components = {
@@ -29,6 +38,7 @@ nivel["MiJugador"] = {
         position = Position.new(Vec3(0.0, 0.0, 0.0)),
         orientation = Orientation.make_orientation_default(),
         scale = Scale.new(Vec3(1.0, 1.0, 1.0)),
+        world_image = WorldImage.new("assets/2D/stone_bricks.png"),
         -- prueba de audio
         -- speaker = Speaker.new("sound.wav")
 
