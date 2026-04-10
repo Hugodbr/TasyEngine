@@ -323,6 +323,8 @@ namespace tasy {
                 assert(pln && "[physics_engine::attach_collider] Invalid geometry type: not a plane!");
                 assert(pln->is_valid() && "[physics_engine::attach_collider] Invalid geometry type plane!");
 
+                (void)pln;
+
                 shape = gPhysics->createShape(
                     PxPlaneGeometry(),
                     *gMaterial,
