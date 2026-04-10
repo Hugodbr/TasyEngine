@@ -266,6 +266,13 @@ namespace tasy {
         TASY_API tasy::component get_cmp_id(ecs::cmp_ids);
         TASY_API void set_sky_dome(const std::string& png_path, float curvature = 5.0f, float tiling = 8.0f, float distance = 4000.0f, bool draw_first = true);
 
+		//After this call, width of the entity will be measure, the rest of the dimensions will be scaled proportionally
+        void scale_proportionally_to_width(tasy::entity id, float measure);
+        //After this call, width of the entity will be measure, the rest of the dimensions will be scaled proportionally
+        void scale_proportionally_to_height(tasy::entity id, float measure);
+        //After this call, width of the entity will be measure, the rest of the dimensions will be scaled proportionally
+        void scale_proportionally_to_depth(tasy::entity id, float measure);
+
 #pragma endregion
 
 #pragma region UI

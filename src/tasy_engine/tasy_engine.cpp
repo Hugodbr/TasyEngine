@@ -167,6 +167,7 @@ namespace tasy{
 
     TASY_API tasy::vec3_f32 engine::get_AABB_size(tasy::entity ent)
     {
+		tasy::debugbreak_fail_if(!has_component(ecs::RENDERING_ENTITY_CMP_ID, ent), "This entity does not have a rendering entity component, thus it has no bounding box");
         return engine_rendering_system.backend.get_bounding_box_size(engine_ecs_system.find<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent).rendering_entity_id);
     }
     
@@ -386,6 +387,30 @@ namespace tasy{
     TASY_API void engine::set_sky_dome(const std::string& png_path, float curvature, float tiling, float distance, bool draw_first)
     {
         engine_rendering_system.backend.set_sky_dome(png_path, curvature, tiling, distance, draw_first);
+    }
+
+    void engine::scale_proportionally_to_width(tasy::entity id, float measure)
+    {
+		debugbreak_fail_if(!has_component(ecs::SCALE_CMP_ID, id), "This entity has no rendering_entity component");
+        auto& scale = find_component<tasy::scale>(ecs::SCALE_CMP_ID, id);
+        auto size = get_AABB_size(id);
+        scale.scale = scale.scale * measure /size.x();
+    }
+
+    void engine::scale_proportionally_to_height(tasy::entity id, float measure)
+    {
+        debugbreak_fail_if(!has_component(ecs::SCALE_CMP_ID, id), "This entity has no rendering_entity component");
+        auto& scale = find_component<tasy::scale>(ecs::SCALE_CMP_ID, id);
+        auto size = get_AABB_size(id);
+        scale.scale = scale.scale * measure / size.y();
+    }
+
+    void engine::scale_proportionally_to_depth(tasy::entity id, float measure)
+    {
+        debugbreak_fail_if(!has_component(ecs::SCALE_CMP_ID, id), "This entity has no rendering_entity component");
+        auto& scale = find_component<tasy::scale>(ecs::SCALE_CMP_ID, id);
+        auto size = get_AABB_size(id);
+        scale.scale = scale.scale * measure / size.z();
     }
 
     void engine::initialize_general_component_lua()
