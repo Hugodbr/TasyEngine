@@ -2,9 +2,6 @@
 #include <tasy_audio.hpp>
 #include <tasy_input.hpp>
 
-#include <sol/sol.hpp>
-#include <tasy_lua_component_registry.hpp>
-
 #include <backend/tasy_physics_engine.hpp>
 #include <frontend/tasy_physics_api.hpp>
 #include <frontend/tasy_physics_system.hpp>
@@ -14,6 +11,7 @@
 #include <frontend/components/tasy_physics_sensors.hpp>
 
 #include "tasy_api.hpp"
+#include "tasy_lua_user.hpp"
 
 #include <windows.h>
 #include <frontend/tasy_rendering_frontend.hpp>
@@ -469,8 +467,12 @@ namespace tasy {
 
 #pragma endregion
 
-        sol::state lua_state;
-        tasy::ComponentRegistry* lua_component_registry;
+#pragma region Lua
+        
+
+
+#pragma endregion
+
 
         double get_dt() const { return dt; }
         double get_t() const { return t; }
@@ -488,6 +490,7 @@ namespace tasy {
         tasy::ecs engine_ecs_system;
         tasy::audio engine_audio;
         tasy::input engine_input;
+        tasy::lua_user engine_lua;
 
         // Physics
         tasy::physics_engine engine_physics_engine {};
@@ -505,16 +508,6 @@ namespace tasy {
         game_function* fixed_update_game=nullptr;
 
         void update_all_buttons();
-
-        void initialize_general_component_lua();
-
-        void initialize_audio_component_lua();
-
-        void initialize_UI_component_lua();
-
-        void initialize_physics_component_lua();
-
-        void initialize_engine_component_lua();
     };
 	//-----------------------------TASY ECS OVERLOADS--------------------------------
 
