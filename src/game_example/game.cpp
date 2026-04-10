@@ -23,8 +23,8 @@ namespace game_physics_updated {
 	tasy::entity ogre_ent;
     tasy::entity image_ent;
     
-    tasy::entity spk_ent;
-    tasy::entity bank_ent;
+    //tasy::entity spk_ent;
+    //tasy::entity bank_ent;
 
     tasy::entity happy_cube_Kin;
     tasy::entity happy_cube_Dyn;
@@ -103,6 +103,9 @@ namespace game_physics_updated {
 
         tasy::log("____________________Pruebas de audio_______________________");
         (void)engine;
+
+        auto bank_ent = engine->create_entity();
+        auto spk_ent = engine->create_entity();
 
         tasy::log("__Probando un sound__");
         //El core se añade automaticamente y se carga el sonido automaticamente justo despues
@@ -505,8 +508,8 @@ namespace game_physics_updated {
     extern "C" {
         __declspec(dllexport) void init_game(tasy::engine* engine) {
 
-            init_lua(engine);
-            load_level(engine);
+//            init_lua(engine);
+  //          load_level(engine);
 
             //CREATE CAMARA
 
@@ -518,12 +521,12 @@ namespace game_physics_updated {
             //CREATE LIGHT
             //engine->add_component<tasy::light>(THE_CAMERA, tasy::light::LT_POINT, tasy::vec3_f32{ 1.0f,1.0f,1.0f }, 10000.0f);
 
-            bind_lua_entities(engine);
+    //        bind_lua_entities(engine);
 
             //PLEASE PUT YOUR EXAMPLES IN A FUNCTION BELOW=================================================
 
 			//create_axis(engine);
-            //prueba_Audio(engine);
+            prueba_Audio(engine);
 
             auto spk = engine->iter_leading<tasy::speaker>(tasy::ecs::SPEAKER_CMP_ID);
             for (auto [entity, speaker] : spk) {
@@ -539,9 +542,9 @@ namespace game_physics_updated {
             (void)engine;
 
             //PLEASE PUT YOUR EXAMPLES IN A FUNCTION BELOW=================================================
-            prueba_input(engine);
+           // prueba_input(engine);
             
-            update_prueba_world_image(engine);
+           // update_prueba_world_image(engine);
             //update_third_person_camera(engine);
 
 

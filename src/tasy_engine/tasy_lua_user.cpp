@@ -184,9 +184,8 @@ void tasy::lua_user::initialize_audio_component_lua(tasy::engine* engine) {
     */
 
     //______________Event______________
-
     lua_state.new_usertype<tasy::event>("Event",
-        sol::constructors<tasy::event(const char* name)>()
+        sol::constructors<decltype(tasy::make_event_default)>()
     );
 
     lua_component_registry->register_component_type<tasy::event>("event",
