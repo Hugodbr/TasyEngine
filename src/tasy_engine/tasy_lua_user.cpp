@@ -171,6 +171,7 @@ void tasy::lua_user::initialize_audio_component_lua(tasy::engine* engine) {
 
     //______________Bank______________
 
+    /*
     lua_state.new_usertype<tasy::bank>("Bank",
         sol::constructors<tasy::bank(const char* name)>()
     );
@@ -180,6 +181,7 @@ void tasy::lua_user::initialize_audio_component_lua(tasy::engine* engine) {
             engine->add_component<tasy::bank>(ent, data);
         }
     );
+    */
 
     //______________Event______________
 

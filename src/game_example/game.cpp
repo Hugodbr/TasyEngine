@@ -180,6 +180,8 @@ namespace game_physics_updated {
     }
 
     void init_lua(tasy::engine* engine) {
+
+        (void)engine;
         /*
         // registramos el tag camera
         engine->lua_state.new_usertype<tag_camera>("TagCamera",
@@ -240,6 +242,7 @@ namespace game_physics_updated {
 
     void load_level(tasy::engine* engine) {
 
+        (void)engine;
         /*
         try {
 

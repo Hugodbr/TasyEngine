@@ -9,7 +9,7 @@ struct engine;
 	private:
 
 		//Creo que esto debería estar privado
-		sol::state& lua_state;
+		sol::state lua_state;
 		tasy::ComponentRegistry* lua_component_registry;
 
 		void initialize_general_component_lua(tasy::engine* engine);
