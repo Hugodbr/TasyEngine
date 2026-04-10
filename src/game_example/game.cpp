@@ -181,6 +181,8 @@ namespace game_physics_updated {
 
     void init_lua(tasy::engine* engine) {
 
+        (void)engine;
+        /*
         // registramos el tag camera
         engine->lua_state.new_usertype<tag_camera>("TagCamera",
             sol::constructors<tag_camera()>()
@@ -213,6 +215,7 @@ namespace game_physics_updated {
             }
         );
 
+         */
     }
 
 
@@ -239,6 +242,8 @@ namespace game_physics_updated {
 
     void load_level(tasy::engine* engine) {
 
+        (void)engine;
+        /*
         try {
 
             tasy::log("Cargando nivel_1.lua...");
@@ -275,6 +280,7 @@ namespace game_physics_updated {
         catch (const sol::error& e) {
             tasy::log("ERROR LUA: " + std::string(e.what()));
         }
+        */
     }
 
     void update_lua_macro_test(tasy::engine* engine) {
