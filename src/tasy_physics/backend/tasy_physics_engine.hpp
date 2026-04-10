@@ -416,6 +416,8 @@ namespace tasy
         bool check_box_overlap_pose(const tasy::vec3<float>& center, const tasy::quaternion<float>& orientation, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities);
         bool check_capsule_overlap(const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities);
 
+        void lock_axis(entity ent, bool state, Axis_Lock lock);
+
     private:
         /**
         \brief Creates a PxRigidActor for an entity.

@@ -10,4 +10,13 @@ namespace tasy {
 		VELOCITY,
 		ACCELERATION
 	};
+
+	enum class Axis_Lock {
+		LOCK_LINEAR_X,
+		LOCK_LINEAR_Y,
+		LOCK_LINEAR_Z,
+		LOCK_ANGULAR_X,
+		LOCK_ANGULAR_Y,
+		LOCK_ANGULAR_Z
+	};
 }

@@ -1333,4 +1333,46 @@ namespace tasy {
         return false;
     }
 
+    void physics_engine::lock_axis(entity entity, bool value, Axis_Lock lock)
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::lock_axis] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
+            std::cout << "[physics_engine::lock_axis] Entity " << entity << " is trying to set density in physx but it's not dynamic!" << std::endl;
+            return;
+        }
+
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::lock_axis] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::lock_axis] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
+        switch (lock) {
+        case Axis_Lock::LOCK_LINEAR_X:
+            a_dynamic->setRigidDynamicLockFlag(PxRigidDynamicLockFlag::eLOCK_LINEAR_X, value);
+            break;
+        case Axis_Lock::LOCK_LINEAR_Y:
+            a_dynamic->setRigidDynamicLockFlag(PxRigidDynamicLockFlag::eLOCK_LINEAR_Y, value);
+            break;
+        case Axis_Lock::LOCK_LINEAR_Z:
+            a_dynamic->setRigidDynamicLockFlag(PxRigidDynamicLockFlag::eLOCK_LINEAR_Z, value);
+            break;
+        case Axis_Lock::LOCK_ANGULAR_X:
+            a_dynamic->setRigidDynamicLockFlag(PxRigidDynamicLockFlag::eLOCK_ANGULAR_X, value);
+            break;
+        case Axis_Lock::LOCK_ANGULAR_Y:
+            a_dynamic->setRigidDynamicLockFlag(PxRigidDynamicLockFlag::eLOCK_ANGULAR_Y, value);
+            break;
+        case Axis_Lock::LOCK_ANGULAR_Z:
+            a_dynamic->setRigidDynamicLockFlag(PxRigidDynamicLockFlag::eLOCK_ANGULAR_Z, value);
+            break;
+        }
+        
+
+    }
+
 }

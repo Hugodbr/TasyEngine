@@ -953,6 +953,10 @@ namespace tasy{
         physics_api::update_now(engine_ecs_system, physical_world, engine_physics_system);
     }
 
+    void engine::lock_rb_dynamic_axis(tasy::entity entity, bool state, tasy::Axis_Lock axis_lock) {
+        physics_api::lock_axis(entity, state, axis_lock, engine_physics_engine);
+    }
+
     bool engine::check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance)
     {
         return physics_api::check_raycast(engine_physics_engine, origin, dir, distance, hitEntity, hitDistance);
