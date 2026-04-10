@@ -445,6 +445,7 @@ namespace game_physics_updated {
         auto vista_camara = engine->iter<tag_camera>(tag_camera_id);
         for (auto [cam_ent_id, tag] : vista_camara) {
             THE_CAMERA = cam_ent_id;
+			//auto var = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, THE_CAMERA).pos;
             engine->set_as_main_camera(THE_CAMERA);
             engine->look_towards_point(THE_CAMERA, tasy::vec3_f32{ 0, 0, 0 }, tasy::vec3_f32{ 0, 1, 0 });
         }
