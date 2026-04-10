@@ -10,10 +10,10 @@
 
 // HOLLAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 // DEScomenta esta linea de ABAJO que quieres probar
-#define KINEMATIC_VELOCITY
+//#define KINEMATIC_VELOCITY
 //#define KINEMATIC_ACCELERATION // not implemented
 //#define DYNAMIC_VELOCITY // not implemented
-//#define DYNAMIC_FORCES // not implemented
+#define DYNAMIC_FORCES // not implemented
 
 namespace game_physics_updated {
 
@@ -97,13 +97,13 @@ namespace game_physics_updated {
         __declspec(dllexport) void update_game(tasy::engine* engine) 
         {
             // NO HAY QUE TOCAR NADA AQUI
-#ifdef KINEMATIC_VELOCITY
+#if defined(KINEMATIC_VELOCITY)
             angry::kinematic::velocity::update_input(engine);
-#elif KINEMATIC_ACCELERATION
+#elif defined(KINEMATIC_ACCELERATION)
             angry::kinematic::acceleration::update_input(engine);   
-#elif DYNAMIC_FORCES
+#elif defined(DYNAMIC_FORCES)
             angry::dynamic::forces::update_input(engine);
-#elif DYNAMIC_VELOCITY
+#elif defined(DYNAMIC_VELOCITY)
             angry::dynamic::velocity::update_input(engine);
 #endif
             (void)engine;
@@ -117,6 +117,8 @@ namespace game_physics_updated {
 #elif defined(DYNAMIC_FORCES) || defined(DYNAMIC_VELOCITY)
             angry::dynamic::fixed_update(engine);
 #endif
+
+
             (void)engine;
         }
 
