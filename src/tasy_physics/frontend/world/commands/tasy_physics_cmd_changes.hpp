@@ -129,8 +129,8 @@ namespace tasy
 
 	struct max_velocity_change_cmd {
 		entity entity;
-		tasy::vec3_f32 max_linear_velocity;
-		tasy::vec3_f32 max_angular_velocity;
+		float max_linear_velocity = -1.0f;
+		float max_angular_velocity = -1.0f;
 	};
 
 	enum class EntityChangeType {

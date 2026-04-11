@@ -545,12 +545,12 @@ namespace tasy {
         (void)scale;
     }
 
-    void physics_engine::set_max_linear_velocity(entity entity, vec3_f32 velocity)
+    void physics_engine::set_max_linear_velocity(entity entity, float velocity)
     {
         auto it = m_entity_actor_map.find(entity);
-        // if (it == m_entity_actor_map.end())
-        //     return;
         assert(it != m_entity_actor_map.end() && "[physics_engine::set_max_linear_velocity] Entity is not in the map!");
+         if (it == m_entity_actor_map.end())
+             return;
 
         const actor* a_actor = it->second.get();
 
@@ -564,7 +564,7 @@ namespace tasy {
             assert(a_dynamic && "[physics_engine::set_max_linear_velocity] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
 
             // Get the magnitude of the vec3 (float)
-            float maxVel = velocity.norm();
+            float maxVel = velocity;
 
             a_dynamic->setMaxLinearVelocity(maxVel);
             break;
@@ -580,7 +580,7 @@ namespace tasy {
         }
     }
 
-    void physics_engine::set_max_angular_velocity(entity entity, vec3_f32 velocity)
+    void physics_engine::set_max_angular_velocity(entity entity, float rotation)
     {
         auto it = m_entity_actor_map.find(entity);
         // if (it == m_entity_actor_map.end())
@@ -599,7 +599,7 @@ namespace tasy {
             assert(a_dynamic && "[physics_engine::set_max_angular_velocity] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
 
             // Get the magnitude of the vec3 (float)
-            float maxVel = velocity.norm();
+            float maxVel = rotation;
 
             a_dynamic->setMaxAngularVelocity(maxVel);
             break;
@@ -775,6 +775,29 @@ namespace tasy {
         return { a_vel.x, a_vel.y, a_vel.z };
     }
 
+    float physics_engine::get_max_velocity(entity entity) const
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::get_max_velocity] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
+            std::cout << "[physics_engine::get_max_velocity] Entity " << entity << " is trying to GET max velocity in physx but it's not dynamic! Velocity comes from physx only for dynamic bodies" << std::endl;
+            return 0.0f;
+        }
+
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::get_max_velocity] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::get_max_velocity] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
+        float a_vel = a_dynamic->getMaxLinearVelocity();
+
+        return a_vel;
+    }
+
     tasy::vec3_f32 physics_engine::get_rotation(entity entity) const
     {
         auto it = m_entity_actor_map.find(entity);
@@ -796,6 +819,29 @@ namespace tasy {
         PxVec3 a_rot = a_dynamic->getAngularVelocity();
 
         return { a_rot.x, a_rot.y, a_rot.z };
+    }
+
+    float physics_engine::get_max_rotation(entity entity) const
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::get_max_rotation] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
+            std::cout << "[physics_engine::get_max_rotation] Entity " << entity << " is trying to GET max rotation (angular velocity) in physx but it's not dynamic! Velocity comes from physx only for dynamic bodies" << std::endl;
+            return 0.0f;
+        }
+
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::get_max_rotation] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::get_max_rotation] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
+        float a_vel = a_dynamic->getMaxAngularVelocity();
+
+        return a_vel;
     }
 
     tasy::vec3_f32 physics_engine::get_acceleration(entity entity) const
@@ -861,6 +907,50 @@ namespace tasy {
         quaternion_f32 a_orientation = { a_t.q.x, a_t.q.y, a_t.q.z, a_t.q.w };
             
         return a_orientation;
+    }
+
+    float physics_engine::get_linear_damping(entity entity) const
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::get_linear_damping] Entity is not in the map!");
+
+        actor* a_actor = it->second.get();
+
+        if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
+            std::cout << "[physics_engine::get_linear_damping] Entity " << entity
+                << " is not dynamic to be adding a force to it!" << std::endl;
+            return 0.0f;
+        }
+
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::get_linear_damping] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::get_linear_damping] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
+        return a_dynamic->getLinearDamping();
+    }
+
+    float physics_engine::get_angular_damping(entity entity) const
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::get_angular_damping] Entity is not in the map!");
+
+        actor* a_actor = it->second.get();
+
+        if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
+            std::cout << "[physics_engine::get_angular_damping] Entity " << entity
+                << " is not dynamic to be adding a force to it!" << std::endl;
+            return 0.0f;
+        }
+
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::get_angular_damping] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::get_angular_damping] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
+        return a_dynamic->getAngularDamping();
     }
 
     void physics_engine::add_force(entity entity, vec3_f32 force, tasy::force_mode force_mode)

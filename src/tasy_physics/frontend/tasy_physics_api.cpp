@@ -355,7 +355,7 @@ namespace tasy {
 		pw.damping_change_cmd_buffer.push_back(cmd);
 	}
 
-	void physics_api::set_max_linear_velocity(entity ent, physics_world& pw, tasy::vec3_f32 maxLVel)
+	void physics_api::set_max_linear_velocity(entity ent, physics_world& pw, float maxLVel)
 	{
 		max_velocity_change_cmd cmd;
 		cmd.entity = ent;
@@ -364,7 +364,7 @@ namespace tasy {
 		pw.max_velocity_change_cmd_buffer.push_back(cmd);
 	}
 
-	void physics_api::set_max_angular_velocity(entity ent, physics_world& pw, tasy::vec3_f32 maxAVel)
+	void physics_api::set_max_angular_velocity(entity ent, physics_world& pw, float maxAVel)
 	{
 		max_velocity_change_cmd cmd;
 		cmd.entity = ent;

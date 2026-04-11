@@ -344,8 +344,8 @@ namespace tasy
         void set_orientation(entity entity, tasy::quaternion_f32 orientation);
         void set_scale(entity entity, tasy::vec3_f32 scale);
 
-        void set_max_linear_velocity(entity entity, vec3_f32 velocity);
-        void set_max_angular_velocity(entity entity, vec3_f32 velocity);
+        void set_max_linear_velocity(entity entity, float velocity);
+        void set_max_angular_velocity(entity entity, float rotation);
         void set_linear_damping(entity entity, float damp_coef);
         void set_angular_damping(entity entity, float damp_coef);
 
@@ -366,12 +366,15 @@ namespace tasy
         float get_material_restitution(entity entity) const;
         tasy::vec3_f32 get_position(entity entity) const;
         tasy::vec3_f32 get_velocity(entity entity) const;
+        float get_max_velocity(entity entity) const;
         tasy::vec3_f32 get_rotation(entity entity) const;
+        float get_max_rotation(entity entity) const;
         tasy::vec3_f32 get_acceleration(entity entity) const;
         tasy::vec3_f32 get_angular_acceleration(entity entity) const;
         tasy::vec3_f32 get_scale(entity entity) const;
         tasy::quaternion_f32 get_orientation(entity entity) const;
-
+        float get_linear_damping(entity entity) const;
+        float get_angular_damping(entity entity) const;
 
         // Forces : let physics produce motion
         //

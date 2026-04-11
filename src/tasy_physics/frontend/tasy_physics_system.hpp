@@ -89,6 +89,8 @@ namespace tasy {
 		void process_dirty_accelerations(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_orientation(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_materials(ecs& engine_ecs_system, physics_world &physical_world);
+		void process_dirty_max_velocities(ecs& engine_ecs_system, physics_world &physical_world);
+		void process_dirty_damping(ecs& engine_ecs_system, physics_world &physical_world);
 		// TODO: Scale change must be explicit through an API. That API produces the command.
 		//void process_dirty_scale(ecs& engine_ecs_system, physics_world &physical_world);
 		// TODO: think about collider changes

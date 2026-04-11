@@ -122,6 +122,8 @@ namespace tasy
 		process_dirty_velocities(engine_ecs_system, physical_world);
 		process_dirty_accelerations(engine_ecs_system, physical_world);
 		process_dirty_materials(engine_ecs_system, physical_world);
+		process_dirty_max_velocities(engine_ecs_system, physical_world);
+		process_dirty_damping(engine_ecs_system, physical_world);
 		//process_dirty_scale(engine_ecs_system, physical_world);
 		//process_dirty_colliders(engine_ecs_system, physical_world);
     }
@@ -183,10 +185,10 @@ namespace tasy
 			// Angular ----------------------------------------------------
 			// in world space
 			vel.angular_world += acc.angular_world * dt_f;
-			vel.angular_world *= std::powf(rb.angular_damping_coef, dt_f);
+			vel.angular_world *= std::max(std::powf(rb.angular_damping_coef, dt_f), rb.max_angular_velocity);
 			// local/body space
 			vel.angular_body += acc.angular_body * dt_f;
-			vel.angular_body *= std::powf(rb.angular_damping_coef, dt_f);
+			vel.angular_body *= std::max(std::powf(rb.angular_damping_coef, dt_f), rb.max_angular_velocity);
 
 			versor_f32 q = versor_f32::from(ori.ori);
 			// body angular velocity -> world angular velocity
@@ -642,6 +644,80 @@ namespace tasy
 		}
 	}
 
+	void physics_system::process_dirty_max_velocities(ecs& engine_ecs_system, physics_world& physical_world)
+	{
+		auto rb_dynamic = engine_ecs_system.iter<rigidbody_dynamic>(ecs::RB_DYNAMIC_CMP_ID);
+		for (auto [entity, rbdyn] : rb_dynamic) {
+			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
+			{
+				float max_vel_physics = m_physics_engine->get_max_velocity(entity);
+				float max_rot_physics = m_physics_engine->get_max_rotation(entity);
+				float max_vel_cmp = rbdyn.max_linear_velocity;
+				float max_rot_cmp = rbdyn.max_angular_velocity;
+
+				max_velocity_change_cmd cmd;
+				cmd.entity = entity;
+				cmd.max_linear_velocity = max_vel_cmp;
+				cmd.max_angular_velocity = max_rot_cmp;
+
+				bool change = false;
+
+				if (!almost_equal(max_vel_physics, rbdyn.max_linear_velocity, tolerance)) {
+					cmd.max_linear_velocity = max_vel_cmp;
+					change = true;
+				}
+
+				if (!almost_equal(max_rot_physics, rbdyn.max_angular_velocity, tolerance)) {
+					cmd.max_angular_velocity = max_rot_cmp;
+					change = true;
+				}
+
+				if (change)
+					physical_world.max_velocity_change_cmd_buffer.push_back(cmd);
+			}
+		}
+
+		// KINEMATICS ARE PROCESSED IN INTEGRATE METHOD
+		// 
+	}
+
+	void physics_system::process_dirty_damping(ecs& engine_ecs_system, physics_world& physical_world)
+	{
+		auto rb_dynamic = engine_ecs_system.iter<rigidbody_dynamic>(ecs::RB_DYNAMIC_CMP_ID);
+		for (auto [entity, rbdyn] : rb_dynamic) {
+			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
+			{
+				const float linear_damping_physics = m_physics_engine->get_linear_damping(entity);
+				const float angular_damping_physics = m_physics_engine->get_angular_damping(entity);
+				const float damping_vel_cmp = rbdyn.linear_damping_coef;
+				const float damping_rot_cmp = rbdyn.angular_damping_coef;
+
+				damping_change_cmd cmd;
+				cmd.entity = entity;
+				cmd.linear = damping_vel_cmp;
+				cmd.angular = damping_rot_cmp;
+
+				bool change = false;
+
+				if (!almost_equal(linear_damping_physics, damping_vel_cmp, tolerance)) {
+					cmd.linear = damping_vel_cmp;
+					change = true;
+				}
+
+				if (!almost_equal(angular_damping_physics, damping_rot_cmp, tolerance)) {
+					cmd.angular = damping_rot_cmp;
+					change = true;
+				}
+
+				if (change)
+					physical_world.damping_change_cmd_buffer.push_back(cmd);
+			}
+		}
+
+		// KINEMATICS ARE PROCESSED IN INTEGRATE METHOD
+		// 
+	}
+
     void physics_system::process_dirty_velocities(ecs &engine_ecs_system, physics_world &physical_world)
     {
 		auto velocities = engine_ecs_system.iter<velocity>(ecs::VELOCITY_CMP_ID);
@@ -864,8 +940,10 @@ namespace tasy
 	void physics_system::consume_max_velocity_change_commands(physics_world& pw)
 	{
 		for (auto& cmd : pw.max_velocity_change_cmd_buffer) {
-			m_physics_engine->set_max_linear_velocity(cmd.entity, cmd.max_linear_velocity);
-			m_physics_engine->set_max_angular_velocity(cmd.entity, cmd.max_angular_velocity);
+			if (cmd.max_linear_velocity >= 0.0f)
+				m_physics_engine->set_max_linear_velocity(cmd.entity, cmd.max_linear_velocity);
+			if (cmd.max_angular_velocity >= 0.0f)
+				m_physics_engine->set_max_angular_velocity(cmd.entity, cmd.max_angular_velocity);
 		}
 	}
 

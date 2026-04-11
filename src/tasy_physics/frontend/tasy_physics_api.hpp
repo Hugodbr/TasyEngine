@@ -84,8 +84,8 @@ namespace tasy {
 		static void set_mass(entity ent, physics_world& pw, float mass);
 		static void set_linear_damping(entity ent, physics_world& pw, float lDamping);
 		static void set_angular_damping(entity ent, physics_world& pw, float aDamping);
-		static void set_max_linear_velocity(entity ent, physics_world& pw, tasy::vec3_f32 maxLVel);
-		static void set_max_angular_velocity(entity ent, physics_world& pw, tasy::vec3_f32 MaxAVel);
+		static void set_max_linear_velocity(entity ent, physics_world& pw, float maxLVel);
+		static void set_max_angular_velocity(entity ent, physics_world& pw, float MaxAVel);
 	};
 
 }
