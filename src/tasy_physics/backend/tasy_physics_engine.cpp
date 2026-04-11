@@ -302,6 +302,9 @@ namespace tasy {
                     *gMaterial,
                     true,
                     is_trigger ? trigger : simulation);
+                // to make y the height
+                shape->setLocalPose(PxTransform(PxQuat(PxHalfPi, PxVec3(0, 0, 1))));
+
                 break;
             }
             case geometry_type::PLANE:

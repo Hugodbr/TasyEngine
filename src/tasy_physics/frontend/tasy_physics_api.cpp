@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <string>
+#include <algorithm>
 #include <tasy_error.hpp>
 
 namespace tasy {
@@ -123,29 +124,52 @@ namespace tasy {
 
 	void physics_api::add_collider_cmp(ecs& ecs, entity ent, physics_world& pw, geometry_type geo_type, vec3_f32 aabb)
 	{
+		const auto& sc = ecs.find<tasy::scale>(tasy::ecs::SCALE_CMP_ID, ent);
+		//std::cout << "scale en add collider: " << sc.scale << std::endl;
+
 		switch (geo_type) {
 		case geometry_type::BOX:
 		{
+			collider_box cb_cmp = make_collider_box_default();
 			// MULTIPLY BY SCALE
-			const auto& sc = ecs.find<tasy::scale>(tasy::ecs::SCALE_CMP_ID, ent);
-			std::cout << "scale en add collider: " << sc.scale << std::endl;
-
-			collider_box cb_cmp;
 			cb_cmp.half_extends = aabb * sc.scale / 2.0f;
-			std::cout << "halfexc add collider: " << cb_cmp.half_extends << std::endl;
-
+#ifdef _DEBUG
+			std::cout << "half_extends add collider: " << cb_cmp.half_extends << std::endl;
+#endif // _DEBUG
 			add_box_collider_cmp(ecs, ent, pw, cb_cmp);
 			break;
 		}
 		case geometry_type::SPHERE:
 		{
 			collider_sphere cs_cmp = make_collider_sphere_default();
+			// MULTIPLY BY SCALE
+			// Sphere takes height as reference to radius
+			cs_cmp.radius = aabb.y() * sc.scale.y() / 2.0f;
+#ifdef _DEBUG
+			std::cout << "radius add collider: " << cs_cmp.radius << std::endl;
+#endif // _DEBUG
 			add_sphere_collider_cmp(ecs, ent, pw, cs_cmp);
 			break;
 		}
 		case geometry_type::CAPSULE:
 		{
 			collider_capsule cc_cmp = make_collider_capsule_default();
+			vec3_f32 real_size = aabb * sc.scale;
+			float width = real_size.x();
+			float height = real_size.y();
+			float depth = real_size.z();
+
+			float radius = std::max(width / 2.0f, depth / 2.0f);
+			float half_height = height - 2 * radius;
+
+			cc_cmp.radius = radius;
+			cc_cmp.half_height = half_height;
+
+#ifdef _DEBUG
+			std::cout << "radius capsule add collider: " << cc_cmp.radius << std::endl;
+			std::cout << "half_height capsule add collider: " << cc_cmp.half_height << std::endl;
+#endif // _DEBUG
+
 			add_capsule_collider_cmp(ecs, ent, pw, cc_cmp);
 			break;
 		}
@@ -155,6 +179,7 @@ namespace tasy {
 			add_plane_collider_cmp(ecs, ent, pw, cp_cmp);
 			break;
 		}
+
 		}
 	}
 
