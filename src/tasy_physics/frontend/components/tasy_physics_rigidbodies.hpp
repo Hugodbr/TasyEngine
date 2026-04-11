@@ -30,6 +30,11 @@ namespace tasy {
 		float max_angular_velocity;
 	};
 
+	inline constexpr rigidbody_static make_rigidbody_static_default() {
+		return rigidbody_static{
+		};
+	}
+
 	inline constexpr rigidbody_dynamic make_rigidbody_dynamic_default() {
 		return rigidbody_dynamic {
 			.mass = 1.0f,

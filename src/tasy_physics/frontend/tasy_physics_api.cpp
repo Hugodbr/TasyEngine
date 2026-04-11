@@ -51,19 +51,19 @@ namespace tasy {
 		switch (rb_type) {
 		case RigidBodyType::STATIC:
 		{
-			rigidbody_static rs_cmp;
+			rigidbody_static rs_cmp = make_rigidbody_static_default();
 			add_rb_static_cmp(ecs, ent, pw, rs_cmp);
 			break;
 		}
 		case RigidBodyType::DYNAMIC:
 		{
-			rigidbody_dynamic rd_cmp;
+			rigidbody_dynamic rd_cmp = make_rigidbody_dynamic_default();
 			add_rb_dynamic_cmp(ecs, ent, pw, rd_cmp);
 			break;
 		}
 		case RigidBodyType::KINEMATIC:
 		{
-			rigidbody_kinematic rk_cmp;
+			rigidbody_kinematic rk_cmp = make_rigidbody_kinematic_default();
 			add_rb_kinematic_cmp(ecs, ent, pw, rk_cmp);
 			break;
 		}
