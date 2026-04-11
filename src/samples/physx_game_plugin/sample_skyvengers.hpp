@@ -26,7 +26,7 @@ namespace sky
             player = engine->create_entity_with_transform();
             //auto& render_player = engine->find_component<tasy::rendering_entity>(tasy::ecs::RENDERING_ENTITY_CMP_ID, player);
             //engine->toggle_rendering_entity_visibility(player);
-            engine->add_component<tasy::rendering_entity>(player, "assets/3D/Object_0.mesh");
+            engine->add_component<tasy::rendering_entity>(player, "assets/3D/plane.mesh");
             auto aabb_player = engine->get_AABB_size(player);
             std::cout << "aabb player: " << aabb_player << std::endl;
             auto& scale_player = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, player);
