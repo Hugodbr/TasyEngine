@@ -3,7 +3,9 @@
 #include <tasy_lua_component_registry.hpp>
 
 namespace tasy {
-struct engine;
+
+	struct engine;
+
 	class lua_user
 	{
 	private:
@@ -26,13 +28,9 @@ struct engine;
 
 		void initialize_engine_component_lua(tasy::engine* engine);
 
-		sol::state& get_lua_state();
-
-		tasy::ComponentRegistry* get_lua_component_registry();
-
+		sol::state& get_lua_state() { return lua_state; }
+		tasy::ComponentRegistry* get_lua_component_registry() { return lua_component_registry; }
 
 	};
-
-
-
 }
+

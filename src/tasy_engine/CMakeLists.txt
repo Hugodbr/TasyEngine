@@ -54,6 +54,10 @@ project(tasy_engine)
                 tasy_lua_user.hpp
     )
 
+    if(MSVC)
+    target_compile_options(tasy_engine PRIVATE /bigobj)
+    endif()
+
     
     install(
         DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/tasy_engine_base_assets

@@ -360,10 +360,6 @@ namespace tasy{
 
 #pragma region Components
 
-    tasy::component engine::register_component() {
-        return engine_ecs_system.register_component();
-    }
-
     TASY_API bool engine::has_component(tasy::entity ent_id, ecs::cmp_ids cmp_id) const
     {
         return engine_ecs_system.has_component(cmp_id, ent_id);

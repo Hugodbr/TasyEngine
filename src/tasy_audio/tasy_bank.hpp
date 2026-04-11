@@ -9,18 +9,25 @@
 namespace tasy {
 	struct bank {
 
-		bank() = default;
-
-        bank(const char* name) {
-			bank_name = std::string_view(name);
-            bank_flag = tasy::BANK_FLAGS::BANK_NORMAL;
-        }
-
-		tasy::BANK_FLAGS bank_flag = tasy::BANK_NORMAL;
+		tasy::BANK_FLAGS bank_flag;
 		
 		inline static constexpr std::size_t bank_name_capacity{32 - sizeof(tasy::BANK_FLAGS)};
 		tasy::inplace_string<bank_name_capacity> bank_name;	//Name of the bank
 	};
+
+	inline constexpr bank make_bank(const char* name) {
+		return bank{
+			.bank_flag = tasy::BANK_NORMAL,
+			.bank_name = std::string_view(name)
+		};
+	}
+
+	inline constexpr bank make_bank_default() {
+		return bank{
+			.bank_flag = tasy::BANK_NORMAL,
+			.bank_name = {}
+		};
+	}
 }
 
 #endif

@@ -185,40 +185,16 @@ namespace game_physics_updated {
     void init_lua(tasy::engine* engine) {
 
         (void)engine;
-        /*
-        // registramos el tag camera
-        engine->lua_state.new_usertype<tag_camera>("TagCamera",
-            sol::constructors<tag_camera()>()
-        );
 
-        tag_camera_id = engine->register_component(); // Lo guardamos en la global
+        engine->register_component<tag_camera>("TagCamera", "tag_camera",
+            []([[maybe_unused]]auto& usertype) {});
 
-        engine->lua_component_registry->register_component_type<tag_camera>("tag_camera",
-            [engine](tasy::entity ent, tag_camera data) {
-                engine->add_component<tag_camera>(tag_camera_id, ent, data);
-            }
-        );
 
         //____COMPONENTE PROPIO____
-        // registramos el tag player (le enseñamos a la maquina de lua como es tag_player)
-        engine->lua_state.new_usertype<tag_player>("TagPlayer",
-            sol::constructors<tag_player()>(),
-            "player_id", &tag_player::player_id
-        );
-
-        // Pedimos un ID al motor para nuestro componente custom
-        tasy::component cmp_id = engine->register_component();
-
-        // Lo registramos pasándole la Lambda con las instrucciones exactas
-        // (para un tasy node de ogre las instrucciones serán diferentes)
-        engine->lua_component_registry->register_component_type<tag_player>("tag_player",
-            [engine, cmp_id](tasy::entity ent, tag_player data) {
-                // Llamamos al motor con el ID, la entidad y el dato
-                engine->add_component<tag_player>(cmp_id, ent, data);
-            }
-        );
-
-         */
+        engine->register_component<tag_player>("TagPlayer", "tag_player",
+            [](auto& usertype) {
+            usertype["player_id"] = &tag_player::player_id;
+            }); 
     }
 
 
