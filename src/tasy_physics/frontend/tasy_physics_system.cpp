@@ -176,10 +176,11 @@ namespace tasy
 			//std::cout << "acc linear = " << acc.linear << std::endl;
 			vel.linear += acc.linear * dt_f;
 			vel.linear *= std::powf(rb.linear_damping_coef, dt_f);
-			pos.pos += vel.linear * dt_f;
 
 			// Cap max linear velocity
-			vel.linear = almost_equal(vel.linear, vec3_f32::zero, 0.001f) ? vec3_f32::zero : vel.linear.normalized() * std::min(vel.linear.norm(), rb.max_linear_velocity);
+			vel.linear = (almost_equal(vel.linear, vec3_f32::zero, 0.000001f) ? vec3_f32::zero : vel.linear.normalized()) * std::min(vel.linear.norm(), rb.max_linear_velocity);
+			
+			pos.pos += vel.linear * dt_f;
 
 			//std::cout << "position = " << pos.pos << std::endl;
 			//std::cout << "velocity = " << vel.linear << std::endl;
