@@ -165,8 +165,8 @@ namespace tasy
 			assert(m_physics_engine->entity_has_actor(entity) && "[physics_system::integrate_kinematic_bodies] Should be impossible.");
 
 			//std::cout << "=========================================================" << std::endl;
-			//std::cout << "position = " << pos.pos.x() << ", " << pos.pos.y() << ", " << pos.pos.z() << ", " << std::endl;
-			//std::cout << "velocity = " << vel.linear.x() << ", " << vel.linear.y() << ", " << vel.linear.z() << ", " << std::endl;
+			//std::cout << "position = " << pos.pos << std::endl;
+			//std::cout << "velocity = " << vel.linear << std::endl;
 			//std::cout << "--------------------------------------------------------" << std::endl;
 
 			vec3_f32 previous_pos = pos.pos;
@@ -179,10 +179,10 @@ namespace tasy
 			pos.pos += vel.linear * dt_f;
 
 			// Cap max linear velocity
-			vel.linear = vel.linear.normalized() * std::max(vel.linear.norm(), rb.max_linear_velocity);
+			vel.linear = almost_equal(vel.linear, vec3_f32::zero, 0.001f) ? vec3_f32::zero : vel.linear.normalized() * std::min(vel.linear.norm(), rb.max_linear_velocity);
 
-			//std::cout << "position = " << pos.pos.x() << ", " << pos.pos.y() << ", " << pos.pos.z() << ", " << std::endl;
-			//std::cout << "velocity = " << vel.linear.x() << ", " << vel.linear.y() << ", " << vel.linear.z() << ", " << std::endl;
+			//std::cout << "position = " << pos.pos << std::endl;
+			//std::cout << "velocity = " << vel.linear << std::endl;
 			//std::cout << "=========================================================" << std::endl;
 
 			// Angular ----------------------------------------------------
@@ -201,7 +201,7 @@ namespace tasy
 			vec3_f32 angular_total_world = vel.angular_world + angular_body_world;
 
 			// Cap max angular velocity
-			angular_total_world = angular_total_world.normalized() * std::max(angular_total_world.norm(), rb.max_angular_velocity);
+			angular_total_world = almost_equal(angular_total_world, vec3_f32::zero, 0.001f) ? vec3_f32::zero : angular_total_world.normalized() * std::min(angular_total_world.norm(), rb.max_angular_velocity);
 			
 			// rotation from angular velocity
 			quaternion_f32 dq = quaternion_from_angular_velocity(angular_total_world, dt_f);
