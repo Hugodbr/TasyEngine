@@ -165,8 +165,8 @@ namespace tasy
 			assert(m_physics_engine->entity_has_actor(entity) && "[physics_system::integrate_kinematic_bodies] Should be impossible.");
 
 			//std::cout << "=========================================================" << std::endl;
-			//std::cout << "position = " << pos.pos.x() << ", " << pos.pos.y() << ", " << pos.pos.z() << ", " << std::endl;
-			//std::cout << "velocity = " << vel.linear.x() << ", " << vel.linear.y() << ", " << vel.linear.z() << ", " << std::endl;
+			//std::cout << "position = " << pos.pos << std::endl;
+			//std::cout << "velocity = " << vel.linear << std::endl;
 			//std::cout << "--------------------------------------------------------" << std::endl;
 
 			vec3_f32 previous_pos = pos.pos;
@@ -178,17 +178,20 @@ namespace tasy
 			vel.linear *= std::powf(rb.linear_damping_coef, dt_f);
 			pos.pos += vel.linear * dt_f;
 
-			//std::cout << "position = " << pos.pos.x() << ", " << pos.pos.y() << ", " << pos.pos.z() << ", " << std::endl;
-			//std::cout << "velocity = " << vel.linear.x() << ", " << vel.linear.y() << ", " << vel.linear.z() << ", " << std::endl;
+			// Cap max linear velocity
+			vel.linear = almost_equal(vel.linear, vec3_f32::zero, 0.001f) ? vec3_f32::zero : vel.linear.normalized() * std::min(vel.linear.norm(), rb.max_linear_velocity);
+
+			//std::cout << "position = " << pos.pos << std::endl;
+			//std::cout << "velocity = " << vel.linear << std::endl;
 			//std::cout << "=========================================================" << std::endl;
 
 			// Angular ----------------------------------------------------
 			// in world space
 			vel.angular_world += acc.angular_world * dt_f;
-			vel.angular_world *= std::max(std::powf(rb.angular_damping_coef, dt_f), rb.max_angular_velocity);
+			vel.angular_world *= std::powf(rb.angular_damping_coef, dt_f);
 			// local/body space
 			vel.angular_body += acc.angular_body * dt_f;
-			vel.angular_body *= std::max(std::powf(rb.angular_damping_coef, dt_f), rb.max_angular_velocity);
+			vel.angular_body *= std::powf(rb.angular_damping_coef, dt_f);
 
 			versor_f32 q = versor_f32::from(ori.ori);
 			// body angular velocity -> world angular velocity
@@ -197,12 +200,14 @@ namespace tasy
 			// total angular velocity in world space
 			vec3_f32 angular_total_world = vel.angular_world + angular_body_world;
 
+			// Cap max angular velocity
+			angular_total_world = almost_equal(angular_total_world, vec3_f32::zero, 0.001f) ? vec3_f32::zero : angular_total_world.normalized() * std::min(angular_total_world.norm(), rb.max_angular_velocity);
+			
 			// rotation from angular velocity
-			// TODO: optimize, computations are intended to be done as quaternion and only normalize at the end or when needed
-			versor_f32 dq = versor_from_angular_velocity(angular_total_world, dt_f);
+			quaternion_f32 dq = quaternion_from_angular_velocity(angular_total_world, dt_f);
 
 			// integrate (world space angular velocity
-			quaternion_f32 q_new = dq.into() * q.into();
+			quaternion_f32 q_new = dq * q.into();
 
 			// normalize
 			ori.ori = q_new; // orientation in world space
