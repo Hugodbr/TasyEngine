@@ -715,6 +715,17 @@ namespace tasy {
 
             physics_api::add_capsule_sensor_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
+        else if constexpr (std::is_same_v<T, tasy::physics_material>) {
+            static_assert(
+                (sizeof...(Params) == 0 || (sizeof...(Params) == 1
+                    && (std::is_same_v<std::decay_t<Params>, tasy::collider_capsule> && ...))),
+                "physics_material expects one physics_material or no additional arguments if the intent is to use default material!"
+                );
+            if constexpr (sizeof...(Params) == 0)
+                physics_api::add_default_material_cmp(engine_ecs_system, ent_id, physical_world);
+            else
+                physics_api::add_material_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
+        }
         else if constexpr (std::is_same_v<T, tasy::collision_data>) {
             add_component<tasy::collision_data>(ecs::COLLISION_DATA_ID, ent_id, std::forward<Params>(p)...);
         }

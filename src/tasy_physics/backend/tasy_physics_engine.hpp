@@ -29,9 +29,9 @@
 //#include "foundation/PxIO.h"
 //#include "foundation/PxMat33.h"
 //#include "foundation/PxMat44.h"
-//#include "foundation/PxMath.h"
-//#include "foundation/PxMathIntrinsics.h"
-//#include "foundation/PxMathUtils.h"
+#include "foundation/PxMath.h"
+#include "foundation/PxMathIntrinsics.h"
+#include "foundation/PxMathUtils.h"
 //#include "foundation/PxMemory.h"
 //#include "foundation/PxMutex.h"
 #include <foundation/PxPhysicsVersion.h>
@@ -321,6 +321,8 @@ namespace tasy
         bool set_density(entity entity, float density);
         bool set_mass(entity entity, float mass);
 
+        bool set_material(entity entity, float static_friction, float dynamic_friction, float restitution);
+
         /**
         \brief This operation teleports bodies and, thus, dangerous. Should be used to set initial position, or sparingly to dynamic bodies.
         */
@@ -359,6 +361,9 @@ namespace tasy
         // Getters
         //
         float get_mass(entity entity) const;
+        float get_material_static_friction(entity entity) const;
+        float get_material_dynamic_friction(entity entity) const;
+        float get_material_restitution(entity entity) const;
         tasy::vec3_f32 get_position(entity entity) const;
         tasy::vec3_f32 get_velocity(entity entity) const;
         tasy::vec3_f32 get_rotation(entity entity) const;
@@ -424,6 +429,8 @@ namespace tasy
         \return True if operation is successful.
         */
         bool create_pxrigidactor(tasy::entity entity, RigidBodyType rbType);
+
+        const PxMaterial& get_material(entity entity) const;
 	};
 }
 

@@ -214,6 +214,20 @@ namespace tasy {
 		pw.add_sensor_cmd_buffer.push_back(cmd);
 	}
 
+	void physics_api::add_default_material_cmp(ecs& ecs, entity ent, physics_world& pw)
+	{
+		physics_material pm_cmp = make_material_default();
+		physics_api::add_material_cmp(ecs, ent, pw, pm_cmp);
+	}
+
+	void physics_api::add_material_cmp(ecs& ecs, entity ent, physics_world& pw, const physics_material& pm_cmp)
+	{
+		ecs.add_component(ecs::PHYSICS_MATERIAL_CMP_ID, ent, pm_cmp);
+
+		add_material_cmd cmd(ent, pm_cmp);
+		pw.add_material_cmd_buffer.push_back(cmd);
+	}
+
 	void physics_api::add_force(entity ent, physics_world& pw, tasy::vec3<float> force, tasy::force_mode fm)
 	{
 		add_force_cmd cmd;

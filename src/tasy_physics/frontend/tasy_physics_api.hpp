@@ -55,6 +55,10 @@ namespace tasy {
 		//Capsule shape
 		static void add_capsule_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_capsule sc_cmp);
 
+		// --- MATERIAL ---
+		static void add_default_material_cmp(ecs& ecs, entity ent, physics_world& pw);
+		static void add_material_cmp(ecs& ecs, entity ent, physics_world& pw, const physics_material& pm);
+
 		// --- FORCES ---
 		static void add_force(entity ent, physics_world& pw, tasy::vec3<float> force, tasy::force_mode fm);
 		static void add_torque(entity ent, physics_world& pw, tasy::vec3<float> torque, tasy::force_mode fm);

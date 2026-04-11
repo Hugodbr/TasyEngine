@@ -104,25 +104,27 @@ namespace tasy
 	// METHODS
 	// Big methods that are part of the system pipeline. Most of them call submethods that are specialized.
 	// =======================================================================================================
-    void physics_system::process_dirty_components(ecs &engine_ecs_system, physics_world &physical_world)
-    {
-		// Each submethod processes a type of component
-		process_dirty_position(engine_ecs_system, physical_world);
-		process_dirty_orientation(engine_ecs_system, physical_world);
-		process_dirty_velocities(engine_ecs_system, physical_world);
-		process_dirty_accelerations(engine_ecs_system, physical_world);
-		//process_dirty_scale(engine_ecs_system, physical_world);
-		//process_dirty_colliders(engine_ecs_system, physical_world);
-    }
-
 	void physics_system::consume_add_components_commands(physics_world& physical_world)
 	{
 		// Must be first
 		consume_add_rigidbody_commands(physical_world);
 		// Must be after rigidbody is created
 		consume_add_collider_commands(physical_world);
+		consume_add_material_commands(physical_world); // after collider
 		consume_add_sensor_commands(physical_world);
 	}
+
+	void physics_system::process_dirty_components(ecs &engine_ecs_system, physics_world &physical_world)
+    {
+		// Each submethod processes a type of component
+		process_dirty_position(engine_ecs_system, physical_world);
+		process_dirty_orientation(engine_ecs_system, physical_world);
+		process_dirty_velocities(engine_ecs_system, physical_world);
+		process_dirty_accelerations(engine_ecs_system, physical_world);
+		process_dirty_materials(engine_ecs_system, physical_world);
+		//process_dirty_scale(engine_ecs_system, physical_world);
+		//process_dirty_colliders(engine_ecs_system, physical_world);
+    }
 
     void physics_system::consume_commands(physics_world &physical_world)
     {
@@ -138,6 +140,7 @@ namespace tasy
 		consume_mass_change_commands(physical_world);
 		consume_damping_change_commands(physical_world);
 		consume_max_velocity_change_commands(physical_world);
+		consume_material_change_commands(physical_world);
 
 		// Not sure about this:
 		//consume_collider_change_commands(engine_ecs_system, physical_world);
@@ -397,6 +400,7 @@ namespace tasy
 		physical_world.add_rb_static_cmd_buffer.clear();
 		physical_world.add_rb_dynamic_cmd_buffer.clear();
 		physical_world.add_rb_kinematic_cmd_buffer.clear();
+		physical_world.add_material_cmd_buffer.clear();
 
 		physical_world.position_change_cmd_buffer.clear();
 		physical_world.orientation_change_cmd_buffer.clear();
@@ -409,6 +413,7 @@ namespace tasy
 		physical_world.mass_change_cmd_buffer.clear();
 		physical_world.damping_change_cmd_buffer.clear();
 		physical_world.max_velocity_change_cmd_buffer.clear();
+		physical_world.material_change_cmd_buffer.clear();
 
 		physical_world.add_force_cmd_buffer.clear();
 		physical_world.add_torque_cmd_buffer.clear();
@@ -537,6 +542,14 @@ namespace tasy
 
     }
 
+	void physics_system::consume_add_material_commands(physics_world& physical_world)
+	{
+		for (auto& cmd : physical_world.add_material_cmd_buffer) {
+			material_change_cmd cmd2(cmd.entity, cmd.pm.static_friction, cmd.pm.dynamic_friction, cmd.pm.restitution);
+			physical_world.material_change_cmd_buffer.push_back(cmd2);
+		}
+	}
+
 	// =================================================================================================
 	// Process dirty components to produce commands
 
@@ -575,6 +588,55 @@ namespace tasy
 					if (!almost_equal(ori_physics, ori.ori, tolerance)) {
 						physical_world.orientation_change_cmd_buffer.push_back({ entity, ori.ori });
 					//}
+				}
+			}
+		}
+	}
+
+	void physics_system::process_dirty_materials(ecs& engine_ecs_system, physics_world& physical_world)
+	{
+		auto materials = engine_ecs_system.iter<physics_material>(ecs::PHYSICS_MATERIAL_CMP_ID);
+		for (auto [entity, material] : materials) {
+			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
+			{
+				bool has_changed = false;
+
+				float sf = m_physics_engine->get_material_static_friction(entity);
+				float df = m_physics_engine->get_material_dynamic_friction(entity);
+				float r = m_physics_engine->get_material_restitution(entity);
+
+				material_change_cmd cmd(entity, sf, df, r);
+
+				if (!almost_equal(material.static_friction, sf, tolerance)) {
+#ifdef _DEBUG 
+					std::cout << "material ss cmp : " << material.static_friction << std::endl;
+					std::cout << "physx ss cmp : " << sf << std::endl;
+#endif // _DEBUG
+					has_changed = true;
+					cmd.static_friction = material.static_friction;
+				}
+				if (!almost_equal(material.dynamic_friction, df, tolerance)) {
+#ifdef _DEBUG 
+					std::cout << "material df cmp : " << material.dynamic_friction << std::endl;
+					std::cout << "physx df cmp : " << df << std::endl;
+#endif // _DEBUG
+					has_changed = true;
+					cmd.dynamic_friction = material.dynamic_friction;
+				}
+				if (!almost_equal(material.restitution, r, tolerance)) {
+#ifdef _DEBUG 
+					std::cout << "material r cmp : " << material.restitution << std::endl;
+					std::cout << "physx r cmp : " << r << std::endl;
+#endif // _DEBUG
+					has_changed = true;
+					cmd.restitution = material.restitution;
+				}
+
+				if (has_changed) {
+#ifdef _DEBUG
+					std::cout << "material has changed for entity: " << entity << std::endl;
+#endif // _DEBUG
+					physical_world.material_change_cmd_buffer.push_back(cmd);
 				}
 			}
 		}
@@ -804,6 +866,13 @@ namespace tasy
 		for (auto& cmd : pw.max_velocity_change_cmd_buffer) {
 			m_physics_engine->set_max_linear_velocity(cmd.entity, cmd.max_linear_velocity);
 			m_physics_engine->set_max_angular_velocity(cmd.entity, cmd.max_angular_velocity);
+		}
+	}
+
+	void physics_system::consume_material_change_commands(physics_world& pw)
+	{
+		for (auto& cmd : pw.material_change_cmd_buffer) {
+			m_physics_engine->set_material(cmd.entity, cmd.static_friction, cmd.dynamic_friction, cmd.restitution);
 		}
 	}
 

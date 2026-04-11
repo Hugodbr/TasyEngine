@@ -24,6 +24,7 @@ namespace tasy
 		// components
 		std::vector<add_collider_cmd> add_collider_cmd_buffer {};
 		std::vector<add_sensor_cmd> add_sensor_cmd_buffer {};
+		std::vector<add_material_cmd> add_material_cmd_buffer {};
 
 		std::vector<add_rb_static_cmd> add_rb_static_cmd_buffer {};
 		std::vector<add_rb_dynamic_cmd> add_rb_dynamic_cmd_buffer {};
@@ -40,6 +41,7 @@ namespace tasy
 		std::vector<acc_rotation_world_change_cmd> acc_rotation_world_change_cmd_buffer {};
 		//std::vector<collider_change_cmd> collider_change_cmd_buffer {};
 		std::vector<mass_change_cmd> mass_change_cmd_buffer {};
+		std::vector<material_change_cmd> material_change_cmd_buffer{};
 		std::vector<damping_change_cmd> damping_change_cmd_buffer{};
 		std::vector<max_velocity_change_cmd> max_velocity_change_cmd_buffer{};
 		std::vector<entity_change_cmd> entity_change_cmd_buffer {};

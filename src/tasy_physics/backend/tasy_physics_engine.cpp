@@ -6,6 +6,7 @@
 
 #include <iostream>
 #include <string>
+#include <algorithm>
 #include <tasy_error.hpp>
 
 
@@ -403,6 +404,27 @@ namespace tasy {
         return true;
     }
 
+    bool physics_engine::set_material(entity entity, float static_friction, float dynamic_friction, float restitution)
+    {
+        if (restitution < 0.0f || restitution > 1.0f) {
+            std::cout << "[physics_engine::set_material] Restitution invalid, clamping to [0,1]" << std::endl;
+            restitution = std::clamp(restitution, 0.0f, 1.0f);
+        }
+
+        PxMaterial* new_material = gPhysics->createMaterial(static_friction, dynamic_friction, restitution);
+
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::set_material] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        a_actor->collision_shape->setMaterials(&new_material, 1);
+
+        new_material->release();
+
+        return true;
+    }
+
     void physics_engine::set_position(entity entity, tasy::vec3_f32 position)
     {
 #ifdef _DEBUG
@@ -698,6 +720,21 @@ namespace tasy {
         assert(a_dynamic && "[physics_engine::get_mass] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
 
         return a_dynamic->getMass();
+    }
+
+    float physics_engine::get_material_static_friction(entity entity) const
+    {
+        return get_material(entity).getStaticFriction();
+    }
+
+    float physics_engine::get_material_dynamic_friction(entity entity) const
+    {
+        return get_material(entity).getDynamicFriction();
+    }
+
+    float physics_engine::get_material_restitution(entity entity) const
+    {
+        return get_material(entity).getRestitution();
     }
 
     tasy::vec3_f32 physics_engine::get_position(entity entity) const
@@ -1004,6 +1041,19 @@ namespace tasy {
         m_entity_actor_map.emplace(entity, std::move(actor));
 
         return true;
+    }
+
+    const PxMaterial& physics_engine::get_material(entity entity) const
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::get_material] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        PxMaterial* buff[1];
+        a_actor->collision_shape->getMaterials(buff, 1);
+
+        return *buff[0];
     }
 
     // Debug Data

@@ -112,6 +112,15 @@ namespace tasy
 		float mass;
 	};
 
+	struct material_change_cmd {
+		material_change_cmd(entity ent, float sf, float df, float r) : entity(ent), static_friction(sf), dynamic_friction(df), restitution(r) {}
+
+		entity entity;
+		float static_friction;
+		float dynamic_friction;
+		float restitution;
+	};
+
 	struct damping_change_cmd {
 		entity entity;
 		float linear;
