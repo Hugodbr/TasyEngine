@@ -8,18 +8,19 @@
 
 #include <string>
 
+
 // HOLLAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 // DEScomenta esta linea de ABAJO que quieres probar
 
 // 1) Juego
-//#define SKY
+//#define SKY // todavia no
 #define ANGRY
 
 // 2) Tipo de físicas
 //#define KINEMATIC_VELOCITY
-#define KINEMATIC_ACCELERATION
-//#define DYNAMIC_VELOCITY // not implemented
-//#define DYNAMIC_FORCES
+//#define KINEMATIC_ACCELERATION
+#define DYNAMIC_FORCES
+//#define DYNAMIC_VELOCITY
 
 // 3) Tipo de camera (default es static)
 //#define THIRD_PERSON_CAMERA 
@@ -113,7 +114,7 @@ namespace game_physics_updated {
     #endif
 #endif
 
-
+            
             //CREATE CAMARA
             engine->add_component<tasy::camera>(THE_CAMERA = engine->create_entity_with_transform());
 

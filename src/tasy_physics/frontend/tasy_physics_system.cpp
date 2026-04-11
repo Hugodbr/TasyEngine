@@ -617,24 +617,24 @@ namespace tasy
 
 				if (!almost_equal(material.static_friction, sf, tolerance)) {
 #ifdef _DEBUG 
-					std::cout << "material ss cmp : " << material.static_friction << std::endl;
-					std::cout << "physx ss cmp : " << sf << std::endl;
+					//std::cout << "material ss cmp : " << material.static_friction << std::endl;
+					//std::cout << "physx ss cmp : " << sf << std::endl;
 #endif // _DEBUG
 					has_changed = true;
 					cmd.static_friction = material.static_friction;
 				}
 				if (!almost_equal(material.dynamic_friction, df, tolerance)) {
 #ifdef _DEBUG 
-					std::cout << "material df cmp : " << material.dynamic_friction << std::endl;
-					std::cout << "physx df cmp : " << df << std::endl;
+					//std::cout << "material df cmp : " << material.dynamic_friction << std::endl;
+					//std::cout << "physx df cmp : " << df << std::endl;
 #endif // _DEBUG
 					has_changed = true;
 					cmd.dynamic_friction = material.dynamic_friction;
 				}
 				if (!almost_equal(material.restitution, r, tolerance)) {
 #ifdef _DEBUG 
-					std::cout << "material r cmp : " << material.restitution << std::endl;
-					std::cout << "physx r cmp : " << r << std::endl;
+					//std::cout << "material r cmp : " << material.restitution << std::endl;
+					//std::cout << "physx r cmp : " << r << std::endl;
 #endif // _DEBUG
 					has_changed = true;
 					cmd.restitution = material.restitution;
@@ -642,7 +642,7 @@ namespace tasy
 
 				if (has_changed) {
 #ifdef _DEBUG
-					std::cout << "material has changed for entity: " << entity << std::endl;
+					//std::cout << "material has changed for entity: " << entity << std::endl;
 #endif // _DEBUG
 					physical_world.material_change_cmd_buffer.push_back(cmd);
 				}
@@ -730,7 +730,7 @@ namespace tasy
 					// Checks if the velocity linear is almost the same, if it's NOT then the command is produced
 					if (!almost_equal(vel_physics, vel.linear, tolerance)) {
 #ifdef _DEBUG
-						std::cout << "[physics_system::process_dirty_velocities] A Dynamic body velocity marked as dirty is about to be set. The physics engine might ignore forces acting on this body by doing that. Prefer add_force with force_mode::VELOCITY if the intent is to keep a real simulation." << std::endl;
+						//std::cout << "[physics_system::process_dirty_velocities] A Dynamic body velocity marked as dirty is about to be set. The physics engine might ignore forces acting on this body by doing that. Prefer add_force with force_mode::VELOCITY if the intent is to keep a real simulation." << std::endl;
 #endif // _DEBUG
 						physical_world.velocity_change_cmd_buffer.push_back({ entity, vel.linear });
 					}
@@ -739,13 +739,13 @@ namespace tasy
 					// Checks if the velocity angular is almost the same, if it's NOT then the command is produced
 					if (!almost_equal(rot_physics, vel.angular_world, tolerance)) {
 #ifdef _DEBUG
-						std::cout << "[physics_system::process_dirty_velocities] A Dynamic body rotation marked as dirty is about to be set. The physics engine might ignore forces acting on this body by doing that. Prefer add_force with force_mode::VELOCITY if the intent is to keep a real simulation." << std::endl;
+						//std::cout << "[physics_system::process_dirty_velocities] A Dynamic body rotation marked as dirty is about to be set. The physics engine might ignore forces acting on this body by doing that. Prefer add_force with force_mode::VELOCITY if the intent is to keep a real simulation." << std::endl;
 #endif // _DEBUG
 						physical_world.rotation_world_change_cmd_buffer.push_back({ entity, vel.angular_world });
 					}
 #ifdef _DEBUG
 					if (!almost_equal(vec3_f32::zero, vel.angular_body, tolerance)) {
-						std::cout << "[physics_system::process_dirty_velocities] A Dynamic body rotation marked as dirty for BODY SPACE, but DYNAMIC bodies ignore body/local space values. You should perform the desired rotation in world space." << std::endl;
+						//std::cout << "[physics_system::process_dirty_velocities] A Dynamic body rotation marked as dirty for BODY SPACE, but DYNAMIC bodies ignore body/local space values. You should perform the desired rotation in world space." << std::endl;
 					}
 #endif // _DEBUG
 				}

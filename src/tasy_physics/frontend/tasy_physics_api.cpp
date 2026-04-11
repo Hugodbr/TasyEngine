@@ -134,7 +134,7 @@ namespace tasy {
 			// MULTIPLY BY SCALE
 			cb_cmp.half_extends = aabb * sc.scale / 2.0f;
 #ifdef _DEBUG
-			std::cout << "half_extends add collider: " << cb_cmp.half_extends << std::endl;
+			//std::cout << "half_extends add collider: " << cb_cmp.half_extends << std::endl;
 #endif // _DEBUG
 			add_box_collider_cmp(ecs, ent, pw, cb_cmp);
 			break;
@@ -146,7 +146,7 @@ namespace tasy {
 			// Sphere takes height as reference to radius
 			cs_cmp.radius = aabb.y() * sc.scale.y() / 2.0f;
 #ifdef _DEBUG
-			std::cout << "radius add collider: " << cs_cmp.radius << std::endl;
+			//std::cout << "radius add collider: " << cs_cmp.radius << std::endl;
 #endif // _DEBUG
 			add_sphere_collider_cmp(ecs, ent, pw, cs_cmp);
 			break;
@@ -166,8 +166,8 @@ namespace tasy {
 			cc_cmp.half_height = half_height;
 
 #ifdef _DEBUG
-			std::cout << "radius capsule add collider: " << cc_cmp.radius << std::endl;
-			std::cout << "half_height capsule add collider: " << cc_cmp.half_height << std::endl;
+			//std::cout << "radius capsule add collider: " << cc_cmp.radius << std::endl;
+			//std::cout << "half_height capsule add collider: " << cc_cmp.half_height << std::endl;
 #endif // _DEBUG
 
 			add_capsule_collider_cmp(ecs, ent, pw, cc_cmp);

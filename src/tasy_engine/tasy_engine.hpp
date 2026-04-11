@@ -540,18 +540,6 @@ namespace tasy {
     inline void engine::add_component<tasy::position>(tasy::entity ent_id) {
         add_component<tasy::position>(ent_id, tasy::vec3_f32{ 0.0f, 0.0f, 0.0f });
     }
-    //template <>
-    //inline void engine::add_component<tasy::velocity>(tasy::entity ent_id) {
-    //    add_component<tasy::velocity>(ent_id, 
-    //        tasy::vec3_f32{ 0.0f, 0.0f, 0.0f }, 
-    //        tasy::vec3_f32{ 0.0f, 0.0f, 0.0f }, tasy::vec3_f32{ 0.0f, 0.0f, 0.0f });
-    //}
-    //template <>
-    //inline void engine::add_component<tasy::acceleration>(tasy::entity ent_id) {
-    //    add_component<tasy::acceleration>(ent_id,
-    //        tasy::vec3_f32{ 0.0f, 0.0f, 0.0f },
-    //        tasy::vec3_f32{ 0.0f, 0.0f, 0.0f }, tasy::vec3_f32{ 0.0f, 0.0f, 0.0f });
-    //}
     template <>
     inline void engine::add_component<tasy::scale>(tasy::entity ent_id) {
         add_component<tasy::scale>(ent_id, tasy::vec3_f32{ 1.0f, 1.0f, 1.0f });
