@@ -563,8 +563,7 @@ namespace tasy {
             physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
             assert(a_dynamic && "[physics_engine::set_max_linear_velocity] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
 
-            // Get the magnitude of the vec3 (float)
-            float maxVel = velocity;
+            PxReal maxVel = std::min(c, velocity);
 
             a_dynamic->setMaxLinearVelocity(maxVel);
             break;
@@ -598,8 +597,7 @@ namespace tasy {
             physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
             assert(a_dynamic && "[physics_engine::set_max_angular_velocity] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
 
-            // Get the magnitude of the vec3 (float)
-            float maxVel = rotation;
+            PxReal maxVel = std::min(c, rotation);
 
             a_dynamic->setMaxAngularVelocity(maxVel);
             break;

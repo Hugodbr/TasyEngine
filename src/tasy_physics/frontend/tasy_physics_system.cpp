@@ -650,27 +650,20 @@ namespace tasy
 		for (auto [entity, rbdyn] : rb_dynamic) {
 			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
 			{
-				float max_vel_physics = m_physics_engine->get_max_velocity(entity);
-				float max_rot_physics = m_physics_engine->get_max_rotation(entity);
-				float max_vel_cmp = rbdyn.max_linear_velocity;
-				float max_rot_cmp = rbdyn.max_angular_velocity;
+				const float max_vel_physics = m_physics_engine->get_max_velocity(entity);
+				const float max_rot_physics = m_physics_engine->get_max_rotation(entity);
+				const float max_vel_cmp = rbdyn.max_linear_velocity;
+				const float max_rot_cmp = rbdyn.max_angular_velocity;
+
+				//std::cout << "max vel physxs? " << max_vel_physics << std::endl;
+				//std::cout << "max vel cmp? " << max_vel_cmp << std::endl;
 
 				max_velocity_change_cmd cmd;
 				cmd.entity = entity;
 				cmd.max_linear_velocity = max_vel_cmp;
-				cmd.max_angular_velocity = max_rot_cmp;
+				cmd.max_angular_velocity = max_rot_physics;
 
-				bool change = false;
-
-				if (!almost_equal(max_vel_physics, rbdyn.max_linear_velocity, tolerance)) {
-					cmd.max_linear_velocity = max_vel_cmp;
-					change = true;
-				}
-
-				if (!almost_equal(max_rot_physics, rbdyn.max_angular_velocity, tolerance)) {
-					cmd.max_angular_velocity = max_rot_cmp;
-					change = true;
-				}
+				bool change = !almost_equal(max_vel_physics, max_vel_cmp, tolerance) || !almost_equal(max_rot_physics, max_rot_cmp, tolerance);
 
 				if (change)
 					physical_world.max_velocity_change_cmd_buffer.push_back(cmd);

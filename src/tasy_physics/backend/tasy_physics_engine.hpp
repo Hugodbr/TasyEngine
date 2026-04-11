@@ -238,6 +238,8 @@ namespace tasy
 
         double m_fixed_delta_time;
 
+        static constexpr float c = 299792458.0f; // max velocity (source: Einstein)
+
         static constexpr int PHYSICS_SUBSTEPS = 2;
 
         // TODO investigate razonable number of worker threads
