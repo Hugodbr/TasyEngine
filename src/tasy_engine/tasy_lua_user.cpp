@@ -171,9 +171,9 @@ void tasy::lua_user::initialize_audio_component_lua(tasy::engine* engine) {
 
     //______________Bank______________
 
-    /*
+    
     lua_state.new_usertype<tasy::bank>("Bank",
-        sol::constructors<tasy::bank(const char* name)>()
+        sol::constructors<decltype(tasy::make_bank_default)>()
     );
 
     lua_component_registry->register_component_type<tasy::bank>("bank",
@@ -181,7 +181,7 @@ void tasy::lua_user::initialize_audio_component_lua(tasy::engine* engine) {
             engine->add_component<tasy::bank>(ent, data);
         }
     );
-    */
+    
 
     //______________Event______________
     lua_state.new_usertype<tasy::event>("Event",
@@ -456,6 +456,7 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
         );
 }
 
+
 void tasy::lua_user::init(tasy::engine* engine) {
     lua_component_registry = new tasy::ComponentRegistry();
     tasy::LuaBinder::init_lua(lua_state);
@@ -472,14 +473,4 @@ void tasy::lua_user::initialize_engine_component_lua(tasy::engine* engine)
     initialize_UI_component_lua(engine);
 
     initialize_physics_component_lua(engine);
-}
-
-sol::state& tasy::lua_user::get_lua_state()
-{
-    return lua_state;
-}
-
-tasy::ComponentRegistry* tasy::lua_user::get_lua_component_registry()
-{
-    return lua_component_registry;
 }

@@ -35,7 +35,6 @@ namespace tasy {
         SOUND, // Sound
         BANK, // Music
     };
-
     struct engine {
 
         /**
@@ -165,7 +164,23 @@ namespace tasy {
          * Several componentes may have the same underlying type. Different components are only differenced by its id
          * Return value: id of the new component type
          */
-        TASY_API tasy::component register_component();
+        template <typename T>
+        tasy::component register_component(const std::string& lua_name, const std::string& registry_name, auto lua_usertype) {
+            tasy::component cmp_id = engine_ecs_system.register_component();
+
+            auto usertype = engine_lua.get_lua_state().new_usertype<T>(lua_name,
+                sol::default_constructor
+            );
+            lua_usertype(usertype);
+
+            engine_lua.get_lua_component_registry()->register_component_type<T>(registry_name,
+                [this, cmp_id](tasy::entity ent, T data) {
+                    this->add_component<T>(cmp_id, ent, data);
+                }
+            );
+
+            return cmp_id;
+        };
 
         /**
          * Adds a component of cmp_id type to ent_id entity.
@@ -478,12 +493,6 @@ namespace tasy {
         TASY_API bool check_capsule_overlap(const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities);
 
         TASY_API void set_screen_size(vec2<int> window_size);
-
-#pragma endregion
-
-#pragma region Lua
-        
-
 
 #pragma endregion
 
