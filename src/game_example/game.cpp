@@ -186,80 +186,15 @@ namespace game_physics_updated {
 
         (void)engine;
 
-        engine->register_component<tag_camera>("TagCamera", "tag_camera",
+        tag_camera_id = engine->register_component<tag_camera>("TagCamera", "tag_camera",
             []([[maybe_unused]]auto& usertype) {});
 
 
         //____COMPONENTE PROPIO____
-        engine->register_component<tag_player>("TagPlayer", "tag_player",
+        tag_player_id = engine->register_component<tag_player>("TagPlayer", "tag_player",
             [](auto& usertype) {
             usertype["player_id"] = &tag_player::player_id;
             }); 
-    }
-
-
-    // funcion para leer el bloque "Configuracion" de Lua
-    void load_lua_configuration(tasy::engine* engine, sol::table config_data) {
-
-        // Cargamos el SkyDome (Si existe en el archivo Lua)
-        if (config_data["sky_dome"].valid()) {
-            sol::table sky_dome = config_data["sky_dome"];
-
-            // Usamos .get_or() por si a tu amiga se le olvida poner un parámetro, que tenga valores por defecto y no crashee
-            std::string textura = sky_dome.get_or("textura", std::string("assets/2D/tiling.png"));
-            float curvatura = sky_dome.get_or("curvatura", 30.0f);
-            float repeticion = sky_dome.get_or("repeticion", 1.0f);
-
-            engine->set_sky_dome(textura, curvatura, repeticion);
-            tasy::log("Configuracion global (SkyDome) cargada con exito.");
-        }
-
-        // estaria bien para un futuro añadir aqui gravedad
-        // añadir en Lua 'gravedad = -9.8'
-        // if (config_data["gravedad"].valid()) { ... }
-    }
-
-    void load_level(tasy::engine* engine) {
-
-        (void)engine;
-        /*
-        try {
-
-            tasy::log("Cargando nivel_1.lua...");
-            // Ejecutamos el script y recogemos la tabla
-            sol::table nivel_data = engine->lua_state.script_file("assets/nivel_1.lua");
-
-            // Recorremos la tabla creando las entidades
-            for (auto& pair : nivel_data) {
-                std::string nombre_clave = pair.first.as<std::string>();
-                sol::table data = pair.second.as<sol::table>();
-                // Si es configuración, delegamos a nuestra función experta
-                if (nombre_clave == "Configuracion") {
-                    load_lua_configuration(engine, data);
-                }
-                // Si es una entidad normal
-                else {
-                    sol::table components_lua = data["components"];
-
-                    if (components_lua.valid()) {
-                        tasy::entity nueva_entidad = engine->create_entity();
-
-                        // Inyectamos los componentes usando la fabrica
-                        engine->lua_component_registry->parse_lua_components(components_lua, nueva_entidad);
-                        
-                        tasy::log("Entidad cargada desde Lua: " + nombre_clave);
-                    }
-                    else {
-                        tasy::log("ADVERTENCIA: La entidad " + nombre_clave + " no tiene tabla 'components'.");
-                    }
-                }
-            }
-
-        }
-        catch (const sol::error& e) {
-            tasy::log("ERROR LUA: " + std::string(e.what()));
-        }
-        */
     }
 
     void update_lua_macro_test(tasy::engine* engine) {
@@ -286,13 +221,14 @@ namespace game_physics_updated {
         init_lua(engine);
 
         // 2. CARGAMOS EL NIVEL DE PRUEBA
-        load_level(engine);
+        engine->load_level("assets/nivel_1.lua");
 
         // RENDERING
         //auto scene = engine->create_and_push_scene();
 
 
         //UI-----------------------------------------------------------------------------
+        /*
         const tasy::panel pan = engine->add_new_panel(true);
         image_ent = engine->create_entity();
         engine->add_component<tasy::image2d>(image_ent, pan, "assets/2D/stone_bricks.png", tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{ 0.10f,0.10f }, true, true);
@@ -303,6 +239,7 @@ namespace game_physics_updated {
         auto button_ent = engine->create_entity();
         engine->add_component<tasy::button>(button_ent, pan, "assets/2D/idle.png", "assets/2D/hovering.png", "assets/2D/pressed.png", tasy::vec2_f32{ 0.0f,0.75f }, tasy::vec2_f32{ 0.25f,0.25f }, true, false);
 
+        */
         /*
         const tasy::panel pan2 = engine->add_new_panel(true);
         auto image_ent2 = engine->create_entity();
@@ -322,6 +259,7 @@ namespace game_physics_updated {
 
 
         //Particle system creation
+        /*
         ogre_ent = engine->create_entity_with_transform();
         engine->add_component<tasy::rendering_entity>(ogre_ent, "Sinbad.mesh");
 
@@ -343,6 +281,7 @@ namespace game_physics_updated {
         p_gen_data.particle_generates_with_random_rotation = true;
         p_gen_data.particle_min_rotation_speed = 0.0f;
         p_gen_data.particle_max_rotation_speed = 30.0f;
+        */
         /*
         p_gen_data.emission_interval_max_duration = 1.0f;
         p_gen_data.emission_interval_min_duration = 1.0f;
@@ -355,8 +294,8 @@ namespace game_physics_updated {
         //MOVING OGRE
         //auto& ogre_scale = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, ogre_ent);
         //ogre_scale.scale = tasy::vec3_f32{ 100, 100, 100 };
-        auto& ogre_pos = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
-        ogre_pos.pos = tasy::vec3_f32{ 0, 0, -0 };
+        //auto& ogre_pos = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
+        //ogre_pos.pos = tasy::vec3_f32{ 0, 0, -0 };
 
     }
 
@@ -484,8 +423,9 @@ namespace game_physics_updated {
     extern "C" {
         __declspec(dllexport) void init_game(tasy::engine* engine) {
 
-//            init_lua(engine);
+              //init_lua(engine);
   //          load_level(engine);
+            init_lua_macro_test(engine);
 
             //CREATE CAMARA
 
@@ -497,12 +437,12 @@ namespace game_physics_updated {
             //CREATE LIGHT
             //engine->add_component<tasy::light>(THE_CAMERA, tasy::light::LT_POINT, tasy::vec3_f32{ 1.0f,1.0f,1.0f }, 10000.0f);
 
-    //        bind_lua_entities(engine);
+           bind_lua_entities(engine);
 
             //PLEASE PUT YOUR EXAMPLES IN A FUNCTION BELOW=================================================
 
 			//create_axis(engine);
-            prueba_Audio(engine);
+            //prueba_Audio(engine);
 
             auto spk = engine->iter_leading<tasy::speaker>(tasy::ecs::SPEAKER_CMP_ID);
             for (auto [entity, speaker] : spk) {

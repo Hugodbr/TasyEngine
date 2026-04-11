@@ -561,6 +561,63 @@ namespace tasy{
         //engine_input.
     }
 
+    void engine::load_level(const std::string& level)
+    {
+        try {
+
+            // Ejecutamos el script y recogemos la tabla
+            sol::state& st = engine_lua.get_lua_state();
+
+            sol::table nivel_data = st.script_file(level);
+
+            // Recorremos la tabla creando las entidades
+            for (auto& pair : nivel_data) {
+                std::string nombre_clave = pair.first.as<std::string>();
+                sol::table data = pair.second.as<sol::table>();
+                // Si es configuración, delegamos a nuestra función experta
+                if (nombre_clave == "Configuracion") {
+                    load_lua_configuration(data);
+                }
+                // Si es una entidad normal
+                else {
+                    sol::table components_lua = data["components"];
+
+                    if (components_lua.valid()) {
+                        tasy::entity nueva_entidad = create_entity();
+
+                        // Inyectamos los componentes usando la fabrica
+                        engine_lua.get_lua_component_registry()->parse_lua_components(components_lua, nueva_entidad);
+                    }
+                }
+            }
+
+        }
+        catch (const sol::error&) {
+            
+            unreachable();
+        }
+    }
+
+    void engine::load_lua_configuration(sol::table config_data)
+    {
+
+        // Cargamos el SkyDome (Si existe en el archivo Lua)
+        if (config_data["sky_dome"].valid()) {
+            sol::table sky_dome = config_data["sky_dome"];
+
+            // Usamos .get_or() por si a tu amiga se le olvida poner un parámetro, que tenga valores por defecto y no crashee
+            std::string textura = sky_dome.get_or("textura", std::string("assets/2D/tiling.png"));
+            float curvatura = sky_dome.get_or("curvatura", 30.0f);
+            float repeticion = sky_dome.get_or("repeticion", 1.0f);
+
+            set_sky_dome(textura, curvatura, repeticion);
+        }
+
+        // estaria bien para un futuro añadir aqui gravedad
+        // añadir en Lua 'gravedad = -9.8'
+        // if (config_data["gravedad"].valid()) { ... }
+    }
+
 
 #pragma endregion
 

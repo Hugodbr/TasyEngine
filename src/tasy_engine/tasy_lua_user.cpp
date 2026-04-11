@@ -63,7 +63,8 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
 
     // We registry th orientation
     lua_state.new_usertype<tasy::orientation>("Orientation",
-        sol::constructors<decltype(tasy::make_orientation_default)>()
+        sol::constructors<decltype(tasy::make_orientation_default)>(),
+        "make_orientation_default", &tasy::make_orientation_default
     );
     lua_component_registry->register_component_type<tasy::orientation>("orientation",
         [engine](tasy::entity ent, tasy::orientation data) {
