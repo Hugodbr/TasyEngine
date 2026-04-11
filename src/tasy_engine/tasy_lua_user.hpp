@@ -1,0 +1,38 @@
+#pragma once
+#include <sol/sol.hpp>
+#include <tasy_lua_component_registry.hpp>
+
+namespace tasy {
+struct engine;
+	class lua_user
+	{
+	private:
+
+		//Creo que esto debería estar privado
+		sol::state lua_state;
+		tasy::ComponentRegistry* lua_component_registry;
+
+		void initialize_general_component_lua(tasy::engine* engine);
+
+		void initialize_audio_component_lua(tasy::engine* engine);
+
+		void initialize_UI_component_lua(tasy::engine* engine);
+
+		void initialize_physics_component_lua(tasy::engine* engine);
+
+	public:
+
+		void init(tasy::engine* engine);
+
+		void initialize_engine_component_lua(tasy::engine* engine);
+
+		sol::state& get_lua_state();
+
+		tasy::ComponentRegistry* get_lua_component_registry();
+
+
+	};
+
+
+
+}

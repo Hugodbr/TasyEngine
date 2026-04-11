@@ -23,8 +23,8 @@ namespace game_physics_updated {
 	tasy::entity ogre_ent;
     tasy::entity image_ent;
     
-    tasy::entity spk_ent;
-    tasy::entity bank_ent;
+    //tasy::entity spk_ent;
+    //tasy::entity bank_ent;
 
     tasy::entity happy_cube_Kin;
     tasy::entity happy_cube_Dyn;
@@ -104,6 +104,9 @@ namespace game_physics_updated {
         tasy::log("____________________Pruebas de audio_______________________");
         (void)engine;
 
+        auto bank_ent = engine->create_entity();
+        auto spk_ent = engine->create_entity();
+
         tasy::log("__Probando un sound__");
         //El core se añade automaticamente y se carga el sonido automaticamente justo despues
         tasy::speaker spk("sound.wav"); // Construimos primero el objeto
@@ -181,6 +184,8 @@ namespace game_physics_updated {
 
     void init_lua(tasy::engine* engine) {
 
+        (void)engine;
+        /*
         // registramos el tag camera
         engine->lua_state.new_usertype<tag_camera>("TagCamera",
             sol::constructors<tag_camera()>()
@@ -213,6 +218,7 @@ namespace game_physics_updated {
             }
         );
 
+         */
     }
 
 
@@ -239,6 +245,8 @@ namespace game_physics_updated {
 
     void load_level(tasy::engine* engine) {
 
+        (void)engine;
+        /*
         try {
 
             tasy::log("Cargando nivel_1.lua...");
@@ -275,6 +283,7 @@ namespace game_physics_updated {
         catch (const sol::error& e) {
             tasy::log("ERROR LUA: " + std::string(e.what()));
         }
+        */
     }
 
     void update_lua_macro_test(tasy::engine* engine) {
@@ -439,6 +448,7 @@ namespace game_physics_updated {
         auto vista_camara = engine->iter<tag_camera>(tag_camera_id);
         for (auto [cam_ent_id, tag] : vista_camara) {
             THE_CAMERA = cam_ent_id;
+			//auto var = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, THE_CAMERA).pos;
             engine->set_as_main_camera(THE_CAMERA);
             engine->look_towards_point(THE_CAMERA, tasy::vec3_f32{ 0, 0, 0 }, tasy::vec3_f32{ 0, 1, 0 });
         }
@@ -498,8 +508,8 @@ namespace game_physics_updated {
     extern "C" {
         __declspec(dllexport) void init_game(tasy::engine* engine) {
 
-            init_lua(engine);
-            load_level(engine);
+//            init_lua(engine);
+  //          load_level(engine);
 
             //CREATE CAMARA
 
@@ -511,12 +521,12 @@ namespace game_physics_updated {
             //CREATE LIGHT
             //engine->add_component<tasy::light>(THE_CAMERA, tasy::light::LT_POINT, tasy::vec3_f32{ 1.0f,1.0f,1.0f }, 10000.0f);
 
-            bind_lua_entities(engine);
+    //        bind_lua_entities(engine);
 
             //PLEASE PUT YOUR EXAMPLES IN A FUNCTION BELOW=================================================
 
 			//create_axis(engine);
-            //prueba_Audio(engine);
+            prueba_Audio(engine);
 
             auto spk = engine->iter_leading<tasy::speaker>(tasy::ecs::SPEAKER_CMP_ID);
             for (auto [entity, speaker] : spk) {
@@ -532,9 +542,9 @@ namespace game_physics_updated {
             (void)engine;
 
             //PLEASE PUT YOUR EXAMPLES IN A FUNCTION BELOW=================================================
-            prueba_input(engine);
+           // prueba_input(engine);
             
-            update_prueba_world_image(engine);
+           // update_prueba_world_image(engine);
             //update_third_person_camera(engine);
 
 
