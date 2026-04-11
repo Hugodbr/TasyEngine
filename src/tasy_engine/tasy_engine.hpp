@@ -497,6 +497,16 @@ namespace tasy {
 #pragma endregion
 
 
+#pragma region Lua
+        
+        TASY_API void load_level(const std::string& level);
+
+        void load_lua_configuration(sol::table config_data);
+
+#pragma endregion
+
+
+
         double get_dt() const { return dt; }
         double get_t() const { return t; }
     private:

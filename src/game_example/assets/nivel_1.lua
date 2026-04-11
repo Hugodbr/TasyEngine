@@ -10,14 +10,14 @@ nivel["Configuracion"] = {
 }
 
 -- Camara con su tag
- nivel["CamaraPrincipal"] = {
-     components = {
-        tag_camera = TagCamera.new(),
-        position = Position.new(Vec3(12.0, 12.0, 12.0)),
-        orientation = Orientation.make_orientation_default(),
-        scale = Scale.new(Vec3(1.0, 1.0, 1.0)),
-        camera = Camera.new()
-     }
+nivel["CamaraPrincipal"] = {
+    components = {
+       tag_camera = TagCamera.new(),
+       position = Position.new(Vec3(12.0, 12.0, 12.0)),
+       orientation = Orientation.make_orientation_default(),
+       scale = Scale.new(Vec3(1.0, 1.0, 1.0)),
+       camera = Camera.new()
+    }
 }
 
 nivel["LuzPrincipal"] = {
@@ -38,7 +38,7 @@ nivel["MiJugador"] = {
         position = Position.new(Vec3(0.0, 0.0, 0.0)),
         orientation = Orientation.make_orientation_default(),
         scale = Scale.new(Vec3(1.0, 1.0, 1.0)),
-        world_image = WorldImage.new("assets/2D/stone_bricks.png"),
+        -- world_image = Image2d.new("assets/2D/stone_bricks.png"),
         -- prueba de audio
         -- speaker = Speaker.new("sound.wav")
 
