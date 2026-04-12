@@ -2,8 +2,8 @@
 #define TASY_SPATIAL_HPP
 
 #pragma message ( \
-    "[tasy] note: tasy_spatial.hpp contains functions for spatial manipulation of directions, points and orientations via vectors and quaternions." \
-    "[tasy] warning: some of this operations currently assume LEFT-HANDED coordinate system. Verify the handedness of the function you are using." \
+    "[tasy] note: tasy_spatial.hpp contains functions for spatial manipulation of directions, points and orientations via vectors and quaternions.\n" \
+    "[tasy] warning: some of this operations currently assume LEFT-HANDED coordinate system. Verify the handedness of the function you are using.\n" \
     "[tasy] note: to clarify this issue, we will begin marking the functions in this unit with '_lh' for left-handed and '_rh' for right-handed." \
 )
 
