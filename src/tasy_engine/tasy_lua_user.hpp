@@ -10,9 +10,9 @@ namespace tasy {
 	{
 	private:
 
-		//Creo que esto debería estar privado
-		sol::state lua_state;
-		tasy::ComponentRegistry* lua_component_registry;
+		//Creo que esto deberï¿½a estar privado
+		sol::state lua_state{};
+		tasy::ComponentRegistry lua_component_registry{};
 
 		void initialize_general_component_lua(tasy::engine* engine);
 
@@ -35,7 +35,7 @@ namespace tasy {
 		void load_lua_configuration(tasy::engine* engine, sol::table config_data);
 
 		sol::state& get_lua_state() { return lua_state; }
-		tasy::ComponentRegistry* get_lua_component_registry() { return lua_component_registry; }
+		tasy::ComponentRegistry &get_lua_component_registry() { return lua_component_registry; }
 
 	};
 }

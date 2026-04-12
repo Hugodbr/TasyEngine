@@ -173,7 +173,7 @@ namespace tasy {
             );
             lua_usertype(usertype);
 
-            engine_lua.get_lua_component_registry()->register_component_type<T>(registry_name,
+            engine_lua.get_lua_component_registry().register_component_type<T>(registry_name,
                 [this, cmp_id](tasy::entity ent, T data) {
                     this->add_component<T>(cmp_id, ent, data);
                 }
