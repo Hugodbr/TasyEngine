@@ -42,6 +42,7 @@ project(tasy_engine)
             main.cpp
             tasy_engine.cpp
             tasy_game_api.cpp
+            tasy_lua_user.cpp
         PUBLIC
             FILE_SET ${PROJECT_NAME}_headers
             TYPE HEADERS
@@ -50,7 +51,12 @@ project(tasy_engine)
                 tasy_engine.hpp
                 tasy_api.hpp
                 tasy_game_api.hpp
+                tasy_lua_user.hpp
     )
+
+    if(MSVC)
+    target_compile_options(tasy_engine PRIVATE /bigobj)
+    endif()
 
     
     install(

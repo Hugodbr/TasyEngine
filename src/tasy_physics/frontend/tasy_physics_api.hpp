@@ -30,16 +30,16 @@ namespace tasy {
 
 		// --- RIGIDBODY ---
 		// User adds the rb component with default configuration and maybe configuring next after adding to the entity.
-		static void add_rb_cmp(ecs& ecs, entity ent, physics_world &pw, RigidBodyType rb_type);
+		static void add_rb_cmp(ecs& ecs, entity ent, physics_world& pw, RigidBodyType rb_type);
 		// If the component is created and configured, and THEN passed as parameter when adding the rb component.
-		static void add_rb_static_cmp(ecs& ecs, entity ent, physics_world &pw, rigidbody_static& rs_cmp);
-		static void add_rb_dynamic_cmp(ecs& ecs, entity ent, physics_world &pw, rigidbody_dynamic& rd_cmp);
-		static void add_rb_kinematic_cmp(ecs& ecs, entity ent, physics_world &pw, rigidbody_kinematic& rk_cmp);
+		static void add_rb_static_cmp(ecs& ecs, entity ent, physics_world& pw, rigidbody_static& rs_cmp);
+		static void add_rb_dynamic_cmp(ecs& ecs, entity ent, physics_world& pw, rigidbody_dynamic& rd_cmp);
+		static void add_rb_kinematic_cmp(ecs& ecs, entity ent, physics_world& pw, rigidbody_kinematic& rk_cmp);
 
 		// --- COLLIDERS ---
-		static void add_collider_cmp(ecs& ecs, entity ent, physics_world &pw, geometry_type geo_type, vec3_f32 aabb);
+		static void add_collider_cmp(ecs& ecs, entity ent, physics_world& pw, geometry_type geo_type, vec3_f32 aabb);
 		//Box shape
-		static void add_box_collider_cmp(ecs& ecs, entity ent, physics_world &pw, collider_box cb_cmp);
+		static void add_box_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_box cb_cmp);
 		//Sphere shape
 		static void add_sphere_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_sphere cs_cmp);
 		//Capsule shape
@@ -55,13 +55,21 @@ namespace tasy {
 		//Capsule shape
 		static void add_capsule_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_capsule sc_cmp);
 
+		// --- MATERIAL ---
+		static void add_default_material_cmp(ecs& ecs, entity ent, physics_world& pw);
+		static void add_material_cmp(ecs& ecs, entity ent, physics_world& pw, const physics_material& pm);
+
 		// --- FORCES ---
-		static void add_force(entity ent, physics_world &pw, tasy::vec3<float> force, tasy::force_mode fm);
-		static void add_torque(entity ent, physics_world &pw, tasy::vec3<float> torque, tasy::force_mode fm);
-		static void clear_forces_of_type(entity ent, physics_world &pw, tasy::force_mode_type fmt);
-		static void clear_all_forces_types(entity ent, physics_world &pw);
-		static void clear_torques_of_type(entity ent, physics_world &pw, tasy::force_mode_type fmt);
-		static void clear_all_torques_types(entity ent, physics_world &pw);
+		static void add_force(entity ent, physics_world& pw, tasy::vec3<float> force, tasy::force_mode fm);
+		static void add_torque(entity ent, physics_world& pw, tasy::vec3<float> torque, tasy::force_mode fm);
+		static void clear_forces_of_type(entity ent, physics_world& pw, tasy::force_mode_type fmt);
+		static void clear_all_forces_types(entity ent, physics_world& pw);
+		static void clear_torques_of_type(entity ent, physics_world& pw, tasy::force_mode_type fmt);
+		static void clear_all_torques_types(entity ent, physics_world& pw);
+
+		// --- AXIS LOCK ---
+		static void lock_axis(entity ent, bool state, Axis_Lock lock, physics_engine& physics_engine);
+
 
 		// --- COLLISIONS ---
 		// Raycast
@@ -76,8 +84,8 @@ namespace tasy {
 		static void set_mass(entity ent, physics_world& pw, float mass);
 		static void set_linear_damping(entity ent, physics_world& pw, float lDamping);
 		static void set_angular_damping(entity ent, physics_world& pw, float aDamping);
-		static void set_max_linear_velocity(entity ent, physics_world& pw, tasy::vec3_f32 maxLVel);
-		static void set_max_angular_velocity(entity ent, physics_world& pw, tasy::vec3_f32 MaxAVel);
+		static void set_max_linear_velocity(entity ent, physics_world& pw, float maxLVel);
+		static void set_max_angular_velocity(entity ent, physics_world& pw, float MaxAVel);
 	};
 
 }

@@ -106,4 +106,12 @@ namespace tasy
 		entity entity;
 	};
 
+	/*
+	* Command to add a material to an entity
+	*/
+	struct add_material_cmd {
+		entity entity;
+		physics_material pm;
+	};
+
 }

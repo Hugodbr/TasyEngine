@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <string>
+#include <algorithm>
 #include <tasy_error.hpp>
 
 namespace tasy {
@@ -50,19 +51,19 @@ namespace tasy {
 		switch (rb_type) {
 		case RigidBodyType::STATIC:
 		{
-			rigidbody_static rs_cmp;
+			rigidbody_static rs_cmp = make_rigidbody_static_default();
 			add_rb_static_cmp(ecs, ent, pw, rs_cmp);
 			break;
 		}
 		case RigidBodyType::DYNAMIC:
 		{
-			rigidbody_dynamic rd_cmp;
+			rigidbody_dynamic rd_cmp = make_rigidbody_dynamic_default();
 			add_rb_dynamic_cmp(ecs, ent, pw, rd_cmp);
 			break;
 		}
 		case RigidBodyType::KINEMATIC:
 		{
-			rigidbody_kinematic rk_cmp;
+			rigidbody_kinematic rk_cmp = make_rigidbody_kinematic_default();
 			add_rb_kinematic_cmp(ecs, ent, pw, rk_cmp);
 			break;
 		}
@@ -123,29 +124,52 @@ namespace tasy {
 
 	void physics_api::add_collider_cmp(ecs& ecs, entity ent, physics_world& pw, geometry_type geo_type, vec3_f32 aabb)
 	{
+		const auto& sc = ecs.find<tasy::scale>(tasy::ecs::SCALE_CMP_ID, ent);
+		//std::cout << "scale en add collider: " << sc.scale << std::endl;
+
 		switch (geo_type) {
 		case geometry_type::BOX:
 		{
+			collider_box cb_cmp = make_collider_box_default();
 			// MULTIPLY BY SCALE
-			const auto& sc = ecs.find<tasy::scale>(tasy::ecs::SCALE_CMP_ID, ent);
-			std::cout << "scale en add collider: " << sc.scale << std::endl;
-
-			collider_box cb_cmp;
 			cb_cmp.half_extends = aabb * sc.scale / 2.0f;
-			std::cout << "halfexc add collider: " << cb_cmp.half_extends << std::endl;
-
+#ifdef _DEBUG
+			//std::cout << "half_extends add collider: " << cb_cmp.half_extends << std::endl;
+#endif // _DEBUG
 			add_box_collider_cmp(ecs, ent, pw, cb_cmp);
 			break;
 		}
 		case geometry_type::SPHERE:
 		{
 			collider_sphere cs_cmp = make_collider_sphere_default();
+			// MULTIPLY BY SCALE
+			// Sphere takes height as reference to radius
+			cs_cmp.radius = aabb.y() * sc.scale.y() / 2.0f;
+#ifdef _DEBUG
+			//std::cout << "radius add collider: " << cs_cmp.radius << std::endl;
+#endif // _DEBUG
 			add_sphere_collider_cmp(ecs, ent, pw, cs_cmp);
 			break;
 		}
 		case geometry_type::CAPSULE:
 		{
 			collider_capsule cc_cmp = make_collider_capsule_default();
+			vec3_f32 real_size = aabb * sc.scale;
+			float width = real_size.x();
+			float height = real_size.y();
+			float depth = real_size.z();
+
+			float radius = std::max(width / 2.0f, depth / 2.0f);
+			float half_height = height - 2 * radius;
+
+			cc_cmp.radius = radius;
+			cc_cmp.half_height = half_height;
+
+#ifdef _DEBUG
+			//std::cout << "radius capsule add collider: " << cc_cmp.radius << std::endl;
+			//std::cout << "half_height capsule add collider: " << cc_cmp.half_height << std::endl;
+#endif // _DEBUG
+
 			add_capsule_collider_cmp(ecs, ent, pw, cc_cmp);
 			break;
 		}
@@ -155,6 +179,7 @@ namespace tasy {
 			add_plane_collider_cmp(ecs, ent, pw, cp_cmp);
 			break;
 		}
+
 		}
 	}
 
@@ -214,6 +239,20 @@ namespace tasy {
 		pw.add_sensor_cmd_buffer.push_back(cmd);
 	}
 
+	void physics_api::add_default_material_cmp(ecs& ecs, entity ent, physics_world& pw)
+	{
+		physics_material pm_cmp = make_material_default();
+		physics_api::add_material_cmp(ecs, ent, pw, pm_cmp);
+	}
+
+	void physics_api::add_material_cmp(ecs& ecs, entity ent, physics_world& pw, const physics_material& pm_cmp)
+	{
+		ecs.add_component(ecs::PHYSICS_MATERIAL_CMP_ID, ent, pm_cmp);
+
+		add_material_cmd cmd(ent, pm_cmp);
+		pw.add_material_cmd_buffer.push_back(cmd);
+	}
+
 	void physics_api::add_force(entity ent, physics_world& pw, tasy::vec3<float> force, tasy::force_mode fm)
 	{
 		add_force_cmd cmd;
@@ -264,6 +303,11 @@ namespace tasy {
 		pw.clear_torque_cmd_buffer.push_back(cmd);
 	}
 
+	void physics_api::lock_axis(entity ent, bool state, Axis_Lock lock, physics_engine& physics_engine)
+	{
+		physics_engine.lock_axis(ent, state, lock);
+	}
+
 	bool physics_api::check_raycast(physics_engine& physics_engine, const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance)
 	{
 		return physics_engine.check_raycast(origin, dir, distance, hitEntity, hitDistance);
@@ -311,7 +355,7 @@ namespace tasy {
 		pw.damping_change_cmd_buffer.push_back(cmd);
 	}
 
-	void physics_api::set_max_linear_velocity(entity ent, physics_world& pw, tasy::vec3_f32 maxLVel)
+	void physics_api::set_max_linear_velocity(entity ent, physics_world& pw, float maxLVel)
 	{
 		max_velocity_change_cmd cmd;
 		cmd.entity = ent;
@@ -320,7 +364,7 @@ namespace tasy {
 		pw.max_velocity_change_cmd_buffer.push_back(cmd);
 	}
 
-	void physics_api::set_max_angular_velocity(entity ent, physics_world& pw, tasy::vec3_f32 maxAVel)
+	void physics_api::set_max_angular_velocity(entity ent, physics_world& pw, float maxAVel)
 	{
 		max_velocity_change_cmd cmd;
 		cmd.entity = ent;

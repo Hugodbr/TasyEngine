@@ -85,6 +85,7 @@ namespace tasy {
             RB_STATIC_CMP_ID, 
             RB_DYNAMIC_CMP_ID,
             RB_KINEMATIC_CMP_ID,
+            PHYSICS_MATERIAL_CMP_ID,
             BOX_COLLIDER_CMP_ID, 
             SPHERE_COLLIDER_CMP_ID, 
             CAPSULE_COLLIDER_CMP_ID,
