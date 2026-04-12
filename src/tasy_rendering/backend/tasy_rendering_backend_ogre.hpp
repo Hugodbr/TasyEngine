@@ -100,6 +100,7 @@ namespace tasy{
         void load_material_for_sky_dome(const std::string& png_path);
 
         void set_sky_dome(const std::string& png_path, float curvature, float tiling, float distance, bool draw_first);
+        void set_sky_plane(const std::string& png_path, float scale, float tiling, float distance, float bow, bool draw_first, int x_segments, int y_segments);
 
         //NODES AND ENTITIES
         /**

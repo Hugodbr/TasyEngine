@@ -202,6 +202,16 @@ namespace tasy{
 
 		scene_storage.at(0)->setSkyDome(true, png_path, curvature, tiling, distance, draw_first);
     }
+    void rendering_backend_ogre::set_sky_plane(const std::string& png_path, float scale, float tiling, float distance, float bow, bool draw_first, int x_segments, int y_segments)
+    {
+        load_material_for_sky_dome(png_path);
+
+        Ogre::Plane plane;
+        plane.d = distance;
+        plane.normal = Ogre::Vector3::NEGATIVE_UNIT_Y;
+
+        scene_storage.at(0)->setSkyPlane(true, plane, png_path, scale, tiling, draw_first, bow, x_segments, y_segments);
+    }
 
     //NODES AND ENTITIES =============================================================================================================
         node_id_t rendering_backend_ogre::create_node(bool visible){

@@ -382,6 +382,10 @@ namespace tasy{
         engine_rendering_system.backend.set_sky_dome(png_path, curvature, tiling, distance, draw_first);
     }
 
+    TASY_API void engine::set_sky_plane(const std::string& png_path, float scale, float tiling, float distance, float bow, bool draw_first, int x_segments, int y_segments) {
+        engine_rendering_system.backend.set_sky_plane(png_path, scale, tiling, distance, bow, draw_first, x_segments, y_segments);
+    }
+
     void engine::scale_proportionally_to_width(tasy::entity id, float measure)
     {
 		debugbreak_fail_if(!has_component(ecs::SCALE_CMP_ID, id), "This entity has no rendering_entity component");

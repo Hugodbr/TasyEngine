@@ -130,8 +130,9 @@ namespace game_physics_updated {
             //CREATE LIGHT
             engine->add_component<tasy::light>(THE_CAMERA, tasy::light::LT_POINT, tasy::vec3_f32{ 1.0f,1.0f,1.0f }, 10000.0f);
 
-            engine->set_sky_dome("assets/2D/towers.jpg", 10, 1);
+            //engine->set_sky_dome("assets/2D/towers.jpg", 10, 1);
             //engine->look_towards_direction(THE_CAMERA, { 1,1,1 });
+            engine->set_sky_plane("assets/2D/towers.jpg", 1000, 1.0f, 1000, 1.0f, true, 100, 100);
         }
 
         __declspec(dllexport) void update_game(tasy::engine* engine) 

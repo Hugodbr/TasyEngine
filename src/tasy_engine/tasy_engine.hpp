@@ -277,7 +277,10 @@ namespace tasy {
         view_leading<Ts...> iter_leading(Components ...pools);
 
         TASY_API tasy::component get_cmp_id(ecs::cmp_ids);
+        //Prefer set sky plane over this
         TASY_API void set_sky_dome(const std::string& png_path, float curvature = 5.0f, float tiling = 8.0f, float distance = 4000.0f, bool draw_first = true);
+        // 0 <= bow < 1
+        TASY_API void set_sky_plane(const std::string& png_path, float scale = 1000.0f, float tiling = 1.0f, float distance = 4000.0f, float bow = 0, bool draw_first = true, int x_segments = 1, int y_segments = 1);
 
 		//After this call, width of the entity will be measure, the rest of the dimensions will be scaled proportionally
         void scale_proportionally_to_width(tasy::entity id, float measure);
