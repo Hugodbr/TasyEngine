@@ -13,14 +13,14 @@
 // DEScomenta esta linea de ABAJO que quieres probar
 
 // 1) Juego
-#define SKY // todavia no
+#define SKY
 //#define ANGRY
 
 // 2) Tipo de físicas
-#define KINEMATIC_VELOCITY
-//#define KINEMATIC_ACCELERATION
-//#define DYNAMIC_FORCES
-//#define DYNAMIC_VELOCITY
+//#define KINEMATIC_VELOCITY
+#define KINEMATIC_ACCELERATION
+//#define DYNAMIC_FORCES // SOLO ANGRY
+//#define DYNAMIC_VELOCITY // SOLO ANGRY
 
 // 3) Tipo de camera (default es static)
 #define THIRD_PERSON_CAMERA 
@@ -179,8 +179,10 @@ namespace game_physics_updated {
 #elif defined(SKY)
     #if defined(KINEMATIC_VELOCITY) || defined(KINEMATIC_ACCELERATION)
                 sky::kinematic::fixed_update(engine);
-    #elif defined(DYNAMIC_FORCES) || defined(DYNAMIC_VELOCITY)
-                sky::dynamic::fixed_update(engine);
+    #elif defined(DYNAMIC_FORCES)
+                sky::dynamic::forces::fixed_update(engine);
+    #elif  defined(DYNAMIC_VELOCITY)
+                sky::dynamic::velocity::fixed_update(engine);
     #endif
 #endif
 
