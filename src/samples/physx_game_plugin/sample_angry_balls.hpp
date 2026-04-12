@@ -268,7 +268,7 @@ namespace angry
             //std::cout << "scale / float player: " << scale_player.scale << std::endl;
             //std::cout << "player box current size: " << scale_player.scale * aabb_player << std::endl;
 
-// RIGIDBODY KINEMATIC
+// RIGIDBODY DYNAMIC
             auto rb_dynamic = tasy::make_rigidbody_dynamic_default();
             rb_dynamic.linear_damping_coef = linear_damping_coef;
             rb_dynamic.angular_damping_coef = angular_damping_coef;
