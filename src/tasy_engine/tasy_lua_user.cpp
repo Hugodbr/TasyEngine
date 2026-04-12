@@ -457,7 +457,6 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
         );
 }
 
-
 void tasy::lua_user::init(tasy::engine* engine) {
     lua_component_registry = new tasy::ComponentRegistry();
     tasy::LuaBinder::init_lua(lua_state);
@@ -474,4 +473,86 @@ void tasy::lua_user::initialize_engine_component_lua(tasy::engine* engine)
     initialize_UI_component_lua(engine);
 
     initialize_physics_component_lua(engine);
+
+    //initialize the instantiate function
+
+    lua_state.set_function("instantiate", [this](tasy::engine* engine, const std::string& path) {
+        return instantiate(engine, path);
+    });
+
 }
+
+void tasy::lua_user::load_level(tasy::engine* engine, const std::string& level)
+{
+    try {
+
+        sol::table nivel_data = lua_state.script_file(level);
+
+        for (auto& pair : nivel_data) {
+            std::string nombre_clave = pair.first.as<std::string>();
+            sol::table data = pair.second.as<sol::table>();
+            // if is configuration we delegate to our expert function
+            if (nombre_clave == "Configuracion") {
+                load_lua_configuration(engine, data);
+            }
+            // if is a normal entity
+            else {
+
+                //prefab
+                sol::object prefab = data["prefab"];
+                if (prefab.valid() && prefab.is<std::string>()) {
+                    instantiate(engine, prefab.as<std::string>());
+                }
+                //Components
+                else {
+                    sol::table components_lua = data["components"];
+
+                    if (components_lua.valid()) {
+                        tasy::entity nueva_entidad = engine->create_entity();
+
+                        // Inyectamos los componentes usando la fabrica
+                        lua_component_registry->parse_lua_components(components_lua, nueva_entidad);
+                    }
+                }
+            }
+        }
+
+    }
+    catch (const sol::error&) {
+
+        unreachable();
+    }
+}
+
+void tasy::lua_user::load_lua_configuration(tasy::engine* engine, sol::table config_data) {
+
+    // Cargamos el SkyDome (Si existe en el archivo Lua)
+    if (config_data["sky_dome"].valid()) {
+        sol::table sky_dome = config_data["sky_dome"];
+
+        // Usamos .get_or() por si a tu amiga se le olvida poner un parámetro, que tenga valores por defecto y no crashee
+        std::string textura = sky_dome.get_or("textura", std::string("assets/2D/tiling.png"));
+        float curvatura = sky_dome.get_or("curvatura", 30.0f);
+        float repeticion = sky_dome.get_or("repeticion", 1.0f);
+
+        engine->set_sky_dome(textura, curvatura, repeticion);
+    }
+
+    // estaria bien para un futuro añadir aqui gravedad
+    // añadir en Lua 'gravedad = -9.8'
+    // if (config_data["gravedad"].valid()) { ... }
+}
+
+void tasy::lua_user::instantiate(tasy::engine* engine, const std::string& path)
+{
+    try {
+        sol::table prefab = lua_state.script_file(path);
+        tasy::entity entity = engine->create_entity();
+
+        lua_component_registry->parse_lua_components(prefab, entity);
+    }
+    catch(const sol::error&){
+        unreachable();
+    }
+}
+

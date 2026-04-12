@@ -28,6 +28,12 @@ namespace tasy {
 
 		void initialize_engine_component_lua(tasy::engine* engine);
 
+		void instantiate(tasy::engine* engine, const std::string& path);
+
+		void load_level(tasy::engine* engine, const std::string& level);
+
+		void load_lua_configuration(tasy::engine* engine, sol::table config_data);
+
 		sol::state& get_lua_state() { return lua_state; }
 		tasy::ComponentRegistry* get_lua_component_registry() { return lua_component_registry; }
 
