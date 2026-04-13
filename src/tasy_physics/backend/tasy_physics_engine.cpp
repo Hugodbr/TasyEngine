@@ -216,7 +216,6 @@ namespace tasy {
 
         physx::PxRigidActor* rigidactor = it->second->rigid_actor.get();
         assert(rigidactor && "[physics_engine::destroy_entity_actor] Something went wrong. Entity actor being destroyed but it doesn't have an actor!");
-        delete static_cast<physx_user_data*>(rigidactor->userData);
         if (rigidactor && rigidactor->getScene() == gScene)
             gScene->removeActor(*rigidactor);
 
@@ -1259,9 +1258,8 @@ namespace tasy {
             auto* ud_trigger = static_cast<physx_user_data*>(pairs[i].triggerActor->userData);
             auto* ud_other = static_cast<physx_user_data*>(pairs[i].otherActor->userData);
 
-            assert(ud_trigger && ud_other && "[physics_engine::notifyTriggerEnter] Nullptr at userData. Something is wrong.");
-            if (!ud_trigger || !ud_other)
-                return;
+            if (!ud_trigger || !ud_other) // Entity was deleted? Continue
+                continue;
 
             m_collision_report.data.push_back({ ud_trigger->entity, ud_other->entity, ContactType::TRIGGER_ENTER });
 
@@ -1276,9 +1274,8 @@ namespace tasy {
             auto* ud_trigger = static_cast<physx_user_data*>(pairs[i].triggerActor->userData);
             auto* ud_other = static_cast<physx_user_data*>(pairs[i].otherActor->userData);
 
-            assert(ud_trigger && ud_other && "[physics_engine::notifyTriggerExit] Nullptr at userData. Something is wrong.");
-            if (!ud_trigger || !ud_other)
-                return;
+            if (!ud_trigger || !ud_other) // Entity was deleted? Continue
+                continue;
 
             m_collision_report.data.push_back({ ud_trigger->entity, ud_other->entity, ContactType::TRIGGER_EXIT });
 
