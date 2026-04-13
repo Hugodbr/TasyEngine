@@ -36,8 +36,10 @@ namespace tasy {
 		static void add_rb_dynamic_cmp(ecs& ecs, entity ent, physics_world& pw, rigidbody_dynamic& rd_cmp);
 		static void add_rb_kinematic_cmp(ecs& ecs, entity ent, physics_world& pw, rigidbody_kinematic& rk_cmp);
 
+		// AABB collider or sensor
+		static void add_collider_cmp(ecs& ecs, entity ent, physics_world& pw, geometry_type geo_type, vec3_f32 aabb, bool sensor = false);
+
 		// --- COLLIDERS ---
-		static void add_collider_cmp(ecs& ecs, entity ent, physics_world& pw, geometry_type geo_type, vec3_f32 aabb);
 		//Box shape
 		static void add_box_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_box cb_cmp);
 		//Sphere shape
