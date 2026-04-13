@@ -953,8 +953,10 @@ namespace tasy {
     void physics_engine::add_force(entity entity, vec3_f32 force, tasy::force_mode force_mode)
     {
         auto it = m_entity_actor_map.find(entity);
-        assert(it != m_entity_actor_map.end() && "[physics_engine::addForce] Entity is not in the map!");
-
+        if (it == m_entity_actor_map.end()) {
+            std::cout << "[physics_engine::addForce][WARNING] Entity is not in the map: " << entity << ". Trying to apply a force to an entity that does not have a rigidbody." << std::endl;
+            return;
+        }
         actor* a_actor = it->second.get();
 
         if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
@@ -992,7 +994,10 @@ namespace tasy {
     void physics_engine::add_torque(entity entity, vec3_f32 torque, tasy::force_mode force_mode)
     {
         auto it = m_entity_actor_map.find(entity);
-        assert(it != m_entity_actor_map.end() && "[physics_engine::add_torque] Entity is not in the map!");
+        if (it == m_entity_actor_map.end()) {
+            std::cout << "[physics_engine::addForce][WARNING] Entity is not in the map: " << entity << ". Trying to apply a torque to an entity that does not have a rigidbody." << std::endl;
+            return;
+        } 
 
         const actor* a_actor = it->second.get();
 
@@ -1031,7 +1036,10 @@ namespace tasy {
     void physics_engine::clear_forces(entity entity, force_mode mode)
     {
         auto it = m_entity_actor_map.find(entity);
-        assert(it != m_entity_actor_map.end() && "[physics_engine::clear_force] Entity is not in the map!");
+        if (it == m_entity_actor_map.end()) {
+            std::cout << "[physics_engine::addForce][WARNING] Entity is not in the map: " << entity << ". Trying to clear forces to an entity that does not have a rigidbody." << std::endl;
+            return;
+        }
 
         const actor* a_actor = it->second.get();
 
@@ -1055,7 +1063,10 @@ namespace tasy {
     void physics_engine::clear_torques(entity entity, force_mode mode)
     {
         auto it = m_entity_actor_map.find(entity);
-        assert(it != m_entity_actor_map.end() && "[physics_engine::clear_torques] Entity is not in the map!");
+        if (it == m_entity_actor_map.end()) {
+            std::cout << "[physics_engine::addForce][WARNING] Entity is not in the map: " << entity << ". Trying to claer torques to an entity that does not have a rigidbody." << std::endl;
+            return;
+        }
 
         const actor* a_actor = it->second.get();
 
