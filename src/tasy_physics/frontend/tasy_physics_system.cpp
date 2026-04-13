@@ -309,16 +309,16 @@ namespace tasy
     {
 		std::vector<entity> ent_to_erase = {};
 
-		auto collisions = engine_ecs_system.iter<const collision&>(ecs::COLLISION_DATA_ID);
+		auto collisions = engine_ecs_system.iter<const collision&>(ecs::COLLISION_ID);
 		for (const auto& [entity, cls] : collisions) {
 			ent_to_erase.push_back(entity);
 		}
 
 		for (auto& e : ent_to_erase) {
-			//std::cout << "entity? " << e << std::endl;
-			engine_ecs_system.erase<collision>(ecs::COLLISION_DATA_ID, e);
-			//if (!engine_ecs_system.has_component(ecs::COLLISION_DATA_ID, e))
-			//	std::cout << "cmp erased " << std::endl;
+			// std::cout << "entity? " << e << std::endl;
+			engine_ecs_system.erase<collision>(ecs::COLLISION_ID, e);
+			// if (!engine_ecs_system.has_component(ecs::COLLISION_ID, e))
+			// 	std::cout << "cmp erased " << std::endl;
 		}
     }
 
@@ -342,11 +342,17 @@ namespace tasy
 		{
 			entity a_entity = data.this_entity;
 
-			if (!engine_ecs_system.has_component(ecs::COLLISION_DATA_ID, a_entity)) {
-				engine_ecs_system.add_component<collision>(ecs::COLLISION_DATA_ID, a_entity);
+			// std::cout << "------------" << std::endl;
+			// std::cout << "this: " << data.this_entity << std::endl;
+			// std::cout << "other: " << data.other_entity << std::endl;
+			// std::cout << "------------" << std::endl;
+
+			if (!engine_ecs_system.has_component(ecs::COLLISION_ID, a_entity)) {
+				tasy::collision coll = make_collision_default();
+				engine_ecs_system.add_component<collision>(ecs::COLLISION_ID, a_entity, coll);
 			}
 
-			auto a_collision = engine_ecs_system.find_ok<collision>(ecs::COLLISION_DATA_ID, a_entity);
+			auto a_collision = engine_ecs_system.find_ok<collision>(ecs::COLLISION_ID, a_entity);
 			auto& collision_cmp = a_collision.value().get();
 			if (collision_cmp.count < collision::MAX_CAPACITY)
 				collision_cmp.data[collision_cmp.count++] = data;
@@ -367,8 +373,6 @@ namespace tasy
 
     void physics_system::sync_components(ecs &engine_ecs_system)
     {
-		// - acceleration -> for now, we don't have this
-
 		auto view = engine_ecs_system.iter<position&, velocity&, orientation&>(
 			ecs::POSITION_CMP_ID, ecs::VELOCITY_CMP_ID, ecs::ORIENTATION_CMP_ID);
 
