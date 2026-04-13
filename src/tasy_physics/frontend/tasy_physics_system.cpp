@@ -221,79 +221,80 @@ namespace tasy
 			////std::cout << "getposPHYSX= " << m_physics_engine->get_position(entity).y() << std::endl;
 			////std::cout << "getposCOMPO= " << pos.pos.y() << std::endl;
 			// 
-			const auto& cb = engine_ecs_system.find<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, entity);
+			//const auto& cb = engine_ecs_system.find<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, entity);
 
-			vec3_f32 pos_dx = { pos.pos.x() - previous_pos.x(), 0.0f, 0.0f };
-			vec3_f32 pos_dy = { 0.0f, pos.pos.y() - previous_pos.y(), 0.0f };
-			vec3_f32 pos_dz = { 0.0f, 0.0f, pos.pos.z() - previous_pos.z() };
+			//vec3_f32 pos_dx = { pos.pos.x() - previous_pos.x(), 0.0f, 0.0f };
+			//vec3_f32 pos_dy = { 0.0f, pos.pos.y() - previous_pos.y(), 0.0f };
+			//vec3_f32 pos_dz = { 0.0f, 0.0f, pos.pos.z() - previous_pos.z() };
 
-			vec3_f32 next_pos = previous_pos;
+			//vec3_f32 next_pos = previous_pos;
 
-			std::vector<tasy::entity> overlaps;
-			bool other_hit = false;
+			//std::vector<tasy::entity> overlaps;
+			//bool other_hit = false;
 
-			//
-			std::unordered_set<tasy::entity> other_entities{};
-			// 
-			// X dir
-			overlaps.clear();
-			m_physics_engine->check_box_overlap_pose(pos_dx + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
+			////
+			//std::unordered_set<tasy::entity> other_entities{};
+			//// 
+			//// X dir
+			//overlaps.clear();
+			//m_physics_engine->check_box_overlap_pose(pos_dx + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
 
-			for (auto e : overlaps) {
-				// Con esto no te detectas a ti mismo
-				if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
-					//std::cout << "hit Entity: " << e << std::endl;
-					other_hit = true;
-					other_entities.insert(e);
-				}
-			}
+			//for (auto e : overlaps) {
+			//	// Con esto no te detectas a ti mismo
+			//	if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
+			//		//std::cout << "hit Entity: " << e << std::endl;
+			//		other_hit = true;
+			//		other_entities.insert(e);
+			//	}
+			//}
 
-			if (!other_hit)
-				next_pos += pos_dx;
+			//if (!other_hit)
+			//	next_pos += pos_dx;
 
-			// Y dir
-			other_hit = false;
-			overlaps.clear();
-			m_physics_engine->check_box_overlap_pose(pos_dy + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
+			//// Y dir
+			//other_hit = false;
+			//overlaps.clear();
+			//m_physics_engine->check_box_overlap_pose(pos_dy + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
 
-			for (auto e : overlaps) {
-				// Con esto no te detectas a ti mismo
-				if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
-					//std::cout << "hit Entity: " << e << std::endl;
-					other_hit = true;
-					other_entities.insert(e);
-				}
-			}
+			//for (auto e : overlaps) {
+			//	// Con esto no te detectas a ti mismo
+			//	if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
+			//		//std::cout << "hit Entity: " << e << std::endl;
+			//		other_hit = true;
+			//		other_entities.insert(e);
+			//	}
+			//}
 
-			if (!other_hit)
-				next_pos += pos_dy;
+			//if (!other_hit)
+			//	next_pos += pos_dy;
 
-			// Z dir
-			other_hit = false;
-			overlaps.clear();
-			m_physics_engine->check_box_overlap_pose(pos_dz + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
+			//// Z dir
+			//other_hit = false;
+			//overlaps.clear();
+			//m_physics_engine->check_box_overlap_pose(pos_dz + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
 
-			for (auto e : overlaps) {
-				// Con esto no te detectas a ti mismo
-				if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
-					//std::cout << "hit Entity: " << e << std::endl;
-					other_hit = true;
-					other_entities.insert(e);
-				}
-			}
+			//for (auto e : overlaps) {
+			//	// Con esto no te detectas a ti mismo
+			//	if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
+			//		//std::cout << "hit Entity: " << e << std::endl;
+			//		other_hit = true;
+			//		other_entities.insert(e);
+			//	}
+			//}
 
-			//////
-			if (!other_hit)
-				next_pos += pos_dz;
+			////////
+			//if (!other_hit)
+			//	next_pos += pos_dz;
 
-			for (auto other_entity : other_entities) {
-				//std::cout << "other e: " << e << std::endl;
-				m_physics_engine->notifyContact_between_entities(entity, other_entity);
-			} 
+			//for (auto other_entity : other_entities) {
+			//	//std::cout << "other e: " << e << std::endl;
+			//	m_physics_engine->notifyContact_between_entities(entity, other_entity);
+			//} 
 
 
-			m_physics_engine->set_kinematic_body_target(entity, next_pos, ori.ori);
-			pos.pos = next_pos;
+			//m_physics_engine->set_kinematic_body_target(entity, next_pos, ori.ori);
+			m_physics_engine->set_kinematic_body_target(entity, pos.pos, ori.ori);
+			//pos.pos = next_pos;
 
 		}
 
