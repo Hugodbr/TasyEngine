@@ -9,7 +9,7 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
 
         // Vec3 is complicated... the components are functions.
         // teach the vec to Lua (With Factories and Properties for dodge the overloads)
-    lua_state.new_usertype<tasy::vec3_f32>("Vec3",
+    lua_state.value().new_usertype<tasy::vec3_f32>("Vec3",
 
         // 1. FACTORY: teach how to build a Vec3 from Lua
         sol::call_constructor, sol::factories(
@@ -33,7 +33,7 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
     );
     //______________Node______________
 
-    lua_state.new_usertype<tasy::node>("Node");
+    lua_state.value().new_usertype<tasy::node>("Node");
 
     // Register wirh a Lambda that call the engine
     lua_component_registry.register_component_type<bool>("node",
@@ -46,7 +46,7 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
 
     //______________Position______________
 
-    lua_state.new_usertype<tasy::position>("Position",
+    lua_state.value().new_usertype<tasy::position>("Position",
         sol::constructors<tasy::position(), tasy::position(tasy::vec3_f32)>(),
         "pos", &tasy::position::pos
     );
@@ -62,7 +62,7 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
     //______________Orientation______________
 
     // We registry th orientation
-    lua_state.new_usertype<tasy::orientation>("Orientation",
+    lua_state.value().new_usertype<tasy::orientation>("Orientation",
         sol::constructors<decltype(tasy::make_orientation_default)>(),
         "make_orientation_default", &tasy::make_orientation_default
     );
@@ -74,7 +74,7 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
 
     //______________scale______________
 
-    lua_state.new_usertype<tasy::scale>("Scale",
+    lua_state.value().new_usertype<tasy::scale>("Scale",
         sol::constructors<tasy::scale(), tasy::scale(tasy::vec3_f32)>(),
         "scale", &tasy::scale::scale
     );
@@ -91,7 +91,7 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
         // Define a temporal struct just to reed the string from lua
     struct LuaRenderingProxy { std::string mesh_name; };
 
-    lua_state.new_usertype<LuaRenderingProxy>("RenderingEntity",
+    lua_state.value().new_usertype<LuaRenderingProxy>("RenderingEntity",
         sol::constructors<LuaRenderingProxy(std::string)>(),
         "mesh_name", &LuaRenderingProxy::mesh_name
     );
@@ -110,7 +110,7 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
         tasy::vec3_f32 color;
         float distance;
     };
-    lua_state.new_usertype<Lua_Light_Proxy>("Light",
+    lua_state.value().new_usertype<Lua_Light_Proxy>("Light",
         sol::constructors<Lua_Light_Proxy(int, tasy::vec3_f32, float)>(),
         "type", &Lua_Light_Proxy::type,
         "color", &Lua_Light_Proxy::color,
@@ -128,7 +128,7 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
 
     
     // We registry th orientation
-    //lua_state.new_usertype<tasy::particle_generator>("Particle_generator",
+    //lua_state.value().new_usertype<tasy::particle_generator>("Particle_generator",
     //    sol::constructors<tasy::particle_generator()>()
     //);
     
@@ -145,7 +145,7 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
 
     // Register the camera
     struct LuaCameraProxy {};
-    lua_state.new_usertype<LuaCameraProxy>("Camera",
+    lua_state.value().new_usertype<LuaCameraProxy>("Camera",
         sol::constructors<LuaCameraProxy()>()
     );
     lua_component_registry.register_component_type<LuaCameraProxy>("camera",
@@ -158,7 +158,7 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
 
 void tasy::lua_user::initialize_audio_component_lua(tasy::engine* engine) {
     //______________Speaker______________
-    lua_state.new_usertype<tasy::speaker>("Speaker",
+    lua_state.value().new_usertype<tasy::speaker>("Speaker",
         sol::constructors<decltype(tasy::make_speaker)>()
     );
 
@@ -173,7 +173,7 @@ void tasy::lua_user::initialize_audio_component_lua(tasy::engine* engine) {
     //______________Bank______________
 
     
-    lua_state.new_usertype<tasy::bank>("Bank",
+    lua_state.value().new_usertype<tasy::bank>("Bank",
         sol::constructors<decltype(tasy::make_bank_default)>()
     );
 
@@ -185,7 +185,7 @@ void tasy::lua_user::initialize_audio_component_lua(tasy::engine* engine) {
     
 
     //______________Event______________
-    lua_state.new_usertype<tasy::event>("Event",
+    lua_state.value().new_usertype<tasy::event>("Event",
         sol::constructors<decltype(tasy::make_event_default)>()
     );
 
@@ -197,7 +197,7 @@ void tasy::lua_user::initialize_audio_component_lua(tasy::engine* engine) {
 
     //______________Listener______________
 
-    lua_state.new_usertype<tasy::listener>("Listener",
+    lua_state.value().new_usertype<tasy::listener>("Listener",
         sol::constructors<tasy::listener()>()
     );
 
@@ -212,7 +212,7 @@ void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
 {
     //______________Button______________
 
-        lua_state.new_usertype<tasy::button>("Button");
+        lua_state.value().new_usertype<tasy::button>("Button");
 
         lua_component_registry.register_component_type<sol::table>("button",
             [engine](tasy::entity ent, sol::table data)
@@ -257,7 +257,7 @@ void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
 
         //______________Image2D______________
 
-        lua_state.new_usertype<tasy::image2d>("Image2d");
+        lua_state.value().new_usertype<tasy::image2d>("Image2d");
 
 
         lua_component_registry.register_component_type<sol::table>("image2d",
@@ -299,7 +299,7 @@ void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
 
         //______________Rect______________
 
-        lua_state.new_usertype<tasy::rect>("Rect",
+        lua_state.value().new_usertype<tasy::rect>("Rect",
             sol::constructors<tasy::rect()>()
         );
 
@@ -314,7 +314,7 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
 {
         //______________RB_Static______________
 
-        lua_state.new_usertype<tasy::rigidbody_static>("Rigidbody_static",
+        lua_state.value().new_usertype<tasy::rigidbody_static>("Rigidbody_static",
             sol::constructors<tasy::rigidbody_static()>()
         );
 
@@ -326,7 +326,7 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
 
         //______________Velocity______________
 
-        lua_state.new_usertype<tasy::velocity>("Velocity",
+        lua_state.value().new_usertype<tasy::velocity>("Velocity",
             sol::constructors<tasy::velocity()>()
         );
 
@@ -338,7 +338,7 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
 
         //______________RB_Dynamic______________
 
-        lua_state.new_usertype<tasy::rigidbody_dynamic>("Rigidbody_dynamic",
+        lua_state.value().new_usertype<tasy::rigidbody_dynamic>("Rigidbody_dynamic",
             sol::constructors<tasy::rigidbody_dynamic()>()
         );
 
@@ -350,7 +350,7 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
 
         //______________RB_Kinematic______________
 
-        lua_state.new_usertype<tasy::rigidbody_kinematic>("Rigidbody_kinematic",
+        lua_state.value().new_usertype<tasy::rigidbody_kinematic>("Rigidbody_kinematic",
             sol::constructors<tasy::rigidbody_kinematic()>()
         );
 
@@ -362,7 +362,7 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
 
         //______________Box_Collider______________
 
-        lua_state.new_usertype<tasy::collider_box>("Collider_box",
+        lua_state.value().new_usertype<tasy::collider_box>("Collider_box",
             sol::constructors<tasy::collider_box()>()
         );
 
@@ -374,7 +374,7 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
 
         //______________Sphere_Collider______________
 
-        lua_state.new_usertype<tasy::collider_sphere>("Collider_sphere",
+        lua_state.value().new_usertype<tasy::collider_sphere>("Collider_sphere",
             sol::constructors<tasy::collider_sphere()>()
         );
 
@@ -386,7 +386,7 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
 
         //______________Capsule_Collider______________
 
-        lua_state.new_usertype<tasy::collider_capsule>("Collider_capsule",
+        lua_state.value().new_usertype<tasy::collider_capsule>("Collider_capsule",
             sol::constructors<tasy::collider_capsule()>()
         );
 
@@ -398,7 +398,7 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
 
         //______________Box_Sensor______________
 
-        lua_state.new_usertype<tasy::sensor_box>("Sensor_box",
+        lua_state.value().new_usertype<tasy::sensor_box>("Sensor_box",
             sol::constructors<tasy::sensor_box()>()
         );
 
@@ -410,7 +410,7 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
 
         //______________Sphere_Sensor______________
 
-        lua_state.new_usertype<tasy::sensor_sphere>("Sensor_sphere",
+        lua_state.value().new_usertype<tasy::sensor_sphere>("Sensor_sphere",
             sol::constructors<tasy::sensor_sphere()>()
         );
 
@@ -422,7 +422,7 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
 
         //______________Capsule_Sensor______________
 
-        lua_state.new_usertype<tasy::sensor_capsule>("Sensor_capsule",
+        lua_state.value().new_usertype<tasy::sensor_capsule>("Sensor_capsule",
             sol::constructors<tasy::sensor_capsule()>()
         );
 
@@ -434,7 +434,7 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
 
         //______________Plane_Collider______________
 
-        lua_state.new_usertype<tasy::collider_plane>("Collider_plane",
+        lua_state.value().new_usertype<tasy::collider_plane>("Collider_plane",
             sol::constructors<tasy::collider_plane()>()
         );
 
@@ -446,7 +446,7 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
 
         //______________Collision_data______________
 
-        lua_state.new_usertype<tasy::collision_data>("Collision_data",
+        lua_state.value().new_usertype<tasy::collision_data>("Collision_data",
             sol::constructors<tasy::collision_data()>()
         );
 
@@ -458,7 +458,7 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
 }
 
 void tasy::lua_user::init(tasy::engine* engine) {
-    tasy::LuaBinder::init_lua(lua_state);
+    tasy::LuaBinder::init_lua(lua_state.value());
 
     initialize_engine_component_lua(engine);
 }
@@ -475,7 +475,7 @@ void tasy::lua_user::initialize_engine_component_lua(tasy::engine* engine)
 
     //initialize the instantiate function
 
-    lua_state.set_function("instantiate", [this](tasy::engine* engine, const std::string& path) {
+    lua_state.value().set_function("instantiate", [this](tasy::engine* engine, const std::string& path) {
         return instantiate(engine, path);
     });
 
@@ -483,7 +483,7 @@ void tasy::lua_user::initialize_engine_component_lua(tasy::engine* engine)
 
 void tasy::lua_user::load_level(tasy::engine* engine, const std::string& level)
 {
-    sol::table nivel_data = lua_state.script_file(level);
+    sol::table nivel_data = lua_state.value().script_file(level);
     
     for (auto& pair : nivel_data) {
         std::string nombre_clave = pair.first.as<std::string>();
@@ -534,9 +534,15 @@ void tasy::lua_user::load_lua_configuration(tasy::engine* engine, sol::table con
     // if (config_data["gravedad"].valid()) { ... }
 }
 
+void tasy::lua_user::destroy() {
+    lua_component_registry.destroy();
+
+    lua_state.reset();
+}
+
 void tasy::lua_user::instantiate(tasy::engine* engine, const std::string& path)
 {
-    sol::table prefab = lua_state.script_file(path);
+    sol::table prefab = lua_state.value().script_file(path);
     tasy::entity entity = engine->create_entity();
 
     lua_component_registry.parse_lua_components(prefab, entity);

@@ -140,6 +140,8 @@ namespace tasy{
         //GAME
         if(end_game) end_game(this);
         
+        // XXX: read <./tasy_lua_user.hpp:14>!
+        engine_lua.destroy();
         //ENGINE
         const BOOL freed = FreeLibrary(game_plugin);
         if(!freed){

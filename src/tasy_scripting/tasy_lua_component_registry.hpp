@@ -42,7 +42,10 @@ namespace tasy {
             if (parsers.find(lua_name) != parsers.end()) return; // MEJOR LANZAR ERROR TASY::ERROR
 
             // Guardamos la funcion lambda directamente en esa "palabra" del mapa
-            parsers[lua_name] = [add_component_func = std::forward<AddFunc>(add_func)](const sol::object& lua_obj, tasy::entity ent) -> bool {
+            parsers[lua_name] = [
+                add_component_func = std::forward<AddFunc>(add_func)
+                // add_component_func = std::move(add_func)
+            ](const sol::object& lua_obj, tasy::entity ent) -> bool {
                 if (lua_obj.is<T>()) {
                     T data = lua_obj.as<T>();
 
@@ -57,6 +60,8 @@ namespace tasy {
 
         // HACER UNA GENERICA QUE LO HAGA DE TODAS LAS ENTIDADES (llama a parse_lua_componetes)
         void parse_lua_components(sol::table lua_components, tasy::entity ent);
+
+        void destroy();
     };
 
 }

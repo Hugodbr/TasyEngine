@@ -23,4 +23,8 @@ namespace tasy {
         }
     }
 
+    void ComponentRegistry::destroy() {
+        parsers.clear();
+        registered_types.clear();
+    }
 }
