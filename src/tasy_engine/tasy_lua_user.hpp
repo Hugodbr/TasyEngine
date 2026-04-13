@@ -14,6 +14,10 @@ namespace tasy {
 		sol::state lua_state{};
 		tasy::ComponentRegistry lua_component_registry{};
 
+		// TODO: upgrade from pointer to reference
+		// Do you need a pointer?
+		// Would you accept a nullptr to be passed to this function?
+		// If the answer to the previous question is no, then you should use a reference 
 		void initialize_general_component_lua(tasy::engine* engine);
 
 		void initialize_audio_component_lua(tasy::engine* engine);
@@ -23,7 +27,6 @@ namespace tasy {
 		void initialize_physics_component_lua(tasy::engine* engine);
 
 	public:
-
 		void init(tasy::engine* engine);
 
 		void initialize_engine_component_lua(tasy::engine* engine);

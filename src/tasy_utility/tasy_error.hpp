@@ -99,7 +99,7 @@ namespace tasy {
     /// @brief Invokes undefined behaviour if the code path is reached. This can be used in places where the code should never reach,
     /// such as the default case of a switch statement that should be exhaustive.
     /// @param void This function takes no parameters. 
-    inline constexpr void unreachable(void) {
+    inline constexpr void unreachable(void) noexcept {
         if (std::is_constant_evaluated()) {
 #if TASY_COMPILER == TASY_COMPILER_MSVC
 #pragma message ( \
@@ -124,7 +124,7 @@ namespace tasy {
     /// @brief Invokes undefined behaviour if the code path is reached, and prints an error message to stderr if possible.
     /// This can be used in places where the code should never reach,
     /// @param message The error message to print to stderr if the code path is reached. This can provide more context about the error and help with debugging. 
-    inline constexpr void debugbreak_unreachable(const std::string_view message) {
+    inline constexpr void debugbreak_unreachable(const std::string_view message) noexcept {
 #if !NDEBUG || TASY_ERROR_PRINTS_STDERR
         if (!std::is_constant_evaluated()) {
             std::cerr << "\x1B[31m""[tasy] error:""\x1B[0m" " " << message << '\n';
@@ -138,7 +138,7 @@ namespace tasy {
     /// @brief Hints to the compiler about the likelihood of a condition being true.
     /// @param condition The condition to hint about.
     /// @return The condition, potentially optimized by the compiler.
-    inline constexpr bool expect(const bool condition) {
+    inline constexpr bool expect(const bool condition) noexcept {
 #if TASY_COMPILER == TASY_COMPILER_CLANG
         return __builtin_expect((condition), 1);
 #elif TASY_COMPILER == TASY_COMPILER_GCC
@@ -150,7 +150,7 @@ namespace tasy {
     /// @brief Hints to the compiler about the likelihood of a condition being false.
     /// @param condition The condition to hint about.
     /// @return The condition, potentially optimized by the compiler.
-    inline constexpr bool expect_not(const bool condition) {
+    inline constexpr bool expect_not(const bool condition) noexcept {
 #if TASY_COMPILER == TASY_COMPILER_CLANG
         return __builtin_expect((condition), 0);
 #elif TASY_COMPILER == TASY_COMPILER_GCC
@@ -163,7 +163,7 @@ namespace tasy {
     /// This can be used for conditions that should never be true, such as error conditions that are checked at runtime.
     /// @param condition The condition to hint about.
     /// @return The condition, potentially optimized by the compiler.
-    inline constexpr bool expect_never(const bool condition) {
+    inline constexpr bool expect_never(const bool condition) noexcept {
         if (condition) {
             unreachable();
         }
@@ -173,7 +173,7 @@ namespace tasy {
     /// This can be used for conditions that should always be true, such as invariants that are checked at runtime.
     /// @param condition The condition to hint about.
     /// @return The condition, potentially optimized by the compiler.
-    inline constexpr bool expect_always(const bool condition) {
+    inline constexpr bool expect_always(const bool condition) noexcept {
         if (!condition) {
             unreachable();
         }
@@ -184,7 +184,7 @@ namespace tasy {
     /// This can be used in places where the program should exit successfully, such as after a successful test case or when a certain condition is met that indicates the program can terminate successfully.
     /// @param void This function takes no parameters.
     /// @return This function does not return, as it will either exit the program; or throw an exception if evaluated at compile time.
-    tasy_noreturn inline constexpr void exit_success(void) {
+    tasy_noreturn inline constexpr void exit_success(void) noexcept {
         if (std::is_constant_evaluated()) {
 #if TASY_COMPILER == TASY_COMPILER_MSVC
 #pragma message ( \
@@ -203,7 +203,7 @@ namespace tasy {
     /// This can be used in places where the program should exit with a failure status, such as after a failed test case or when a certain condition is met that indicates the program cannot continue and should terminate with an error.
     /// @param void This function takes no parameters.
     /// @return This function does not return, as it will either exit the program; or throw an exception if evaluated at compile time.
-    tasy_noreturn inline constexpr void exit_failure(void) {
+    tasy_noreturn inline constexpr void exit_failure(void) noexcept {
         if (std::is_constant_evaluated()) {
 #if TASY_COMPILER == TASY_COMPILER_MSVC
 #pragma message ( \
@@ -222,7 +222,7 @@ namespace tasy {
     /// Before that, in debug builds, it will call assert with a false condition to force an interrupt for debuggers and stop the program with an error message.
     /// @param void This function takes no parameters.
     /// @return This function does not return, as it will either exit the program; or throw an exception if evaluated at compile time.
-    tasy_noreturn inline constexpr void debugbreak_fail(void) {
+    tasy_noreturn inline constexpr void debugbreak_fail(void) noexcept {
         if (!std::is_constant_evaluated()) {
             assert(false && "[tasy] error: fail and exit called");
         }
@@ -232,7 +232,7 @@ namespace tasy {
     /// This can be used for runtime assertions, where the program should terminate with an error if a certain condition is met that indicates a failure. The error message can provide more context about the error and help with debugging.
     /// @param message The error message to print to stderr if the program is exiting due to a failure. This can provide more context about the error and help with debugging.
     /// @return This function does not return, as it will either exit the program; or throw an exception if evaluated at compile time.
-    tasy_noreturn inline constexpr void debugbreak_fail_message(const std::string_view message) {
+    tasy_noreturn inline constexpr void debugbreak_fail_message(const std::string_view message) noexcept {
 #if !NDEBUG || TASY_ERROR_PRINTS_STDERR
         if (!std::is_constant_evaluated()) {
             std::cerr << "\x1B[31m""[tasy] error:""\x1B[0m" " " << message << '\n';
@@ -246,7 +246,7 @@ namespace tasy {
     /// This can be used for runtime assertions, where the program should terminate with an error if a certain condition is met that indicates a failure. The error message can provide more context about the error and help with debugging. In debug builds, it will also trigger an interrupt for debuggers, allowing developers to inspect the state of the program at the point of failure.
     /// @param condition The condition to check. If this condition evaluates to true, the program will exit with a failure status code and trigger an interrupt in debug builds.
     /// @param message The error message to print to stderr if the program is exiting due to a failure. This can provide more context about the error and help with debugging.
-    inline constexpr void debugbreak_fail_if(const bool condition, const std::string_view message) {
+    inline constexpr void debugbreak_fail_if(const bool condition, const std::string_view message) noexcept {
         if (expect_not(condition)) tasy_unlikely {
             debugbreak_fail_message(message);
         }
@@ -256,7 +256,7 @@ namespace tasy {
     /// This can be used for runtime assertions, where the program should terminate with an error if a certain condition is met that indicates a failure. The error message can provide more context about the error and help with debugging. In debug builds, it will also trigger an interrupt for debuggers, allowing developers to inspect the state of the program at the point of failure.
     /// @param condition The condition to check. If this condition evaluates to false, the program will exit with a failure status code and trigger an interrupt in debug builds.
     /// @param message The error message to print to stderr if the program is exiting due to a failure. This can provide more context about the error and help with debugging.
-    inline constexpr void debugbreak_fail_unless(const bool condition, const std::string_view message) {
+    inline constexpr void debugbreak_fail_unless(const bool condition, const std::string_view message) noexcept {
         if (expect_not(!condition)) tasy_unlikely {
             debugbreak_fail_message(message);
         }
@@ -266,7 +266,7 @@ namespace tasy {
     /// @brief Exits the program with a failure status code and prints an error message to stderr if possible, indicating that a certain feature or code path is unimplemented. If called in a constant evaluated context, it will throw an exception instead to abort compilation.
     /// @param message The error message to print to stderr if the program is exiting due to an unimplemented feature or code path. This can provide more context about the error and help with debugging. The message should indicate which feature or code path is unimplemented to assist developers in understanding what is missing and needs to be implemented.
     /// @return This function does not return, as it will either exit the program; or throw an exception if evaluated at compile time.
-    tasy_noreturn inline constexpr void unimplemented_fail(const std::string_view message) {
+    tasy_noreturn inline constexpr void unimplemented_fail(const std::string_view message) noexcept {
 #if !NDEBUG || TASY_ERROR_PRINTS_STDERR
         if (!std::is_constant_evaluated()) {
             std::cerr << "\x1B[33m""[tasy] unimplemented error:""\x1B[0m" " " << message << '\n';

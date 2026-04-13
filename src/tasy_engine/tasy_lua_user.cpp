@@ -483,43 +483,35 @@ void tasy::lua_user::initialize_engine_component_lua(tasy::engine* engine)
 
 void tasy::lua_user::load_level(tasy::engine* engine, const std::string& level)
 {
-    try {
-
-        sol::table nivel_data = lua_state.script_file(level);
-
-        for (auto& pair : nivel_data) {
-            std::string nombre_clave = pair.first.as<std::string>();
-            sol::table data = pair.second.as<sol::table>();
-            // if is configuration we delegate to our expert function
-            if (nombre_clave == "Configuracion") {
-                load_lua_configuration(engine, data);
+    sol::table nivel_data = lua_state.script_file(level);
+    
+    for (auto& pair : nivel_data) {
+        std::string nombre_clave = pair.first.as<std::string>();
+        sol::table data = pair.second.as<sol::table>();
+        // if is configuration we delegate to our expert function
+        if (nombre_clave == "Configuracion") {
+            load_lua_configuration(engine, data);
+        }
+        // if is a normal entity
+        else {
+    
+            //prefab
+            sol::object prefab = data["prefab"];
+            if (prefab.valid() && prefab.is<std::string>()) {
+                instantiate(engine, prefab.as<std::string>());
             }
-            // if is a normal entity
+            //Components
             else {
-
-                //prefab
-                sol::object prefab = data["prefab"];
-                if (prefab.valid() && prefab.is<std::string>()) {
-                    instantiate(engine, prefab.as<std::string>());
-                }
-                //Components
-                else {
-                    sol::table components_lua = data["components"];
-
-                    if (components_lua.valid()) {
-                        tasy::entity nueva_entidad = engine->create_entity();
-
-                        // Inyectamos los componentes usando la fabrica
-                        lua_component_registry.parse_lua_components(components_lua, nueva_entidad);
-                    }
+                sol::table components_lua = data["components"];
+    
+                if (components_lua.valid()) {
+                    tasy::entity nueva_entidad = engine->create_entity();
+    
+                    // Inyectamos los componentes usando la fabrica
+                    lua_component_registry.parse_lua_components(components_lua, nueva_entidad);
                 }
             }
         }
-
-    }
-    catch (const sol::error&) {
-
-        unreachable();
     }
 }
 
@@ -544,14 +536,9 @@ void tasy::lua_user::load_lua_configuration(tasy::engine* engine, sol::table con
 
 void tasy::lua_user::instantiate(tasy::engine* engine, const std::string& path)
 {
-    try {
-        sol::table prefab = lua_state.script_file(path);
-        tasy::entity entity = engine->create_entity();
+    sol::table prefab = lua_state.script_file(path);
+    tasy::entity entity = engine->create_entity();
 
-        lua_component_registry.parse_lua_components(prefab, entity);
-    }
-    catch(const sol::error&){
-        unreachable();
-    }
+    lua_component_registry.parse_lua_components(prefab, entity);
 }
 
