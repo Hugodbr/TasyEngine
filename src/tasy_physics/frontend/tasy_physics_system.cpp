@@ -221,79 +221,80 @@ namespace tasy
 			////std::cout << "getposPHYSX= " << m_physics_engine->get_position(entity).y() << std::endl;
 			////std::cout << "getposCOMPO= " << pos.pos.y() << std::endl;
 			// 
-			const auto& cb = engine_ecs_system.find<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, entity);
+			//const auto& cb = engine_ecs_system.find<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, entity);
 
-			vec3_f32 pos_dx = { pos.pos.x() - previous_pos.x(), 0.0f, 0.0f };
-			vec3_f32 pos_dy = { 0.0f, pos.pos.y() - previous_pos.y(), 0.0f };
-			vec3_f32 pos_dz = { 0.0f, 0.0f, pos.pos.z() - previous_pos.z() };
+			//vec3_f32 pos_dx = { pos.pos.x() - previous_pos.x(), 0.0f, 0.0f };
+			//vec3_f32 pos_dy = { 0.0f, pos.pos.y() - previous_pos.y(), 0.0f };
+			//vec3_f32 pos_dz = { 0.0f, 0.0f, pos.pos.z() - previous_pos.z() };
 
-			vec3_f32 next_pos = previous_pos;
+			//vec3_f32 next_pos = previous_pos;
 
-			std::vector<tasy::entity> overlaps;
-			bool other_hit = false;
+			//std::vector<tasy::entity> overlaps;
+			//bool other_hit = false;
 
-			//
-			std::unordered_set<tasy::entity> other_entities{};
-			// 
-			// X dir
-			overlaps.clear();
-			m_physics_engine->check_box_overlap_pose(pos_dx + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
+			////
+			//std::unordered_set<tasy::entity> other_entities{};
+			//// 
+			//// X dir
+			//overlaps.clear();
+			//m_physics_engine->check_box_overlap_pose(pos_dx + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
 
-			for (auto e : overlaps) {
-				// Con esto no te detectas a ti mismo
-				if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
-					//std::cout << "hit Entity: " << e << std::endl;
-					other_hit = true;
-					other_entities.insert(e);
-				}
-			}
+			//for (auto e : overlaps) {
+			//	// Con esto no te detectas a ti mismo
+			//	if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
+			//		//std::cout << "hit Entity: " << e << std::endl;
+			//		other_hit = true;
+			//		other_entities.insert(e);
+			//	}
+			//}
 
-			if (!other_hit)
-				next_pos += pos_dx;
+			//if (!other_hit)
+			//	next_pos += pos_dx;
 
-			// Y dir
-			other_hit = false;
-			overlaps.clear();
-			m_physics_engine->check_box_overlap_pose(pos_dy + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
+			//// Y dir
+			//other_hit = false;
+			//overlaps.clear();
+			//m_physics_engine->check_box_overlap_pose(pos_dy + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
 
-			for (auto e : overlaps) {
-				// Con esto no te detectas a ti mismo
-				if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
-					//std::cout << "hit Entity: " << e << std::endl;
-					other_hit = true;
-					other_entities.insert(e);
-				}
-			}
+			//for (auto e : overlaps) {
+			//	// Con esto no te detectas a ti mismo
+			//	if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
+			//		//std::cout << "hit Entity: " << e << std::endl;
+			//		other_hit = true;
+			//		other_entities.insert(e);
+			//	}
+			//}
 
-			if (!other_hit)
-				next_pos += pos_dy;
+			//if (!other_hit)
+			//	next_pos += pos_dy;
 
-			// Z dir
-			other_hit = false;
-			overlaps.clear();
-			m_physics_engine->check_box_overlap_pose(pos_dz + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
+			//// Z dir
+			//other_hit = false;
+			//overlaps.clear();
+			//m_physics_engine->check_box_overlap_pose(pos_dz + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
 
-			for (auto e : overlaps) {
-				// Con esto no te detectas a ti mismo
-				if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
-					//std::cout << "hit Entity: " << e << std::endl;
-					other_hit = true;
-					other_entities.insert(e);
-				}
-			}
+			//for (auto e : overlaps) {
+			//	// Con esto no te detectas a ti mismo
+			//	if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
+			//		//std::cout << "hit Entity: " << e << std::endl;
+			//		other_hit = true;
+			//		other_entities.insert(e);
+			//	}
+			//}
 
-			//////
-			if (!other_hit)
-				next_pos += pos_dz;
+			////////
+			//if (!other_hit)
+			//	next_pos += pos_dz;
 
-			for (auto other_entity : other_entities) {
-				//std::cout << "other e: " << e << std::endl;
-				m_physics_engine->notifyContact_between_entities(entity, other_entity);
-			} 
+			//for (auto other_entity : other_entities) {
+			//	//std::cout << "other e: " << e << std::endl;
+			//	m_physics_engine->notifyContact_between_entities(entity, other_entity);
+			//} 
 
 
-			m_physics_engine->set_kinematic_body_target(entity, next_pos, ori.ori);
-			pos.pos = next_pos;
+			//m_physics_engine->set_kinematic_body_target(entity, next_pos, ori.ori);
+			m_physics_engine->set_kinematic_body_target(entity, pos.pos, ori.ori);
+			//pos.pos = next_pos;
 
 		}
 
@@ -309,16 +310,16 @@ namespace tasy
     {
 		std::vector<entity> ent_to_erase = {};
 
-		auto collisions = engine_ecs_system.iter<const collision&>(ecs::COLLISION_DATA_ID);
+		auto collisions = engine_ecs_system.iter<const collision&>(ecs::COLLISION_ID);
 		for (const auto& [entity, cls] : collisions) {
 			ent_to_erase.push_back(entity);
 		}
 
 		for (auto& e : ent_to_erase) {
-			//std::cout << "entity? " << e << std::endl;
-			engine_ecs_system.erase<collision>(ecs::COLLISION_DATA_ID, e);
-			//if (!engine_ecs_system.has_component(ecs::COLLISION_DATA_ID, e))
-			//	std::cout << "cmp erased " << std::endl;
+			// std::cout << "entity? " << e << std::endl;
+			engine_ecs_system.erase<collision>(ecs::COLLISION_ID, e);
+			// if (!engine_ecs_system.has_component(ecs::COLLISION_ID, e))
+			// 	std::cout << "cmp erased " << std::endl;
 		}
     }
 
@@ -342,11 +343,17 @@ namespace tasy
 		{
 			entity a_entity = data.this_entity;
 
-			if (!engine_ecs_system.has_component(ecs::COLLISION_DATA_ID, a_entity)) {
-				engine_ecs_system.add_component<collision>(ecs::COLLISION_DATA_ID, a_entity);
+			// std::cout << "------------" << std::endl;
+			// std::cout << "this: " << data.this_entity << std::endl;
+			// std::cout << "other: " << data.other_entity << std::endl;
+			// std::cout << "------------" << std::endl;
+
+			if (!engine_ecs_system.has_component(ecs::COLLISION_ID, a_entity)) {
+				tasy::collision coll = make_collision_default();
+				engine_ecs_system.add_component<collision>(ecs::COLLISION_ID, a_entity, coll);
 			}
 
-			auto a_collision = engine_ecs_system.find_ok<collision>(ecs::COLLISION_DATA_ID, a_entity);
+			auto a_collision = engine_ecs_system.find_ok<collision>(ecs::COLLISION_ID, a_entity);
 			auto& collision_cmp = a_collision.value().get();
 			if (collision_cmp.count < collision::MAX_CAPACITY)
 				collision_cmp.data[collision_cmp.count++] = data;
@@ -367,8 +374,6 @@ namespace tasy
 
     void physics_system::sync_components(ecs &engine_ecs_system)
     {
-		// - acceleration -> for now, we don't have this
-
 		auto view = engine_ecs_system.iter<position&, velocity&, orientation&>(
 			ecs::POSITION_CMP_ID, ecs::VELOCITY_CMP_ID, ecs::ORIENTATION_CMP_ID);
 
@@ -490,7 +495,7 @@ namespace tasy
 			{
 			case geometry_type::BOX:
 			{
-				box_geometry bxg = box_geometry(vec3_f32{ cmd.sb.half_x, cmd.sb.half_y, cmd.sb.half_z });
+				box_geometry bxg = box_geometry(cmd.sb.half_extends);
 				if (!bxg.is_valid())
 					std::cerr << "[physics_system::consume_add_sensor_commands] Box geometry not valid!" << std::endl;
 				m_physics_engine->attach_collider(cmd.entity, bxg, true);

@@ -3,7 +3,6 @@
 namespace angry 
 {
     tasy::entity player;
-    tasy::entity happy_cube_Dyn;
     tasy::entity floor;
     tasy::entity column;
 
@@ -53,7 +52,7 @@ namespace angry
             pos_player.pos.y() = 2.0f;
 
 // ============================
-// DIFFERENT COLLIDERS EXAMPLES
+// DIFFERENT COLLIDERS EXAMPLES FOR PLAYER
 // ============================
 
 // COLLIDER BOX
@@ -139,7 +138,24 @@ namespace angry
             pos_column.pos.y() = column_size.y() / 2.0f;
             pos_column.pos.x() = 1.5f;
 
+            // SENSOR BOX FOR COLUMN
+// option 1
+            tasy::sensor_box sb = tasy::make_sensor_box_default();
+            sb.half_extends = column_size / 2.0f; // divided by 2 because is HALF extends
+            sb.half_extends += { 0.25f, 0.25f, 0.25f };
+            engine->add_component<tasy::sensor_box>(column, sb);
+            // option 2 : entity size
+                //engine->add_component<tasy::sensor_box>(column);
+            // DEBUG SIZE:
+                //auto& sensor_box_column = engine->find_component<tasy::sensor_box>(tasy::ecs::BOX_SENSOR_CMP_ID, column);
+                //std::cout << "sensor_box_column sensor: " << sensor_box_column.half_extends << std::endl;
+                //std::cout << "sensor_box_column sensor 2x: " << sensor_box_column.half_extends * 2 << std::endl;
+
             std::cout << "---END COLUMN---" << std::endl;
+            std::cout << "Player: " << player << std::endl;
+            std::cout << "Floor: " << floor << std::endl;
+            std::cout << "Column: " << column << std::endl;
+            std::cout << "---END INIT---" << std::endl;
         }
 
         inline void fixed_update(tasy::engine* engine) {
@@ -268,6 +284,10 @@ namespace angry
             //std::cout << "scale / float player: " << scale_player.scale << std::endl;
             //std::cout << "player box current size: " << scale_player.scale * aabb_player << std::endl;
 
+            // Set a position for the player
+            auto& pos_player = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, player);
+            pos_player.pos.y() = 2.0f;
+
 // RIGIDBODY DYNAMIC
             auto rb_dynamic = tasy::make_rigidbody_dynamic_default();
             rb_dynamic.linear_damping_coef = linear_damping_coef;
@@ -325,6 +345,22 @@ namespace angry
             material_player.dynamic_friction = dynamic_friction;
             material_player.dynamic_friction = static_friction;
 
+// ============================
+// DIFFERENT SENSOR EXAMPLES
+// ============================
+
+    // SENSOR BOX
+        // option 1
+             //tasy::sensor_box sb = tasy::make_sensor_box_default();
+             //sb.half_extends += { 0.5f, 0.5f, 0.5f };
+             //engine->add_component<tasy::sensor_box>(player, sb);
+        // option 2 : entity size
+            //engine->add_component<tasy::sensor_box>(player);
+        // DEBUG SIZE:
+            //auto& sensor_box_player = engine->find_component<tasy::sensor_box>(tasy::ecs::BOX_SENSOR_CMP_ID, player);
+            //std::cout << "player sensor: " << sensor_box_player.half_extends << std::endl;
+            //std::cout << "player sensor 2x: " << sensor_box_player.half_extends * 2 << std::endl;
+
             std::cout << "---END PLAYER---" << std::endl;
 
 // ===========================================================================================
@@ -343,6 +379,7 @@ namespace angry
             //std::cout << "floor current size: " << scale_floor.scale * aabb_floor << std::endl;
             engine->add_component<tasy::rigidbody_static>(floor);
             engine->add_component<tasy::collider_box>(floor);
+            //engine->add_component<tasy::sensor_box>(floor);
             //auto& coll_box_floor = engine->find_component<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, floor);
             //std::cout << "floor static collider half: " << coll_box_floor.half_extends << std::endl;
             //std::cout << "floor static collider2x: " << coll_box_floor.half_extends * 2 << std::endl;
@@ -353,7 +390,7 @@ namespace angry
 
             std::cout << "---END FLOOR---" << std::endl;
 
-        // STATIC COLUMN
+    // STATIC COLUMN
             column = engine->create_entity_with_transform();
             engine->add_component<tasy::rendering_entity>(column, "cube.mesh");
             auto& scale_column = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, column);
@@ -370,12 +407,87 @@ namespace angry
             pos_column.pos.y() = column_size.y() / 2.0f;
             pos_column.pos.x() = 1.5f;
 
+        // SENSOR BOX FOR COLUMN
+        // option 1
+             tasy::sensor_box sb = tasy::make_sensor_box_default();
+             sb.half_extends = column_size / 2.0f; // divided by 2 because is HALF extends
+             sb.half_extends += { 0.5f, 0.0f, 0.5f };
+             engine->add_component<tasy::sensor_box>(column, sb);
+        // option 2 : entity size
+            //engine->add_component<tasy::sensor_box>(column);
+        // DEBUG SIZE:
+            //auto& sensor_box_column = engine->find_component<tasy::sensor_box>(tasy::ecs::BOX_SENSOR_CMP_ID, column);
+            //std::cout << "sensor_box_column sensor: " << sensor_box_column.half_extends << std::endl;
+            //std::cout << "sensor_box_column sensor 2x: " << sensor_box_column.half_extends * 2 << std::endl;
+
             std::cout << "---END COLUMN---" << std::endl;
+            std::cout << "Player: " << player << std::endl;
+            std::cout << "Floor: " << floor << std::endl;
+            std::cout << "Column: " << column << std::endl;
+            std::cout << "---END INIT---" << std::endl;
         
 
         }
 
-        inline void fixed_update(tasy::engine* engine) {
+        inline void fixed_update(tasy::engine* engine) 
+        {
+        // PLAYER
+            if (engine->has_component(player, tasy::ecs::COLLISION_ID)) {
+                auto& player_coll_cmp = engine->find_component<tasy::collision>(tasy::ecs::COLLISION_ID, player);
+
+                for (size_t i = 0; i < player_coll_cmp.count; ++i)
+                {
+                    //if (collision.other_entity == column) // si quiero solo con columna
+
+                    switch (player_coll_cmp.data[i].contact_type) {
+
+                    case (tasy::ContactType::CONTACT): // Colisiones normales de coliders
+                        //std::cout << "Contact with: " << player_coll_cmp.data[i].other_entity << std::endl;
+                        break;
+                    }
+                }
+            }
+
+        // FLOOR
+            if (engine->has_component(floor, tasy::ecs::COLLISION_ID)) {
+                auto& floor_coll_cmp = engine->find_component<tasy::collision>(tasy::ecs::COLLISION_ID, floor);
+
+                for (size_t i = 0; i < floor_coll_cmp.count; ++i)
+                {
+                    switch (floor_coll_cmp.data[i].contact_type) {
+
+                    case (tasy::ContactType::CONTACT): // Colisiones normales de coliders
+                        //std::cout << "Contact with: " << floor_coll_cmp.data[i].other_entity << "this entity is: " << floor_coll_cmp.data[i].this_entity << std::endl;
+                        //std::cout << "floor other entity: " << floor_coll_cmp.data[i].other_entity << std::endl;
+                        break;
+                    }
+                }
+            }
+
+        // COLUMN
+            if (engine->has_component(column, tasy::ecs::COLLISION_ID)) {
+                auto& column_coll_cmp = engine->find_component<tasy::collision>(tasy::ecs::COLLISION_ID, column);
+
+                for (size_t i = 0; i < column_coll_cmp.count; ++i)
+                {
+                    switch (column_coll_cmp.data[i].contact_type) 
+                    {
+                    case (tasy::ContactType::CONTACT): // Colisiones normales de coliders
+                        std::cout << "Contact with: " << column_coll_cmp.data[i].other_entity << " this entity reporting is: " << column_coll_cmp.data[i].this_entity << std::endl;
+                        break;
+                    case (tasy::ContactType::TRIGGER_ENTER):
+                        std::cout << "Trigger entered by entity: " << column_coll_cmp.data[i].other_entity << std::endl;
+                        break;
+                    case (tasy::ContactType::TRIGGER_EXIT):
+                        std::cout << "Trigger exit by entity: " << column_coll_cmp.data[i].other_entity << std::endl;
+                        break;
+                    }
+                }
+            }
+
+
+
+            
             (void)engine;
             //float damp1 = engine->engine_physics_engine.get_linear_damping(player);
             //std::cout << "physx damp? " << damp1 << std::endl;

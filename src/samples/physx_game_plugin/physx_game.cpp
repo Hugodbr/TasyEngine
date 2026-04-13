@@ -13,17 +13,17 @@
 // DEScomenta esta linea de ABAJO que quieres probar
 
 // 1) Juego
-#define SKY
-//#define ANGRY
+//#define SKY
+#define ANGRY
 
 // 2) Tipo de físicas
 //#define KINEMATIC_VELOCITY
-#define KINEMATIC_ACCELERATION
-//#define DYNAMIC_FORCES // SOLO ANGRY
+//#define KINEMATIC_ACCELERATION
+#define DYNAMIC_FORCES // SOLO ANGRY
 //#define DYNAMIC_VELOCITY // SOLO ANGRY
 
 // 3) Tipo de camera (default es static)
-#define THIRD_PERSON_CAMERA 
+//#define THIRD_PERSON_CAMERA 
 
 namespace game_physics_updated {
 

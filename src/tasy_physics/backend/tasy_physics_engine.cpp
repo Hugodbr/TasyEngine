@@ -1178,9 +1178,19 @@ namespace tasy {
 
     collision_report physics_engine::get_collision_report()
     {
+        // std::cout << "-START COLLSION REPORT PHYSICS ENGINE------------" << std::endl;
+
         collision_report report = std::move(m_collision_report);
         m_collision_report = {};
 
+        // for (auto r : report.data) {
+        //     std::cout << "----------------------------" << std::endl;
+        //     std::cout << "REPORT COLLISION: en1 " << r.this_entity << " ent1 this " << std::endl;
+        //     std::cout << "REPORT COLLISION: en1 " << r.other_entity << " ent2 other "   << std::endl;
+        //     std::cout << "----------------------------" << std::endl;
+        // }
+
+        // std::cout << "-EEEEEEEND COLLSION REPORT PHYSICS ENGINE------------" << std::endl;
         return report;
     }
 
@@ -1196,7 +1206,7 @@ namespace tasy {
         m_collision_report.data.push_back({ ud1->entity, ud2->entity, ContactType::CONTACT });
         m_collision_report.data.push_back({ ud2->entity, ud1->entity, ContactType::CONTACT });
 #ifdef _DEBUG
-        //  std::cout << "COLLISION: en1 " << ud1->entity << " ent2 " << ud2->entity <<" \n";
+        //   std::cout << "NOTIFY CONTACT COLLISION: en1 " << ud1->entity << " ent2 " << ud2->entity <<" \n";
 #endif //_DEBUG
     }
 
@@ -1256,7 +1266,7 @@ namespace tasy {
 
             m_collision_report.data.push_back({ ud_trigger->entity, ud_other->entity, ContactType::TRIGGER_ENTER });
 
-            // std::cout << "enter trigger: en1 " << ud_trigger->entity << " ent2 " << ud_other->entity << " \n";
+            //  std::cout << "enter trigger: en1 " << ud_trigger->entity << " ent2 " << ud_other->entity << " \n";
 
         }
     }
@@ -1272,6 +1282,9 @@ namespace tasy {
                 return;
 
             m_collision_report.data.push_back({ ud_trigger->entity, ud_other->entity, ContactType::TRIGGER_EXIT });
+
+            // std::cout << "enter exit: en1 " << ud_trigger->entity << " ent2 " << ud_other->entity << " \n";
+
         }
     }
 

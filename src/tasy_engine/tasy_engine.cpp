@@ -236,13 +236,13 @@ namespace tasy{
         auto& pos = find_component<tasy::position>(ecs::POSITION_CMP_ID, ent);
         auto& orient = find_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent);
         vec3_f32 direction_vec = point - pos.pos;
-        const auto versor_pointing_dir = tasy::versor_look_z_up_rh(
+        const auto versor_pointing_dir = tasy::versor_look_z_up_lh(
             // XXX: Ogre's local coordinate systems are right-handed, thus resulting in a backwards forward vector for objects.
             // Therefore, the local direction of an object's 'forward' direction is the negative z direction.
             // So we pass the vector which we want to be our forward looking direction to this function. For that we negate the direction.
             // XXX: update 13/04/2026, we created right-handed and left-handed versions of the look functions,
             // so now we can pass the direction vector directly to the right-handed version of the function, which is more intuitive. 
-            direction_vec,
+            -direction_vec,
             upwards
         );
         //auto quat_expected = engine_rendering_system.backend.node_look_at(point, find_component<tasy::node>(ecs::NODE_CMP_ID,ent).node_id);
