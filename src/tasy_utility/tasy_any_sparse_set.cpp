@@ -15,6 +15,12 @@ namespace tasy {
         }
     }
 
+    void any_sparse_set::destroy_unchecked() {
+        data.destroy_unchecked();
+        indices.clear();
+        keys.clear();
+    }
+
     bool any_sparse_set::contains(const any_sparse_set::key_t key) const {
         return key < indices.size() && indices[key] != UNUSED;
     }

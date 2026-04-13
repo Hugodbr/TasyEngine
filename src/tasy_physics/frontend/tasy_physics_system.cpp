@@ -170,6 +170,7 @@ namespace tasy
 			//std::cout << "--------------------------------------------------------" << std::endl;
 
 			vec3_f32 previous_pos = pos.pos;
+			(void)previous_pos;
 
 			// Linear -----------------------------------------------------
 			float dt_f = static_cast<float>(dt);

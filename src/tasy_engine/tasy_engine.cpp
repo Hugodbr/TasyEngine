@@ -153,6 +153,8 @@ namespace tasy{
 		engine_input.cleanup();
         engine_rendering_system.cleanup(engine_ecs_system);
         engine_audio.close();
+
+        engine_ecs_system.destroy_raw();
     }
 
     TASY_API void engine::set_as_main_camera(tasy::entity ent)

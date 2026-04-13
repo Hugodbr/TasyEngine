@@ -5,8 +5,9 @@
 namespace tasy {
 	struct ecs {
         // The world, but it's a JOJO reference https://www.youtube.com/watch?v=NRBqnKjJ8AE
-        tasy::world zawarudo;
+        tasy::world zawarudo{};
         void init();
+        void destroy_raw();
         
         template <typename T>
         tasy::resource add_resource(T&& resource);

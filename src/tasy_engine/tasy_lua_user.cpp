@@ -544,8 +544,12 @@ void tasy::lua_user::load_lua_configuration(tasy::engine* engine, sol::table con
 
             engine->set_sky_dome(textura, curvatura, repeticion);
         }
-        sol::table sky_plane = config_data["sky_plane"];
-        if (!sky_plane.empty()) {
+
+        // FIXME: investigate why `level["Configuration"].sky_plane` is missing in the Lua table.
+        auto sky_plane_maybe = config_data.get<std::optional<sol::table>>("sky_plane");
+        // sol::table sky_plane = config_data["sky_plane"];
+        if (sky_plane_maybe.has_value()) {
+            auto sky_plane = sky_plane_maybe.value();
             std::string textura = sky_plane.get_or("textura", std::string("assets/2D/tiling.png"));
             //Entre 0 y 1
             float curvatura = sky_plane.get_or("curvatura", 0.0f);

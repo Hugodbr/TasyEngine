@@ -703,8 +703,8 @@ namespace tasy {
         }
         else if constexpr (std::is_same_v<T, tasy::sensor_box>) {
             static_assert(
-                ((sizeof...(Params) == 0 || (sizeof...(Params) == 1)
-                    && (std::is_same_v<std::decay_t<Params>, tasy::sensor_box> && ...))),
+                ((sizeof...(Params) == 0 || ((sizeof...(Params) == 1)
+                    && (std::is_same_v<std::decay_t<Params>, tasy::sensor_box> && ...)))),
                     "sensor_box expects one sensor_box or no additional arguments if the intent is to use AABB size!"
                     );
             if constexpr (sizeof...(Params) == 0)
@@ -717,8 +717,8 @@ namespace tasy {
         }
         else if constexpr (std::is_same_v<T, tasy::sensor_sphere>) {
             static_assert(
-                ((sizeof...(Params) == 0 || (sizeof...(Params) == 1)
-                    && (std::is_same_v<std::decay_t<Params>, tasy::sensor_sphere> && ...))),
+                ((sizeof...(Params) == 0 || ((sizeof...(Params) == 1)
+                    && (std::is_same_v<std::decay_t<Params>, tasy::sensor_sphere> && ...)))),
                     "sensor_sphere expects one sensor_sphere or no additional arguments if the intent is to use AABB size!"
                     );
             if constexpr (sizeof...(Params) == 0)
@@ -731,8 +731,8 @@ namespace tasy {
         }
         else if constexpr (std::is_same_v<T, tasy::sensor_capsule>) {
             static_assert(
-                ((sizeof...(Params) == 0 || (sizeof...(Params) == 1)
-                    && (std::is_same_v<std::decay_t<Params>, tasy::sensor_capsule> && ...))),
+                ((sizeof...(Params) == 0 || ((sizeof...(Params) == 1)
+                    && (std::is_same_v<std::decay_t<Params>, tasy::sensor_capsule> && ...)))),
                     "sensor_capsule expects one sensor_capsule or no additional arguments if the intent is to use AABB size!"
                     );
             if constexpr (sizeof...(Params) == 0)
@@ -745,8 +745,8 @@ namespace tasy {
         }
         else if constexpr (std::is_same_v<T, tasy::physics_material>) {
             static_assert(
-                ((sizeof...(Params) == 0 || (sizeof...(Params) == 1)
-                    && (std::is_same_v<std::decay_t<Params>, tasy::physics_material> && ...))),
+                ((sizeof...(Params) == 0 || ((sizeof...(Params) == 1)
+                    && (std::is_same_v<std::decay_t<Params>, tasy::physics_material> && ...)))),
                 "physics_material expects one physics_material or no additional arguments if the intent is to use default material!"
                 );
             if constexpr (sizeof...(Params) == 0)
