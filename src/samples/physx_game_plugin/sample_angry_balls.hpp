@@ -1,10 +1,13 @@
 #include <hamilton/tasy_spatial.hpp>
+#include <unordered_map>
 
 namespace angry 
 {
     tasy::entity player;
     tasy::entity floor;
     tasy::entity column;
+
+    std::unordered_map<tasy::entity, std::string> entity_name{};
 
     namespace kinematic 
     {
@@ -155,6 +158,9 @@ namespace angry
             std::cout << "Player: " << player << std::endl;
             std::cout << "Floor: " << floor << std::endl;
             std::cout << "Column: " << column << std::endl;
+            entity_name.insert({ player, "Player" });
+            entity_name.insert({ floor, "Floor" });
+            entity_name.insert({ column, "Column" });
             std::cout << "---END INIT---" << std::endl;
         }
 
@@ -286,6 +292,7 @@ namespace angry
 
             // Set a position for the player
             auto& pos_player = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, player);
+            pos_player.pos.x() = -1.0f;
             pos_player.pos.y() = 2.0f;
 
 // RIGIDBODY DYNAMIC
@@ -420,12 +427,14 @@ namespace angry
             //std::cout << "sensor_box_column sensor: " << sensor_box_column.half_extends << std::endl;
             //std::cout << "sensor_box_column sensor 2x: " << sensor_box_column.half_extends * 2 << std::endl;
 
-            std::cout << "---END COLUMN---" << std::endl;
-            std::cout << "Player: " << player << std::endl;
-            std::cout << "Floor: " << floor << std::endl;
-            std::cout << "Column: " << column << std::endl;
-            std::cout << "---END INIT---" << std::endl;
-        
+             std::cout << "---END COLUMN---" << std::endl;
+             std::cout << "Player: " << player << std::endl;
+             std::cout << "Floor: " << floor << std::endl;
+             std::cout << "Column: " << column << std::endl;
+             entity_name.insert({ player, "Player" });
+             entity_name.insert({ floor, "Floor" });
+             entity_name.insert({ column, "Column" });
+             std::cout << "---END INIT---" << std::endl;      
 
         }
 
@@ -468,26 +477,26 @@ namespace angry
             if (engine->has_component(column, tasy::ecs::COLLISION_ID)) {
                 auto& column_coll_cmp = engine->find_component<tasy::collision>(tasy::ecs::COLLISION_ID, column);
 
+                //std::cout << "SIZE: " << column_coll_cmp.count << std::endl;
+
                 for (size_t i = 0; i < column_coll_cmp.count; ++i)
                 {
                     switch (column_coll_cmp.data[i].contact_type) 
                     {
                     case (tasy::ContactType::CONTACT): // Colisiones normales de coliders
-                        std::cout << "Contact with: " << column_coll_cmp.data[i].other_entity << " this entity reporting is: " << column_coll_cmp.data[i].this_entity << std::endl;
+                        std::cout << "Contact with: " << entity_name.at(column_coll_cmp.data[i].other_entity) << " this entity reporting is: " << entity_name.at(column_coll_cmp.data[i].this_entity) << std::endl;
                         break;
                     case (tasy::ContactType::TRIGGER_ENTER):
-                        std::cout << "Trigger entered by entity: " << column_coll_cmp.data[i].other_entity << std::endl;
+                        std::cout << "Trigger entered by entity: " << entity_name.at(column_coll_cmp.data[i].other_entity) << std::endl;
                         break;
                     case (tasy::ContactType::TRIGGER_EXIT):
-                        std::cout << "Trigger exit by entity: " << column_coll_cmp.data[i].other_entity << std::endl;
+                        std::cout << "Trigger exit by entity: " << entity_name.at(column_coll_cmp.data[i].other_entity) << std::endl;
                         break;
                     }
                 }
             }
 
-
-
-            
+                        
             (void)engine;
             //float damp1 = engine->engine_physics_engine.get_linear_damping(player);
             //std::cout << "physx damp? " << damp1 << std::endl;
@@ -498,7 +507,7 @@ namespace angry
 /// FORCE ORIENTED MOTION ============================================================================================
         namespace forces
         {
-            float force_mag = 60.0f;
+            float force_mag = 40.0f;
 
 
             inline void update_input(tasy::engine* eng) 
@@ -525,15 +534,15 @@ namespace angry
 
                 }
                 if (eng->get_key(tasy::input::Key::Space)) {
-                    eng->add_force(player, -up * force_mag, tasy::force_mode::FORCE);
+                    eng->add_force(player, up * force_mag, tasy::force_mode::FORCE);
                 }
 
                 if (eng->get_key(tasy::input::Left)) {
-                    eng->add_torque(player, up * force_mag, tasy::force_mode::FORCE);
+                    eng->add_torque(player, up * force_mag/2.0f, tasy::force_mode::FORCE);
 
                 }
                 if (eng->get_key(tasy::input::Right)) {
-                    eng->add_torque(player, -up * force_mag, tasy::force_mode::FORCE);
+                    eng->add_torque(player, -up * force_mag/2.0f, tasy::force_mode::FORCE);
                 }
             
             }

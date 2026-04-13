@@ -1178,19 +1178,21 @@ namespace tasy {
 
     collision_report physics_engine::get_collision_report()
     {
-        // std::cout << "-START COLLSION REPORT PHYSICS ENGINE------------" << std::endl;
+        //if (m_collision_report.data.size() > 0)
+        //    std::cout << "-START COLLSION REPORT PHYSICS ENGINE------------SIZE : " << m_collision_report.data.size()  <<  std::endl;
 
         collision_report report = std::move(m_collision_report);
         m_collision_report = {};
 
-        // for (auto r : report.data) {
-        //     std::cout << "----------------------------" << std::endl;
-        //     std::cout << "REPORT COLLISION: en1 " << r.this_entity << " ent1 this " << std::endl;
-        //     std::cout << "REPORT COLLISION: en1 " << r.other_entity << " ent2 other "   << std::endl;
-        //     std::cout << "----------------------------" << std::endl;
-        // }
+         //for (auto r : report.data) {
+         //    std::cout << "----------------------------" << std::endl;
+         //    std::cout << "REPORT COLLISION: en1 " << r.this_entity << " ent1 this " << std::endl;
+         //    std::cout << "REPORT COLLISION: en1 " << r.other_entity << " ent2 other "   << std::endl;
+         //    std::cout << "----------------------------" << std::endl;
+         //}
 
-        // std::cout << "-EEEEEEEND COLLSION REPORT PHYSICS ENGINE------------" << std::endl;
+        //std::cout << "-EEEEEEEND COLLSION REPORT PHYSICS ENGINE------------" << std::endl;
+
         return report;
     }
 
@@ -1221,11 +1223,8 @@ namespace tasy {
         if (it2 == m_entity_actor_map.end())
             return;
 
-
-
         physx::PxRigidActor* rigidactor1 = it1->second->rigid_actor.get();
         physx::PxRigidActor* rigidactor2 = it2->second->rigid_actor.get();
-
 
         notifyContact(rigidactor1, rigidactor2);
     }
