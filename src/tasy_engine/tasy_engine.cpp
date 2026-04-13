@@ -140,6 +140,8 @@ namespace tasy{
         //GAME
         if(end_game) end_game(this);
         
+        // XXX: read <./tasy_lua_user.hpp:14>!
+        engine_lua.destroy();
         //ENGINE
         const BOOL freed = FreeLibrary(game_plugin);
         if(!freed){
@@ -234,10 +236,12 @@ namespace tasy{
         auto& pos = find_component<tasy::position>(ecs::POSITION_CMP_ID, ent);
         auto& orient = find_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent);
         vec3_f32 direction_vec = point - pos.pos;
-        const auto versor_pointing_dir = tasy::versor_look_z_up(
+        const auto versor_pointing_dir = tasy::versor_look_z_up_lh(
             // XXX: Ogre's local coordinate systems are right-handed, thus resulting in a backwards forward vector for objects.
             // Therefore, the local direction of an object's 'forward' direction is the negative z direction.
-            // So we pass the vector which we want to be our forward looking direction to this function. For that we negate the direction. 
+            // So we pass the vector which we want to be our forward looking direction to this function. For that we negate the direction.
+            // XXX: update 13/04/2026, we created right-handed and left-handed versions of the look functions,
+            // so now we can pass the direction vector directly to the right-handed version of the function, which is more intuitive. 
             -direction_vec,
             upwards
         );
@@ -565,65 +569,22 @@ namespace tasy{
         //engine_input.
     }
 
+#pragma endregion
+
+#pragma region Lua
+
     void engine::load_level(const std::string& level)
     {
-        try {
-
-            // Ejecutamos el script y recogemos la tabla
-            sol::state& st = engine_lua.get_lua_state();
-
-            sol::table nivel_data = st.script_file(level);
-
-            // Recorremos la tabla creando las entidades
-            for (auto& pair : nivel_data) {
-                std::string nombre_clave = pair.first.as<std::string>();
-                sol::table data = pair.second.as<sol::table>();
-                // Si es configuración, delegamos a nuestra función experta
-                if (nombre_clave == "Configuracion") {
-                    load_lua_configuration(data);
-                }
-                // Si es una entidad normal
-                else {
-                    sol::table components_lua = data["components"];
-
-                    if (components_lua.valid()) {
-                        tasy::entity nueva_entidad = create_entity();
-
-                        // Inyectamos los componentes usando la fabrica
-                        engine_lua.get_lua_component_registry()->parse_lua_components(components_lua, nueva_entidad);
-                    }
-                }
-            }
-
-        }
-        catch (const sol::error&) {
-            
-            unreachable();
-        }
+        engine_lua.load_level(this, level);
     }
 
-    void engine::load_lua_configuration(sol::table config_data)
+    void engine::instantiate(const std::string& path)
     {
-
-        // Cargamos el SkyDome (Si existe en el archivo Lua)
-        if (config_data["sky_dome"].valid()) {
-            sol::table sky_dome = config_data["sky_dome"];
-
-            // Usamos .get_or() por si a tu amiga se le olvida poner un parámetro, que tenga valores por defecto y no crashee
-            std::string textura = sky_dome.get_or("textura", std::string("assets/2D/tiling.png"));
-            float curvatura = sky_dome.get_or("curvatura", 30.0f);
-            float repeticion = sky_dome.get_or("repeticion", 1.0f);
-
-            set_sky_dome(textura, curvatura, repeticion);
-        }
-
-        // estaria bien para un futuro añadir aqui gravedad
-        // añadir en Lua 'gravedad = -9.8'
-        // if (config_data["gravedad"].valid()) { ... }
+        engine_lua.instantiate(this, path);
     }
-
 
 #pragma endregion
+
 
     
 }

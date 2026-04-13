@@ -11,6 +11,7 @@ nivel["Configuracion"] = {
 
 -- Camara con su tag
 nivel["CamaraPrincipal"] = {
+    -- prefab = "assets/prefabs/camera.lua"
     components = {
        tag_camera = TagCamera.new(),
        position = Position.new(Vec3(12.0, 12.0, 12.0)),
