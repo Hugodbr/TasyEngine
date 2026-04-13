@@ -23,9 +23,22 @@ project(tasy_engine)
 
     # message(STATUS "[DEBUG] CMAKE_INSTALL_PREFIX: ${CMAKE_INSTALL_PREFIX}")
     add_executable(${PROJECT_NAME})
-    set_target_properties(${PROJECT_NAME} PROPERTIES ENABLE_EXPORTS TRUE)
+    set_target_properties(
+        ${PROJECT_NAME}
+        PROPERTIES
+            ENABLE_EXPORTS TRUE
+            # WIN32_EXECUTABLE TRUE
+    )
     target_compile_definitions(${PROJECT_NAME} PRIVATE TASY_API_EXPORT=true)
 
+    # XXX: Mockup of what to do to hide the console window in release mode.
+    # if (CMAKE_BUILD_TYPE STREQUAL "Release" OR $<CONFIG:Release>)
+    #     if (MSVC)
+    #         target_link_options(${PROJECT_NAME} PRIVATE "/SUBSYSTEM:WINDOWS" "/ENTRY:mainCRTStartup")
+    #     else()
+    #         target_link_options(${PROJECT_NAME} PRIVATE "-mwindows" "-Wl,/ENTRY:mainCRTStartup")
+    #     endif()
+    # endif()
 
     # We link them in the order of their tiers to ensure that dependencies are correctly resolved.
     target_link_libraries(${PROJECT_NAME} PUBLIC tasy_compile_options) # link transitively
