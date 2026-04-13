@@ -223,8 +223,6 @@ namespace game_physics_updated {
         // 2. CARGAMOS EL NIVEL DE PRUEBA
         engine->load_level("assets/nivel_1.lua");
 
-        // RENDERING
-        //auto scene = engine->create_and_push_scene();
 
 
         //UI-----------------------------------------------------------------------------
@@ -311,6 +309,27 @@ namespace game_physics_updated {
 		eng->add_component<tasy::world_image>(world_image_test_ent, "assets/2D/stone_bricks.png");
 		eng->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, world_image_test_ent).pos = tasy::vec3_f32{ 0,0,0 };
 		eng->look_towards_entity(world_image_test_ent, THE_CAMERA, tasy::vec3_f32{ 0,1,0 });
+
+        tasy::particle_generator p_gen_data{ tasy::make_particle_generator_default() };
+        p_gen_data.type = tasy::particle_generator::et_point;
+        p_gen_data.particle_type = tasy::particle_generator::PT_STAR;
+
+        p_gen_data.quota = 500;
+        //p_gen_data.texture_name = "assets/2D/stone_bricks.png";
+        p_gen_data.particle_size = tasy::vec2_f32{ 1.0f,1.0f };
+        p_gen_data.emision_direction = tasy::vec3_f32{ 0.0f,1.0f,0.0f };
+        p_gen_data.particles_initial_velocity = 10.0f;
+        p_gen_data.angle = 30.0f;
+        p_gen_data.particles_per_second = 10.0f;
+        p_gen_data.time_to_live = 0.5f;
+        p_gen_data.start_spectrum_initial_color = tasy::vec4_f32{ 1.0f,0.0f,0.0f,1.0f };
+        p_gen_data.end_spectrum_initial_color = tasy::vec4_f32{ 0.0f,0.0f,1.0f,0.0f };
+        p_gen_data.colour_change_per_second = tasy::vec4_f32{ -0.02f,0.0f,0.0f,0.0f };
+        p_gen_data.particle_generates_with_random_rotation = true;
+        p_gen_data.particle_min_rotation_speed = 0.0f;
+        p_gen_data.particle_max_rotation_speed = 20.0f;
+
+        eng->add_component<tasy::particle_generator>(world_image_test_ent, p_gen_data);
     }
     void update_prueba_world_image(tasy::engine* eng) {
         auto& pos = eng->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, world_image_test_ent);
@@ -425,7 +444,7 @@ namespace game_physics_updated {
 
               //init_lua(engine);
   //          load_level(engine);
-            init_lua_macro_test(engine);
+            //init_lua_macro_test(engine);
 
             //CREATE CAMARA
 
@@ -437,22 +456,28 @@ namespace game_physics_updated {
             //CREATE LIGHT
             //engine->add_component<tasy::light>(THE_CAMERA, tasy::light::LT_POINT, tasy::vec3_f32{ 1.0f,1.0f,1.0f }, 10000.0f);
 
-           bind_lua_entities(engine);
+            //bind_lua_entities(engine);
 
             //PLEASE PUT YOUR EXAMPLES IN A FUNCTION BELOW=================================================
 
-			//create_axis(engine);
-            //prueba_Audio(engine);
+			create_axis(engine);
+            prueba_Audio(engine);
 
-            auto spk = engine->iter_leading<tasy::speaker>(tasy::ecs::SPEAKER_CMP_ID);
-            for (auto [entity, speaker] : spk) {
-                engine->play_sound(entity);
-            }
-            
+            //auto spk = engine->iter_leading<tasy::speaker>(tasy::ecs::SPEAKER_CMP_ID);
+            //for (auto [entity, speaker] : spk) {
+            //    engine->play_sound(entity);
+            //}
+
+            THE_CAMERA = engine->create_entity_with_transform();
+            engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, THE_CAMERA).pos = tasy::vec3_f32{10,10,10};
+            engine->add_component<tasy::camera>(THE_CAMERA);
+            engine->look_towards_point(THE_CAMERA, tasy::vec3_f32{ 0, 0, 0 });
+            engine->set_as_main_camera(THE_CAMERA);
+            engine->add_component<tasy::light>(THE_CAMERA, tasy::light::LT_POINT, tasy::vec3_f32{ 1.0f,1.0f,1.0f }, 10000.0f);
 
             init_physics_test(engine);
-            //sky_dome_creation(engine);
-			//prueba_world_image(engine);
+            sky_dome_creation(engine);
+			prueba_world_image(engine);
         }
         __declspec(dllexport) void update_game(tasy::engine* engine) {
             (void)engine;
@@ -460,7 +485,7 @@ namespace game_physics_updated {
             //PLEASE PUT YOUR EXAMPLES IN A FUNCTION BELOW=================================================
            // prueba_input(engine);
             
-           // update_prueba_world_image(engine);
+           update_prueba_world_image(engine);
             //update_third_person_camera(engine);
 
 
