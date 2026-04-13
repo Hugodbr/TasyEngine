@@ -477,6 +477,8 @@ namespace tasy {
          */
         TASY_API void update_physics();
 
+        TASY_API void set_entity_active_physics(tasy::entity entity, bool active);
+
         TASY_API void lock_rb_dynamic_axis(tasy::entity entity, bool state, tasy::Axis_Lock axis_lock);
         /**
          * Raycast collision detection
