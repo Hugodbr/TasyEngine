@@ -97,6 +97,11 @@ namespace tasy{
 
         void set_screen_size(tasy::vec2<int> screen_size);
 
+        void play_animation(const rendering_entity_id_t ent, const std::string& anim);
+		void stop_animation(const rendering_entity_id_t ent, const std::string& anim);
+        std::vector<std::string> print_all_entity_animations_currently_playing(const rendering_entity_id_t entity_id);
+        std::vector<std::string> print_all_animations_names_for_entity(const rendering_entity_id_t entity_id);
+
         void load_material_for_sky_dome(const std::string& png_path);
 
         void set_sky_dome(const std::string& png_path, float curvature, float tiling, float distance, bool draw_first);
@@ -212,6 +217,9 @@ namespace tasy{
         tasy::vec3_f32 get_bounding_box_size(const Ogre::Entity* render_ent);
 
         void render_gizmos(const physics_debug_data&);
+
+        std::unordered_map<Ogre::Entity*, std::unordered_map<std::string, Ogre::AnimationState*>> animation_storage{};
+
     private:
         //vec3_f32 get_mesh_size_multiplier_to_convert_to_normalized_cube(Ogre::Entity* ent);
 
