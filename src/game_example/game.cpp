@@ -331,11 +331,11 @@ namespace game_physics_updated {
 
         eng->add_component<tasy::particle_generator>(world_image_test_ent, p_gen_data);
     }
-    void update_prueba_world_image(tasy::engine* eng) {
-        auto& pos = eng->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, world_image_test_ent);
-	
+    void input_based_entity_movement(tasy::engine* eng, tasy::entity ent) {
+        auto& pos = eng->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ent);
+
         if (eng->get_key(tasy::input::Key::W)) {
-			pos.pos += tasy::vec3_f32{ 0,0,1 } * 5.0f * (float)eng->get_dt();
+            pos.pos += tasy::vec3_f32{ 0,0,1 } * 5.0f * (float)eng->get_dt();
         }
         if (eng->get_key(tasy::input::Key::S)) {
             pos.pos += tasy::vec3_f32{ 0,0,-1 } * 5.0f * (float)eng->get_dt();
@@ -352,6 +352,9 @@ namespace game_physics_updated {
         if (eng->get_key(tasy::input::Key::LControl)) {
             pos.pos += tasy::vec3_f32{ 0,-1,0 } * 5.0f * (float)eng->get_dt();
         }
+    }
+    void update_prueba_world_image(tasy::engine* eng) {
+        input_based_entity_movement(eng, world_image_test_ent);
         eng->look_towards_entity(world_image_test_ent, THE_CAMERA, tasy::vec3_f32{ 0,1,0 });
     }
 
@@ -443,21 +446,22 @@ namespace game_physics_updated {
     tasy::entity ogre_animated_entity;
     void animation_test(tasy::engine* eng) {
         ogre_animated_entity = eng->create_entity_with_transform();
-        eng->add_component<tasy::rendering_entity>(ogre_animated_entity, "Sinbad.mesh");
+        eng->add_component<tasy::rendering_entity>(ogre_animated_entity, "assets/3D/Raccoon.mesh");
         eng->get_all_entity_animations(ogre_animated_entity);
-        eng->play_animation(ogre_animated_entity, "RunTop");
-        eng->play_animation(ogre_animated_entity, "RunBase");
+        eng->play_animation(ogre_animated_entity, "Idle");
+        //eng->play_animation(ogre_animated_entity, "2.Walk");
         eng->get_all_entity_animations_currently_playing(ogre_animated_entity);
         playing_anim = true;
     }
     void update_anim_test(tasy::engine* eng) {
+        input_based_entity_movement(eng, ogre_animated_entity);
         if (eng->get_key_down(tasy::input::Enter)) {
             std::cout << "Toggle Anim\n";
             if (playing_anim) {
-                eng->stop_animation(ogre_animated_entity, "RunBase");
+                eng->stop_animation(ogre_animated_entity, "2.Walk");
             }
             else {
-                eng->play_animation(ogre_animated_entity, "RunBase");
+                eng->play_animation(ogre_animated_entity, "2.Walk");
             }
             playing_anim = !playing_anim;
         }
@@ -502,7 +506,7 @@ namespace game_physics_updated {
 
             init_physics_test(engine);
             sky_dome_creation(engine);
-			prueba_world_image(engine);
+			//prueba_world_image(engine);
 
             animation_test(engine);
         }
@@ -512,7 +516,8 @@ namespace game_physics_updated {
             //PLEASE PUT YOUR EXAMPLES IN A FUNCTION BELOW=================================================
            // prueba_input(engine);
             
-           update_prueba_world_image(engine);
+            update_anim_test(engine);
+           //update_prueba_world_image(engine);
            update_anim_test(engine);
             //update_third_person_camera(engine);
 

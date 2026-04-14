@@ -211,7 +211,7 @@ namespace tasy{
         else {
             std::cout << "Anims currently playing:\n";
             for (auto anim : ss->second) {
-                std::cout << "   " << anim.first << "\n";
+                std::cout << "   \"" << anim.first << "\"\n";
                 vec.push_back(anim.first);
             }
         }
