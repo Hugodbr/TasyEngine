@@ -11,7 +11,8 @@ namespace tasy {
         (void)ecs;
 		backend.init_ogre();
     }
-    void rendering_frontend::update(tasy::ecs& ecs) {
+    void rendering_frontend::update(tasy::ecs& ecs, double delta_time) {
+        update_animations(delta_time);
 		update_cameras_data(ecs);
         update_nodes_visibility(ecs);
         update_render_objects_transforms(ecs);
@@ -290,6 +291,15 @@ namespace tasy {
         const auto& view = ecs.iter_leading<const tasy::camera&>(ecs::CAMERA_CMP_ID);
         for (auto [entity_id, camera_cmp] : view) {
             backend.update_camera_data(camera_cmp);
+        }
+    }
+
+    void rendering_frontend::update_animations(double delta_time)
+    {
+        for (auto& ent_anims : backend.animation_storage) {
+            for (auto& anim : ent_anims.second) {
+                anim.second->addTime(Ogre::Real(delta_time));
+            }
         }
     }
 

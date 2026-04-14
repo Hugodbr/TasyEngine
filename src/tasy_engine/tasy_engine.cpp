@@ -127,7 +127,7 @@ namespace tasy{
             time_since_last_fixed_update -= time_between_fixed_updates;
         }
 
-        engine_rendering_system.update(engine_ecs_system);
+        engine_rendering_system.update(engine_ecs_system, get_dt());
 
         //If either ogre or the game demands the close, or the number of scenes on the stack is zero end the game
         return game_should_continue && 
@@ -381,6 +381,34 @@ namespace tasy{
     }
     TASY_API void engine::erase_panel(tasy::panel pan) {
         engine_rendering_system.backend.tasy_ui.erase_panel(pan);
+    }
+
+    TASY_API void engine::play_animation(tasy::entity ent_id, std::string anim_name)
+    {
+        tasy::debugbreak_fail_if(!engine_ecs_system.has_component(ecs::RENDERING_ENTITY_CMP_ID,ent_id), "This entity does not have a rendering entity attached, so it cannot have animations");
+        auto f = find_component<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id);
+        engine_rendering_system.backend.play_animation(f.rendering_entity_id, anim_name);
+    }
+
+    TASY_API void engine::stop_animation(tasy::entity ent_id, std::string anim_name)
+    {
+        tasy::debugbreak_fail_if(!engine_ecs_system.has_component(ecs::RENDERING_ENTITY_CMP_ID, ent_id), "This entity does not have a rendering entity attached, so it cannot have animations");
+        auto f = find_component<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id);
+        engine_rendering_system.backend.stop_animation(f.rendering_entity_id, anim_name);
+    }
+
+    TASY_API std::vector<std::string> engine::get_all_entity_animations(tasy::entity ent_id)
+    {
+        tasy::debugbreak_fail_if(!engine_ecs_system.has_component(ecs::RENDERING_ENTITY_CMP_ID, ent_id), "This entity does not have a rendering entity attached, so it cannot have animations");
+        auto f = find_component<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id);
+        return engine_rendering_system.backend.print_all_animations_names_for_entity(f.rendering_entity_id);
+    }
+
+    TASY_API std::vector<std::string> engine::get_all_entity_animations_currently_playing(tasy::entity ent_id)
+    {
+        tasy::debugbreak_fail_if(!engine_ecs_system.has_component(ecs::RENDERING_ENTITY_CMP_ID, ent_id), "This entity does not have a rendering entity attached, so it cannot have animations");
+        auto f = find_component<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id);
+        return engine_rendering_system.backend.print_all_entity_animations_currently_playing(f.rendering_entity_id);
     }
 
 #pragma endregion

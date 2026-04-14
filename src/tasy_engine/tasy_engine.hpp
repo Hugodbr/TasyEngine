@@ -300,6 +300,13 @@ namespace tasy {
         TASY_API void show_only_one_panel(const tasy::panel);
         TASY_API void erase_panel(tasy::panel);
 #pragma endregion
+
+#pragma region RENDERING 3D
+        TASY_API void play_animation(tasy::entity ent_id, std::string anim_name);
+        TASY_API void stop_animation(tasy::entity ent_id, std::string anim_name);
+        TASY_API std::vector<std::string> get_all_entity_animations(tasy::entity ent_id);
+        TASY_API std::vector<std::string> get_all_entity_animations_currently_playing(tasy::entity ent_id);
+#pragma endregion
         
         /**
          * @note utility functions can be sourced OUTSIDE of engine struct, it is already pretty cluttered
@@ -511,8 +518,8 @@ namespace tasy {
 
 
 
-        double get_dt() const { return dt; }
-        double get_t() const { return t; }
+        inline double get_dt() const { return dt; }
+        inline double get_t() const { return t; }
     private:
         std::chrono::steady_clock::time_point last_frame_time_stamp;
 

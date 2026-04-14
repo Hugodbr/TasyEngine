@@ -19,7 +19,7 @@ namespace tasy {
 		//friend struct engine;
 
 		void init(tasy::ecs& ecs);
-		void update(tasy::ecs& ecs);
+		void update(tasy::ecs& ecs, double delta_time);
 		void cleanup(tasy::ecs& ecs);
 
 		bool demands_close();
@@ -86,6 +86,7 @@ namespace tasy {
 		void render_one_frame();
 		void update_particle_generators(tasy::ecs& ecs);
 		void update_cameras_data(tasy::ecs& ecs);
+		void update_animations(double delta_time);
 		
 		//Function that gets size of the window rect based on rect and handle.
 		int window_width;

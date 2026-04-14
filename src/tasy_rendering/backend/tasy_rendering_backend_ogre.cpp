@@ -163,6 +163,91 @@ namespace tasy{
 		window->resize(static_cast<unsigned int>(screen_size.x()), static_cast<unsigned int>(screen_size.y()));
     }
 
+    void rendering_backend_ogre::play_animation(const rendering_entity_id_t ent, const std::string& anim)
+    {
+        auto entity = entity_storage.get_elem(ent);
+
+        if (!entity->hasAnimationState(anim)) {
+            std::cout << "WARNING: La animación que se está buscando ("+anim+") no existe en esta entidad. La animación no se reproducirá\n";
+            return;
+        }
+
+        auto nmtn = entity->getAnimationState(anim);
+        animation_storage[entity][anim] = nmtn;
+
+        nmtn->setLoop(true);
+        nmtn->setEnabled(true);
+        nmtn->setWeight(1.0f);
+    }
+
+    void rendering_backend_ogre::stop_animation(const rendering_entity_id_t ent, const std::string& anim_name)
+    {
+        auto entity = entity_storage.get_elem(ent);
+
+        auto previous_anim = animation_storage.find(entity);
+        if (previous_anim != animation_storage.end()) {
+            auto anim = previous_anim->second.find(anim_name);
+            if (anim != previous_anim->second.end()) {
+                anim->second->setEnabled(false);
+                previous_anim->second.erase(anim_name);
+            }
+            else {
+                std::cout << "\nWARNING: This entity has no animation with this name currently running. You sure that call needs to be made?\n";
+            }
+        }
+        else {
+            std::cout << "\nWARNING: This entity has no animations. Are you sure this call needs to be made?\n";
+        }
+    }
+
+    std::vector<std::string> rendering_backend_ogre::print_all_entity_animations_currently_playing(const rendering_entity_id_t entity_id)
+    {
+        auto ent = entity_storage.get_elem(entity_id);
+        std::vector<std::string> vec{};
+        auto ss = animation_storage.find(ent);
+        if (ss == animation_storage.end()) {
+            std::cout << "This entity has no animations currently playing\n";
+        }
+        else {
+            std::cout << "Anims currently playing:\n";
+            for (auto anim : ss->second) {
+                std::cout << "   " << anim.first << "\n";
+                vec.push_back(anim.first);
+            }
+        }
+
+        return vec;
+    }
+
+    std::vector<std::string> rendering_backend_ogre::print_all_animations_names_for_entity(const rendering_entity_id_t entity_id)
+    {
+		auto entity = entity_storage.get_elem(entity_id);
+
+        std::vector<std::string> names = {};
+
+        if (!entity)
+            return names;
+
+        Ogre::AnimationStateSet* animSet = entity->getAllAnimationStates();
+
+        if (!animSet)
+            return names;
+
+        Ogre::AnimationStateIterator it = animSet->getAnimationStateIterator();
+		std::cout << "Printing all animation names for entity with id " << entity_id.value << ":\n";
+        while (it.hasMoreElements())
+        {
+            Ogre::AnimationState* animState = it.getNext();
+            if (animState) {
+                std::string anim_name = animState->getAnimationName();
+                names.push_back(anim_name);
+				std::cout << "Anim with name: " << anim_name << '\n';
+            }
+        }
+
+        return names;
+    }
+
     void rendering_backend_ogre::load_material_for_sky_dome(const std::string& png_path)
     {
 		add_path_to_ogre_resource_loading(png_path);

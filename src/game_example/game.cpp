@@ -439,6 +439,31 @@ namespace game_physics_updated {
         );
     }
 
+    bool playing_anim = false;
+    tasy::entity ogre_animated_entity;
+    void animation_test(tasy::engine* eng) {
+        ogre_animated_entity = eng->create_entity_with_transform();
+        eng->add_component<tasy::rendering_entity>(ogre_animated_entity, "Sinbad.mesh");
+        eng->get_all_entity_animations(ogre_animated_entity);
+        eng->play_animation(ogre_animated_entity, "RunTop");
+        eng->play_animation(ogre_animated_entity, "RunBase");
+        eng->get_all_entity_animations_currently_playing(ogre_animated_entity);
+        playing_anim = true;
+    }
+    void update_anim_test(tasy::engine* eng) {
+        if (eng->get_key_down(tasy::input::Enter)) {
+            std::cout << "Toggle Anim\n";
+            if (playing_anim) {
+                eng->stop_animation(ogre_animated_entity, "RunBase");
+            }
+            else {
+                eng->play_animation(ogre_animated_entity, "RunBase");
+            }
+            playing_anim = !playing_anim;
+        }
+
+    }
+
     extern "C" {
         __declspec(dllexport) void init_game(tasy::engine* engine) {
 
@@ -478,6 +503,8 @@ namespace game_physics_updated {
             init_physics_test(engine);
             sky_dome_creation(engine);
 			prueba_world_image(engine);
+
+            animation_test(engine);
         }
         __declspec(dllexport) void update_game(tasy::engine* engine) {
             (void)engine;
@@ -486,6 +513,7 @@ namespace game_physics_updated {
            // prueba_input(engine);
             
            update_prueba_world_image(engine);
+           update_anim_test(engine);
             //update_third_person_camera(engine);
 
 
