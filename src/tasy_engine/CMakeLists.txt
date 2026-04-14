@@ -40,6 +40,11 @@ project(tasy_engine)
     #     endif()
     # endif()
 
+    set_target_properties(
+        tasy_utility tasy_component tasy_ecs tasy_physics tasy_input tasy_rendering tasy_scripting tasy_audio
+        PROPERTIES
+            FOLDER "TasyEngineTargets"
+    )
     # We link them in the order of their tiers to ensure that dependencies are correctly resolved.
     target_link_libraries(${PROJECT_NAME} PUBLIC tasy_compile_options) # link transitively
     target_link_libraries(

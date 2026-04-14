@@ -22,7 +22,12 @@ project(tasy_rendering)
         SOURCE_DIR ${TASY_SOURCE_DIRECTORY}/src/tasy_component
     )
     FetchContent_MakeAvailable(tasy_compile_options tasy_rendering_ogre tasy_component tasy_ecs)
-    
+    set_target_properties(
+        tasy_rendering_ogre
+        PROPERTIES
+            FOLDER "TasyEngineTargets"
+    )
+
     add_library(${PROJECT_NAME})
     target_link_libraries(${PROJECT_NAME} PUBLIC tasy_rendering_ogre tasy_component tasy_ecs)
     target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options)
