@@ -358,9 +358,9 @@ namespace angry
 
     // SENSOR BOX
         // option 1
-             //tasy::sensor_box sb = tasy::make_sensor_box_default();
-             //sb.half_extends += { 0.5f, 0.5f, 0.5f };
-             //engine->add_component<tasy::sensor_box>(player, sb);
+             tasy::sensor_box sb = tasy::make_sensor_box_default();
+             sb.half_extends += { 0.5f, 0.5f, 0.5f };
+             engine->add_component<tasy::sensor_box>(player, sb);
         // option 2 : entity size
             //engine->add_component<tasy::sensor_box>(player);
         // DEBUG SIZE:
@@ -386,7 +386,7 @@ namespace angry
             //std::cout << "floor current size: " << scale_floor.scale * aabb_floor << std::endl;
             engine->add_component<tasy::rigidbody_static>(floor);
             engine->add_component<tasy::collider_box>(floor);
-            //engine->add_component<tasy::sensor_box>(floor);
+            engine->add_component<tasy::sensor_box>(floor);
             //auto& coll_box_floor = engine->find_component<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, floor);
             //std::cout << "floor static collider half: " << coll_box_floor.half_extends << std::endl;
             //std::cout << "floor static collider2x: " << coll_box_floor.half_extends * 2 << std::endl;
@@ -416,10 +416,10 @@ namespace angry
 
         // SENSOR BOX FOR COLUMN
         // option 1
-             tasy::sensor_box sb = tasy::make_sensor_box_default();
-             sb.half_extends = column_size / 2.0f; // divided by 2 because is HALF extends
-             sb.half_extends += { 0.5f, 0.0f, 0.5f };
-             engine->add_component<tasy::sensor_box>(column, sb);
+             tasy::sensor_box sb2 = tasy::make_sensor_box_default();
+             sb2.half_extends = column_size / 2.0f; // divided by 2 because is HALF extends
+             sb2.half_extends += { 0.5f, 0.0f, 0.5f };
+             engine->add_component<tasy::sensor_box>(column, sb2);
         // option 2 : entity size
             //engine->add_component<tasy::sensor_box>(column);
         // DEBUG SIZE:
@@ -543,6 +543,9 @@ namespace angry
                 }
                 if (eng->get_key(tasy::input::Right)) {
                     eng->add_torque(player, -up * force_mag/2.0f, tasy::force_mode::FORCE);
+                }
+                if (eng->get_key_down(tasy::input::P)) {
+                    eng->erase_component<tasy::rigidbody_dynamic>(player);
                 }
             
             }

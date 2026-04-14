@@ -477,6 +477,8 @@ namespace tasy {
          */
         TASY_API void update_physics();
 
+        TASY_API void set_entity_active_physics(tasy::entity entity, bool active);
+
         TASY_API void lock_rb_dynamic_axis(tasy::entity entity, bool state, tasy::Axis_Lock axis_lock);
         /**
          * Raycast collision detection
@@ -873,7 +875,18 @@ namespace tasy {
             erase_component<tasy::scale>(ecs::SCALE_CMP_ID, ent_id);
         }
         //PHYSICS================================================================================================================================================================
-
+        else if constexpr (std::is_same_v<T, tasy::rigidbody_dynamic>) {
+            physics_api::mark_to_destroy_physical_entity(ent_id, physical_world);
+            erase_component<tasy::rigidbody_dynamic>(ecs::RB_DYNAMIC_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::rigidbody_static>) {
+            physics_api::mark_to_destroy_physical_entity(ent_id, physical_world);
+            erase_component<tasy::rigidbody_static>(ecs::RB_STATIC_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::rigidbody_kinematic>) {
+            physics_api::mark_to_destroy_physical_entity(ent_id, physical_world);
+            erase_component<tasy::rigidbody_kinematic>(ecs::RB_KINEMATIC_CMP_ID, ent_id);
+        }
         //RENDERING================================================================================================================================================================
         else if constexpr (std::is_same_v<T, tasy::node>) {
             engine_rendering_system.erase_node(engine_ecs_system, ent_id);

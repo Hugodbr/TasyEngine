@@ -216,7 +216,6 @@ namespace tasy {
 
         physx::PxRigidActor* rigidactor = it->second->rigid_actor.get();
         assert(rigidactor && "[physics_engine::destroy_entity_actor] Something went wrong. Entity actor being destroyed but it doesn't have an actor!");
-        delete static_cast<physx_user_data*>(rigidactor->userData);
         if (rigidactor && rigidactor->getScene() == gScene)
             gScene->removeActor(*rigidactor);
 
@@ -954,8 +953,10 @@ namespace tasy {
     void physics_engine::add_force(entity entity, vec3_f32 force, tasy::force_mode force_mode)
     {
         auto it = m_entity_actor_map.find(entity);
-        assert(it != m_entity_actor_map.end() && "[physics_engine::addForce] Entity is not in the map!");
-
+        if (it == m_entity_actor_map.end()) {
+            std::cout << "[physics_engine::addForce][WARNING] Entity is not in the map: " << entity << ". Trying to apply a force to an entity that does not have a rigidbody." << std::endl;
+            return;
+        }
         actor* a_actor = it->second.get();
 
         if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
@@ -993,7 +994,10 @@ namespace tasy {
     void physics_engine::add_torque(entity entity, vec3_f32 torque, tasy::force_mode force_mode)
     {
         auto it = m_entity_actor_map.find(entity);
-        assert(it != m_entity_actor_map.end() && "[physics_engine::add_torque] Entity is not in the map!");
+        if (it == m_entity_actor_map.end()) {
+            std::cout << "[physics_engine::addForce][WARNING] Entity is not in the map: " << entity << ". Trying to apply a torque to an entity that does not have a rigidbody." << std::endl;
+            return;
+        } 
 
         const actor* a_actor = it->second.get();
 
@@ -1032,7 +1036,10 @@ namespace tasy {
     void physics_engine::clear_forces(entity entity, force_mode mode)
     {
         auto it = m_entity_actor_map.find(entity);
-        assert(it != m_entity_actor_map.end() && "[physics_engine::clear_force] Entity is not in the map!");
+        if (it == m_entity_actor_map.end()) {
+            std::cout << "[physics_engine::addForce][WARNING] Entity is not in the map: " << entity << ". Trying to clear forces to an entity that does not have a rigidbody." << std::endl;
+            return;
+        }
 
         const actor* a_actor = it->second.get();
 
@@ -1056,7 +1063,10 @@ namespace tasy {
     void physics_engine::clear_torques(entity entity, force_mode mode)
     {
         auto it = m_entity_actor_map.find(entity);
-        assert(it != m_entity_actor_map.end() && "[physics_engine::clear_torques] Entity is not in the map!");
+        if (it == m_entity_actor_map.end()) {
+            std::cout << "[physics_engine::addForce][WARNING] Entity is not in the map: " << entity << ". Trying to claer torques to an entity that does not have a rigidbody." << std::endl;
+            return;
+        }
 
         const actor* a_actor = it->second.get();
 
@@ -1259,9 +1269,8 @@ namespace tasy {
             auto* ud_trigger = static_cast<physx_user_data*>(pairs[i].triggerActor->userData);
             auto* ud_other = static_cast<physx_user_data*>(pairs[i].otherActor->userData);
 
-            assert(ud_trigger && ud_other && "[physics_engine::notifyTriggerEnter] Nullptr at userData. Something is wrong.");
-            if (!ud_trigger || !ud_other)
-                return;
+            if (!ud_trigger || !ud_other) // Entity was deleted? Continue
+                continue;
 
             m_collision_report.data.push_back({ ud_trigger->entity, ud_other->entity, ContactType::TRIGGER_ENTER });
 
@@ -1276,9 +1285,8 @@ namespace tasy {
             auto* ud_trigger = static_cast<physx_user_data*>(pairs[i].triggerActor->userData);
             auto* ud_other = static_cast<physx_user_data*>(pairs[i].otherActor->userData);
 
-            assert(ud_trigger && ud_other && "[physics_engine::notifyTriggerExit] Nullptr at userData. Something is wrong.");
-            if (!ud_trigger || !ud_other)
-                return;
+            if (!ud_trigger || !ud_other) // Entity was deleted? Continue
+                continue;
 
             m_collision_report.data.push_back({ ud_trigger->entity, ud_other->entity, ContactType::TRIGGER_EXIT });
 

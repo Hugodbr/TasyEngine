@@ -544,6 +544,14 @@ namespace tasy{
         physics_api::update_now(engine_ecs_system, physical_world, engine_physics_system);
     }
 
+    void engine::set_entity_active_physics(tasy::entity entity, bool active)
+    {
+        if (active)
+            physics_api::mark_to_add_physical_entity_to_world(entity, physical_world);
+        else
+            physics_api::mark_to_remove_physical_entity_from_world(entity, physical_world);
+    }
+
     void engine::lock_rb_dynamic_axis(tasy::entity entity, bool state, tasy::Axis_Lock axis_lock) {
         physics_api::lock_axis(entity, state, axis_lock, engine_physics_engine);
     }
