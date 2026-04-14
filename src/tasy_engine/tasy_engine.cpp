@@ -14,12 +14,33 @@
 //Componentes que incluimos a Lua:
 #include <backend/components/tasy_node.hpp>
 #include <tasy_speaker.hpp>
+
 namespace tasy{
 
     void engine::init() {
 
         //Initialize all the modules and systems
-        engine_ecs_system.init();
+        engine_ecs_system.init<
+            position, orientation, scale, 
+            rendering_entity, world_image, camera, light, particle_generator, node,
+            button, image2d, rect,
+            speaker, speaker_core, speaker_spatial, bank, event, listener,
+            velocity, acceleration, rigidbody_static, rigidbody_dynamic, rigidbody_kinematic, physics_material,
+            collider_box, collider_sphere, collider_capsule,
+            sensor_box, sensor_sphere, sensor_capsule,
+            collider_plane, collision
+        >(
+            {
+                ecs::POSITION_CMP_ID, ecs::ORIENTATION_CMP_ID, ecs::SCALE_CMP_ID,
+                ecs::RENDERING_ENTITY_CMP_ID, ecs::WORLD_IMAGE, ecs::CAMERA_CMP_ID, ecs::LIGHT_CMP_ID, ecs::PARTICLE_GENERATOR_CMP_ID, ecs::NODE_CMP_ID,
+                ecs::BUTTON_CMP_ID, ecs::IMAGE2D_CMP_ID, ecs::RECT_CMP_ID,
+                ecs::SPEAKER_CMP_ID, ecs::SPEAKER_CORE_CMP_ID, ecs::SPEAKER_SPATIAL_CMP_ID, ecs::BANK_CMP_ID, ecs::EVENT_CMP_ID, ecs::LISTENER_CMP_ID,
+                ecs::VELOCITY_CMP_ID, ecs::ACCELERATION_CMP_ID, ecs::RB_STATIC_CMP_ID, ecs::RB_DYNAMIC_CMP_ID, ecs::RB_KINEMATIC_CMP_ID, ecs::PHYSICS_MATERIAL_CMP_ID,
+                ecs::BOX_COLLIDER_CMP_ID, ecs::SPHERE_COLLIDER_CMP_ID, ecs::CAPSULE_COLLIDER_CMP_ID,
+                ecs::BOX_SENSOR_CMP_ID, ecs::SPHERE_SENSOR_CMP_ID, ecs::CAPSULE_SENSOR_CMP_ID,
+                ecs::PLANE_COLLIDER_CMP_ID, ecs::COLLISION_ID
+            }
+        );
         engine_rendering_system.init(engine_ecs_system);
 
         //// TODO: Inicializamos el OverlaySystem (esto es lo que estaba en ogre_main_loop)

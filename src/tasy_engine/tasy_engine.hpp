@@ -166,7 +166,7 @@ namespace tasy {
          */
         template <typename T>
         tasy::component register_component(const std::string& lua_name, const std::string& registry_name, auto lua_usertype) {
-            tasy::component cmp_id = engine_ecs_system.register_component();
+            tasy::component cmp_id = engine_ecs_system.register_component<T>();
 
             auto usertype = engine_lua.get_lua_state().new_usertype<T>(lua_name,
                 sol::default_constructor

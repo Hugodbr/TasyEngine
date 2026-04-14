@@ -124,6 +124,8 @@ namespace tasy {
          * Devuelve un identificador único y libre para un componente.
          */
         component allocate_component();
+        
+        void register_component_sized(const component id, const std::size_t component_size);
         /**
          * Para poder usar un componente primero hay que registrar ese tippo de componente con esta función.
          * El parametro que recibe es un id de componente que esté libre, facilmente obtenible con la función allocate_component()
@@ -488,7 +490,8 @@ namespace tasy {
     }
 
     template <typename T>
-    inline void world::register_resource(const resource id, T &&res) {
+    inline void world::register_resource(const resource id, T &&res)
+    {
         resources.register_identifier(id);
         const auto stored = get_registered_resource(id);
         resource_store.insert<T>(stored.read_index(), std::move(res));
