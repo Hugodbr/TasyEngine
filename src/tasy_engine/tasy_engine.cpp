@@ -14,12 +14,33 @@
 //Componentes que incluimos a Lua:
 #include <backend/components/tasy_node.hpp>
 #include <tasy_speaker.hpp>
+
 namespace tasy{
 
     void engine::init() {
 
         //Initialize all the modules and systems
-        engine_ecs_system.init();
+        engine_ecs_system.init<
+            position, orientation, scale, 
+            rendering_entity, world_image, camera, light, particle_generator, node,
+            button, image2d, rect,
+            speaker, speaker_core, speaker_spatial, bank, event, listener,
+            velocity, acceleration, rigidbody_static, rigidbody_dynamic, rigidbody_kinematic, physics_material,
+            collider_box, collider_sphere, collider_capsule,
+            sensor_box, sensor_sphere, sensor_capsule,
+            collider_plane, collision
+        >(
+            {
+                ecs::POSITION_CMP_ID, ecs::ORIENTATION_CMP_ID, ecs::SCALE_CMP_ID,
+                ecs::RENDERING_ENTITY_CMP_ID, ecs::WORLD_IMAGE, ecs::CAMERA_CMP_ID, ecs::LIGHT_CMP_ID, ecs::PARTICLE_GENERATOR_CMP_ID, ecs::NODE_CMP_ID,
+                ecs::BUTTON_CMP_ID, ecs::IMAGE2D_CMP_ID, ecs::RECT_CMP_ID,
+                ecs::SPEAKER_CMP_ID, ecs::SPEAKER_CORE_CMP_ID, ecs::SPEAKER_SPATIAL_CMP_ID, ecs::BANK_CMP_ID, ecs::EVENT_CMP_ID, ecs::LISTENER_CMP_ID,
+                ecs::VELOCITY_CMP_ID, ecs::ACCELERATION_CMP_ID, ecs::RB_STATIC_CMP_ID, ecs::RB_DYNAMIC_CMP_ID, ecs::RB_KINEMATIC_CMP_ID, ecs::PHYSICS_MATERIAL_CMP_ID,
+                ecs::BOX_COLLIDER_CMP_ID, ecs::SPHERE_COLLIDER_CMP_ID, ecs::CAPSULE_COLLIDER_CMP_ID,
+                ecs::BOX_SENSOR_CMP_ID, ecs::SPHERE_SENSOR_CMP_ID, ecs::CAPSULE_SENSOR_CMP_ID,
+                ecs::PLANE_COLLIDER_CMP_ID, ecs::COLLISION_ID
+            }
+        );
         engine_rendering_system.init(engine_ecs_system);
 
         //// TODO: Inicializamos el OverlaySystem (esto es lo que estaba en ogre_main_loop)
@@ -140,6 +161,8 @@ namespace tasy{
         //GAME
         if(end_game) end_game(this);
         
+        // XXX: read <./tasy_lua_user.hpp:14>!
+        engine_lua.destroy();
         //ENGINE
         const BOOL freed = FreeLibrary(game_plugin);
         if(!freed){
@@ -151,6 +174,8 @@ namespace tasy{
 		engine_input.cleanup();
         engine_rendering_system.cleanup(engine_ecs_system);
         engine_audio.close();
+
+        engine_ecs_system.destroy_raw();
     }
 
     TASY_API void engine::set_as_main_camera(tasy::entity ent)
@@ -234,10 +259,12 @@ namespace tasy{
         auto& pos = find_component<tasy::position>(ecs::POSITION_CMP_ID, ent);
         auto& orient = find_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent);
         vec3_f32 direction_vec = point - pos.pos;
-        const auto versor_pointing_dir = tasy::versor_look_z_up(
+        const auto versor_pointing_dir = tasy::versor_look_z_up_lh(
             // XXX: Ogre's local coordinate systems are right-handed, thus resulting in a backwards forward vector for objects.
             // Therefore, the local direction of an object's 'forward' direction is the negative z direction.
-            // So we pass the vector which we want to be our forward looking direction to this function. For that we negate the direction. 
+            // So we pass the vector which we want to be our forward looking direction to this function. For that we negate the direction.
+            // XXX: update 13/04/2026, we created right-handed and left-handed versions of the look functions,
+            // so now we can pass the direction vector directly to the right-handed version of the function, which is more intuitive. 
             -direction_vec,
             upwards
         );
@@ -536,6 +563,14 @@ namespace tasy{
 
     void engine::update_physics() {
         physics_api::update_now(engine_ecs_system, physical_world, engine_physics_system);
+    }
+
+    void engine::set_entity_active_physics(tasy::entity entity, bool active)
+    {
+        if (active)
+            physics_api::mark_to_add_physical_entity_to_world(entity, physical_world);
+        else
+            physics_api::mark_to_remove_physical_entity_from_world(entity, physical_world);
     }
 
     void engine::lock_rb_dynamic_axis(tasy::entity entity, bool state, tasy::Axis_Lock axis_lock) {

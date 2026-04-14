@@ -1,6 +1,12 @@
 #ifndef TASY_SPATIAL_HPP
 #define TASY_SPATIAL_HPP
 
+#pragma message ( \
+    "[tasy] note: tasy_spatial.hpp contains functions for spatial manipulation of directions, points and orientations via vectors and quaternions.\n" \
+    "[tasy] warning: some of this operations currently assume LEFT-HANDED coordinate system. Verify the handedness of the function you are using.\n" \
+    "[tasy] note: to clarify this issue, we will begin marking the functions in this unit with '_lh' for left-handed and '_rh' for right-handed." \
+)
+
 #include "tasy_quaternion.hpp"
 #include "tasy_vec.hpp"
 
@@ -49,7 +55,7 @@ namespace tasy {
      * Enemies looking towards the player. But handling that they should be standing up.
      */
     template <typename S>
-    quaternion<S> quaternion_look_z_up(const vec3<S> forward, const vec3<S> upwards);
+    quaternion<S> quaternion_look_z_up_lh(const vec3<S> forward, const vec3<S> upwards);
 
     /**
      * Returns a versor (unit quaternion) that rotates an object so that its local
@@ -71,7 +77,16 @@ namespace tasy {
      * @return A versor representing the requested orientation.
      */
     template <typename S>
-    versor<S> versor_look_z_up(const vec3<S> forward, const vec3<S> upwards);
+    versor<S> versor_look_z_up_fast_lh(const vec3<S> forward, const vec3<S> upwards);
+
+
+    template <typename S>
+    versor<S> versor_look_z_up_lh(const vec3<S> forward, const vec3<S> upwards);
+
+    template <typename S>
+    quaternion<S> quaternion_look_z_up_rh(const vec3<S> forward, const vec3<S> upwards);
+    template <typename S>
+    versor<S> versor_look_z_up_rh(const vec3<S> forward, const vec3<S> upwards);
 
     /**
      * Returns a quaternion representing a rotation of `angle` radians around `axis`.
@@ -251,9 +266,8 @@ namespace tasy {
             (forward.z() + k) * norm_rcp
         };
     }
-
     template <typename S>
-    versor<S> versor_look_z_up(const vec3<S> forward, const vec3<S> upwards) {
+    versor<S> versor_look_z_up_fast_lh(const vec3<S> forward, const vec3<S> upwards) {
         const vec3<S> front = forward.normalized(); 
         const vec3<S> left = vec3<S>::cross(upwards, front).normalized();
         const vec3<S> up = vec3<S>::cross(front, left);
@@ -267,9 +281,111 @@ namespace tasy {
             k
         };
     }
+    template <typename S>
+    versor<S> versor_look_z_up_lh(const vec3<S> forward, const vec3<S> upwards) {
+        const vec3<S> front = forward.normalized(); 
+        const vec3<S> left = vec3<S>::cross(upwards, front).normalized();
+        const vec3<S> up = vec3<S>::cross(front, left);
+
+        // consider 4 branches
+        const S k = std::sqrt(static_cast<S>(1) + left.x() + up.y() + front.z()) * static_cast<S>(0.5);
+        const S k4_rcp = static_cast<S>(0.25) / k;
+        if (k >= static_cast<S>(std::numeric_limits<S>::epsilon())) {
+            return versor<S>{
+                (up.z() - front.y()) * k4_rcp,
+                (front.x() - left.z()) * k4_rcp,
+                (left.y() - up.x()) * k4_rcp,
+                k
+            };
+        } else if ((left.x() > up.y()) && (left.x() > front.z())) {
+            const S t = std::sqrt(static_cast<S>(1) + left.x() - up.y() - front.z()) * static_cast<S>(0.5);
+            const S t4_rcp = static_cast<S>(0.25) / t;
+            return versor<S>{
+                t,
+                (left.y() + up.x()) * t4_rcp,
+                (left.z() + front.x()) * t4_rcp,
+                (up.z() - front.y()) * t4_rcp
+            };
+        } else if (up.y() > front.z()) {
+            const S t = std::sqrt(static_cast<S>(1) - left.x() + up.y() - front.z()) * static_cast<S>(0.5);
+            const S t4_rcp = static_cast<S>(0.25) / t;
+            return versor<S>{
+                (left.y() + up.x()) * t4_rcp,
+                t,
+                (up.z() + front.y()) * t4_rcp,
+                (front.x() - left.z()) * t4_rcp
+            };
+        } else {
+            const S t = std::sqrt(static_cast<S>(1) - left.x() - up.y() + front.z()) * static_cast<S>(0.5);
+            const S t4_rcp = static_cast<S>(0.25) / t;
+            return versor<S>{
+                (left.z() + front.x()) * t4_rcp,
+                (up.z() + front.y()) * t4_rcp,
+                t,
+                (left.y() - up.x()) * t4_rcp
+            };
+        }
+    }
+    template <typename S>
+    quaternion<S> quaternion_look_z_up_rh(const vec3<S> forward, const vec3<S> upwards) {
+        const vec3<S> front = forward.normalized(); 
+        const vec3<S> right = vec3<S>::cross(front, upwards).normalized();
+        const vec3<S> up = vec3<S>::cross(right, front);
+        
+        return quaternion<S>{
+            (up.z() - front.y()),
+            (front.x() - right.z()),
+            (right.y() - up.x()),
+            (static_cast<S>(1) + right.x() + up.y() + front.z())
+        };
+    }
+    template <typename S>
+    versor<S> versor_look_z_up_rh(const vec3<S> forward, const vec3<S> upwards) {
+        const vec3<S> front = forward.normalized(); 
+        const vec3<S> right = vec3<S>::cross(front, upwards).normalized();
+        const vec3<S> up = vec3<S>::cross(right, front);
+        
+        const S k = std::sqrt(static_cast<S>(1) + right.x() + up.y() + front.z()) * static_cast<S>(0.5);
+        const S k4_rcp = static_cast<S>(0.25) / k;
+        if (k >= static_cast<S>(std::numeric_limits<S>::epsilon())) {
+            return versor<S>{
+                (up.z() - front.y()) * k4_rcp,
+                (front.x() - right.z()) * k4_rcp,
+                (right.y() - up.x()) * k4_rcp,
+                k
+            };
+        } else if ((right.x() > up.y()) && (right.x() > front.z())) {
+            const S t = std::sqrt(static_cast<S>(1) + right.x() - up.y() - front.z()) * static_cast<S>(0.5);
+            const S t4_rcp = static_cast<S>(0.25) / t;
+            return versor<S>{
+                t,
+                (right.y() + up.x()) * t4_rcp,
+                (right.z() + front.x()) * t4_rcp,
+                (up.z() - front.y()) * t4_rcp
+            };
+        } else if (up.y() > front.z()) {
+            const S t = std::sqrt(static_cast<S>(1) - right.x() + up.y() - front.z()) * static_cast<S>(0.5);
+            const S t4_rcp = static_cast<S>(0.25) / t;
+            return versor<S>{
+                (right.y() + up.x()) * t4_rcp,
+                t,
+                (up.z() + front.y()) * t4_rcp,
+                (front.x() - right.z()) * t4_rcp
+            };
+        } else {
+            const S t = std::sqrt(static_cast<S>(1) - right.x() - up.y() + front.z()) * static_cast<S>(0.5);
+            const S t4_rcp = static_cast<S>(0.25) / t;
+            return versor<S>{
+                (right.z() + front.x()) * t4_rcp,
+                (up.z() + front.y()) * t4_rcp,
+                t,
+                (right.y() - up.x()) * t4_rcp
+            };
+        }
+    }
 
     template <typename S>
-    quaternion<S> quaternion_look_z_up(const vec3<S> forward, const vec3<S> upwards) {
+    quaternion<S> quaternion_look_z_up_lh(const vec3<S> forward, const vec3<S> upwards) {
         const vec3<S> front = forward.normalized(); 
         const vec3<S> left = vec3<S>::cross(upwards, front).normalized();
         const vec3<S> up = vec3<S>::cross(front, left);

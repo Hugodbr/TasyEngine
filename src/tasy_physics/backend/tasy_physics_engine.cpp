@@ -190,6 +190,24 @@ namespace tasy {
         return true;
     }
 
+    bool physics_engine::entity_actor_is_at_scene(tasy::entity entity)
+    {
+        //assert(gScene && "[physics_engine::remove_entity_actor_from_scene] There's NO physx scene!");
+
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::remove_entity_actor_from_scene] Entity is not in the map!");
+        if (it == m_entity_actor_map.end())
+            return false;
+
+        physx::PxRigidActor* rigidactor = it->second->rigid_actor.get();
+        //assert(rigidactor && "[physics_engine::remove_entity_actor_from_scene] Something went wrong. Entity being removed from scene but it doesn't have an actor!");
+        //assert(rigidactor->getScene() == gScene && "[physics_engine::remove_entity_actor_from_scene] Entity is being removed from a scene it is not in, why?");
+        if (rigidactor && rigidactor->getScene() == gScene)
+            return true;
+
+        return true;
+    }
+
     bool physics_engine::entity_has_actor(entity entity)
     {
         auto it = m_entity_actor_map.find(entity);
@@ -216,7 +234,6 @@ namespace tasy {
 
         physx::PxRigidActor* rigidactor = it->second->rigid_actor.get();
         assert(rigidactor && "[physics_engine::destroy_entity_actor] Something went wrong. Entity actor being destroyed but it doesn't have an actor!");
-        delete static_cast<physx_user_data*>(rigidactor->userData);
         if (rigidactor && rigidactor->getScene() == gScene)
             gScene->removeActor(*rigidactor);
 
@@ -954,8 +971,10 @@ namespace tasy {
     void physics_engine::add_force(entity entity, vec3_f32 force, tasy::force_mode force_mode)
     {
         auto it = m_entity_actor_map.find(entity);
-        assert(it != m_entity_actor_map.end() && "[physics_engine::addForce] Entity is not in the map!");
-
+        if (it == m_entity_actor_map.end()) {
+            std::cout << "[physics_engine::addForce][WARNING] Entity is not in the map: " << entity << ". Trying to apply a force to an entity that does not have a rigidbody." << std::endl;
+            return;
+        }
         actor* a_actor = it->second.get();
 
         if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
@@ -993,7 +1012,10 @@ namespace tasy {
     void physics_engine::add_torque(entity entity, vec3_f32 torque, tasy::force_mode force_mode)
     {
         auto it = m_entity_actor_map.find(entity);
-        assert(it != m_entity_actor_map.end() && "[physics_engine::add_torque] Entity is not in the map!");
+        if (it == m_entity_actor_map.end()) {
+            std::cout << "[physics_engine::addForce][WARNING] Entity is not in the map: " << entity << ". Trying to apply a torque to an entity that does not have a rigidbody." << std::endl;
+            return;
+        } 
 
         const actor* a_actor = it->second.get();
 
@@ -1032,7 +1054,10 @@ namespace tasy {
     void physics_engine::clear_forces(entity entity, force_mode mode)
     {
         auto it = m_entity_actor_map.find(entity);
-        assert(it != m_entity_actor_map.end() && "[physics_engine::clear_force] Entity is not in the map!");
+        if (it == m_entity_actor_map.end()) {
+            std::cout << "[physics_engine::addForce][WARNING] Entity is not in the map: " << entity << ". Trying to clear forces to an entity that does not have a rigidbody." << std::endl;
+            return;
+        }
 
         const actor* a_actor = it->second.get();
 
@@ -1056,7 +1081,10 @@ namespace tasy {
     void physics_engine::clear_torques(entity entity, force_mode mode)
     {
         auto it = m_entity_actor_map.find(entity);
-        assert(it != m_entity_actor_map.end() && "[physics_engine::clear_torques] Entity is not in the map!");
+        if (it == m_entity_actor_map.end()) {
+            std::cout << "[physics_engine::addForce][WARNING] Entity is not in the map: " << entity << ". Trying to claer torques to an entity that does not have a rigidbody." << std::endl;
+            return;
+        }
 
         const actor* a_actor = it->second.get();
 
@@ -1178,8 +1206,20 @@ namespace tasy {
 
     collision_report physics_engine::get_collision_report()
     {
+        //if (m_collision_report.data.size() > 0)
+        //    std::cout << "-START COLLSION REPORT PHYSICS ENGINE------------SIZE : " << m_collision_report.data.size()  <<  std::endl;
+
         collision_report report = std::move(m_collision_report);
         m_collision_report = {};
+
+         //for (auto r : report.data) {
+         //    std::cout << "----------------------------" << std::endl;
+         //    std::cout << "REPORT COLLISION: en1 " << r.this_entity << " ent1 this " << std::endl;
+         //    std::cout << "REPORT COLLISION: en1 " << r.other_entity << " ent2 other "   << std::endl;
+         //    std::cout << "----------------------------" << std::endl;
+         //}
+
+        //std::cout << "-EEEEEEEND COLLSION REPORT PHYSICS ENGINE------------" << std::endl;
 
         return report;
     }
@@ -1196,7 +1236,7 @@ namespace tasy {
         m_collision_report.data.push_back({ ud1->entity, ud2->entity, ContactType::CONTACT });
         m_collision_report.data.push_back({ ud2->entity, ud1->entity, ContactType::CONTACT });
 #ifdef _DEBUG
-        //  std::cout << "COLLISION: en1 " << ud1->entity << " ent2 " << ud2->entity <<" \n";
+        //   std::cout << "NOTIFY CONTACT COLLISION: en1 " << ud1->entity << " ent2 " << ud2->entity <<" \n";
 #endif //_DEBUG
     }
 
@@ -1211,11 +1251,8 @@ namespace tasy {
         if (it2 == m_entity_actor_map.end())
             return;
 
-
-
         physx::PxRigidActor* rigidactor1 = it1->second->rigid_actor.get();
         physx::PxRigidActor* rigidactor2 = it2->second->rigid_actor.get();
-
 
         notifyContact(rigidactor1, rigidactor2);
     }
@@ -1250,13 +1287,12 @@ namespace tasy {
             auto* ud_trigger = static_cast<physx_user_data*>(pairs[i].triggerActor->userData);
             auto* ud_other = static_cast<physx_user_data*>(pairs[i].otherActor->userData);
 
-            assert(ud_trigger && ud_other && "[physics_engine::notifyTriggerEnter] Nullptr at userData. Something is wrong.");
-            if (!ud_trigger || !ud_other)
-                return;
+            if (!ud_trigger || !ud_other) // Entity was deleted? Continue
+                continue;
 
             m_collision_report.data.push_back({ ud_trigger->entity, ud_other->entity, ContactType::TRIGGER_ENTER });
 
-            // std::cout << "enter trigger: en1 " << ud_trigger->entity << " ent2 " << ud_other->entity << " \n";
+            //  std::cout << "enter trigger: en1 " << ud_trigger->entity << " ent2 " << ud_other->entity << " \n";
 
         }
     }
@@ -1267,11 +1303,13 @@ namespace tasy {
             auto* ud_trigger = static_cast<physx_user_data*>(pairs[i].triggerActor->userData);
             auto* ud_other = static_cast<physx_user_data*>(pairs[i].otherActor->userData);
 
-            assert(ud_trigger && ud_other && "[physics_engine::notifyTriggerExit] Nullptr at userData. Something is wrong.");
-            if (!ud_trigger || !ud_other)
-                return;
+            if (!ud_trigger || !ud_other) // Entity was deleted? Continue
+                continue;
 
             m_collision_report.data.push_back({ ud_trigger->entity, ud_other->entity, ContactType::TRIGGER_EXIT });
+
+            // std::cout << "enter exit: en1 " << ud_trigger->entity << " ent2 " << ud_other->entity << " \n";
+
         }
     }
 

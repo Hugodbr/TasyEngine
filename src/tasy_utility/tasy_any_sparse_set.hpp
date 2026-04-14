@@ -121,6 +121,10 @@ public:
      */
     //size_t max_size(){data.}
 
+    template <typename T>
+    void destroy();
+    void destroy_unchecked();
+
     //MODIFIERS---------------------------------------------------
     /**
      * Erase all elements from the container
@@ -191,6 +195,9 @@ public:
      */
     template <class T>
     bool erase_ok(const any_sparse_set::key_t key);
+
+    void erase_raw(const any_sparse_set::key_t key, const std::size_t size);
+    bool erase_raw_ok(const any_sparse_set::key_t key, const std::size_t size);
 
     /**
      * Exchanges the contents of the container with those of other. Does not invoke any move, copy, or swap operations on individual elements.
@@ -297,6 +304,13 @@ inline any_sparse_set::view<T> any_sparse_set::iter() {
 template <class T>
 inline any_sparse_set::view<const T> any_sparse_set::iter() const {
     return view<const T>{*this};
+}
+
+template <typename T>
+inline void any_sparse_set::destroy() {
+    data.destroy<T>();
+    indices.clear();
+    keys.clear();
 }
 
 // METHOD DECLARATION-----------------------------------------------------------------

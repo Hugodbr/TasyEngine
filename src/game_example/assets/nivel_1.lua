@@ -2,25 +2,42 @@ local nivel = {}
 
 -- Configuración general
 nivel["Configuracion"] = {
-    sky_dome = { 
-        textura = "assets/2D/tiling.png", 
-        curvatura = 30.0, 
-        repeticion = 1.0 
+    -- sky_dome = { 
+    --     textura = "assets/2D/tiling.png", 
+    --     curvatura = 30.0, 
+    --     repeticion = 1.0 
+    -- }
+    sky_plane = {
+        curvatura = 1.0,
+        textura = "assets/2D/towers.jpg",
+        repeticion = 1000,
+        segmentos_en_y = 100,
+        segmentos_en_x = 100,
+        dibujar_primero = true,
+        escala = 1000
     }
 }
 
 -- Camara con su tag
 nivel["CamaraPrincipal"] = {
-    prefab = "assets/prefabs/camera.lua"
-}
-
-nivel["LuzPrincipal"] = {
+    -- prefab = "assets/prefabs/camera.lua"
     components = {
-        -- tipo 0 (LT_POINT), color (0.35, 0.35, 0.55), distancia 1000.0
-        light = Light.new(0, Vec3(1,1,1), 1000000.0),
-        position = Position.new(Vec3(5.0, 5.0, 5.0))
+        tag_camera = TagCamera.new(),
+        position = Position.new(Vec3(12.0, 12.0, 12.0)),
+        orientation = Orientation.make_orientation_default(),
+        scale = Scale.new(Vec3(1.0, 1.0, 1.0)),
+        camera = Camera.new(),
+        light = Light.new(0, Vec3(1,1,1), 1000000.0)
     }
 }
+
+-- nivel["LuzPrincipal"] = {
+--     components = {
+--         -- tipo 0 (LT_POINT), color (0.35, 0.35, 0.55), distancia 1000.0
+--         light = Light.new(0, Vec3(1,1,1), 1000000.0),
+--         position = Position.new(Vec3(5.0, 5.0, 5.0))
+--     }
+-- }
 
 -- jugador en la coordenada X=500
 nivel["MiJugador"] = {
@@ -35,6 +52,7 @@ nivel["MiJugador"] = {
         -- world_image = Image2d.new("assets/2D/stone_bricks.png"),
         -- prueba de audio
         -- speaker = Speaker.new("sound.wav")
+        rendering_entity = Rendering_entity.new("ogre.mesh")
 
     }
 }

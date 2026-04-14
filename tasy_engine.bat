@@ -16,6 +16,13 @@ if errorlevel 0 (
 set architecture_input=
 
 if "%1" == "" (
+    @REM :: White text on default background
+    @REM COLOR 0F
+    @REM echo "COLOR = ok"
+    @REM :: RED text on default background
+    @REM COLOR 0C
+    @REM echo "COLOR = deprecated" 
+
     echo Enter the target architecture: 
     echo   available: x64,   x86   
     set /p architecture_input=":"

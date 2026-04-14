@@ -42,6 +42,17 @@ project(ecstasy)
         physx_game_plugin
     )
 
+    set_target_properties(
+        game_plugin
+        ogre_main_loop
+        sdl_main_loop
+        tasy_music
+        # physx_main_loop
+        physx_game_plugin
+        PROPERTIES
+            FOLDER "TasySampleTargets"
+    )
+
     add_custom_target(
         ${PROJECT_NAME} ALL
         DEPENDS

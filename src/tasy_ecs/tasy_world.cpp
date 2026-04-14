@@ -1,6 +1,24 @@
 #include "tasy_world.hpp"
 
-tasy::entity tasy::world::allocate_entity() {
+void tasy::world::destroy_storages_raw() {
+    for (auto &storage : storages.iter()) {
+        storage.destroy_raw();
+    }
+    storages.clear();
+}
+
+void tasy::world::destroy_raw() {
+    destroy_storages_raw();
+
+    // TODO: move each to their respective destroy function
+    resource_store.resources.clear();
+    entities.allocator.identifiers.clear();
+    components.allocator.identifiers.clear();
+    resources.allocator.identifiers.clear();
+}
+
+tasy::entity tasy::world::allocate_entity()
+{
     return entities.allocate_identifier();
 }
 void tasy::world::register_entity(const entity id) {
@@ -14,6 +32,9 @@ void tasy::world::unregister_entity(const entity id) {
         "and then unregister the entity identifier."
     );
     */
+    for (auto &storage : storages.iter()) {
+        storage.erase_raw_ok(id);
+    }
 	auto updated_id = entities.get_identifier_registered_expect(id); // Check that the entity is registered, and get its identifier for later use.
     entities.unregister_identifier(updated_id.raw());
 }
@@ -25,10 +46,27 @@ void tasy::world::free_entity(const entity id) {
 tasy::component tasy::world::allocate_component() {
     return components.allocate_identifier();
 }
+void tasy::world::register_component_sized(const component id, const std::size_t component_size) {
+    components.register_identifier(id);
+    const auto stored = get_registered_component(id);
+    storages.insert(
+        stored.read_index(),
+        storage{
+            .components{},
+            .component_size = component_size,
+            .flags = storage::flags::flags_none
+        }
+    );        
+}
 void tasy::world::register_component(const component id) {
     components.register_identifier(id);
     const auto stored = get_registered_component(id);
     storages.insert(stored.read_index(), storage{});
+    tasy::unimplemented_fail(
+        "deprecation error: this functionality is now incomplete, "
+        "as we require to know the size of the component to be registered in order to create its storage."
+        "Please use `register_component_sized` instead."
+    );
 }
 void tasy::world::unregister_component(const component id) {
     const auto stored = get_registered_component(id);

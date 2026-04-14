@@ -4,27 +4,6 @@
 
 namespace tasy {
 	struct ecs {
-        // The world, but it's a JOJO reference https://www.youtube.com/watch?v=NRBqnKjJ8AE
-        tasy::world zawarudo;
-        void init();
-        
-        template <typename T>
-        tasy::resource add_resource(T&& resource);
-        template <typename T>
-        tasy::resource add_resource(const T& resource);
-        template <typename T, typename ...Args>
-        tasy::resource add_resource(Args&& ...args);
-        template <typename T>
-        T& find_resource(const resource resource_id);
-        template <typename T>
-        const T& find_resource(const resource resource_id) const;
-        template <typename T>
-        auto find_resource_ok(const resource resource_id) -> std::optional<std::reference_wrapper<T>>;
-        template <typename T>
-        auto find_resource_ok(const resource resource_id) const -> std::optional<std::reference_wrapper<const T>>;
-        template <typename T>
-        void destroy_resource(tasy::resource);
-
         /**
          * @brief COMPONENTS
          * @note @ChichoRD suggests not to clutter all ids here,
@@ -93,12 +72,38 @@ namespace tasy {
             SPHERE_SENSOR_CMP_ID,
             CAPSULE_SENSOR_CMP_ID,
             PLANE_COLLIDER_CMP_ID,
-            COLLISION_DATA_ID, // -- end physics
+            COLLISION_ID, // -- end physics
             //Add here your components
             ENGINE_CMP_COUNT
         };
+        
+        // The world, but it's a JOJO reference https://www.youtube.com/watch?v=NRBqnKjJ8AE
+        tasy::world zawarudo{};
+
+        template <typename ...Components>
+        void init(const std::array<cmp_ids, sizeof...(Components)> &cmp_ids);
+        void destroy_raw();
+        
+        template <typename T>
+        tasy::resource add_resource(T&& resource);
+        template <typename T>
+        tasy::resource add_resource(const T& resource);
+        template <typename T, typename ...Args>
+        tasy::resource add_resource(Args&& ...args);
+        template <typename T>
+        T& find_resource(const resource resource_id);
+        template <typename T>
+        const T& find_resource(const resource resource_id) const;
+        template <typename T>
+        auto find_resource_ok(const resource resource_id) -> std::optional<std::reference_wrapper<T>>;
+        template <typename T>
+        auto find_resource_ok(const resource resource_id) const -> std::optional<std::reference_wrapper<const T>>;
+        template <typename T>
+        void destroy_resource(tasy::resource);
+
         inline tasy::component get_cmp_id(cmp_ids id) const { return component_ids_values[id]; }
         inline tasy::component get_cmp_id(tasy::component id)const { return id; }
+        template <typename T>
         tasy::component register_component();
 		void unregister_component(tasy::component cmp_id);
 		template<typename T>
@@ -156,11 +161,19 @@ namespace tasy {
         void erase(const cmp_ids component_id, const entity entity_id);
         template <typename T>
         bool erase_ok(const cmp_ids component_id, const entity entity_id);
-    private:
 		tasy::component component_ids_values[ENGINE_CMP_COUNT];
 	};
-    template<typename T>
-    inline void ecs::add_component(tasy::component cmp_id, tasy::entity ent_id, T&& component_value)
+    template <typename T>
+    inline tasy::component ecs::register_component() {
+		tasy::component new_component = zawarudo.allocate_component();
+        static constexpr std::size_t component_size{
+            std::is_empty_v<T> ? 0ul : sizeof(T)
+        };
+		zawarudo.register_component_sized(new_component, component_size);
+		return zawarudo.get_registered_component(new_component).raw();
+    }
+    template <typename T>
+    inline void ecs::add_component(tasy::component cmp_id, tasy::entity ent_id, T &&component_value)
     {
 		zawarudo.insert(cmp_id, ent_id, std::move(component_value));
     }
@@ -265,8 +278,23 @@ namespace tasy {
     bool ecs::erase_ok(const cmp_ids component_id, const entity entity_id) {
         return zawarudo.erase_ok<T>(get_cmp_id(component_id), entity_id);
     }
-    template<typename T>
-    tasy::resource ecs::add_resource(T&& resource) {
+
+    template <typename ...Components, std::size_t ...Is>
+    tasy_maybe_unused static void ecs_init(ecs &ecs_instance, const std::array<ecs::cmp_ids, sizeof...(Components)> &cmp_ids, std::index_sequence<Is...>) {
+        ((ecs_instance.component_ids_values[cmp_ids.at(Is)] = ecs_instance.register_component<Components>()), ...);
+    }
+
+    template <typename... Components>
+    inline void ecs::init(const std::array<cmp_ids, sizeof...(Components)> &cmp_ids) {
+        // for (size_t i = 0; i < ENGINE_CMP_COUNT; ++i) {
+        //     component_ids_values[i] = register_component();
+        // }
+        static_assert(sizeof...(Components) == ENGINE_CMP_COUNT, "fatal error: the number of components provided to ecs::init must be equal to ENGINE_CMP_COUNT");
+        ecs_init<Components...>(*this, cmp_ids, std::index_sequence_for<Components...>{});
+    }
+    template <typename T>
+    tasy::resource ecs::add_resource(T &&resource)
+    {
         tasy::resource res = zawarudo.allocate_resource();
         zawarudo.register_resource(res, resource);
         return zawarudo.get_registered_resource(res).raw();

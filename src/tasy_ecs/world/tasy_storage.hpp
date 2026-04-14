@@ -29,14 +29,20 @@ namespace tasy {
             // flags_engine_storage = 1ull << 3ull,
         };
         using container = any_sparse_set;
-        
+        static inline constexpr std::size_t invalid_component_size = (std::numeric_limits<std::size_t>::max)();
+
         // void *userdata{nullptr}; // XXX
         // std::shared_mutex mutex{}; // XXX: this works as a read/write lock for the storage.
         container components{};
+        std::size_t component_size{invalid_component_size};
         flags_underlying_type flags{flags::flags_none};
 
         const container &acquire() const;
         container &acquire_mut();
+
+        void destroy_raw();
+        template <typename T>
+        void destroy();
 
         template <typename T>
         T &find(const container::key_t entity);
@@ -60,13 +66,23 @@ namespace tasy {
         template <typename T>
         bool erase_ok(const container::key_t entity);
 
+        void erase_raw(const container::key_t entity);
+        bool erase_raw_ok(const container::key_t entity);
+
         bool has(const container::key_t entity) const;
 
         std::size_t size() const; 
     };
-    
+
     template <typename T>
-    inline T &storage::find(const container::key_t entity) {
+    inline void storage::destroy() {
+        flags = flags::flags_none;
+        acquire_mut().destroy<T>();
+    }
+
+    template <typename T>
+    inline T &storage::find(const container::key_t entity)
+    {
         return *acquire_mut().find<T>(entity);
     }
     template <typename T>

@@ -1,6 +1,13 @@
 # Proyectos3_GDV_2025_26
 
-## Documentos Importantes
+## Demos probadas y funcionales
+
+- game_plugin
+- physx_game_plugin
+
+
+
+<!-- ## Documentos Importantes
 
 - [Documento de Arquitectura](documentation/architecture.md)
 - [Documento de Planificación](documentation/planning.md)
@@ -13,4 +20,4 @@
 ## Documentos de Diseño de los Juegos
 
 - [GDD 1](// TODO)
-- [GDD 2](// TODO)
+- [GDD 2](// TODO) -->
