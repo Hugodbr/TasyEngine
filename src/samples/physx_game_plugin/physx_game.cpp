@@ -13,7 +13,7 @@
 //#define KINEMATIC_VELOCITY
 //#define KINEMATIC_ACCELERATION // not implemented
 //#define DYNAMIC_VELOCITY // not implemented
-#define DYNAMIC_FORCES // not implemented
+#define DYNAMIC_FORCES
 
 namespace game_physics_updated {
 

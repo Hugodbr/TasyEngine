@@ -189,6 +189,24 @@ namespace tasy {
         return true;
     }
 
+    bool physics_engine::entity_actor_is_at_scene(tasy::entity entity)
+    {
+        //assert(gScene && "[physics_engine::remove_entity_actor_from_scene] There's NO physx scene!");
+
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::remove_entity_actor_from_scene] Entity is not in the map!");
+        if (it == m_entity_actor_map.end())
+            return false;
+
+        physx::PxRigidActor* rigidactor = it->second->rigid_actor.get();
+        //assert(rigidactor && "[physics_engine::remove_entity_actor_from_scene] Something went wrong. Entity being removed from scene but it doesn't have an actor!");
+        //assert(rigidactor->getScene() == gScene && "[physics_engine::remove_entity_actor_from_scene] Entity is being removed from a scene it is not in, why?");
+        if (rigidactor && rigidactor->getScene() == gScene)
+            return true;
+
+        return true;
+    }
+
     bool physics_engine::entity_has_actor(entity entity)
     {
         auto it = m_entity_actor_map.find(entity);

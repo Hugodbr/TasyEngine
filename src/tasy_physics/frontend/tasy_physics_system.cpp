@@ -159,6 +159,9 @@ namespace tasy
 		{
 			assert(m_physics_engine->entity_has_actor(entity) && "[physics_system::integrate_kinematic_bodies] Should be impossible.");
 
+			// IF Entity was removed from the scene, skip
+			if (!m_physics_engine->entity_actor_is_at_scene(entity))
+				continue;
 			//std::cout << "=========================================================" << std::endl;
 			//std::cout << "position = " << pos.pos.x() << ", " << pos.pos.y() << ", " << pos.pos.z() << ", " << std::endl;
 			//std::cout << "velocity = " << vel.linear.x() << ", " << vel.linear.y() << ", " << vel.linear.z() << ", " << std::endl;
