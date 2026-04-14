@@ -1,6 +1,24 @@
 #include "tasy_world.hpp"
 
-tasy::entity tasy::world::allocate_entity() {
+void tasy::world::destroy_storages_raw() {
+    for (auto &storage : storages.iter()) {
+        storage.destroy_raw();
+    }
+    storages.clear();
+}
+
+void tasy::world::destroy_raw() {
+    destroy_storages_raw();
+
+    // TODO: move each to their respective destroy function
+    resource_store.resources.clear();
+    entities.allocator.identifiers.clear();
+    components.allocator.identifiers.clear();
+    resources.allocator.identifiers.clear();
+}
+
+tasy::entity tasy::world::allocate_entity()
+{
     return entities.allocate_identifier();
 }
 void tasy::world::register_entity(const entity id) {

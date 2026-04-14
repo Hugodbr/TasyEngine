@@ -8,21 +8,13 @@ namespace tasy {
 	struct collider_box {
 		static constexpr geometry_type type = geometry_type::BOX;
 		vec3_f32 half_extends;
-		vec3_f32 offset;
-
-		float static_friction;
-		float dynamic_friction;
-		float restitution;
+		//vec3_f32 offset;
 	};
 
 	struct collider_sphere {
 		static constexpr geometry_type type = geometry_type::SPHERE;
 		float radius;
-		vec3_f32 offset;
-
-		float static_friction;
-		float dynamic_friction;
-		float restitution;
+		//vec3_f32 offset;
 	};
 
 	struct collider_plane {
@@ -30,65 +22,49 @@ namespace tasy {
 		vec3_f32 normal;
 		float distance;
 		// can't be trigger
-
-		float static_friction;
-		float dynamic_friction;
-		float restitution;
 	};
 
     struct collider_capsule {
 		static constexpr geometry_type type = geometry_type::CAPSULE;
 		float radius;
 		float half_height;
-		vec3_f32 offset;
+		//vec3_f32 offset;
+	};
 
+	struct physics_material {
 		float static_friction;
 		float dynamic_friction;
 		float restitution;
-
-		// FIXME: @Hugodbr collider_capsule does not have the fields:
-		//     - static_friction
-		//     - dynamic_friction
-		//     - restitution
-		// FIXME: why is it repeated across all colliders? Maybe create another `struct collision_params { ... };` ? and inline it or add it as separate component
 	};
 
 	inline constexpr collider_box make_collider_box_default() {
 		return collider_box{
-			.half_extends = vec3_f32::one * 0.5f,
-			.offset = vec3_f32::zero,
-
-			.static_friction = 0.5f,
-			.dynamic_friction = 0.5f,
-			.restitution = 0.6f
+			.half_extends = vec3_f32::one * 0.5f
+			//,.offset = vec3_f32::zero
 		};
 	}
 	inline constexpr collider_sphere make_collider_sphere_default() {
 		return collider_sphere{
-			.radius = 0.5f,
-			.offset = vec3_f32::zero,
-
-			.static_friction = 0.5f,
-			.dynamic_friction = 0.5f,
-			.restitution = 0.6f
+			.radius = 0.5f
+			//,.offset = vec3_f32::zero
 		};
 	}
 	inline constexpr collider_plane make_collider_plane_default() {
 		return collider_plane{
 			.normal = vec3_f32{0.0f, 1.0f, 0.0f},
-			.distance = 0.0f,
-
-			.static_friction = 0.5f,
-			.dynamic_friction = 0.5f,
-			.restitution = 0.6f
+			.distance = 0.0f
 		};
 	}
 	inline constexpr collider_capsule make_collider_capsule_default() {
 		return collider_capsule{
 			.radius = 0.5f,
-			.half_height = 0.5f,
-			.offset = vec3_f32::zero,
+			.half_height = 0.5f
+			//,.offset = vec3_f32::zero
+		};
+	}
 
+	inline constexpr physics_material make_material_default() {
+		return physics_material{
 			.static_friction = 0.5f,
 			.dynamic_friction = 0.5f,
 			.restitution = 0.6f

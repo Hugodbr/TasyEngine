@@ -29,9 +29,9 @@
 //#include "foundation/PxIO.h"
 //#include "foundation/PxMat33.h"
 //#include "foundation/PxMat44.h"
-//#include "foundation/PxMath.h"
-//#include "foundation/PxMathIntrinsics.h"
-//#include "foundation/PxMathUtils.h"
+#include "foundation/PxMath.h"
+#include "foundation/PxMathIntrinsics.h"
+#include "foundation/PxMathUtils.h"
 //#include "foundation/PxMemory.h"
 //#include "foundation/PxMutex.h"
 #include <foundation/PxPhysicsVersion.h>
@@ -238,6 +238,8 @@ namespace tasy
 
         double m_fixed_delta_time;
 
+        static constexpr float c = 299792458.0f; // max velocity (source: Einstein)
+
         static constexpr int PHYSICS_SUBSTEPS = 2;
 
         // TODO investigate razonable number of worker threads
@@ -322,6 +324,8 @@ namespace tasy
         bool set_density(entity entity, float density);
         bool set_mass(entity entity, float mass);
 
+        bool set_material(entity entity, float static_friction, float dynamic_friction, float restitution);
+
         /**
         \brief This operation teleports bodies and, thus, dangerous. Should be used to set initial position, or sparingly to dynamic bodies.
         */
@@ -343,8 +347,8 @@ namespace tasy
         void set_orientation(entity entity, tasy::quaternion_f32 orientation);
         void set_scale(entity entity, tasy::vec3_f32 scale);
 
-        void set_max_linear_velocity(entity entity, vec3_f32 velocity);
-        void set_max_angular_velocity(entity entity, vec3_f32 velocity);
+        void set_max_linear_velocity(entity entity, float velocity);
+        void set_max_angular_velocity(entity entity, float rotation);
         void set_linear_damping(entity entity, float damp_coef);
         void set_angular_damping(entity entity, float damp_coef);
 
@@ -360,14 +364,20 @@ namespace tasy
         // Getters
         //
         float get_mass(entity entity) const;
+        float get_material_static_friction(entity entity) const;
+        float get_material_dynamic_friction(entity entity) const;
+        float get_material_restitution(entity entity) const;
         tasy::vec3_f32 get_position(entity entity) const;
         tasy::vec3_f32 get_velocity(entity entity) const;
+        float get_max_velocity(entity entity) const;
         tasy::vec3_f32 get_rotation(entity entity) const;
+        float get_max_rotation(entity entity) const;
         tasy::vec3_f32 get_acceleration(entity entity) const;
         tasy::vec3_f32 get_angular_acceleration(entity entity) const;
         tasy::vec3_f32 get_scale(entity entity) const;
         tasy::quaternion_f32 get_orientation(entity entity) const;
-
+        float get_linear_damping(entity entity) const;
+        float get_angular_damping(entity entity) const;
 
         // Forces : let physics produce motion
         //
@@ -425,6 +435,8 @@ namespace tasy
         \return True if operation is successful.
         */
         bool create_pxrigidactor(tasy::entity entity, RigidBodyType rbType);
+
+        const PxMaterial& get_material(entity entity) const;
 	};
 }
 

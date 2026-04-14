@@ -94,6 +94,9 @@ namespace tasy {
          */
         registry<resource_id> resources{};
 
+        void destroy_storages_raw();
+        void destroy_raw();
+
         /**
          * Devuelve un identificador único y libre para una nueva entidad
          */

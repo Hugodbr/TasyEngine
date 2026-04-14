@@ -38,6 +38,10 @@ namespace tasy {
         const container &acquire() const;
         container &acquire_mut();
 
+        void destroy_raw();
+        template <typename T>
+        void destroy();
+
         template <typename T>
         T &find(const container::key_t entity);
         template <typename T>
@@ -64,9 +68,16 @@ namespace tasy {
 
         std::size_t size() const; 
     };
-    
+
     template <typename T>
-    inline T &storage::find(const container::key_t entity) {
+    inline void storage::destroy() {
+        flags = flags::flags_none;
+        acquire_mut().destroy<T>();
+    }
+
+    template <typename T>
+    inline T &storage::find(const container::key_t entity)
+    {
         return *acquire_mut().find<T>(entity);
     }
     template <typename T>

@@ -121,6 +121,10 @@ public:
      */
     //size_t max_size(){data.}
 
+    template <typename T>
+    void destroy();
+    void destroy_unchecked();
+
     //MODIFIERS---------------------------------------------------
     /**
      * Erase all elements from the container
@@ -297,6 +301,13 @@ inline any_sparse_set::view<T> any_sparse_set::iter() {
 template <class T>
 inline any_sparse_set::view<const T> any_sparse_set::iter() const {
     return view<const T>{*this};
+}
+
+template <typename T>
+inline void any_sparse_set::destroy() {
+    data.destroy<T>();
+    indices.clear();
+    keys.clear();
 }
 
 // METHOD DECLARATION-----------------------------------------------------------------

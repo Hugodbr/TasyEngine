@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <string>
+#include <algorithm>
 #include <tasy_error.hpp>
 
 namespace tasy {
@@ -50,19 +51,19 @@ namespace tasy {
 		switch (rb_type) {
 		case RigidBodyType::STATIC:
 		{
-			rigidbody_static rs_cmp;
+			rigidbody_static rs_cmp = make_rigidbody_static_default();
 			add_rb_static_cmp(ecs, ent, pw, rs_cmp);
 			break;
 		}
 		case RigidBodyType::DYNAMIC:
 		{
-			rigidbody_dynamic rd_cmp;
+			rigidbody_dynamic rd_cmp = make_rigidbody_dynamic_default();
 			add_rb_dynamic_cmp(ecs, ent, pw, rd_cmp);
 			break;
 		}
 		case RigidBodyType::KINEMATIC:
 		{
-			rigidbody_kinematic rk_cmp;
+			rigidbody_kinematic rk_cmp = make_rigidbody_kinematic_default();
 			add_rb_kinematic_cmp(ecs, ent, pw, rk_cmp);
 			break;
 		}
@@ -121,32 +122,93 @@ namespace tasy {
 		pw.add_rb_kinematic_cmd_buffer.push_back(cmd);
 	}
 
-	void physics_api::add_collider_cmp(ecs& ecs, entity ent, physics_world& pw, geometry_type geo_type, vec3_f32 aabb)
+	void physics_api::add_collider_cmp(ecs& ecs, entity ent, physics_world& pw, geometry_type geo_type, vec3_f32 aabb, bool sensor)
 	{
+		const auto& sc = ecs.find<tasy::scale>(tasy::ecs::SCALE_CMP_ID, ent);
+		//std::cout << "scale en add collider: " << sc.scale << std::endl;
+
+
 		switch (geo_type) {
 		case geometry_type::BOX:
 		{
 			// MULTIPLY BY SCALE
-			const auto& sc = ecs.find<tasy::scale>(tasy::ecs::SCALE_CMP_ID, ent);
-			std::cout << "scale en add collider: " << sc.scale << std::endl;
+			vec3_f32 half_extents = aabb * sc.scale / 2.0f;
 
-			collider_box cb_cmp;
-			cb_cmp.half_extends = aabb * sc.scale / 2.0f;
-			std::cout << "halfexc add collider: " << cb_cmp.half_extends << std::endl;
+			if (!sensor) {
+				collider_box cb_cmp = make_collider_box_default();
+				cb_cmp.half_extends = half_extents;
+#ifdef _DEBUG
+				//std::cout << "half_extends add collider: " << cb_cmp.half_extends << std::endl;
+#endif // _DEBUG
+				add_box_collider_cmp(ecs, ent, pw, cb_cmp);
+			}
+			else {
+				sensor_box sb_cmp = make_sensor_box_default();
+				sb_cmp.half_extends = half_extents;
+#ifdef _DEBUG
+				//std::cout << "half_extends add sensor: " << sb_cmp.half_extends << std::endl;
+#endif // _DEBUG
+				add_box_sensor_cmp(ecs, ent, pw, sb_cmp);
+			}
 
-			add_box_collider_cmp(ecs, ent, pw, cb_cmp);
 			break;
 		}
 		case geometry_type::SPHERE:
 		{
-			collider_sphere cs_cmp = make_collider_sphere_default();
-			add_sphere_collider_cmp(ecs, ent, pw, cs_cmp);
+			// MULTIPLY BY SCALE
+			// Sphere takes height as reference to radius
+			float radius = aabb.y() * sc.scale.y() / 2.0f;
+
+			if (!sensor) {
+				collider_sphere cs_cmp = make_collider_sphere_default();
+				cs_cmp.radius = radius;
+#ifdef _DEBUG
+				//std::cout << "radius add collider: " << cs_cmp.radius << std::endl;
+#endif // _DEBUG
+				add_sphere_collider_cmp(ecs, ent, pw, cs_cmp);
+			}
+			else {
+				sensor_sphere ss_cmp = make_sensor_sphere_default();
+				ss_cmp.radius = radius;
+#ifdef _DEBUG
+				//std::cout << "radius add sensor: " << ss_cmp.radius << std::endl;
+#endif // _DEBUG
+				add_sphere_sensor_cmp(ecs, ent, pw, ss_cmp);
+			}
+
 			break;
 		}
 		case geometry_type::CAPSULE:
 		{
-			collider_capsule cc_cmp = make_collider_capsule_default();
-			add_capsule_collider_cmp(ecs, ent, pw, cc_cmp);
+			vec3_f32 real_size = aabb * sc.scale;
+			float width = real_size.x();
+			float height = real_size.y();
+			float depth = real_size.z();
+
+			float radius = std::max(width / 2.0f, depth / 2.0f);
+			float half_height = height - 2 * radius;
+
+			if (!sensor) {
+				collider_capsule cc_cmp = make_collider_capsule_default();
+				cc_cmp.radius = radius;
+				cc_cmp.half_height = half_height;
+#ifdef _DEBUG
+				//std::cout << "radius capsule add collider: " << cc_cmp.radius << std::endl;
+				//std::cout << "half_height capsule add collider: " << cc_cmp.half_height << std::endl;
+#endif // _DEBUG
+				add_capsule_collider_cmp(ecs, ent, pw, cc_cmp);			
+			}
+			else {
+				sensor_capsule sc_cmp = make_sensor_capsule_default();
+				sc_cmp.radius = radius;
+				sc_cmp.half_height = half_height;
+#ifdef _DEBUG
+				//std::cout << "radius capsule add collider: " << cc_cmp.radius << std::endl;
+				//std::cout << "half_height capsule add collider: " << cc_cmp.half_height << std::endl;
+#endif // _DEBUG
+				add_capsule_sensor_cmp(ecs, ent, pw, sc_cmp);
+			}
+
 			break;
 		}
 		case geometry_type::PLANE:
@@ -155,6 +217,7 @@ namespace tasy {
 			add_plane_collider_cmp(ecs, ent, pw, cp_cmp);
 			break;
 		}
+
 		}
 	}
 
@@ -212,6 +275,20 @@ namespace tasy {
 
 		add_sensor_cmd cmd(ent, sc_cmp.type, sc_cmp);
 		pw.add_sensor_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::add_default_material_cmp(ecs& ecs, entity ent, physics_world& pw)
+	{
+		physics_material pm_cmp = make_material_default();
+		physics_api::add_material_cmp(ecs, ent, pw, pm_cmp);
+	}
+
+	void physics_api::add_material_cmp(ecs& ecs, entity ent, physics_world& pw, const physics_material& pm_cmp)
+	{
+		ecs.add_component(ecs::PHYSICS_MATERIAL_CMP_ID, ent, pm_cmp);
+
+		add_material_cmd cmd(ent, pm_cmp);
+		pw.add_material_cmd_buffer.push_back(cmd);
 	}
 
 	void physics_api::add_force(entity ent, physics_world& pw, tasy::vec3<float> force, tasy::force_mode fm)
@@ -316,7 +393,7 @@ namespace tasy {
 		pw.damping_change_cmd_buffer.push_back(cmd);
 	}
 
-	void physics_api::set_max_linear_velocity(entity ent, physics_world& pw, tasy::vec3_f32 maxLVel)
+	void physics_api::set_max_linear_velocity(entity ent, physics_world& pw, float maxLVel)
 	{
 		max_velocity_change_cmd cmd;
 		cmd.entity = ent;
@@ -325,7 +402,7 @@ namespace tasy {
 		pw.max_velocity_change_cmd_buffer.push_back(cmd);
 	}
 
-	void physics_api::set_max_angular_velocity(entity ent, physics_world& pw, tasy::vec3_f32 maxAVel)
+	void physics_api::set_max_angular_velocity(entity ent, physics_world& pw, float maxAVel)
 	{
 		max_velocity_change_cmd cmd;
 		cmd.entity = ent;

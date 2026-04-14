@@ -8,12 +8,22 @@
 
 #include <string>
 
+
 // HOLLAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 // DEScomenta esta linea de ABAJO que quieres probar
+
+// 1) Juego
+//#define SKY
+#define ANGRY
+
+// 2) Tipo de físicas
 //#define KINEMATIC_VELOCITY
-//#define KINEMATIC_ACCELERATION // not implemented
-//#define DYNAMIC_VELOCITY // not implemented
-#define DYNAMIC_FORCES
+//#define KINEMATIC_ACCELERATION
+#define DYNAMIC_FORCES // SOLO ANGRY
+//#define DYNAMIC_VELOCITY // SOLO ANGRY
+
+// 3) Tipo de camera (default es static)
+//#define THIRD_PERSON_CAMERA 
 
 namespace game_physics_updated {
 
@@ -43,6 +53,43 @@ namespace game_physics_updated {
             engine->add_component<tasy::scale>(ent, tasy::vec3_f32{ 1.0f,1.0f,1.0f });
         }
     }
+
+    void update_third_person_camera(tasy::engine* engine)
+    {
+        // Posicion
+        tasy::position& player_pos_cmp = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, sky::player);
+
+        tasy::vec3_f32 player_pos = player_pos_cmp.pos;
+
+        // Forward del player 
+        auto& player_ori = engine->find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, sky::player);
+
+        // Convertimos orientacion a forward (siendo el frontal -z)
+        tasy::versor_f32 q = tasy::versor_f32::from(player_ori.ori);
+        tasy::vec3_f32 forward = versor_rotate(q, { 0, 0, -1 });
+
+        // Parametros de camara
+        float distance = 10.0f;
+        float height = 5.0f;
+
+        // Camera Position
+        tasy::vec3_f32 cam_pos =
+            player_pos                       //X
+            + tasy::vec3_f32{ 0, height, 0 } //Y
+        - forward * distance;            //Z
+
+        // Apply Camera Position
+        auto& cam_pos_cmp = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, THE_CAMERA);
+
+        cam_pos_cmp.pos = cam_pos;
+
+        // Look at player
+        engine->look_towards_point(
+            THE_CAMERA,
+            player_pos,
+            tasy::vec3_f32{ 0, 1, 0 }
+        );
+    }
 #pragma endregion utilities
 
 
@@ -54,29 +101,20 @@ namespace game_physics_updated {
 
             // NO HAY QUE TOCAR NADA AQUI
 #if defined(KINEMATIC_VELOCITY) || defined(KINEMATIC_ACCELERATION)
+    #if defined(ANGRY)
             angry::kinematic::init(engine);
+    #elif defined(SKY)
+            sky::kinematic::init(engine);
+    #endif
 #elif defined(DYNAMIC_FORCES) || defined(DYNAMIC_VELOCITY)
+    #if defined(ANGRY)
             angry::dynamic::init(engine);
+    #elif defined(SKY)
+            sky::dynamic::init(engine);
+    #endif
 #endif
 
-            //====================
-            // Camera that follows
-            // ===================
-            //auto camera_follower = happy_cube_Kin;
-            //engine->add_component<tasy::camera>(camera_follower);
-            //auto& pos_d = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, camera_follower);
-            //pos_d.pos = { 0.0f, 0.0f, 5.0f };
-
-            //auto& cam_d = engine->find_component<tasy::camera>(tasy::ecs::CAMERA_CMP_ID, camera_follower);
-            //cam_d.fov = 45.0f;
-
-            //engine->look_towards_point(camera_follower, tasy::vec3_f32{ 0, 0, 0 }, tasy::vec3_f32{ 0, 1, 0 });
-            //engine->set_as_main_camera(camera_follower);
-
-
-            //====================
-            // Static camera
-            // ===================
+            
             //CREATE CAMARA
             engine->add_component<tasy::camera>(THE_CAMERA = engine->create_entity_with_transform());
 
@@ -92,19 +130,39 @@ namespace game_physics_updated {
             //CREATE LIGHT
             engine->add_component<tasy::light>(THE_CAMERA, tasy::light::LT_POINT, tasy::vec3_f32{ 1.0f,1.0f,1.0f }, 10000.0f);
 
+            //engine->set_sky_dome("assets/2D/towers.jpg", 10, 1);
+            //engine->look_towards_direction(THE_CAMERA, { 1,1,1 });
+            engine->set_sky_plane("assets/2D/towers.jpg", 1000, 1.0f, 1000, 1.0f, true, 100, 100);
         }
 
         __declspec(dllexport) void update_game(tasy::engine* engine) 
         {
             // NO HAY QUE TOCAR NADA AQUI
-#if defined(KINEMATIC_VELOCITY)
-            angry::kinematic::velocity::update_input(engine);
-#elif defined(KINEMATIC_ACCELERATION)
-            angry::kinematic::acceleration::update_input(engine);   
-#elif defined(DYNAMIC_FORCES)
-            angry::dynamic::forces::update_input(engine);
-#elif defined(DYNAMIC_VELOCITY)
-            angry::dynamic::velocity::update_input(engine);
+#if defined(ANGRY)
+    #if defined(KINEMATIC_VELOCITY)
+                angry::kinematic::velocity::update_input(engine);
+    #elif defined(KINEMATIC_ACCELERATION)
+                angry::kinematic::acceleration::update_input(engine);
+    #elif defined(DYNAMIC_FORCES)
+                angry::dynamic::forces::update_input(engine);
+    #elif defined(DYNAMIC_VELOCITY)
+                angry::dynamic::velocity::update_input(engine);
+    #endif
+#elif defined(SKY)
+    #if defined(KINEMATIC_VELOCITY)
+                sky::kinematic::velocity::update_input(engine);
+    #elif defined(KINEMATIC_ACCELERATION)
+                sky::kinematic::acceleration::update_input(engine);
+    #elif defined(DYNAMIC_FORCES)
+                sky::dynamic::forces::update_input(engine);
+    #elif defined(DYNAMIC_VELOCITY)
+                sky::dynamic::velocity::update_input(engine);
+    #endif
+#endif
+
+
+#if defined(THIRD_PERSON_CAMERA)
+            update_third_person_camera(engine);
 #endif
             (void)engine;
         }
@@ -112,10 +170,20 @@ namespace game_physics_updated {
         __declspec(dllexport) void fixed_update_game(tasy::engine* engine) 
         {
             // NO HAY QUE TOCAR NADA AQUI
-#if defined(KINEMATIC_VELOCITY) || defined(KINEMATIC_ACCELERATION)
-            angry::kinematic::fixed_update(engine);
-#elif defined(DYNAMIC_FORCES) || defined(DYNAMIC_VELOCITY)
-            angry::dynamic::fixed_update(engine);
+#if defined(ANGRY)
+    #if defined(KINEMATIC_VELOCITY) || defined(KINEMATIC_ACCELERATION)
+                angry::kinematic::fixed_update(engine);
+    #elif defined(DYNAMIC_FORCES) || defined(DYNAMIC_VELOCITY)
+                angry::dynamic::fixed_update(engine);
+    #endif
+#elif defined(SKY)
+    #if defined(KINEMATIC_VELOCITY) || defined(KINEMATIC_ACCELERATION)
+                sky::kinematic::fixed_update(engine);
+    #elif defined(DYNAMIC_FORCES)
+                sky::dynamic::forces::fixed_update(engine);
+    #elif  defined(DYNAMIC_VELOCITY)
+                sky::dynamic::velocity::fixed_update(engine);
+    #endif
 #endif
 
 

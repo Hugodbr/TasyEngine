@@ -104,25 +104,29 @@ namespace tasy
 	// METHODS
 	// Big methods that are part of the system pipeline. Most of them call submethods that are specialized.
 	// =======================================================================================================
-    void physics_system::process_dirty_components(ecs &engine_ecs_system, physics_world &physical_world)
-    {
-		// Each submethod processes a type of component
-		process_dirty_position(engine_ecs_system, physical_world);
-		process_dirty_orientation(engine_ecs_system, physical_world);
-		process_dirty_velocities(engine_ecs_system, physical_world);
-		process_dirty_accelerations(engine_ecs_system, physical_world);
-		//process_dirty_scale(engine_ecs_system, physical_world);
-		//process_dirty_colliders(engine_ecs_system, physical_world);
-    }
-
 	void physics_system::consume_add_components_commands(physics_world& physical_world)
 	{
 		// Must be first
 		consume_add_rigidbody_commands(physical_world);
 		// Must be after rigidbody is created
 		consume_add_collider_commands(physical_world);
+		consume_add_material_commands(physical_world); // after collider
 		consume_add_sensor_commands(physical_world);
 	}
+
+	void physics_system::process_dirty_components(ecs &engine_ecs_system, physics_world &physical_world)
+    {
+		// Each submethod processes a type of component
+		process_dirty_position(engine_ecs_system, physical_world);
+		process_dirty_orientation(engine_ecs_system, physical_world);
+		process_dirty_velocities(engine_ecs_system, physical_world);
+		process_dirty_accelerations(engine_ecs_system, physical_world);
+		process_dirty_materials(engine_ecs_system, physical_world);
+		process_dirty_max_velocities(engine_ecs_system, physical_world);
+		process_dirty_damping(engine_ecs_system, physical_world);
+		//process_dirty_scale(engine_ecs_system, physical_world);
+		//process_dirty_colliders(engine_ecs_system, physical_world);
+    }
 
     void physics_system::consume_commands(physics_world &physical_world)
     {
@@ -138,6 +142,7 @@ namespace tasy
 		consume_mass_change_commands(physical_world);
 		consume_damping_change_commands(physical_world);
 		consume_max_velocity_change_commands(physical_world);
+		consume_material_change_commands(physical_world);
 
 		// Not sure about this:
 		//consume_collider_change_commands(engine_ecs_system, physical_world);
@@ -163,21 +168,26 @@ namespace tasy
 			if (!m_physics_engine->entity_actor_is_at_scene(entity))
 				continue;
 			//std::cout << "=========================================================" << std::endl;
-			//std::cout << "position = " << pos.pos.x() << ", " << pos.pos.y() << ", " << pos.pos.z() << ", " << std::endl;
-			//std::cout << "velocity = " << vel.linear.x() << ", " << vel.linear.y() << ", " << vel.linear.z() << ", " << std::endl;
+			//std::cout << "position = " << pos.pos << std::endl;
+			//std::cout << "velocity = " << vel.linear << std::endl;
 			//std::cout << "--------------------------------------------------------" << std::endl;
 
 			vec3_f32 previous_pos = pos.pos;
+			(void)previous_pos;
 
 			// Linear -----------------------------------------------------
 			float dt_f = static_cast<float>(dt);
 			//std::cout << "acc linear = " << acc.linear << std::endl;
 			vel.linear += acc.linear * dt_f;
 			vel.linear *= std::powf(rb.linear_damping_coef, dt_f);
+
+			// Cap max linear velocity
+			vel.linear = (almost_equal(vel.linear, vec3_f32::zero, 0.000001f) ? vec3_f32::zero : vel.linear.normalized()) * std::min(vel.linear.norm(), rb.max_linear_velocity);
+			
 			pos.pos += vel.linear * dt_f;
 
-			//std::cout << "position = " << pos.pos.x() << ", " << pos.pos.y() << ", " << pos.pos.z() << ", " << std::endl;
-			//std::cout << "velocity = " << vel.linear.x() << ", " << vel.linear.y() << ", " << vel.linear.z() << ", " << std::endl;
+			//std::cout << "position = " << pos.pos << std::endl;
+			//std::cout << "velocity = " << vel.linear << std::endl;
 			//std::cout << "=========================================================" << std::endl;
 
 			// Angular ----------------------------------------------------
@@ -195,12 +205,14 @@ namespace tasy
 			// total angular velocity in world space
 			vec3_f32 angular_total_world = vel.angular_world + angular_body_world;
 
+			// Cap max angular velocity
+			angular_total_world = almost_equal(angular_total_world, vec3_f32::zero, 0.001f) ? vec3_f32::zero : angular_total_world.normalized() * std::min(angular_total_world.norm(), rb.max_angular_velocity);
+			
 			// rotation from angular velocity
-			// TODO: optimize, computations are intended to be done as quaternion and only normalize at the end or when needed
-			versor_f32 dq = versor_from_angular_velocity(angular_total_world, dt_f);
+			quaternion_f32 dq = quaternion_from_angular_velocity(angular_total_world, dt_f);
 
 			// integrate (world space angular velocity
-			quaternion_f32 q_new = dq.into() * q.into();
+			quaternion_f32 q_new = dq * q.into();
 
 			// normalize
 			ori.ori = q_new; // orientation in world space
@@ -213,79 +225,80 @@ namespace tasy
 			////std::cout << "getposPHYSX= " << m_physics_engine->get_position(entity).y() << std::endl;
 			////std::cout << "getposCOMPO= " << pos.pos.y() << std::endl;
 			// 
-			const auto& cb = engine_ecs_system.find<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, entity);
+			//const auto& cb = engine_ecs_system.find<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, entity);
 
-			vec3_f32 pos_dx = { pos.pos.x() - previous_pos.x(), 0.0f, 0.0f };
-			vec3_f32 pos_dy = { 0.0f, pos.pos.y() - previous_pos.y(), 0.0f };
-			vec3_f32 pos_dz = { 0.0f, 0.0f, pos.pos.z() - previous_pos.z() };
+			//vec3_f32 pos_dx = { pos.pos.x() - previous_pos.x(), 0.0f, 0.0f };
+			//vec3_f32 pos_dy = { 0.0f, pos.pos.y() - previous_pos.y(), 0.0f };
+			//vec3_f32 pos_dz = { 0.0f, 0.0f, pos.pos.z() - previous_pos.z() };
 
-			vec3_f32 next_pos = previous_pos;
+			//vec3_f32 next_pos = previous_pos;
 
-			std::vector<tasy::entity> overlaps;
-			bool other_hit = false;
+			//std::vector<tasy::entity> overlaps;
+			//bool other_hit = false;
 
-			//
-			std::unordered_set<tasy::entity> other_entities{};
-			// 
-			// X dir
-			overlaps.clear();
-			m_physics_engine->check_box_overlap_pose(pos_dx + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
+			////
+			//std::unordered_set<tasy::entity> other_entities{};
+			//// 
+			//// X dir
+			//overlaps.clear();
+			//m_physics_engine->check_box_overlap_pose(pos_dx + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
 
-			for (auto e : overlaps) {
-				// Con esto no te detectas a ti mismo
-				if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
-					//std::cout << "hit Entity: " << e << std::endl;
-					other_hit = true;
-					other_entities.insert(e);
-				}
-			}
+			//for (auto e : overlaps) {
+			//	// Con esto no te detectas a ti mismo
+			//	if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
+			//		//std::cout << "hit Entity: " << e << std::endl;
+			//		other_hit = true;
+			//		other_entities.insert(e);
+			//	}
+			//}
 
-			if (!other_hit)
-				next_pos += pos_dx;
+			//if (!other_hit)
+			//	next_pos += pos_dx;
 
-			// Y dir
-			other_hit = false;
-			overlaps.clear();
-			m_physics_engine->check_box_overlap_pose(pos_dy + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
+			//// Y dir
+			//other_hit = false;
+			//overlaps.clear();
+			//m_physics_engine->check_box_overlap_pose(pos_dy + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
 
-			for (auto e : overlaps) {
-				// Con esto no te detectas a ti mismo
-				if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
-					//std::cout << "hit Entity: " << e << std::endl;
-					other_hit = true;
-					other_entities.insert(e);
-				}
-			}
+			//for (auto e : overlaps) {
+			//	// Con esto no te detectas a ti mismo
+			//	if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
+			//		//std::cout << "hit Entity: " << e << std::endl;
+			//		other_hit = true;
+			//		other_entities.insert(e);
+			//	}
+			//}
 
-			if (!other_hit)
-				next_pos += pos_dy;
+			//if (!other_hit)
+			//	next_pos += pos_dy;
 
-			// Z dir
-			other_hit = false;
-			overlaps.clear();
-			m_physics_engine->check_box_overlap_pose(pos_dz + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
+			//// Z dir
+			//other_hit = false;
+			//overlaps.clear();
+			//m_physics_engine->check_box_overlap_pose(pos_dz + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
 
-			for (auto e : overlaps) {
-				// Con esto no te detectas a ti mismo
-				if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
-					//std::cout << "hit Entity: " << e << std::endl;
-					other_hit = true;
-					other_entities.insert(e);
-				}
-			}
+			//for (auto e : overlaps) {
+			//	// Con esto no te detectas a ti mismo
+			//	if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
+			//		//std::cout << "hit Entity: " << e << std::endl;
+			//		other_hit = true;
+			//		other_entities.insert(e);
+			//	}
+			//}
 
-			//////
-			if (!other_hit)
-				next_pos += pos_dz;
+			////////
+			//if (!other_hit)
+			//	next_pos += pos_dz;
 
-			for (auto other_entity : other_entities) {
-				//std::cout << "other e: " << e << std::endl;
-				m_physics_engine->notifyContact_between_entities(entity, other_entity);
-			} 
+			//for (auto other_entity : other_entities) {
+			//	//std::cout << "other e: " << e << std::endl;
+			//	m_physics_engine->notifyContact_between_entities(entity, other_entity);
+			//} 
 
 
-			m_physics_engine->set_kinematic_body_target(entity, next_pos, ori.ori);
-			pos.pos = next_pos;
+			//m_physics_engine->set_kinematic_body_target(entity, next_pos, ori.ori);
+			m_physics_engine->set_kinematic_body_target(entity, pos.pos, ori.ori);
+			//pos.pos = next_pos;
 
 		}
 
@@ -301,16 +314,16 @@ namespace tasy
     {
 		std::vector<entity> ent_to_erase = {};
 
-		auto collisions = engine_ecs_system.iter<const collision&>(ecs::COLLISION_DATA_ID);
+		auto collisions = engine_ecs_system.iter<const collision&>(ecs::COLLISION_ID);
 		for (const auto& [entity, cls] : collisions) {
 			ent_to_erase.push_back(entity);
 		}
 
 		for (auto& e : ent_to_erase) {
-			//std::cout << "entity? " << e << std::endl;
-			engine_ecs_system.erase<collision>(ecs::COLLISION_DATA_ID, e);
-			//if (!engine_ecs_system.has_component(ecs::COLLISION_DATA_ID, e))
-			//	std::cout << "cmp erased " << std::endl;
+			// std::cout << "entity? " << e << std::endl;
+			engine_ecs_system.erase<collision>(ecs::COLLISION_ID, e);
+			// if (!engine_ecs_system.has_component(ecs::COLLISION_ID, e))
+			// 	std::cout << "cmp erased " << std::endl;
 		}
     }
 
@@ -334,11 +347,17 @@ namespace tasy
 		{
 			entity a_entity = data.this_entity;
 
-			if (!engine_ecs_system.has_component(ecs::COLLISION_DATA_ID, a_entity)) {
-				engine_ecs_system.add_component<collision>(ecs::COLLISION_DATA_ID, a_entity);
+			// std::cout << "------------" << std::endl;
+			// std::cout << "this: " << data.this_entity << std::endl;
+			// std::cout << "other: " << data.other_entity << std::endl;
+			// std::cout << "------------" << std::endl;
+
+			if (!engine_ecs_system.has_component(ecs::COLLISION_ID, a_entity)) {
+				tasy::collision coll = make_collision_default();
+				engine_ecs_system.add_component<collision>(ecs::COLLISION_ID, a_entity, coll);
 			}
 
-			auto a_collision = engine_ecs_system.find_ok<collision>(ecs::COLLISION_DATA_ID, a_entity);
+			auto a_collision = engine_ecs_system.find_ok<collision>(ecs::COLLISION_ID, a_entity);
 			auto& collision_cmp = a_collision.value().get();
 			if (collision_cmp.count < collision::MAX_CAPACITY)
 				collision_cmp.data[collision_cmp.count++] = data;
@@ -359,8 +378,6 @@ namespace tasy
 
     void physics_system::sync_components(ecs &engine_ecs_system)
     {
-		// - acceleration -> for now, we don't have this
-
 		auto view = engine_ecs_system.iter<position&, velocity&, orientation&>(
 			ecs::POSITION_CMP_ID, ecs::VELOCITY_CMP_ID, ecs::ORIENTATION_CMP_ID);
 
@@ -400,6 +417,7 @@ namespace tasy
 		physical_world.add_rb_static_cmd_buffer.clear();
 		physical_world.add_rb_dynamic_cmd_buffer.clear();
 		physical_world.add_rb_kinematic_cmd_buffer.clear();
+		physical_world.add_material_cmd_buffer.clear();
 
 		physical_world.position_change_cmd_buffer.clear();
 		physical_world.orientation_change_cmd_buffer.clear();
@@ -412,6 +430,7 @@ namespace tasy
 		physical_world.mass_change_cmd_buffer.clear();
 		physical_world.damping_change_cmd_buffer.clear();
 		physical_world.max_velocity_change_cmd_buffer.clear();
+		physical_world.material_change_cmd_buffer.clear();
 
 		physical_world.add_force_cmd_buffer.clear();
 		physical_world.add_torque_cmd_buffer.clear();
@@ -480,7 +499,7 @@ namespace tasy
 			{
 			case geometry_type::BOX:
 			{
-				box_geometry bxg = box_geometry(vec3_f32{ cmd.sb.half_x, cmd.sb.half_y, cmd.sb.half_z });
+				box_geometry bxg = box_geometry(cmd.sb.half_extends);
 				if (!bxg.is_valid())
 					std::cerr << "[physics_system::consume_add_sensor_commands] Box geometry not valid!" << std::endl;
 				m_physics_engine->attach_collider(cmd.entity, bxg, true);
@@ -540,6 +559,14 @@ namespace tasy
 
     }
 
+	void physics_system::consume_add_material_commands(physics_world& physical_world)
+	{
+		for (auto& cmd : physical_world.add_material_cmd_buffer) {
+			material_change_cmd cmd2(cmd.entity, cmd.pm.static_friction, cmd.pm.dynamic_friction, cmd.pm.restitution);
+			physical_world.material_change_cmd_buffer.push_back(cmd2);
+		}
+	}
+
 	// =================================================================================================
 	// Process dirty components to produce commands
 
@@ -583,6 +610,122 @@ namespace tasy
 		}
 	}
 
+	void physics_system::process_dirty_materials(ecs& engine_ecs_system, physics_world& physical_world)
+	{
+		auto materials = engine_ecs_system.iter<physics_material>(ecs::PHYSICS_MATERIAL_CMP_ID);
+		for (auto [entity, material] : materials) {
+			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
+			{
+				bool has_changed = false;
+
+				float sf = m_physics_engine->get_material_static_friction(entity);
+				float df = m_physics_engine->get_material_dynamic_friction(entity);
+				float r = m_physics_engine->get_material_restitution(entity);
+
+				material_change_cmd cmd(entity, sf, df, r);
+
+				if (!almost_equal(material.static_friction, sf, tolerance)) {
+#ifdef _DEBUG 
+					//std::cout << "material ss cmp : " << material.static_friction << std::endl;
+					//std::cout << "physx ss cmp : " << sf << std::endl;
+#endif // _DEBUG
+					has_changed = true;
+					cmd.static_friction = material.static_friction;
+				}
+				if (!almost_equal(material.dynamic_friction, df, tolerance)) {
+#ifdef _DEBUG 
+					//std::cout << "material df cmp : " << material.dynamic_friction << std::endl;
+					//std::cout << "physx df cmp : " << df << std::endl;
+#endif // _DEBUG
+					has_changed = true;
+					cmd.dynamic_friction = material.dynamic_friction;
+				}
+				if (!almost_equal(material.restitution, r, tolerance)) {
+#ifdef _DEBUG 
+					//std::cout << "material r cmp : " << material.restitution << std::endl;
+					//std::cout << "physx r cmp : " << r << std::endl;
+#endif // _DEBUG
+					has_changed = true;
+					cmd.restitution = material.restitution;
+				}
+
+				if (has_changed) {
+#ifdef _DEBUG
+					//std::cout << "material has changed for entity: " << entity << std::endl;
+#endif // _DEBUG
+					physical_world.material_change_cmd_buffer.push_back(cmd);
+				}
+			}
+		}
+	}
+
+	void physics_system::process_dirty_max_velocities(ecs& engine_ecs_system, physics_world& physical_world)
+	{
+		auto rb_dynamic = engine_ecs_system.iter<rigidbody_dynamic>(ecs::RB_DYNAMIC_CMP_ID);
+		for (auto [entity, rbdyn] : rb_dynamic) {
+			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
+			{
+				const float max_vel_physics = m_physics_engine->get_max_velocity(entity);
+				const float max_rot_physics = m_physics_engine->get_max_rotation(entity);
+				const float max_vel_cmp = rbdyn.max_linear_velocity;
+				const float max_rot_cmp = rbdyn.max_angular_velocity;
+
+				//std::cout << "max vel physxs? " << max_vel_physics << std::endl;
+				//std::cout << "max vel cmp? " << max_vel_cmp << std::endl;
+
+				max_velocity_change_cmd cmd;
+				cmd.entity = entity;
+				cmd.max_linear_velocity = max_vel_cmp;
+				cmd.max_angular_velocity = max_rot_physics;
+
+				bool change = !almost_equal(max_vel_physics, max_vel_cmp, tolerance) || !almost_equal(max_rot_physics, max_rot_cmp, tolerance);
+
+				if (change)
+					physical_world.max_velocity_change_cmd_buffer.push_back(cmd);
+			}
+		}
+
+		// KINEMATICS ARE PROCESSED IN INTEGRATE METHOD
+		// 
+	}
+
+	void physics_system::process_dirty_damping(ecs& engine_ecs_system, physics_world& physical_world)
+	{
+		auto rb_dynamic = engine_ecs_system.iter<rigidbody_dynamic>(ecs::RB_DYNAMIC_CMP_ID);
+		for (auto [entity, rbdyn] : rb_dynamic) {
+			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
+			{
+				const float linear_damping_physics = m_physics_engine->get_linear_damping(entity);
+				const float angular_damping_physics = m_physics_engine->get_angular_damping(entity);
+				const float damping_vel_cmp = rbdyn.linear_damping_coef;
+				const float damping_rot_cmp = rbdyn.angular_damping_coef;
+
+				damping_change_cmd cmd;
+				cmd.entity = entity;
+				cmd.linear = damping_vel_cmp;
+				cmd.angular = damping_rot_cmp;
+
+				bool change = false;
+
+				if (!almost_equal(linear_damping_physics, damping_vel_cmp, tolerance)) {
+					cmd.linear = damping_vel_cmp;
+					change = true;
+				}
+
+				if (!almost_equal(angular_damping_physics, damping_rot_cmp, tolerance)) {
+					cmd.angular = damping_rot_cmp;
+					change = true;
+				}
+
+				if (change)
+					physical_world.damping_change_cmd_buffer.push_back(cmd);
+			}
+		}
+
+		// KINEMATICS ARE PROCESSED IN INTEGRATE METHOD
+		// 
+	}
+
     void physics_system::process_dirty_velocities(ecs &engine_ecs_system, physics_world &physical_world)
     {
 		auto velocities = engine_ecs_system.iter<velocity>(ecs::VELOCITY_CMP_ID);
@@ -596,7 +739,7 @@ namespace tasy
 					// Checks if the velocity linear is almost the same, if it's NOT then the command is produced
 					if (!almost_equal(vel_physics, vel.linear, tolerance)) {
 #ifdef _DEBUG
-						std::cout << "[physics_system::process_dirty_velocities] A Dynamic body velocity marked as dirty is about to be set. The physics engine might ignore forces acting on this body by doing that. Prefer add_force with force_mode::VELOCITY if the intent is to keep a real simulation." << std::endl;
+						//std::cout << "[physics_system::process_dirty_velocities] A Dynamic body velocity marked as dirty is about to be set. The physics engine might ignore forces acting on this body by doing that. Prefer add_force with force_mode::VELOCITY if the intent is to keep a real simulation." << std::endl;
 #endif // _DEBUG
 						physical_world.velocity_change_cmd_buffer.push_back({ entity, vel.linear });
 					}
@@ -605,13 +748,13 @@ namespace tasy
 					// Checks if the velocity angular is almost the same, if it's NOT then the command is produced
 					if (!almost_equal(rot_physics, vel.angular_world, tolerance)) {
 #ifdef _DEBUG
-						std::cout << "[physics_system::process_dirty_velocities] A Dynamic body rotation marked as dirty is about to be set. The physics engine might ignore forces acting on this body by doing that. Prefer add_force with force_mode::VELOCITY if the intent is to keep a real simulation." << std::endl;
+						//std::cout << "[physics_system::process_dirty_velocities] A Dynamic body rotation marked as dirty is about to be set. The physics engine might ignore forces acting on this body by doing that. Prefer add_force with force_mode::VELOCITY if the intent is to keep a real simulation." << std::endl;
 #endif // _DEBUG
 						physical_world.rotation_world_change_cmd_buffer.push_back({ entity, vel.angular_world });
 					}
 #ifdef _DEBUG
 					if (!almost_equal(vec3_f32::zero, vel.angular_body, tolerance)) {
-						std::cout << "[physics_system::process_dirty_velocities] A Dynamic body rotation marked as dirty for BODY SPACE, but DYNAMIC bodies ignore body/local space values. You should perform the desired rotation in world space." << std::endl;
+						//std::cout << "[physics_system::process_dirty_velocities] A Dynamic body rotation marked as dirty for BODY SPACE, but DYNAMIC bodies ignore body/local space values. You should perform the desired rotation in world space." << std::endl;
 					}
 #endif // _DEBUG
 				}
@@ -805,8 +948,17 @@ namespace tasy
 	void physics_system::consume_max_velocity_change_commands(physics_world& pw)
 	{
 		for (auto& cmd : pw.max_velocity_change_cmd_buffer) {
-			m_physics_engine->set_max_linear_velocity(cmd.entity, cmd.max_linear_velocity);
-			m_physics_engine->set_max_angular_velocity(cmd.entity, cmd.max_angular_velocity);
+			if (cmd.max_linear_velocity >= 0.0f)
+				m_physics_engine->set_max_linear_velocity(cmd.entity, cmd.max_linear_velocity);
+			if (cmd.max_angular_velocity >= 0.0f)
+				m_physics_engine->set_max_angular_velocity(cmd.entity, cmd.max_angular_velocity);
+		}
+	}
+
+	void physics_system::consume_material_change_commands(physics_world& pw)
+	{
+		for (auto& cmd : pw.material_change_cmd_buffer) {
+			m_physics_engine->set_material(cmd.entity, cmd.static_friction, cmd.dynamic_friction, cmd.restitution);
 		}
 	}
 

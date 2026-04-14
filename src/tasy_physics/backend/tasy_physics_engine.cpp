@@ -6,6 +6,7 @@
 
 #include <iostream>
 #include <string>
+#include <algorithm>
 #include <tasy_error.hpp>
 
 
@@ -233,7 +234,6 @@ namespace tasy {
 
         physx::PxRigidActor* rigidactor = it->second->rigid_actor.get();
         assert(rigidactor && "[physics_engine::destroy_entity_actor] Something went wrong. Entity actor being destroyed but it doesn't have an actor!");
-        delete static_cast<physx_user_data*>(rigidactor->userData);
         if (rigidactor && rigidactor->getScene() == gScene)
             gScene->removeActor(*rigidactor);
 
@@ -319,6 +319,9 @@ namespace tasy {
                     *gMaterial,
                     true,
                     is_trigger ? trigger : simulation);
+                // to make y the height
+                shape->setLocalPose(PxTransform(PxQuat(PxHalfPi, PxVec3(0, 0, 1))));
+
                 break;
             }
             case geometry_type::PLANE:
@@ -417,6 +420,27 @@ namespace tasy {
         assert(a_dynamic && "[physics_engine::set_mass] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
 
         PxRigidBodyExt::setMassAndUpdateInertia(*a_dynamic, mass);
+
+        return true;
+    }
+
+    bool physics_engine::set_material(entity entity, float static_friction, float dynamic_friction, float restitution)
+    {
+        if (restitution < 0.0f || restitution > 1.0f) {
+            std::cout << "[physics_engine::set_material] Restitution invalid, clamping to [0,1]" << std::endl;
+            restitution = std::clamp(restitution, 0.0f, 1.0f);
+        }
+
+        PxMaterial* new_material = gPhysics->createMaterial(static_friction, dynamic_friction, restitution);
+
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::set_material] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        a_actor->collision_shape->setMaterials(&new_material, 1);
+
+        new_material->release();
 
         return true;
     }
@@ -538,12 +562,12 @@ namespace tasy {
         (void)scale;
     }
 
-    void physics_engine::set_max_linear_velocity(entity entity, vec3_f32 velocity)
+    void physics_engine::set_max_linear_velocity(entity entity, float velocity)
     {
         auto it = m_entity_actor_map.find(entity);
-        // if (it == m_entity_actor_map.end())
-        //     return;
         assert(it != m_entity_actor_map.end() && "[physics_engine::set_max_linear_velocity] Entity is not in the map!");
+         if (it == m_entity_actor_map.end())
+             return;
 
         const actor* a_actor = it->second.get();
 
@@ -556,8 +580,7 @@ namespace tasy {
             physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
             assert(a_dynamic && "[physics_engine::set_max_linear_velocity] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
 
-            // Get the magnitude of the vec3 (float)
-            float maxVel = velocity.norm();
+            PxReal maxVel = std::min(c, velocity);
 
             a_dynamic->setMaxLinearVelocity(maxVel);
             break;
@@ -573,7 +596,7 @@ namespace tasy {
         }
     }
 
-    void physics_engine::set_max_angular_velocity(entity entity, vec3_f32 velocity)
+    void physics_engine::set_max_angular_velocity(entity entity, float rotation)
     {
         auto it = m_entity_actor_map.find(entity);
         // if (it == m_entity_actor_map.end())
@@ -591,8 +614,7 @@ namespace tasy {
             physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
             assert(a_dynamic && "[physics_engine::set_max_angular_velocity] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
 
-            // Get the magnitude of the vec3 (float)
-            float maxVel = velocity.norm();
+            PxReal maxVel = std::min(c, rotation);
 
             a_dynamic->setMaxAngularVelocity(maxVel);
             break;
@@ -718,6 +740,21 @@ namespace tasy {
         return a_dynamic->getMass();
     }
 
+    float physics_engine::get_material_static_friction(entity entity) const
+    {
+        return get_material(entity).getStaticFriction();
+    }
+
+    float physics_engine::get_material_dynamic_friction(entity entity) const
+    {
+        return get_material(entity).getDynamicFriction();
+    }
+
+    float physics_engine::get_material_restitution(entity entity) const
+    {
+        return get_material(entity).getRestitution();
+    }
+
     tasy::vec3_f32 physics_engine::get_position(entity entity) const
     {
         auto it = m_entity_actor_map.find(entity);
@@ -753,6 +790,29 @@ namespace tasy {
         return { a_vel.x, a_vel.y, a_vel.z };
     }
 
+    float physics_engine::get_max_velocity(entity entity) const
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::get_max_velocity] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
+            std::cout << "[physics_engine::get_max_velocity] Entity " << entity << " is trying to GET max velocity in physx but it's not dynamic! Velocity comes from physx only for dynamic bodies" << std::endl;
+            return 0.0f;
+        }
+
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::get_max_velocity] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::get_max_velocity] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
+        float a_vel = a_dynamic->getMaxLinearVelocity();
+
+        return a_vel;
+    }
+
     tasy::vec3_f32 physics_engine::get_rotation(entity entity) const
     {
         auto it = m_entity_actor_map.find(entity);
@@ -774,6 +834,29 @@ namespace tasy {
         PxVec3 a_rot = a_dynamic->getAngularVelocity();
 
         return { a_rot.x, a_rot.y, a_rot.z };
+    }
+
+    float physics_engine::get_max_rotation(entity entity) const
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::get_max_rotation] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
+            std::cout << "[physics_engine::get_max_rotation] Entity " << entity << " is trying to GET max rotation (angular velocity) in physx but it's not dynamic! Velocity comes from physx only for dynamic bodies" << std::endl;
+            return 0.0f;
+        }
+
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::get_max_rotation] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::get_max_rotation] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
+        float a_vel = a_dynamic->getMaxAngularVelocity();
+
+        return a_vel;
     }
 
     tasy::vec3_f32 physics_engine::get_acceleration(entity entity) const
@@ -841,11 +924,57 @@ namespace tasy {
         return a_orientation;
     }
 
+    float physics_engine::get_linear_damping(entity entity) const
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::get_linear_damping] Entity is not in the map!");
+
+        actor* a_actor = it->second.get();
+
+        if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
+            std::cout << "[physics_engine::get_linear_damping] Entity " << entity
+                << " is not dynamic to be adding a force to it!" << std::endl;
+            return 0.0f;
+        }
+
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::get_linear_damping] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::get_linear_damping] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
+        return a_dynamic->getLinearDamping();
+    }
+
+    float physics_engine::get_angular_damping(entity entity) const
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::get_angular_damping] Entity is not in the map!");
+
+        actor* a_actor = it->second.get();
+
+        if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
+            std::cout << "[physics_engine::get_angular_damping] Entity " << entity
+                << " is not dynamic to be adding a force to it!" << std::endl;
+            return 0.0f;
+        }
+
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::get_angular_damping] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::get_angular_damping] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
+        return a_dynamic->getAngularDamping();
+    }
+
     void physics_engine::add_force(entity entity, vec3_f32 force, tasy::force_mode force_mode)
     {
         auto it = m_entity_actor_map.find(entity);
-        assert(it != m_entity_actor_map.end() && "[physics_engine::addForce] Entity is not in the map!");
-
+        if (it == m_entity_actor_map.end()) {
+            std::cout << "[physics_engine::addForce][WARNING] Entity is not in the map: " << entity << ". Trying to apply a force to an entity that does not have a rigidbody." << std::endl;
+            return;
+        }
         actor* a_actor = it->second.get();
 
         if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
@@ -883,7 +1012,10 @@ namespace tasy {
     void physics_engine::add_torque(entity entity, vec3_f32 torque, tasy::force_mode force_mode)
     {
         auto it = m_entity_actor_map.find(entity);
-        assert(it != m_entity_actor_map.end() && "[physics_engine::add_torque] Entity is not in the map!");
+        if (it == m_entity_actor_map.end()) {
+            std::cout << "[physics_engine::addForce][WARNING] Entity is not in the map: " << entity << ". Trying to apply a torque to an entity that does not have a rigidbody." << std::endl;
+            return;
+        } 
 
         const actor* a_actor = it->second.get();
 
@@ -922,7 +1054,10 @@ namespace tasy {
     void physics_engine::clear_forces(entity entity, force_mode mode)
     {
         auto it = m_entity_actor_map.find(entity);
-        assert(it != m_entity_actor_map.end() && "[physics_engine::clear_force] Entity is not in the map!");
+        if (it == m_entity_actor_map.end()) {
+            std::cout << "[physics_engine::addForce][WARNING] Entity is not in the map: " << entity << ". Trying to clear forces to an entity that does not have a rigidbody." << std::endl;
+            return;
+        }
 
         const actor* a_actor = it->second.get();
 
@@ -946,7 +1081,10 @@ namespace tasy {
     void physics_engine::clear_torques(entity entity, force_mode mode)
     {
         auto it = m_entity_actor_map.find(entity);
-        assert(it != m_entity_actor_map.end() && "[physics_engine::clear_torques] Entity is not in the map!");
+        if (it == m_entity_actor_map.end()) {
+            std::cout << "[physics_engine::addForce][WARNING] Entity is not in the map: " << entity << ". Trying to claer torques to an entity that does not have a rigidbody." << std::endl;
+            return;
+        }
 
         const actor* a_actor = it->second.get();
 
@@ -1024,6 +1162,19 @@ namespace tasy {
         return true;
     }
 
+    const PxMaterial& physics_engine::get_material(entity entity) const
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::get_material] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        PxMaterial* buff[1];
+        a_actor->collision_shape->getMaterials(buff, 1);
+
+        return *buff[0];
+    }
+
     // Debug Data
     //
     void physics_engine::fill_debug_data(physics_debug_data& debug_data)
@@ -1055,8 +1206,20 @@ namespace tasy {
 
     collision_report physics_engine::get_collision_report()
     {
+        //if (m_collision_report.data.size() > 0)
+        //    std::cout << "-START COLLSION REPORT PHYSICS ENGINE------------SIZE : " << m_collision_report.data.size()  <<  std::endl;
+
         collision_report report = std::move(m_collision_report);
         m_collision_report = {};
+
+         //for (auto r : report.data) {
+         //    std::cout << "----------------------------" << std::endl;
+         //    std::cout << "REPORT COLLISION: en1 " << r.this_entity << " ent1 this " << std::endl;
+         //    std::cout << "REPORT COLLISION: en1 " << r.other_entity << " ent2 other "   << std::endl;
+         //    std::cout << "----------------------------" << std::endl;
+         //}
+
+        //std::cout << "-EEEEEEEND COLLSION REPORT PHYSICS ENGINE------------" << std::endl;
 
         return report;
     }
@@ -1073,7 +1236,7 @@ namespace tasy {
         m_collision_report.data.push_back({ ud1->entity, ud2->entity, ContactType::CONTACT });
         m_collision_report.data.push_back({ ud2->entity, ud1->entity, ContactType::CONTACT });
 #ifdef _DEBUG
-        //  std::cout << "COLLISION: en1 " << ud1->entity << " ent2 " << ud2->entity <<" \n";
+        //   std::cout << "NOTIFY CONTACT COLLISION: en1 " << ud1->entity << " ent2 " << ud2->entity <<" \n";
 #endif //_DEBUG
     }
 
@@ -1088,11 +1251,8 @@ namespace tasy {
         if (it2 == m_entity_actor_map.end())
             return;
 
-
-
         physx::PxRigidActor* rigidactor1 = it1->second->rigid_actor.get();
         physx::PxRigidActor* rigidactor2 = it2->second->rigid_actor.get();
-
 
         notifyContact(rigidactor1, rigidactor2);
     }
@@ -1127,13 +1287,12 @@ namespace tasy {
             auto* ud_trigger = static_cast<physx_user_data*>(pairs[i].triggerActor->userData);
             auto* ud_other = static_cast<physx_user_data*>(pairs[i].otherActor->userData);
 
-            assert(ud_trigger && ud_other && "[physics_engine::notifyTriggerEnter] Nullptr at userData. Something is wrong.");
-            if (!ud_trigger || !ud_other)
-                return;
+            if (!ud_trigger || !ud_other) // Entity was deleted? Continue
+                continue;
 
             m_collision_report.data.push_back({ ud_trigger->entity, ud_other->entity, ContactType::TRIGGER_ENTER });
 
-            // std::cout << "enter trigger: en1 " << ud_trigger->entity << " ent2 " << ud_other->entity << " \n";
+            //  std::cout << "enter trigger: en1 " << ud_trigger->entity << " ent2 " << ud_other->entity << " \n";
 
         }
     }
@@ -1144,11 +1303,13 @@ namespace tasy {
             auto* ud_trigger = static_cast<physx_user_data*>(pairs[i].triggerActor->userData);
             auto* ud_other = static_cast<physx_user_data*>(pairs[i].otherActor->userData);
 
-            assert(ud_trigger && ud_other && "[physics_engine::notifyTriggerExit] Nullptr at userData. Something is wrong.");
-            if (!ud_trigger || !ud_other)
-                return;
+            if (!ud_trigger || !ud_other) // Entity was deleted? Continue
+                continue;
 
             m_collision_report.data.push_back({ ud_trigger->entity, ud_other->entity, ContactType::TRIGGER_EXIT });
+
+            // std::cout << "enter exit: en1 " << ud_trigger->entity << " ent2 " << ud_other->entity << " \n";
+
         }
     }
 

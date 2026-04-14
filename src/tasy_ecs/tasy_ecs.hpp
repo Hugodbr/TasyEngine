@@ -5,8 +5,9 @@
 namespace tasy {
 	struct ecs {
         // The world, but it's a JOJO reference https://www.youtube.com/watch?v=NRBqnKjJ8AE
-        tasy::world zawarudo;
+        tasy::world zawarudo{};
         void init();
+        void destroy_raw();
         
         template <typename T>
         tasy::resource add_resource(T&& resource);
@@ -85,6 +86,7 @@ namespace tasy {
             RB_STATIC_CMP_ID, 
             RB_DYNAMIC_CMP_ID,
             RB_KINEMATIC_CMP_ID,
+            PHYSICS_MATERIAL_CMP_ID,
             BOX_COLLIDER_CMP_ID, 
             SPHERE_COLLIDER_CMP_ID, 
             CAPSULE_COLLIDER_CMP_ID,
@@ -92,7 +94,7 @@ namespace tasy {
             SPHERE_SENSOR_CMP_ID,
             CAPSULE_SENSOR_CMP_ID,
             PLANE_COLLIDER_CMP_ID,
-            COLLISION_DATA_ID, // -- end physics
+            COLLISION_ID, // -- end physics
             //Add here your components
             ENGINE_CMP_COUNT
         };

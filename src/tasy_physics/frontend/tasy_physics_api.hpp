@@ -36,8 +36,10 @@ namespace tasy {
 		static void add_rb_dynamic_cmp(ecs& ecs, entity ent, physics_world& pw, rigidbody_dynamic& rd_cmp);
 		static void add_rb_kinematic_cmp(ecs& ecs, entity ent, physics_world& pw, rigidbody_kinematic& rk_cmp);
 
+		// AABB collider or sensor
+		static void add_collider_cmp(ecs& ecs, entity ent, physics_world& pw, geometry_type geo_type, vec3_f32 aabb, bool sensor = false);
+
 		// --- COLLIDERS ---
-		static void add_collider_cmp(ecs& ecs, entity ent, physics_world& pw, geometry_type geo_type, vec3_f32 aabb);
 		//Box shape
 		static void add_box_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_box cb_cmp);
 		//Sphere shape
@@ -54,6 +56,10 @@ namespace tasy {
 		static void add_sphere_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_sphere ss_cmp);
 		//Capsule shape
 		static void add_capsule_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_capsule sc_cmp);
+
+		// --- MATERIAL ---
+		static void add_default_material_cmp(ecs& ecs, entity ent, physics_world& pw);
+		static void add_material_cmp(ecs& ecs, entity ent, physics_world& pw, const physics_material& pm);
 
 		// --- FORCES ---
 		static void add_force(entity ent, physics_world& pw, tasy::vec3<float> force, tasy::force_mode fm);
@@ -80,8 +86,8 @@ namespace tasy {
 		static void set_mass(entity ent, physics_world& pw, float mass);
 		static void set_linear_damping(entity ent, physics_world& pw, float lDamping);
 		static void set_angular_damping(entity ent, physics_world& pw, float aDamping);
-		static void set_max_linear_velocity(entity ent, physics_world& pw, tasy::vec3_f32 maxLVel);
-		static void set_max_angular_velocity(entity ent, physics_world& pw, tasy::vec3_f32 MaxAVel);
+		static void set_max_linear_velocity(entity ent, physics_world& pw, float maxLVel);
+		static void set_max_angular_velocity(entity ent, physics_world& pw, float MaxAVel);
 	};
 
 }
