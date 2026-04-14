@@ -196,6 +196,9 @@ public:
     template <class T>
     bool erase_ok(const any_sparse_set::key_t key);
 
+    void erase_raw(const any_sparse_set::key_t key, const std::size_t size);
+    bool erase_raw_ok(const any_sparse_set::key_t key, const std::size_t size);
+
     /**
      * Exchanges the contents of the container with those of other. Does not invoke any move, copy, or swap operations on individual elements.
      */
