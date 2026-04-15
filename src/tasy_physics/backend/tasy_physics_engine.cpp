@@ -205,7 +205,7 @@ namespace tasy {
         if (rigidactor && rigidactor->getScene() == gScene)
             return true;
 
-        return true;
+        return false;
     }
 
     bool physics_engine::entity_has_actor(entity entity)
