@@ -144,6 +144,8 @@ namespace tasy {
 
     void physics_engine::destroy_scene()
     {
+        m_entity_actor_map.clear();
+
         PX_RELEASE(gScene);
         PX_RELEASE(gDispatcher);
         PX_RELEASE(gMaterial);
@@ -223,6 +225,27 @@ namespace tasy {
         const actor* a_actor = it->second.get();
 
         return a_actor->rb_type == type;
+    }
+
+    void physics_engine::set_gravity_active_for_rb_dynamic(entity ent, bool active)
+    {
+        auto it = m_entity_actor_map.find(ent);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::set_gravity_active_for_rb_dynamic] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        if (a_actor->rb_type != RigidBodyType::DYNAMIC) {
+            std::cout << "[physics_engine::set_gravity_active_for_rb_dynamic] Entity " << ent << " is trying to set gravity in physx but it's not dynamic!" << std::endl;
+            return;
+        }
+
+        physx::PxRigidActor* rigid_actor = a_actor->rigid_actor.get();
+        assert(rigid_actor && "[physics_engine::set_gravity_active_for_rb_dynamic] rigid_actor is nullptr!");
+
+        physx::PxRigidDynamic* a_dynamic = rigid_actor->is<physx::PxRigidDynamic>();
+        assert(a_dynamic && "[physics_engine::set_gravity_active_for_rb_dynamic] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
+
+        a_dynamic->setActorFlag(PxActorFlag::eDISABLE_GRAVITY, !active);
     }
 
     bool physics_engine::destroy_entity_actor(tasy::entity entity)

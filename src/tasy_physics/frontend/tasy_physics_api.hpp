@@ -72,6 +72,8 @@ namespace tasy {
 		// --- AXIS LOCK ---
 		static void lock_axis(entity ent, bool state, Axis_Lock lock, physics_engine& physics_engine);
 
+		// --- Enable/disable gravity for dynamic ---
+		static void set_gravity_active(entity ent, bool active, physics_engine& physics_engine);
 
 		// --- COLLISIONS ---
 		// Raycast

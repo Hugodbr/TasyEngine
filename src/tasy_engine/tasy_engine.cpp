@@ -579,49 +579,41 @@ namespace tasy{
     void engine::create_physical_world() {
         physics_api::create_world(engine_physics_engine);
     }
-    /**
-     * Adds a force/torque to be applied to an entity next simulation step
-     */
+    void engine::destroy_physical_world() {
+        physics_api::destroy_world(engine_physics_engine);
+    }
     void engine::add_force(tasy::entity entity, vec3_f32 force, force_mode mode) {
         physics_api::add_force(entity, physical_world, force, mode);
     }
     void engine::add_torque(tasy::entity entity, vec3_f32 torque, force_mode mode) {
         physics_api::add_torque(entity, physical_world, torque, mode);
     }
-
     void engine::update_physics() {
         physics_api::update_now(engine_ecs_system, physical_world, engine_physics_system);
     }
-
-    void engine::set_entity_active_physics(tasy::entity entity, bool active)
-    {
-        if (active)
-            physics_api::mark_to_add_physical_entity_to_world(entity, physical_world);
-        else
-            physics_api::mark_to_remove_physical_entity_from_world(entity, physical_world);
+    void engine::set_gravity_active_for_dynamic(entity ent, bool active) {
+        physics_api::set_gravity_active(ent, active, engine_physics_engine);
     }
-
+    void engine::set_entity_active_physics(tasy::entity entity, bool active) {
+        if (active) physics_api::mark_to_add_physical_entity_to_world(entity, physical_world);
+        else physics_api::mark_to_remove_physical_entity_from_world(entity, physical_world);
+    }
     void engine::lock_rb_dynamic_axis(tasy::entity entity, bool state, tasy::Axis_Lock axis_lock) {
         physics_api::lock_axis(entity, state, axis_lock, engine_physics_engine);
     }
-
-    bool engine::check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance)
-    {
+    bool engine::check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance) {
         return physics_api::check_raycast(engine_physics_engine, origin, dir, distance, hitEntity, hitDistance);
     }
-
-    bool engine::check_sphere_overlap(const tasy::vec3<float>& center, float radius, std::vector<entity>& hitEntities)
-    {
+    bool engine::check_sphere_overlap(const tasy::vec3<float>& center, float radius, std::vector<entity>& hitEntities) {
         return physics_api::check_sphere_overlap(engine_physics_engine, center, radius, hitEntities);
     }
-    bool engine::check_box_overlap(const tasy::vec3<float>& center, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities)
-    {
+    bool engine::check_box_overlap(const tasy::vec3<float>& center, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities) {
         return physics_api::check_box_overlap(engine_physics_engine, center, halfSide, hitEntities);
     }
-    bool engine::check_capsule_overlap(const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities)
-    {
+    bool engine::check_capsule_overlap(const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities) {
         return physics_api::check_capsule_overlap(engine_physics_engine, center, radius, halfHeight, hitEntities);
     }
+
 
     void engine::set_screen_size(vec2<int> window_size) {
 		engine_rendering_system.backend.set_screen_size(window_size);

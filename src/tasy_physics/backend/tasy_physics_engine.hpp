@@ -305,6 +305,9 @@ namespace tasy
         // Returns whether a rb is the in param type
         bool entity_rb_is_of_type(entity entity, RigidBodyType type);
 
+        // Activate or deactivate dynamic actor gravity
+        void set_gravity_active_for_rb_dynamic(entity ent, bool active);
+
         // Destroy actor permanently
         //
         bool destroy_entity_actor(tasy::entity entity);

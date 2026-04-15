@@ -346,6 +346,11 @@ namespace tasy {
 		physics_engine.lock_axis(ent, state, lock);
 	}
 
+	void physics_api::set_gravity_active(entity ent, bool active, physics_engine& physics_engine)
+	{
+		physics_engine.set_gravity_active_for_rb_dynamic(ent, active);
+	}
+
 	bool physics_api::check_raycast(physics_engine& physics_engine, const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance)
 	{
 		return physics_engine.check_raycast(origin, dir, distance, hitEntity, hitDistance);

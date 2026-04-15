@@ -468,9 +468,13 @@ namespace tasy {
 #pragma region physics
 
         /**
-         * .
+         * Already called by default by engine. Can be called to create fresh new physical world.
          */
         TASY_API void create_physical_world();
+        /**
+         * Destroys physical world. Only do this if physical entities are going to be erased as well. The engine takes care of the destruction when shuts down.
+         */
+        TASY_API void destroy_physical_world();
         /**
          * Adds a force to be applied to an entity next simulation step. See force_mode for more info.
          */
@@ -483,10 +487,18 @@ namespace tasy {
          * Forces an update in physics system so actions have an effect now.
          */
         TASY_API void update_physics();
-
+        /**
+         * Set entity to be active or not in physics. Active entities participate on simulation.
+         */
         TASY_API void set_entity_active_physics(tasy::entity entity, bool active);
-
+        /**
+         * Locks motion for dynamic body axis (linear/angular). See tasy::Axis_Lock
+         */
         TASY_API void lock_rb_dynamic_axis(tasy::entity entity, bool state, tasy::Axis_Lock axis_lock);
+        /**
+         * Enables or disables gravity only for dynamic bodies
+         */
+        TASY_API void set_gravity_active_for_dynamic(entity ent, bool active);
         /**
          * Raycast collision detection
         */

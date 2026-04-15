@@ -51,6 +51,8 @@ namespace tasy
 	void physics_system::fixed_update(ecs& engine_ecs_system, physics_world &physical_world)
 	{
 		assert(m_physics_engine->has_scene() && "[physics_system::fixed_update] Physx world (scene) was never created!");
+		if (!m_physics_engine->has_scene())
+			return;
 
 		consume_add_components_commands(physical_world);
 
@@ -81,6 +83,10 @@ namespace tasy
 
 	void physics_system::force_update(ecs& engine_ecs_system, physics_world& physical_world)
 	{
+		assert(m_physics_engine->has_scene() && "[physics_system::fixed_update] Physx world (scene) was never created!");
+		if (!m_physics_engine->has_scene())
+			return;
+
 		consume_add_components_commands(physical_world);
 
 		process_dirty_components(engine_ecs_system, physical_world);
