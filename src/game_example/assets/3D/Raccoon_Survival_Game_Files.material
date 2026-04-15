@@ -8,7 +8,7 @@ material Raccoon_Survival_Game_Files {
 
             // - base_color_texture
             texture_unit {
-                texture Raccoon Survival Game Files.png
+                texture Raccoon_Survival_Game_Files.png
                 tex_address_mode wrap
                 colour_op modulate
             }
