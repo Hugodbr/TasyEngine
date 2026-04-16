@@ -319,7 +319,8 @@ namespace tasy
 
         // Collliders
         //
-        bool attach_collider(tasy::entity entity, const tasy::geometry &geometry, bool is_trigger);
+        bool attach_shape(tasy::entity entity, const tasy::geometry &geometry, bool is_trigger);
+        bool detach_shape(tasy::entity entity, bool is_trigger);
 
         // Setters
         //
@@ -327,6 +328,7 @@ namespace tasy
         bool set_mass(entity entity, float mass);
 
         bool set_material(entity entity, float static_friction, float dynamic_friction, float restitution);
+        bool delete_material(entity entity);
 
         /**
         \brief This operation teleports bodies and, thus, dangerous. Should be used to set initial position, or sparingly to dynamic bodies.

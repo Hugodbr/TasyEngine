@@ -17,12 +17,70 @@ namespace tasy {
 		physics_engine.destroy_scene();
 	}
 
-	void physics_api::mark_to_destroy_physical_entity(entity entity, physics_world& pw)
+	void physics_api::mark_to_destroy_physical_entity(ecs& ecs, entity entity, physics_world& pw)
 	{
+#ifdef _DEBUG
+		std::cout << "Marked to destroy physical entity" << std::endl;
+#endif // _DEBUG
+
 		entity_change_cmd cmd;
 		cmd.entity = entity;
 		cmd.action = EntityChangeType::DESTROY;
 		pw.entity_change_cmd_buffer.push_back(cmd);
+
+		if (ecs.has_component(ecs::BOX_COLLIDER_CMP_ID, entity)) {
+			ecs.erase<tasy::collider_box>(ecs::BOX_COLLIDER_CMP_ID, entity);
+#ifdef _DEBUG
+			std::cout << "Box collider component erased? " << (!ecs.has_component(ecs::BOX_COLLIDER_CMP_ID, entity) ? "Yes" : "No") << std::endl;
+#endif // _DEBUG
+		}
+		else if (ecs.has_component(ecs::CAPSULE_COLLIDER_CMP_ID, entity)) {
+			ecs.erase<tasy::collider_capsule>(ecs::CAPSULE_COLLIDER_CMP_ID, entity);
+#ifdef _DEBUG
+			std::cout << "Capsule collider component erased? " << (!ecs.has_component(ecs::CAPSULE_COLLIDER_CMP_ID, entity) ? "Yes" : "No") << std::endl;
+#endif // _DEBUG
+		}
+		else if (ecs.has_component(ecs::SPHERE_COLLIDER_CMP_ID, entity)) {
+			ecs.erase<tasy::collider_sphere>(ecs::SPHERE_COLLIDER_CMP_ID, entity);
+#ifdef _DEBUG
+			std::cout << "Sphere collider component erased? " << (!ecs.has_component(ecs::SPHERE_COLLIDER_CMP_ID, entity) ? "Yes" : "No") << std::endl;
+#endif // _DEBUG
+		}
+
+		if (ecs.has_component(ecs::BOX_SENSOR_CMP_ID, entity)) {
+			ecs.erase<tasy::sensor_box>(ecs::BOX_SENSOR_CMP_ID, entity);
+#ifdef _DEBUG
+			std::cout << "Box sensor component erased? " << (!ecs.has_component(ecs::BOX_SENSOR_CMP_ID, entity) ? "Yes" : "No") << std::endl;
+#endif // _DEBUG
+		}
+		else if (ecs.has_component(ecs::CAPSULE_SENSOR_CMP_ID, entity)) {
+			ecs.erase<tasy::sensor_capsule>(ecs::CAPSULE_SENSOR_CMP_ID, entity);
+#ifdef _DEBUG
+			std::cout << "Capsule sensor component erased? " << (!ecs.has_component(ecs::CAPSULE_SENSOR_CMP_ID, entity) ? "Yes" : "No") << std::endl;
+#endif // _DEBUG
+		}
+		else if (ecs.has_component(ecs::SPHERE_COLLIDER_CMP_ID, entity)) {
+			ecs.erase<tasy::sensor_sphere>(ecs::SPHERE_COLLIDER_CMP_ID, entity);
+#ifdef _DEBUG
+			std::cout << "Sphere sensor component erased? " << (!ecs.has_component(ecs::SPHERE_SENSOR_CMP_ID, entity) ? "Yes" : "No") << std::endl;
+#endif // _DEBUG
+		}
+
+		if (ecs.has_component(ecs::PHYSICS_MATERIAL_CMP_ID, entity)) {
+			ecs.erase<tasy::physics_material>(ecs::PHYSICS_MATERIAL_CMP_ID, entity);
+#ifdef _DEBUG
+			std::cout << "Material component erased? " << (!ecs.has_component(ecs::PHYSICS_MATERIAL_CMP_ID, entity) ? "Yes" : "No") << std::endl;
+#endif // _DEBUG
+		}
+
+		if (ecs.has_component(ecs::COLLISION_ID, entity)) {
+			ecs.erase<tasy::collision>(ecs::COLLISION_ID, entity);
+#ifdef _DEBUG
+			std::cout << "Collision component erased? " << (!ecs.has_component(ecs::COLLISION_ID, entity) ? "Yes" : "No") << std::endl;
+#endif // _DEBUG
+		}
+
+
 	}
 
 	void physics_api::mark_to_remove_physical_entity_from_world(entity entity, physics_world& pw)
@@ -239,6 +297,16 @@ namespace tasy {
 		pw.add_collider_cmd_buffer.push_back(cmd);
 	}
 
+	void physics_api::remove_collider_shape(entity ent, physics_engine& physics_engine)
+	{
+		physics_engine.detach_shape(ent, false);
+	}
+
+	void physics_api::remove_sensor_shape(entity ent, physics_engine& physics_engine)
+	{
+		physics_engine.detach_shape(ent, true);
+	}
+
 	void physics_api::add_box_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_box sb_cmp)
 	{
 		ecs.add_component(ecs::BOX_SENSOR_CMP_ID, ent, sb_cmp);
@@ -275,6 +343,11 @@ namespace tasy {
 
 		add_material_cmd cmd(ent, pm_cmp);
 		pw.add_material_cmd_buffer.push_back(cmd);
+	}
+
+	void physics_api::remove_material(entity ent, physics_engine& physics_engine)
+	{
+		physics_engine.delete_material(ent);
 	}
 
 	void physics_api::add_force(entity ent, physics_world& pw, tasy::vec3<float> force, tasy::force_mode fm)

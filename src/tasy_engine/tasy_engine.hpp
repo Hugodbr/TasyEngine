@@ -888,47 +888,53 @@ namespace tasy {
         }
         //PHYSICS================================================================================================================================================================
         else if constexpr (std::is_same_v<T, tasy::velocity>) {
-            tasy::unimplemented_fail("");
+            erase_component<tasy::velocity>(ecs::VELOCITY_CMP_ID, ent_id);
         }
         else if constexpr (std::is_same_v<T, tasy::acceleration>) {
-            tasy::unimplemented_fail("");
+            erase_component<tasy::acceleration>(ecs::ACCELERATION_CMP_ID, ent_id);
         }
-        else if constexpr (std::is_same_v<T, tasy::collider_box>) {
-            tasy::unimplemented_fail("");
-        }
-        else if constexpr (std::is_same_v<T, tasy::collider_sphere>) {
-            tasy::unimplemented_fail("");
-        }
-        else if constexpr (std::is_same_v<T, tasy::collider_capsule>) {
-            tasy::unimplemented_fail("");
-        }
-        else if constexpr (std::is_same_v<T, tasy::sensor_box>) {
-            tasy::unimplemented_fail("");
-        }
-        else if constexpr (std::is_same_v<T, tasy::sensor_sphere>) {
-            tasy::unimplemented_fail("");
-        }
-        else if constexpr (std::is_same_v<T, tasy::sensor_capsule>) {
-            tasy::unimplemented_fail("");
-        }
-        else if constexpr (std::is_same_v<T, tasy::physics_material>) {
-            tasy::unimplemented_fail("");
-        }
-        else if constexpr (std::is_same_v<T, tasy::collision_data>) {
-            tasy::unimplemented_fail("");
-        }
-
         else if constexpr (std::is_same_v<T, tasy::rigidbody_dynamic>) {
-            physics_api::mark_to_destroy_physical_entity(ent_id, physical_world);
+            physics_api::mark_to_destroy_physical_entity(engine_ecs_system, ent_id, physical_world);
             erase_component<tasy::rigidbody_dynamic>(ecs::RB_DYNAMIC_CMP_ID, ent_id);
         }
         else if constexpr (std::is_same_v<T, tasy::rigidbody_static>) {
-            physics_api::mark_to_destroy_physical_entity(ent_id, physical_world);
+            physics_api::mark_to_destroy_physical_entity(engine_ecs_system, ent_id, physical_world);
             erase_component<tasy::rigidbody_static>(ecs::RB_STATIC_CMP_ID, ent_id);
         }
         else if constexpr (std::is_same_v<T, tasy::rigidbody_kinematic>) {
-            physics_api::mark_to_destroy_physical_entity(ent_id, physical_world);
+            physics_api::mark_to_destroy_physical_entity(engine_ecs_system, ent_id, physical_world);
             erase_component<tasy::rigidbody_kinematic>(ecs::RB_KINEMATIC_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::collider_box>) {
+            physics_api::remove_collider_shape(ent_id, engine_physics_engine);
+            erase_component<tasy::collider_box>(ecs::BOX_COLLIDER_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::collider_sphere>) {
+            physics_api::remove_collider_shape(ent_id, engine_physics_engine);
+            erase_component<tasy::collider_sphere>(ecs::SPHERE_COLLIDER_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::collider_capsule>) {
+            physics_api::remove_collider_shape(ent_id, engine_physics_engine);
+            erase_component<tasy::collider_capsule>(ecs::SPHERE_COLLIDER_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::sensor_box>) {
+            physics_api::remove_sensor_shape(ent_id, engine_physics_engine);
+            erase_component<tasy::sensor_box>(ecs::BOX_SENSOR_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::sensor_sphere>) {
+            physics_api::remove_sensor_shape(ent_id, engine_physics_engine);
+            erase_component<tasy::sensor_sphere>(ecs::SPHERE_SENSOR_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::sensor_capsule>) {
+            physics_api::remove_sensor_shape(ent_id, engine_physics_engine);
+            erase_component<tasy::sensor_capsule>(ecs::CAPSULE_SENSOR_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::physics_material>) {
+            physics_api::remove_material(ent_id, engine_physics_engine);
+            erase_component<tasy::physics_material>(ecs::PHYSICS_MATERIAL_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::collision>) {
+            erase_component<tasy::collision>(ecs::COLLISION_ID, ent_id);
         }
         //RENDERING================================================================================================================================================================
         else if constexpr (std::is_same_v<T, tasy::node>) {

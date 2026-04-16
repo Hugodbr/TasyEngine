@@ -550,7 +550,6 @@ namespace angry
                 }
                 if (engine.get_key_down(tasy::input::G)) {
                     engine.set_gravity_active_for_dynamic(player, false);
-                    std::cout << "GGGGGGGGGGGGGG" << std::endl;
                 }
 
                 if (engine.get_key_down(tasy::input::J)) {
@@ -561,6 +560,13 @@ namespace angry
                 }
                 if (engine.get_key_down(tasy::input::L)) {
                     init();
+                }
+                if (engine.get_key_down(tasy::input::C)) {
+                    engine.erase_component<tasy::collider_box>(player);
+                    engine.add_component<tasy::collider_box>(player);
+                }
+                if (engine.get_key_down(tasy::input::V)) {
+                    
                 }
                 
             

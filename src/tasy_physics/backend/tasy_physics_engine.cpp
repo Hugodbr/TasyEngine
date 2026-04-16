@@ -290,10 +290,10 @@ namespace tasy {
     }
 
 
-    bool physics_engine::attach_collider(tasy::entity entity, const tasy::geometry& geometry, bool is_trigger)
+    bool physics_engine::attach_shape(tasy::entity entity, const tasy::geometry& geometry, bool is_trigger)
     {
         auto it = m_entity_actor_map.find(entity);
-        assert(it != m_entity_actor_map.end() && "[physics_engine::attach_collider] Entity is not in the map!");
+        assert(it != m_entity_actor_map.end() && "[physics_engine::attach_shape] Entity is not in the map!");
         if (it == m_entity_actor_map.end())
             return false;
 
@@ -305,8 +305,8 @@ namespace tasy {
             {
                 const tasy::box_geometry* box = dynamic_cast<const tasy::box_geometry*>(&geometry);
 
-                assert(box && "[physics_engine::attach_collider] Invalid geometry type: not a box!");
-                assert(box->is_valid() && "[physics_engine::attach_collider] Invalid geometry type box!");
+                assert(box && "[physics_engine::attach_shape] Invalid geometry type: not a box!");
+                assert(box->is_valid() && "[physics_engine::attach_shape] Invalid geometry type box!");
 
                 shape = gPhysics->createShape(
                     PxBoxGeometry(box->half_extents.x(), box->half_extents.y(), box->half_extents.z()),
@@ -319,8 +319,8 @@ namespace tasy {
             {
                 const tasy::sphere_geometry* sph = dynamic_cast<const tasy::sphere_geometry*>(&geometry);
 
-                assert(sph && "[physics_engine::attach_collider] Invalid geometry type: not a sphere!");
-                assert(sph->is_valid() && "[physics_engine::attach_collider] Invalid geometry type sphere!");
+                assert(sph && "[physics_engine::attach_shape] Invalid geometry type: not a sphere!");
+                assert(sph->is_valid() && "[physics_engine::attach_shape] Invalid geometry type sphere!");
 
                 shape = gPhysics->createShape(
                     PxSphereGeometry(sph->radius),
@@ -333,8 +333,8 @@ namespace tasy {
             {
                 const tasy::capsule_geometry* cap = dynamic_cast<const tasy::capsule_geometry*>(&geometry);
 
-                assert(cap && "[physics_engine::attach_collider] Invalid geometry type: not a capsule!");
-                assert(cap->is_valid() && "[physics_engine::attach_collider] Invalid geometry type capsule!");
+                assert(cap && "[physics_engine::attach_shape] Invalid geometry type: not a capsule!");
+                assert(cap->is_valid() && "[physics_engine::attach_shape] Invalid geometry type capsule!");
 
                 shape = gPhysics->createShape(
                     PxCapsuleGeometry(cap->radius, cap->half_height),
@@ -347,25 +347,65 @@ namespace tasy {
                 break;
             }
             default:
-                std::cout << "[physics_engine::attach_collider] Unsupported collider type." << std::endl;
+                std::cout << "[physics_engine::attach_shape] Unsupported collider type." << std::endl;
                 return false;
         }
 
         physx::PxRigidActor* rigidactor = it->second->rigid_actor.get();
-        assert(rigidactor && "[physics_engine::attach_collider] Something went wrong. Entity actor doesn't have an actor!");
+        assert(rigidactor && "[physics_engine::attach_shape] Something went wrong. Entity actor doesn't have an actor!");
 
-        if (shape) {
+        if (shape) 
+        {
             if ((is_trigger && it->second->trigger_shape) ||
-               (!is_trigger && it->second->collision_shape)) {
-                std::cout << "[physics_engine::attach_collider] Collider being attached with same nature (trigger/collision) as one this entity already has." << std::endl;
-                return false;
+               (!is_trigger && it->second->collision_shape)) 
+            {
+                    std::cout << "[physics_engine::attach_shape] [WARNING] Collider being attached with same nature (trigger/collision) as one this entity already has. The current shape will be overwritten." << std::endl;
+
+                    if (is_trigger) {
+                        rigidactor->detachShape(*it->second->trigger_shape);
+                        it->second->trigger_shape = nullptr;
+                    }
+                    else {
+                        rigidactor->detachShape(*it->second->collision_shape);
+                        it->second->collision_shape = nullptr;
+                    }
             }
+
             is_trigger ? it->second->trigger_shape = shape : it->second->collision_shape = shape;
             rigidactor->attachShape(*shape);
             shape->release();
+
         }
         else {
             return false;
+        }
+
+        return true;
+    }
+
+    bool physics_engine::detach_shape(tasy::entity entity, bool is_trigger)
+    {
+#ifdef _DEBUG
+        is_trigger ? 
+            std::cout << "[physics_engine::detach_shape] Detaching trigger shape." << std::endl 
+            : std::cout << "[physics_engine::detach_shape] Detaching collider shape." << std::endl;
+#endif // _DEBUG
+
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::dettach_collider] Entity is not in the map!");
+        if (it == m_entity_actor_map.end())
+            return false;
+
+        physx::PxRigidActor* rigidactor = it->second->rigid_actor.get();
+        assert(rigidactor && "[physics_engine::dettach_collider] Something went wrong. Entity actor doesn't have an actor!");
+
+        if (is_trigger) {
+            rigidactor->detachShape(*it->second->trigger_shape);
+            it->second->trigger_shape = nullptr;
+        }
+        else {
+            rigidactor->detachShape(*it->second->collision_shape);
+            it->second->collision_shape = nullptr;
         }
 
         return true;
@@ -434,6 +474,22 @@ namespace tasy {
         a_actor->collision_shape->setMaterials(&new_material, 1);
 
         new_material->release();
+
+        return true;
+    }
+
+    bool physics_engine::delete_material(entity entity)
+    {
+#ifdef _DEBUG
+        std::cout << "[physics_engine::delete_material] Deleting material and setting default." << std::endl;
+#endif // _DEBUG
+
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::set_material] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        a_actor->collision_shape->setMaterials(&gMaterial, 1);
 
         return true;
     }
@@ -1222,7 +1278,7 @@ namespace tasy {
         auto* ud1 = static_cast<physx_user_data*>(actor1->userData);
         auto* ud2 = static_cast<physx_user_data*>(actor2->userData);
 
-        assert(ud1 && ud2 && "[physics_engine::notifyContact] Nullptr at userData. Something is wrong.");
+        // Nullprt means entity does not exist anymore, so notify is discarded
         if (!ud1 || !ud2) 
             return;
 
@@ -1280,6 +1336,7 @@ namespace tasy {
             auto* ud_trigger = static_cast<physx_user_data*>(pairs[i].triggerActor->userData);
             auto* ud_other = static_cast<physx_user_data*>(pairs[i].otherActor->userData);
 
+            // Nullprt means entity does not exist anymore, so notify is discarded
             if (!ud_trigger || !ud_other) // Entity was deleted? Continue
                 continue;
 
@@ -1296,6 +1353,7 @@ namespace tasy {
             auto* ud_trigger = static_cast<physx_user_data*>(pairs[i].triggerActor->userData);
             auto* ud_other = static_cast<physx_user_data*>(pairs[i].otherActor->userData);
 
+            // Nullprt means entity does not exist anymore, so notify is discarded
             if (!ud_trigger || !ud_other) // Entity was deleted? Continue
                 continue;
 

@@ -21,7 +21,7 @@ namespace tasy {
 		static void destroy_world(physics_engine& physics_engine);
 
 		// Produces commands to perform these actions when its safe
-		static void mark_to_destroy_physical_entity(entity entity, physics_world& pw);
+		static void mark_to_destroy_physical_entity(ecs& ecs, entity entity, physics_world& pw);
 		static void mark_to_remove_physical_entity_from_world(entity entity, physics_world& pw);
 		static void mark_to_add_physical_entity_to_world(entity entity, physics_world& pw);
 
@@ -46,6 +46,10 @@ namespace tasy {
 		static void add_sphere_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_sphere cs_cmp);
 		//Capsule shape
 		static void add_capsule_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_capsule cc_cmp);
+		//Remove current collider shape
+		static void remove_collider_shape(entity ent, physics_engine& physics_engine);
+		//Remove current sensor shape
+		static void remove_sensor_shape(entity ent, physics_engine& physics_engine);
 
 		// --- SENSORS ---
 		//Box shape
@@ -58,6 +62,7 @@ namespace tasy {
 		// --- MATERIAL ---
 		static void add_default_material_cmp(ecs& ecs, entity ent, physics_world& pw);
 		static void add_material_cmp(ecs& ecs, entity ent, physics_world& pw, const physics_material& pm);
+		static void remove_material(entity ent, physics_engine& physics_engine);
 
 		// --- FORCES ---
 		static void add_force(entity ent, physics_world& pw, tasy::vec3<float> force, tasy::force_mode fm);

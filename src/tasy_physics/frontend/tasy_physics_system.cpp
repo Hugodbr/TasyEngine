@@ -462,7 +462,7 @@ namespace tasy
 				box_geometry bxg = box_geometry(cmd.cb.half_extends);
 				if (!bxg.is_valid())
 					std::cerr << "[physics_system::consume_add_collider_commands] Box geometry not valid!" << std::endl;
-				m_physics_engine->attach_collider(cmd.entity, bxg, false);
+				m_physics_engine->attach_shape(cmd.entity, bxg, false);
 				break;
 			}
 			case geometry_type::SPHERE:
@@ -470,7 +470,7 @@ namespace tasy
 				sphere_geometry spg = sphere_geometry(cmd.cs.radius);
 				if (!spg.is_valid())
 					std::cerr << "[physics_system::consume_add_collider_commands] Sphere geometry not valid!" << std::endl;
-				m_physics_engine->attach_collider(cmd.entity, spg, false);
+				m_physics_engine->attach_shape(cmd.entity, spg, false);
 				break;
 			}
 			case geometry_type::CAPSULE:
@@ -478,7 +478,7 @@ namespace tasy
 				capsule_geometry cpg = capsule_geometry(cmd.cc.radius, cmd.cc.half_height);
 				if (!cpg.is_valid())
 					std::cerr << "[physics_system::consume_add_collider_commands] Capsule geometry not valid!" << std::endl;
-				m_physics_engine->attach_collider(cmd.entity, cpg, false);
+				m_physics_engine->attach_shape(cmd.entity, cpg, false);
 				break;
 			}
 			default:
@@ -499,7 +499,7 @@ namespace tasy
 				box_geometry bxg = box_geometry(cmd.sb.half_extends);
 				if (!bxg.is_valid())
 					std::cerr << "[physics_system::consume_add_sensor_commands] Box geometry not valid!" << std::endl;
-				m_physics_engine->attach_collider(cmd.entity, bxg, true);
+				m_physics_engine->attach_shape(cmd.entity, bxg, true);
 				break;
 			}
 			case geometry_type::SPHERE:
@@ -507,7 +507,7 @@ namespace tasy
 				sphere_geometry spg = sphere_geometry(cmd.ss.radius);
 				if (!spg.is_valid())
 					std::cerr << "[physics_system::consume_add_sensor_commands] Sphere geometry not valid!" << std::endl;
-				m_physics_engine->attach_collider(cmd.entity, spg, true);
+				m_physics_engine->attach_shape(cmd.entity, spg, true);
 				break;
 			}
 			case geometry_type::CAPSULE:
@@ -515,7 +515,7 @@ namespace tasy
 				capsule_geometry cpg = capsule_geometry(cmd.sc.radius, cmd.sc.half_height);
 				if (!cpg.is_valid())
 					std::cerr << "[physics_system::consume_add_sensor_commands] Capsule geometry not valid!" << std::endl;
-				m_physics_engine->attach_collider(cmd.entity, cpg, true);
+				m_physics_engine->attach_shape(cmd.entity, cpg, true);
 				break;
 			}
 			default:
