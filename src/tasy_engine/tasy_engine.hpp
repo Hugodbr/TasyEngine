@@ -715,14 +715,6 @@ namespace tasy {
             else
                 physics_api::add_capsule_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
-        else if constexpr (std::is_same_v<T, tasy::collider_plane>) {
-            static_assert(
-                (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::collider_plane> && ...)),
-                "collider_plane one collider_plane!"
-                );
-
-             physics_api::add_plane_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
-        }
         else if constexpr (std::is_same_v<T, tasy::sensor_box>) {
             static_assert(
                 ((sizeof...(Params) == 0 || ((sizeof...(Params) == 1)
@@ -908,9 +900,6 @@ namespace tasy {
             tasy::unimplemented_fail("");
         }
         else if constexpr (std::is_same_v<T, tasy::collider_capsule>) {
-            tasy::unimplemented_fail("");
-        }
-        else if constexpr (std::is_same_v<T, tasy::collider_plane>) {
             tasy::unimplemented_fail("");
         }
         else if constexpr (std::is_same_v<T, tasy::sensor_box>) {

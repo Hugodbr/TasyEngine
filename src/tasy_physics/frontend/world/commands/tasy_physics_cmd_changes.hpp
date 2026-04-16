@@ -85,11 +85,6 @@ namespace tasy
 		{
 			assert(type == cc.type && "[collider_change_cmd:capsule] Collider change doesnt match geometry type");
 		}
-		collider_change_cmd(entity ent, geometry_type gt, const collider_plane& cp_)
-			: entity(ent), type(gt), cp(cp_)
-		{
-			assert(type == cp.type && "[collider_change_cmd:capsule] Collider change doesnt match geometry type");
-		}
 
 		entity entity;
 		geometry_type type;
@@ -98,7 +93,6 @@ namespace tasy
 			collider_box cb;
 			collider_sphere cs;
 			collider_capsule cc;
-			collider_plane cp;
 		};
 
 	};

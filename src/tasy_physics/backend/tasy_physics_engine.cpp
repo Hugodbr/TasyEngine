@@ -2,7 +2,6 @@
 
 #include <backend/types/tasy_physics_sphere_geometry.hpp>
 #include <backend/types/tasy_physics_capsule_geometry.hpp>
-#include <backend/types/tasy_physics_plane_geometry.hpp>
 
 #include <iostream>
 #include <string>
@@ -347,37 +346,8 @@ namespace tasy {
 
                 break;
             }
-            case geometry_type::PLANE:
-            {
-                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
-                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
-                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
-                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
-                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
-                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
-                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
-                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
-                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
-                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
-                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
-                std::cout << "[physics_engine::attach_collider] DONT USE PLANES FOR NOW!!!" << std::endl;
-
-                const tasy::plane_geometry* pln = dynamic_cast<const tasy::plane_geometry*>(&geometry);
-
-                assert(pln && "[physics_engine::attach_collider] Invalid geometry type: not a plane!");
-                assert(pln->is_valid() && "[physics_engine::attach_collider] Invalid geometry type plane!");
-
-                (void)pln;
-
-                shape = gPhysics->createShape(
-                    PxPlaneGeometry(),
-                    *gMaterial,
-                    true,
-                    is_trigger ? trigger : simulation);
-                break;
-            }
             default:
-                std::cout << "[physics_engine::attach_collider] Unsupported collider type for now." << std::endl;
+                std::cout << "[physics_engine::attach_collider] Unsupported collider type." << std::endl;
                 return false;
         }
 

@@ -446,18 +446,6 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
         }
     );
 
-    //______________Plane_Collider______________
-
-    lua_state.value().new_usertype<tasy::collider_plane>("Collider_plane",
-        sol::constructors<tasy::collider_plane()>()
-    );
-
-    lua_component_registry.register_component_type<tasy::collider_plane>("collider_plane",
-        [engine](tasy::entity ent, tasy::collider_plane data) {
-            engine->add_component<tasy::collider_plane>(ent, data);
-        }
-    );
-
     //______________Collision_data______________
 
     lua_state.value().new_usertype<tasy::collision_data>("Collision_data",

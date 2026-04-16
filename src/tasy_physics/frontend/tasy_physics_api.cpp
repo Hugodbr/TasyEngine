@@ -211,12 +211,6 @@ namespace tasy {
 
 			break;
 		}
-		case geometry_type::PLANE:
-		{
-			collider_plane cp_cmp = make_collider_plane_default();
-			add_plane_collider_cmp(ecs, ent, pw, cp_cmp);
-			break;
-		}
 
 		}
 	}
@@ -242,14 +236,6 @@ namespace tasy {
 		ecs.add_component(ecs::CAPSULE_COLLIDER_CMP_ID, ent, cc_cmp);
 
 		add_collider_cmd cmd(ent, cc_cmp.type, cc_cmp);
-		pw.add_collider_cmd_buffer.push_back(cmd);
-	}
-
-	void physics_api::add_plane_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_plane cp_cmp)
-	{
-		ecs.add_component(ecs::PLANE_COLLIDER_CMP_ID, ent, cp_cmp);
-
-		add_collider_cmd cmd(ent, cp_cmp.type, cp_cmp);
 		pw.add_collider_cmd_buffer.push_back(cmd);
 	}
 

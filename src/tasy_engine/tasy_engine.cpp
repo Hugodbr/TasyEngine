@@ -30,7 +30,7 @@ namespace tasy{
             velocity, acceleration, rigidbody_static, rigidbody_dynamic, rigidbody_kinematic, physics_material,
             collider_box, collider_sphere, collider_capsule,
             sensor_box, sensor_sphere, sensor_capsule,
-            collider_plane, collision
+            collision
         >(
             {
                 ecs::POSITION_CMP_ID, ecs::ORIENTATION_CMP_ID, ecs::SCALE_CMP_ID,
@@ -40,7 +40,7 @@ namespace tasy{
                 ecs::VELOCITY_CMP_ID, ecs::ACCELERATION_CMP_ID, ecs::RB_STATIC_CMP_ID, ecs::RB_DYNAMIC_CMP_ID, ecs::RB_KINEMATIC_CMP_ID, ecs::PHYSICS_MATERIAL_CMP_ID,
                 ecs::BOX_COLLIDER_CMP_ID, ecs::SPHERE_COLLIDER_CMP_ID, ecs::CAPSULE_COLLIDER_CMP_ID,
                 ecs::BOX_SENSOR_CMP_ID, ecs::SPHERE_SENSOR_CMP_ID, ecs::CAPSULE_SENSOR_CMP_ID,
-                ecs::PLANE_COLLIDER_CMP_ID, ecs::COLLISION_ID
+                ecs::COLLISION_ID
             }
         );
         engine_rendering_system.init(engine_ecs_system);
@@ -265,9 +265,6 @@ namespace tasy{
         }
         if (engine_ecs_system.has_component(ecs::CAPSULE_COLLIDER_CMP_ID, ent_id)) {
             erase_component<tasy::collider_capsule>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::PLANE_COLLIDER_CMP_ID, ent_id)) {
-            erase_component<tasy::collider_plane>(ent_id);
         }
         if (engine_ecs_system.has_component(ecs::BOX_SENSOR_CMP_ID, ent_id)) {
             erase_component<tasy::sensor_box>(ent_id);

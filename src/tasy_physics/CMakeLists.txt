@@ -64,7 +64,6 @@ project(tasy_physics)
             frontend/tasy_physics_api.cpp
 	        backend/types/tasy_physics_box_geometry.cpp
 	        backend/types/tasy_physics_sphere_geometry.cpp
-	        backend/types/tasy_physics_plane_geometry.cpp
 	        backend/types/tasy_physics_capsule_geometry.cpp
         PUBLIC
             FILE_SET ${PROJECT_NAME}_headers
@@ -77,7 +76,6 @@ project(tasy_physics)
                 backend/types/tasy_physics_geometry.hpp
                 backend/types/tasy_physics_box_geometry.hpp
                 backend/types/tasy_physics_sphere_geometry.hpp
-                backend/types/tasy_physics_plane_geometry.hpp
                 backend/types/tasy_physics_capsule_geometry.hpp
                 frontend/components/tasy_physics_colliders.hpp
                 frontend/components/tasy_physics_collision_data.hpp
@@ -100,7 +98,6 @@ project(tasy_physics)
 
 	        backend/types/tasy_physics_box_geometry.cpp
 	        backend/types/tasy_physics_sphere_geometry.cpp
-	        backend/types/tasy_physics_plane_geometry.cpp
 	        backend/types/tasy_physics_capsule_geometry.cpp
 
             frontend/tasy_physics_system.cpp
@@ -112,7 +109,6 @@ project(tasy_physics)
             backend/types/tasy_physics_geometry.hpp
             backend/types/tasy_physics_box_geometry.hpp
             backend/types/tasy_physics_sphere_geometry.hpp
-            backend/types/tasy_physics_plane_geometry.hpp
             backend/types/tasy_physics_capsule_geometry.hpp
             
             frontend/components/tasy_physics_colliders.hpp

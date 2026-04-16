@@ -9,7 +9,6 @@
 #include <backend/types/tasy_physics_box_geometry.hpp>
 #include <backend/types/tasy_physics_sphere_geometry.hpp>
 #include <backend/types/tasy_physics_capsule_geometry.hpp>
-#include <backend/types/tasy_physics_plane_geometry.hpp>
 #include <tasy_position.hpp>
 #include <tasy_velocity.hpp>
 #include <tasy_acceleration.hpp>
@@ -482,14 +481,6 @@ namespace tasy
 				m_physics_engine->attach_collider(cmd.entity, cpg, false);
 				break;
 			}
-			case geometry_type::PLANE:
-			{
-				plane_geometry plg = plane_geometry(cmd.cp.normal, cmd.cp.distance);
-				if (!plg.is_valid())
-					std::cerr << "[physics_system::consume_add_collider_commands] Plane geometry not valid!" << std::endl;
-				m_physics_engine->attach_collider(cmd.entity, plg, false);
-				break;
-			}
 			default:
 				tasy::debugbreak_unreachable("fatal error: invalid geometry type in add_collider_cmd_buffer");
 			}
@@ -850,11 +841,6 @@ namespace tasy
 	//	auto colliders_capsule = engine_ecs_system.iter<tasy::collider_capsule>(tasy::ecs::CAPSULE_COLLIDER_CMP_ID);
 	//	for (auto [entity, col] : colliders_capsule) {
 	//		collider_change_cmd cmd(entity, geometry_type::CAPSULE, col);
-	//		physical_world.collider_change_cmd_buffer.push_back(cmd);
-	//	}
-	//	auto colliders_plane = engine_ecs_system.iter<tasy::collider_plane>(tasy::ecs::PLANE_COLLIDER_CMP_ID);
-	//	for (auto [entity, col] : colliders_plane) {
-	//		collider_change_cmd cmd(entity, geometry_type::PLANE, col);
 	//		physical_world.collider_change_cmd_buffer.push_back(cmd);
 	//	}
 	//}

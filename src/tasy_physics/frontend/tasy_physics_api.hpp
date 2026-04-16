@@ -46,8 +46,6 @@ namespace tasy {
 		static void add_sphere_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_sphere cs_cmp);
 		//Capsule shape
 		static void add_capsule_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_capsule cc_cmp);
-		//Plane shape
-		static void add_plane_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_plane cp_cmp);
 
 		// --- SENSORS ---
 		//Box shape
