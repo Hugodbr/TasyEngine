@@ -237,10 +237,10 @@ namespace tasy{
     }
 
     void engine::erase_entity(const tasy::entity entity_id) {
-        erase_component_with_extra_steps_needed(entity_id);
+        erase_components_with_extra_steps_needed(entity_id);
         engine_ecs_system.erase_entity(entity_id);
     }
-    bool engine::erase_component_with_extra_steps_needed(const tasy::entity ent_id) {
+    bool engine::erase_components_with_extra_steps_needed(const tasy::entity ent_id) {
         //PHYSICS COMPONENTS======================================================================================================================================================
         if (engine_ecs_system.has_component(ecs::VELOCITY_CMP_ID, ent_id)) {
             erase_component<tasy::velocity>(ent_id);
