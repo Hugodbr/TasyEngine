@@ -130,7 +130,8 @@ namespace tasy
 		process_dirty_max_velocities(engine_ecs_system, physical_world);
 		process_dirty_damping(engine_ecs_system, physical_world);
 		//process_dirty_scale(engine_ecs_system, physical_world);
-		//process_dirty_colliders(engine_ecs_system, physical_world);
+		process_dirty_colliders(engine_ecs_system, physical_world);
+		process_dirty_sensors(engine_ecs_system, physical_world);
     }
 
     void physics_system::consume_commands(physics_world &physical_world)
@@ -149,8 +150,8 @@ namespace tasy
 		consume_max_velocity_change_commands(physical_world);
 		consume_material_change_commands(physical_world);
 
-		// Not sure about this:
-		//consume_collider_change_commands(engine_ecs_system, physical_world);
+		consume_collider_change_commands(physical_world);
+		consume_sensor_change_commands(physical_world);
 
 		// Must be last
 		consume_entity_change_commands(physical_world);
@@ -431,7 +432,8 @@ namespace tasy
 		physical_world.rotation_world_change_cmd_buffer.clear();
 		physical_world.acc_rotation_world_change_cmd_buffer.clear();
 		//physical_world.scale_change_cmd_buffer.clear();
-		//physical_world.collider_change_cmd_buffer.clear();
+		physical_world.collider_change_cmd_buffer.clear();
+		physical_world.sensor_change_cmd_buffer.clear();
 		physical_world.mass_change_cmd_buffer.clear();
 		physical_world.damping_change_cmd_buffer.clear();
 		physical_world.max_velocity_change_cmd_buffer.clear();
@@ -826,24 +828,80 @@ namespace tasy
 		//}
   //  }
 
-	//void physics_system::process_dirty_colliders(ecs& engine_ecs_system, physics_world& physical_world)
-	//{
-	//	auto colliders_box = engine_ecs_system.iter<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID);
-	//	for (auto [entity, col] : colliders_box) {
-	//		collider_change_cmd cmd(entity, geometry_type::BOX, col);
-	//		physical_world.collider_change_cmd_buffer.push_back(cmd);
-	//	}
-	//	auto colliders_sphere = engine_ecs_system.iter<tasy::collider_sphere>(tasy::ecs::SPHERE_COLLIDER_CMP_ID);
-	//	for (auto [entity, col] : colliders_sphere) {
-	//		collider_change_cmd cmd(entity, geometry_type::SPHERE, col);
-	//		physical_world.collider_change_cmd_buffer.push_back(cmd);
-	//	}
-	//	auto colliders_capsule = engine_ecs_system.iter<tasy::collider_capsule>(tasy::ecs::CAPSULE_COLLIDER_CMP_ID);
-	//	for (auto [entity, col] : colliders_capsule) {
-	//		collider_change_cmd cmd(entity, geometry_type::CAPSULE, col);
-	//		physical_world.collider_change_cmd_buffer.push_back(cmd);
-	//	}
-	//}
+	void physics_system::process_dirty_colliders(ecs& engine_ecs_system, physics_world& physical_world)
+	{
+		auto colliders_box = engine_ecs_system.iter<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID);
+		for (auto [entity, col] : colliders_box) {
+			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
+			{
+				tasy::collider_box cb = m_physics_engine->get_box_collider_dim(entity);
+				if (!almost_equal(cb.half_extends, col.half_extends, tolerance)) {
+					std::cout << "process_dirty_colliders] not almost equal. Phsyx=" << cb.half_extends << " . Component=" << col.half_extends <<std::endl;
+					collider_change_cmd cmd(entity, geometry_type::BOX, col);
+					physical_world.collider_change_cmd_buffer.push_back(cmd);
+				}
+			}
+		}
+		auto colliders_sphere = engine_ecs_system.iter<tasy::collider_sphere>(tasy::ecs::SPHERE_COLLIDER_CMP_ID);
+		for (auto [entity, col] : colliders_sphere) {
+			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
+			{
+				tasy::collider_sphere cs = m_physics_engine->get_sphere_collider_dim(entity);
+				if (!almost_equal(cs.radius, col.radius, tolerance)) {
+					collider_change_cmd cmd(entity, geometry_type::SPHERE, col);
+					physical_world.collider_change_cmd_buffer.push_back(cmd);
+				}
+			}
+		}
+		auto colliders_capsule = engine_ecs_system.iter<tasy::collider_capsule>(tasy::ecs::CAPSULE_COLLIDER_CMP_ID);
+		for (auto [entity, col] : colliders_capsule) {
+			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
+			{
+				tasy::collider_capsule cc = m_physics_engine->get_capsule_collider_dim(entity);
+				if (!almost_equal(cc.radius, col.radius, tolerance) || !almost_equal(cc.half_height, col.half_height, tolerance)) {
+					collider_change_cmd cmd(entity, geometry_type::CAPSULE, col);
+					physical_world.collider_change_cmd_buffer.push_back(cmd);
+				}
+			}
+		}
+	}
+
+	void physics_system::process_dirty_sensors(ecs& engine_ecs_system, physics_world& physical_world)
+	{
+		auto sensors_box = engine_ecs_system.iter<tasy::sensor_box>(tasy::ecs::BOX_SENSOR_CMP_ID);
+		for (auto [entity, sen] : sensors_box) {
+			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
+			{
+				tasy::sensor_box cb = m_physics_engine->get_box_sensor_dim(entity);
+				if (!almost_equal(cb.half_extends, sen.half_extends, tolerance)) {
+					sensor_change_cmd cmd(entity, geometry_type::BOX, sen);
+					physical_world.sensor_change_cmd_buffer.push_back(cmd);
+				}
+			}
+		}
+		auto sensors_sphere = engine_ecs_system.iter<tasy::sensor_sphere>(tasy::ecs::SPHERE_SENSOR_CMP_ID);
+		for (auto [entity, sen] : sensors_sphere) {
+			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
+			{
+				tasy::sensor_sphere cs = m_physics_engine->get_sphere_sensor_dim(entity);
+				if (!almost_equal(cs.radius, sen.radius, tolerance)) {
+					sensor_change_cmd cmd(entity, geometry_type::SPHERE, sen);
+					physical_world.sensor_change_cmd_buffer.push_back(cmd);
+				}
+			}
+		}
+		auto sensors_capsule = engine_ecs_system.iter<tasy::sensor_capsule>(tasy::ecs::CAPSULE_SENSOR_CMP_ID);
+		for (auto [entity, sen] : sensors_capsule) {
+			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
+			{
+				tasy::sensor_capsule cc = m_physics_engine->get_capsule_sensor_dim(entity);
+				if (!almost_equal(cc.radius, sen.radius, tolerance) || !almost_equal(cc.half_height, sen.half_height, tolerance)) {
+					sensor_change_cmd cmd(entity, geometry_type::CAPSULE, sen);
+					physical_world.sensor_change_cmd_buffer.push_back(cmd);
+				}
+			}
+		}
+	}
 
 	// =================================================================================================
 	// Consume commands
@@ -954,9 +1012,90 @@ namespace tasy
 		}
 	}
 
-	//void physics_system::consume_collider_change_commands(ecs& engine_ecs_system, physics_world& physical_world)
-	//{
-	//}
+	void physics_system::consume_collider_change_commands(physics_world& pw)
+	{
+#ifdef _DEBUG
+		//std::cout << "SIZE???????????????? -> " << pw.collider_change_cmd_buffer.size() << std::endl;
+#endif // _DEBUG
+
+		for (auto& cmd : pw.collider_change_cmd_buffer) 
+		{
+#ifdef _DEBUG
+			std::cout << "Collider change being consumed." << std::endl;
+#endif // _DEBUG
+			switch (cmd.type)
+			{
+			case geometry_type::BOX:
+			{
+				//std::cout << "Collider change being consumedddddddddddd." << cmd.cb.half_extends << std::endl;
+				box_geometry bxg = box_geometry(cmd.cb.half_extends);
+				if (!bxg.is_valid())
+					std::cerr << "[physics_system::consume_collider_change_commands] Box geometry not valid!" << std::endl;
+				m_physics_engine->attach_shape(cmd.entity, bxg, false);
+				break;
+			}
+			case geometry_type::SPHERE:
+			{
+				sphere_geometry spg = sphere_geometry(cmd.cs.radius);
+				if (!spg.is_valid())
+					std::cerr << "[physics_system::consume_collider_change_commands] Sphere geometry not valid!" << std::endl;
+				m_physics_engine->attach_shape(cmd.entity, spg, false);
+				break;
+			}
+			case geometry_type::CAPSULE:
+			{
+				capsule_geometry cpg = capsule_geometry(cmd.cc.radius, cmd.cc.half_height);
+				if (!cpg.is_valid())
+					std::cerr << "[physics_system::consume_collider_change_commands] Capsule geometry not valid!" << std::endl;
+				m_physics_engine->attach_shape(cmd.entity, cpg, false);
+				break;
+			}
+			default:
+				tasy::debugbreak_unreachable("fatal error: invalid geometry type in consume_collider_change_commands");
+			}
+		}
+	}
+
+	void physics_system::consume_sensor_change_commands(physics_world& pw)
+	{
+		for (auto& cmd : pw.sensor_change_cmd_buffer) 
+		{
+#ifdef _DEBUG
+			std::cout << "Sensor change being consumed." << std::endl;
+#endif // _DEBUG
+
+			switch (cmd.type)
+			{
+			case geometry_type::BOX:
+			{
+				box_geometry bxg = box_geometry(cmd.cb.half_extends);
+				if (!bxg.is_valid())
+					std::cerr << "[physics_system::consume_sensor_change_commands] Box geometry not valid!" << std::endl;
+				m_physics_engine->attach_shape(cmd.entity, bxg, false);
+				break;
+			}
+			case geometry_type::SPHERE:
+			{
+				sphere_geometry spg = sphere_geometry(cmd.cs.radius);
+				if (!spg.is_valid())
+					std::cerr << "[physics_system::consume_sensor_change_commands] Sphere geometry not valid!" << std::endl;
+				m_physics_engine->attach_shape(cmd.entity, spg, false);
+				break;
+			}
+			case geometry_type::CAPSULE:
+			{
+				capsule_geometry cpg = capsule_geometry(cmd.cc.radius, cmd.cc.half_height);
+				if (!cpg.is_valid())
+					std::cerr << "[physics_system::consume_sensor_change_commands] Capsule geometry not valid!" << std::endl;
+				m_physics_engine->attach_shape(cmd.entity, cpg, false);
+				break;
+			}
+			default:
+				tasy::debugbreak_unreachable("fatal error: invalid geometry type in consume_sensor_change_commands");
+			}
+		}
+	}
+
 
 	void physics_system::consume_entity_change_commands(physics_world& physical_world)
 	{

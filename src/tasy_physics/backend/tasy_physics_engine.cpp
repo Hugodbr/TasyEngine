@@ -2,6 +2,7 @@
 
 #include <backend/types/tasy_physics_sphere_geometry.hpp>
 #include <backend/types/tasy_physics_capsule_geometry.hpp>
+#include <backend/types/tasy_physics_box_geometry.hpp>
 
 #include <iostream>
 #include <string>
@@ -143,7 +144,6 @@ namespace tasy {
 
     void physics_engine::destroy_scene()
     {
-        gScene->fetchResults(true); // block to make sure physx is done
         m_entity_actor_map.clear();
 
         PX_RELEASE(gScene);
@@ -360,7 +360,8 @@ namespace tasy {
             if ((is_trigger && it->second->trigger_shape) ||
                (!is_trigger && it->second->collision_shape)) 
             {
-                    std::cout << "[physics_engine::attach_shape] [WARNING] Collider being attached with same nature (trigger/collision) as one this entity already has. The current shape will be overwritten." << std::endl;
+                    std::cout << "[physics_engine::attach_shape] [WARNING] Collider being attached with same nature (trigger/collision) as one this entity already has. Probably because of shape change, which is fine. The current shape will be overwritten." << std::endl;
+                    // std::cout << "1num shapes= " << rigidactor->getNbShapes() << std::endl;
 
                     if (is_trigger) {
                         rigidactor->detachShape(*it->second->trigger_shape);
@@ -370,12 +371,15 @@ namespace tasy {
                         rigidactor->detachShape(*it->second->collision_shape);
                         it->second->collision_shape = nullptr;
                     }
+                    // std::cout << "2num shapes= " << rigidactor->getNbShapes() << std::endl;
+
             }
 
             is_trigger ? it->second->trigger_shape = shape : it->second->collision_shape = shape;
             rigidactor->attachShape(*shape);
             shape->release();
 
+            // std::cout << "3num shapes= " << rigidactor->getNbShapes() << std::endl;
         }
         else {
             return false;
@@ -1016,6 +1020,116 @@ namespace tasy {
         assert(a_dynamic && "[physics_engine::get_angular_damping] Actor says DYNAMIC but PhysX actor is not PxRigidDynamic!");
 
         return a_dynamic->getAngularDamping();
+    }
+
+    tasy::collider_box physics_engine::get_box_collider_dim(entity entity) const
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::get_box_collider_dim] Entity is not in the map!");
+
+        actor* a_actor = it->second.get();
+
+        tasy::collider_box box = tasy::make_collider_box_default();
+
+        physx::PxGeometryHolder holder = a_actor->collision_shape->getGeometry();
+
+        assert(holder.getType() == physx::PxGeometryType::eBOX && "[physics_engine::get_box_collider_dim] Should a box!");
+
+        box.half_extends = { holder.box().halfExtents.x, holder.box().halfExtents.y, holder.box().halfExtents.z };
+
+        return box;
+    }
+
+    tasy::collider_sphere physics_engine::get_sphere_collider_dim(entity entity) const
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::get_sphere_collider_dim] Entity is not in the map!");
+
+        actor* a_actor = it->second.get();
+
+        tasy::collider_sphere sphere = tasy::make_collider_sphere_default();
+
+        physx::PxGeometryHolder holder = a_actor->collision_shape->getGeometry();
+
+        assert(holder.getType() == physx::PxGeometryType::eSPHERE && "[physics_engine::get_sphere_collider_dim] Should a sphere!");
+
+        sphere.radius = holder.sphere().radius;
+
+        return sphere;
+    }
+
+    tasy::collider_capsule physics_engine::get_capsule_collider_dim(entity entity) const
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::get_capsule_collider_dim] Entity is not in the map!");
+
+        actor* a_actor = it->second.get();
+
+        tasy::collider_capsule capsule = tasy::make_collider_capsule_default();
+
+        physx::PxGeometryHolder holder = a_actor->collision_shape->getGeometry();
+
+        assert(holder.getType() == physx::PxGeometryType::eCAPSULE && "[physics_engine::get_capsule_collider_dim] Should a capsule!");
+
+        capsule.radius = holder.capsule().radius;
+        capsule.half_height = holder.capsule().halfHeight;
+
+        return capsule;
+    }
+
+    tasy::sensor_box physics_engine::get_box_sensor_dim(entity entity) const
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::get_box_sensor_dim] Entity is not in the map!");
+
+        actor* a_actor = it->second.get();
+
+        tasy::sensor_box box = tasy::make_sensor_box_default();
+
+        physx::PxGeometryHolder holder = a_actor->trigger_shape->getGeometry();
+
+        assert(holder.getType() == physx::PxGeometryType::eBOX && "[physics_engine::get_box_sensor_dim] Should a box!");
+
+        box.half_extends = { holder.box().halfExtents.x, holder.box().halfExtents.y, holder.box().halfExtents.z };
+
+        return box;
+    }
+
+    tasy::sensor_sphere physics_engine::get_sphere_sensor_dim(entity entity) const
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::get_sphere_sensor_dim] Entity is not in the map!");
+
+        actor* a_actor = it->second.get();
+
+        tasy::sensor_sphere sphere = tasy::make_sensor_sphere_default();
+
+        physx::PxGeometryHolder holder = a_actor->trigger_shape->getGeometry();
+
+        assert(holder.getType() == physx::PxGeometryType::eSPHERE && "[physics_engine::get_sphere_sensor_dim] Should a sphere!");
+
+        sphere.radius = holder.sphere().radius;
+
+        return sphere;
+    }
+
+    tasy::sensor_capsule physics_engine::get_capsule_sensor_dim(entity entity) const
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::get_capsule_sensor_dim] Entity is not in the map!");
+
+        actor* a_actor = it->second.get();
+
+        tasy::sensor_capsule capsule = tasy::make_sensor_capsule_default();
+
+        physx::PxGeometryHolder holder = a_actor->trigger_shape->getGeometry();
+
+        assert(holder.getType() == physx::PxGeometryType::eCAPSULE && "[physics_engine::get_capsule_sensor_dim] Should a capsule!");
+
+        capsule.radius = holder.capsule().radius;
+        capsule.half_height = holder.capsule().halfHeight;
+
+        return capsule;
     }
 
     void physics_engine::add_force(entity entity, vec3_f32 force, tasy::force_mode force_mode)

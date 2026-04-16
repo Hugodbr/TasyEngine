@@ -566,7 +566,12 @@ namespace angry
                     engine.add_component<tasy::collider_box>(player);
                 }
                 if (engine.get_key_down(tasy::input::V)) {
-                    
+                    auto& col = engine.find_component<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, player);
+                    col.half_extends /= 2.0f;
+                }
+                if (engine.get_key_down(tasy::input::B)) {
+                    auto& col = engine.find_component<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, player);
+                    col.half_extends *= 2.0f;
                 }
                 
             

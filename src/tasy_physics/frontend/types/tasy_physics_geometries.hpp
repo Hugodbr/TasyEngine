@@ -9,8 +9,7 @@ namespace tasy {
 	enum class geometry_type {
 		BOX,
 		SPHERE,
-		CAPSULE,
-		PLANE
+		CAPSULE
 	};
 
 }

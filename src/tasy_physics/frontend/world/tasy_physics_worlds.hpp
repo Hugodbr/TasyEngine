@@ -32,14 +32,15 @@ namespace tasy
 
 		// changes
 		std::vector<position_change_cmd> position_change_cmd_buffer {};
-		std::vector<scale_change_cmd> scale_change_cmd_buffer {};
+		//std::vector<scale_change_cmd> scale_change_cmd_buffer {};
 		std::vector<orientation_change_cmd> orientation_change_cmd_buffer {};
 
 		std::vector<velocity_change_cmd> velocity_change_cmd_buffer {};
 		std::vector<acceleration_change_cmd> acceleration_change_cmd_buffer {};
 		std::vector<rotation_world_change_cmd> rotation_world_change_cmd_buffer {};
 		std::vector<acc_rotation_world_change_cmd> acc_rotation_world_change_cmd_buffer {};
-		//std::vector<collider_change_cmd> collider_change_cmd_buffer {};
+		std::vector<collider_change_cmd> collider_change_cmd_buffer {};
+		std::vector<sensor_change_cmd> sensor_change_cmd_buffer {};
 		std::vector<mass_change_cmd> mass_change_cmd_buffer {};
 		std::vector<material_change_cmd> material_change_cmd_buffer{};
 		std::vector<damping_change_cmd> damping_change_cmd_buffer{};

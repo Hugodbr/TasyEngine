@@ -97,6 +97,38 @@ namespace tasy
 
 	};
 
+	/**
+	Changes the sensor of a PhysX entity
+	*/
+	struct sensor_change_cmd {
+
+		sensor_change_cmd(entity ent, geometry_type gt, const sensor_box& cb_)
+			: entity(ent), type(gt), cb(cb_)
+		{
+			assert(type == cb.type && "[sensor_change_cmd:box] Sensor change doesnt match geometry type");
+		}
+		sensor_change_cmd(entity ent, geometry_type gt, const sensor_sphere& cs_)
+			: entity(ent), type(gt), cs(cs_)
+		{
+			assert(type == cs.type && "[sensor_change_cmd:sphere] Sensor change doesnt match geometry type");
+		}
+		sensor_change_cmd(entity ent, geometry_type gt, const sensor_capsule& cc_)
+			: entity(ent), type(gt), cc(cc_)
+		{
+			assert(type == cc.type && "[sensor_change_cmd:capsule] Sensor change doesnt match geometry type");
+		}
+
+		entity entity;
+		geometry_type type;
+
+		union {
+			sensor_box cb;
+			sensor_sphere cs;
+			sensor_capsule cc;
+		};
+
+	};
+
 	/*
 	* Change the mass of a PhysX entity
 	* NOTE: A lo mejor que se cambie la masa afecta a otros calculos no se si habria que enlazar de alguna manera
