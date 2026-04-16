@@ -147,7 +147,9 @@ namespace tasy {
          * Erases the entity with the given id
 		 * Erasing an entity with components will leave dangling components in memory, so make sure to erase all components of the entity before erasing the entity itself
          */
-        TASY_API void erase_entity(tasy::entity);
+        TASY_API void erase_entity(const tasy::entity);
+        void erase_all_entity_components(const tasy::entity);
+        bool erase_component_with_extra_steps_needed(const tasy::entity ent_id);
 		//void erase_all_entity_components(tasy::entity ent_id);
 
 
@@ -894,6 +896,40 @@ namespace tasy {
             erase_component<tasy::scale>(ecs::SCALE_CMP_ID, ent_id);
         }
         //PHYSICS================================================================================================================================================================
+        else if constexpr (std::is_same_v<T, tasy::velocity>) {
+            tasy::unimplemented_fail("");
+        }
+        else if constexpr (std::is_same_v<T, tasy::acceleration>) {
+            tasy::unimplemented_fail("");
+        }
+        else if constexpr (std::is_same_v<T, tasy::collider_box>) {
+            tasy::unimplemented_fail("");
+        }
+        else if constexpr (std::is_same_v<T, tasy::collider_sphere>) {
+            tasy::unimplemented_fail("");
+        }
+        else if constexpr (std::is_same_v<T, tasy::collider_capsule>) {
+            tasy::unimplemented_fail("");
+        }
+        else if constexpr (std::is_same_v<T, tasy::collider_plane>) {
+            tasy::unimplemented_fail("");
+        }
+        else if constexpr (std::is_same_v<T, tasy::sensor_box>) {
+            tasy::unimplemented_fail("");
+        }
+        else if constexpr (std::is_same_v<T, tasy::sensor_sphere>) {
+            tasy::unimplemented_fail("");
+        }
+        else if constexpr (std::is_same_v<T, tasy::sensor_capsule>) {
+            tasy::unimplemented_fail("");
+        }
+        else if constexpr (std::is_same_v<T, tasy::physics_material>) {
+            tasy::unimplemented_fail("");
+        }
+        else if constexpr (std::is_same_v<T, tasy::collision_data>) {
+            tasy::unimplemented_fail("");
+        }
+
         else if constexpr (std::is_same_v<T, tasy::rigidbody_dynamic>) {
             physics_api::mark_to_destroy_physical_entity(ent_id, physical_world);
             erase_component<tasy::rigidbody_dynamic>(ecs::RB_DYNAMIC_CMP_ID, ent_id);
@@ -923,6 +959,10 @@ namespace tasy {
             engine_rendering_system.erase_rendering_entity(engine_ecs_system, ent_id);
 			erase_component<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id);
         }
+        else if constexpr (std::is_same_v<T, tasy::world_image>) {
+            engine_rendering_system.erase_world_image(engine_ecs_system, ent_id);
+            erase_component<tasy::world_image>(ecs::WORLD_IMAGE, ent_id);
+        }
         else if constexpr (std::is_same_v<T, tasy::particle_generator>) {
             engine_rendering_system.erase_particle_generator(engine_ecs_system, ent_id);
             erase_component<tasy::rendering_entity>(ecs::PARTICLE_GENERATOR_CMP_ID, ent_id);
@@ -935,9 +975,28 @@ namespace tasy {
 			erase_component<tasy::button>(ecs::BUTTON_CMP_ID, ent_id);
         }
         //AUDIO================================================================================================================================================================
+        else if constexpr (std::is_same_v<T, tasy::speaker>) {
+            tasy::unimplemented_fail("");
+        }
+        else if constexpr (std::is_same_v<T, tasy::speaker_core>) {
+            tasy::unimplemented_fail("");
+        }
+        else if constexpr (std::is_same_v<T, tasy::speaker_spatial>) {
+            tasy::unimplemented_fail("");
+        }
+        else if constexpr (std::is_same_v<T, tasy::bank>) {
+            tasy::unimplemented_fail("");
+        }
+        else if constexpr (std::is_same_v<T, tasy::event>) {
+            tasy::unimplemented_fail("");
+        }
+        else if constexpr (std::is_same_v<T, tasy::listener>) {
+            tasy::unimplemented_fail("");
+        }
+        //ERROR
         else {
-            static_assert(tasy::always_false_v<T>, "This overload of erase_component is only meant to be used for the components of the engine.");
-		}
+            static_assert(tasy::always_false_v<T>, "This overload of add_component is only meant to be used for the components of the engine.");
+        }
     }
 
     // XXX: Removed because it encourages uncertainty to the caller and it is not efficient to implement.

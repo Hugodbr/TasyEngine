@@ -232,9 +232,9 @@ namespace tasy {
 
     void rendering_frontend::erase_node(tasy::ecs& ecs, tasy::entity ent)
     {
-        tasy::debugbreak_fail_if(!ecs.has_component(ecs::CAMERA_CMP_ID, ent), "THIS ENTITY HAD A CAMERA. A CAMERA CANNOT EXIST WITHOUT A NODE COMPONENT");
-        tasy::debugbreak_fail_if(!ecs.has_component(ecs::LIGHT_CMP_ID, ent), "THIS ENTITY HAD A LIGHT. A LIGHT CANNOT EXIST WITHOUT A NODE COMPONENT");
-		tasy::debugbreak_fail_if(!ecs.has_component(ecs::RENDERING_ENTITY_CMP_ID, ent), "THIS ENTITY HAD A RENDERING ENTITY. A RENDERING ENTITY CANNOT EXIST WITHOUT A NODE COMPONENT");
+        tasy::debugbreak_fail_if(ecs.has_component(ecs::CAMERA_CMP_ID, ent), "THIS ENTITY HAD A CAMERA. A CAMERA CANNOT EXIST WITHOUT A NODE COMPONENT");
+        tasy::debugbreak_fail_if(ecs.has_component(ecs::LIGHT_CMP_ID, ent), "THIS ENTITY HAD A LIGHT. A LIGHT CANNOT EXIST WITHOUT A NODE COMPONENT");
+		tasy::debugbreak_fail_if(ecs.has_component(ecs::RENDERING_ENTITY_CMP_ID, ent), "THIS ENTITY HAD A RENDERING ENTITY. A RENDERING ENTITY CANNOT EXIST WITHOUT A NODE COMPONENT");
         
         backend.destroy_node(ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent).node_id);
     }
@@ -272,6 +272,12 @@ namespace tasy {
         backend.tasy_ui.erase_image(
             ecs.find<tasy::image2d>(ecs::ecs::IMAGE2D_CMP_ID, ent_id)
 		);
+    }
+    void rendering_frontend::erase_world_image(tasy::ecs& ecs, tasy::entity ent_id) {
+        backend.destroy_world_image(
+            ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent_id).node_id,
+            ecs.find<tasy::world_image>(ecs::ecs::WORLD_IMAGE, ent_id).world_image_id
+        );
     }
 
     void rendering_frontend::render_one_frame() {

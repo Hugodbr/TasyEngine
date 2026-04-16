@@ -236,9 +236,118 @@ namespace tasy{
         return new_entity;
     }
 
-    void engine::erase_entity(tasy::entity entity_id) {
-		//erase_all_entity_components(entity_id);
+    void engine::erase_entity(const tasy::entity entity_id) {
+        erase_all_entity_components(entity_id);
         engine_ecs_system.erase_entity(entity_id);
+    }
+    void engine::erase_all_entity_components(const tasy::entity entity_id) {
+        erase_component_with_extra_steps_needed(entity_id);
+        /*
+        auto current = engine_ecs_system.zawarudo.storages.iter().begin();
+        while(current != engine_ecs_system.zawarudo.storages.iter().end()) {
+            auto& sparse_set = *current;
+            auto cmp_id = (tasy::component)engine_ecs_system.zawarudo.storages.getKey(current);
+            if (sparse_set.has(entity_id)) {
+                engine_ecs_system.erase_raw(cmp_id, entity_id);
+            }
+        }
+        */
+    }
+    bool engine::erase_component_with_extra_steps_needed(const tasy::entity ent_id) {
+        //PHYSICS COMPONENTS======================================================================================================================================================
+        if (engine_ecs_system.has_component(ecs::VELOCITY_CMP_ID, ent_id)) {
+            erase_component<tasy::velocity>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::ACCELERATION_CMP_ID, ent_id)) {
+            erase_component<tasy::acceleration>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::RB_STATIC_CMP_ID, ent_id)) {
+            erase_component<tasy::rigidbody_static>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::RB_DYNAMIC_CMP_ID, ent_id)) {
+            erase_component<tasy::rigidbody_dynamic>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::RB_KINEMATIC_CMP_ID, ent_id)) {
+            erase_component<tasy::rigidbody_kinematic>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::BOX_COLLIDER_CMP_ID, ent_id)) {
+            erase_component<tasy::collider_box>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::SPHERE_COLLIDER_CMP_ID, ent_id)) {
+            erase_component<tasy::collider_sphere>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::CAPSULE_COLLIDER_CMP_ID, ent_id)) {
+            erase_component<tasy::collider_capsule>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::PLANE_COLLIDER_CMP_ID, ent_id)) {
+            erase_component<tasy::collider_plane>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::BOX_SENSOR_CMP_ID, ent_id)) {
+            erase_component<tasy::sensor_box>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::SPHERE_SENSOR_CMP_ID, ent_id)) {
+            erase_component<tasy::sensor_sphere>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::CAPSULE_SENSOR_CMP_ID, ent_id)) {
+            erase_component<tasy::sensor_capsule>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::PHYSICS_MATERIAL_CMP_ID, ent_id)) {
+            erase_component<tasy::physics_material>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::COLLISION_ID, ent_id)) {
+            erase_component<tasy::collision_data>(ent_id);
+        }
+
+        //RENDERING COMPONENTS===================================================================================================================================================
+        if (engine_ecs_system.has_component(ecs::CAMERA_CMP_ID, ent_id)) {
+            erase_component<tasy::camera>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::LIGHT_CMP_ID, ent_id)) {
+            erase_component<tasy::light>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::RENDERING_ENTITY_CMP_ID, ent_id)) {
+            erase_component<tasy::rendering_entity>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::WORLD_IMAGE, ent_id)) {
+            erase_component<tasy::world_image>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::PARTICLE_GENERATOR_CMP_ID, ent_id)) {
+            erase_component<tasy::particle_generator>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::IMAGE2D_CMP_ID, ent_id)) {
+            erase_component<tasy::image2d>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::NODE_CMP_ID, ent_id)) {
+            erase_component<tasy::node>(ent_id);
+        }
+
+        //AUDIO COMPONENTS=======================================================================================================================================================
+        if (engine_ecs_system.has_component(ecs::SPEAKER_CMP_ID, ent_id)) {
+            erase_component<tasy::speaker>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::SPEAKER_CORE_CMP_ID, ent_id)) {
+            erase_component<tasy::speaker_core>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::SPEAKER_SPATIAL_CMP_ID, ent_id)) {
+            erase_component<tasy::speaker_spatial>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::SPEAKER_CORE_CMP_ID, ent_id)) {
+            erase_component<tasy::speaker_core>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::SPEAKER_SPATIAL_CMP_ID, ent_id)) {
+            erase_component<tasy::speaker_spatial>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::BANK_CMP_ID, ent_id)) {
+            erase_component<tasy::bank>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::EVENT_CMP_ID, ent_id)) {
+            erase_component<tasy::event>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::LISTENER_CMP_ID, ent_id)) {
+            erase_component<tasy::listener>(ent_id);
+        }
+
+        return true;
     }
 
     TASY_API void engine::set_rendering_entity_visibility(const tasy::entity ent, const bool visible) {

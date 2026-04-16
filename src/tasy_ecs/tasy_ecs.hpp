@@ -40,7 +40,7 @@ namespace tasy {
          * tasy::component component_id_speaker{};
          * ```
          */
-        enum cmp_ids {
+        enum cmp_ids : uint8_t {
             POSITION_CMP_ID, // --base
             ORIENTATION_CMP_ID,
             SCALE_CMP_ID, // --end base
