@@ -143,6 +143,7 @@ namespace tasy {
 
     void physics_engine::destroy_scene()
     {
+        gScene->fetchResults(true); // block to make sure physx is done
         m_entity_actor_map.clear();
 
         PX_RELEASE(gScene);
