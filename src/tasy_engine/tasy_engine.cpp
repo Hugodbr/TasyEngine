@@ -237,21 +237,8 @@ namespace tasy{
     }
 
     void engine::erase_entity(const tasy::entity entity_id) {
-        erase_all_entity_components(entity_id);
-        engine_ecs_system.erase_entity(entity_id);
-    }
-    void engine::erase_all_entity_components(const tasy::entity entity_id) {
         erase_component_with_extra_steps_needed(entity_id);
-        /*
-        auto current = engine_ecs_system.zawarudo.storages.iter().begin();
-        while(current != engine_ecs_system.zawarudo.storages.iter().end()) {
-            auto& sparse_set = *current;
-            auto cmp_id = (tasy::component)engine_ecs_system.zawarudo.storages.getKey(current);
-            if (sparse_set.has(entity_id)) {
-                engine_ecs_system.erase_raw(cmp_id, entity_id);
-            }
-        }
-        */
+        engine_ecs_system.erase_entity(entity_id);
     }
     bool engine::erase_component_with_extra_steps_needed(const tasy::entity ent_id) {
         //PHYSICS COMPONENTS======================================================================================================================================================

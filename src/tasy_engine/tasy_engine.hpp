@@ -148,7 +148,6 @@ namespace tasy {
 		 * Erasing an entity with components will leave dangling components in memory, so make sure to erase all components of the entity before erasing the entity itself
          */
         TASY_API void erase_entity(const tasy::entity);
-        void erase_all_entity_components(const tasy::entity);
         bool erase_component_with_extra_steps_needed(const tasy::entity ent_id);
 		//void erase_all_entity_components(tasy::entity ent_id);
 
