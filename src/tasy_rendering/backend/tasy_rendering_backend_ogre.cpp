@@ -142,9 +142,15 @@ namespace tasy{
         //ERASE SCENE IN OGRE
         Ogre::SceneManager* ogre_scene = scene_storage.at(0);
         scene_storage.pop_back();
+        entity_storage.pop_back_scene();
         node_storage.pop_back_scene();
         camera_storage.pop_back_scene();
         light_storage.pop_back_scene();
+        world_image_storage.pop_back_scene();
+        for (auto pg : particle_generator_storage.nodes_per_scene[0]) {
+            delete pg;
+        }
+        particle_generator_storage.pop_back_scene();
 
         ogre_scene->clearScene();
         root.destroySceneManager(ogre_scene);
