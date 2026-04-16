@@ -2,8 +2,6 @@
 #include <string>
 #include <iostream>
 
-tasy::engine engine{};
-
 int main() {
     engine.init();
     while(engine.update()){}

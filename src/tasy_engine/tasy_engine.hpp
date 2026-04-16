@@ -1011,5 +1011,6 @@ namespace tasy {
 
 #pragma endregion
 
-    tasy::engine engine;
 }
+
+inline tasy::engine engine{};
