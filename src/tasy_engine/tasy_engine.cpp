@@ -15,6 +15,8 @@
 #include <backend/components/tasy_node.hpp>
 #include <tasy_speaker.hpp>
 
+tasy::engine engine{};
+
 namespace tasy{
 
     void engine::init() {

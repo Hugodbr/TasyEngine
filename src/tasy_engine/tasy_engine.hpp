@@ -1013,4 +1013,4 @@ namespace tasy {
 
 }
 
-inline tasy::engine engine{};
+TASY_API extern tasy::engine engine;
