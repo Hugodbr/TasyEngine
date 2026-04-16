@@ -768,8 +768,8 @@ namespace tasy {
             else
                 physics_api::add_material_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
-        else if constexpr (std::is_same_v<T, tasy::collision_data>) {
-            add_component<tasy::collision_data>(ecs::COLLISION_ID, ent_id, std::forward<Params>(p)...);
+        else if constexpr (std::is_same_v<T, tasy::collision>) {
+            add_component<tasy::collision>(ecs::COLLISION_ID, ent_id, std::forward<Params>(p)...);
         }
     //RENDERING COMPONENTS=========================================================================================================================================================
         

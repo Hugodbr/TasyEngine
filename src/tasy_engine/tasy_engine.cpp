@@ -279,7 +279,7 @@ namespace tasy{
             erase_component<tasy::physics_material>(ent_id);
         }
         if (engine_ecs_system.has_component(ecs::COLLISION_ID, ent_id)) {
-            erase_component<tasy::collision_data>(ent_id);
+            erase_component<tasy::collision>(ent_id);
         }
 
         //RENDERING COMPONENTS===================================================================================================================================================

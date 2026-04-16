@@ -214,7 +214,6 @@
 #include <backend/types/tasy_physics_box_geometry.hpp>
 
 #include <vector>
-#include "../frontend/components/tasy_physics_collision_data.hpp"
 
 using namespace physx;
 

@@ -446,15 +446,15 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
         }
     );
 
-    //______________Collision_data______________
+    //______________Collision______________
 
-    lua_state.value().new_usertype<tasy::collision_data>("Collision_data",
-        sol::constructors<tasy::collision_data()>()
+    lua_state.value().new_usertype<tasy::collision>("Collision",
+        sol::constructors<tasy::collision()>()
     );
 
-    lua_component_registry.register_component_type<tasy::collision_data>("collision_data",
-        [engine](tasy::entity ent, tasy::collision_data data) {
-            engine->add_component<tasy::collision_data>(ent, data);
+    lua_component_registry.register_component_type<tasy::collision>("collision",
+        [engine](tasy::entity ent, tasy::collision data) {
+            engine->add_component<tasy::collision>(ent, data);
         }
     );
 }
