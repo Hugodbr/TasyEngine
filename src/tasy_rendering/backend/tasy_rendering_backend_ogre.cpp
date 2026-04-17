@@ -390,6 +390,8 @@ namespace tasy{
             
 			//add here what the unimplemented fail says, that is, check if the entity we are destroying is the main entity of a viewport, and if that's the case, erase the viewport as well. If not, just destroy the entity as normal
             
+            stop_all_entity_animations(render_ent_id);
+
             node_storage.get_elem(node_id)->detachObject(ent);
             Ogre::SceneManager* scene = scene_storage.at(find_node_scene(node_id));
             scene->destroyEntity(ent);
