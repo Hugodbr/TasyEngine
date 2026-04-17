@@ -365,8 +365,8 @@ namespace tasy
 
 			auto a_collision = engine_ecs_system.find_ok<collision>(ecs::COLLISION_ID, a_entity);
 			auto& collision_cmp = a_collision.value().get();
-			if (collision_cmp.count < collision::MAX_CAPACITY)
-				collision_cmp.data[collision_cmp.count++] = data;
+			if (collision_cmp.data.size() < collision_cmp.data.capacity())
+				collision_cmp.data.push(data);
 #ifdef _DEBUG
 			else
 				std::cout << "[physics_system::add_collision_components_and_data] collision::MAX_CAPACITY not suficient. Consider enlarging it." << std::endl;
