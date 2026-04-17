@@ -246,18 +246,21 @@ namespace tasy {
         const auto pan = panel_id.read_index();
 
         Ogre::Overlay* overlay = overlay_manager->create("overlay" + std::to_string(pan));
+
         overlay->show();
         overlay->setVisible(initial_state_is_visible);
         
         //new panel needs to be created
         if (pan >= panels.size()) {
             panels.push_back(overlay);
+            overlay->setZOrder(pan);
             active_panels.push_back(initial_state_is_visible);
             ui_elems_storage.push_back_scene();
         }
         //reuse one
         else {
             panels.at(pan) = overlay;
+            overlay->setZOrder(pan);
             active_panels.at(pan) = initial_state_is_visible;
         }
 

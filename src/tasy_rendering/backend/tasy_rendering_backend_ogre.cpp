@@ -174,7 +174,7 @@ namespace tasy{
         auto entity = entity_storage.get_elem(ent);
 
         if (!entity->hasAnimationState(anim)) {
-            std::cout << "WARNING: La animación que se está buscando ("+anim+") no existe en esta entidad. La animación no se reproducirá\n";
+            std::cout << "WARNING: La animación que se está buscando (\""+anim+"\") no existe en esta entidad. La animación no se reproducirá\n";
             return;
         }
 
@@ -204,6 +204,17 @@ namespace tasy{
         else {
             std::cout << "\nWARNING: This entity has no animations. Are you sure this call needs to be made?\n";
         }
+    }
+    void rendering_backend_ogre::stop_all_entity_animations(const rendering_entity_id_t ent) {
+        auto entity = entity_storage.get_elem(ent);
+        auto entity_animations = animation_storage.find(entity);
+        if (entity_animations == animation_storage.end()) {
+            std::cout << "WARNING: Stopping all animations of entity with no animations. You sure, yout should be calling this?\n";
+        }
+        for (auto& anim : entity_animations->second) {
+            anim.second->setEnabled(false);
+        }
+        entity_animations->second.clear();
     }
 
     std::vector<std::string> rendering_backend_ogre::print_all_entity_animations_currently_playing(const rendering_entity_id_t entity_id)
@@ -379,6 +390,8 @@ namespace tasy{
             
 			//add here what the unimplemented fail says, that is, check if the entity we are destroying is the main entity of a viewport, and if that's the case, erase the viewport as well. If not, just destroy the entity as normal
             
+            stop_all_entity_animations(render_ent_id);
+
             node_storage.get_elem(node_id)->detachObject(ent);
             Ogre::SceneManager* scene = scene_storage.at(find_node_scene(node_id));
             scene->destroyEntity(ent);

@@ -303,6 +303,7 @@ namespace tasy {
 #pragma endregion
 
 #pragma region RENDERING 3D
+        TASY_API void stop_all_entity_animations(tasy::entity ent_id);
         TASY_API void play_animation(tasy::entity ent_id, std::string anim_name);
         TASY_API void stop_animation(tasy::entity ent_id, std::string anim_name);
         TASY_API std::vector<std::string> get_all_entity_animations(tasy::entity ent_id);

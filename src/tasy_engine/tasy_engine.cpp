@@ -478,6 +478,11 @@ namespace tasy{
         engine_rendering_system.backend.tasy_ui.erase_panel(pan);
     }
 
+    TASY_API void engine::stop_all_entity_animations(tasy::entity ent_id) {
+        debugbreak_fail_if(has_component(ecs::RENDERING_ENTITY_CMP_ID, ent_id), "Error: trying to stop all entity animations from an entity with no rendering component. Thats cannot be done");
+        engine_rendering_system.backend.stop_all_entity_animations(find_component<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id).rendering_entity_id);
+    }
+
     TASY_API void engine::play_animation(tasy::entity ent_id, std::string anim_name)
     {
         tasy::debugbreak_fail_if(!engine_ecs_system.has_component(ecs::RENDERING_ENTITY_CMP_ID,ent_id), "This entity does not have a rendering entity attached, so it cannot have animations");

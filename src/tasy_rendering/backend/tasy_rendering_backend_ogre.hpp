@@ -99,6 +99,7 @@ namespace tasy{
 
         void play_animation(const rendering_entity_id_t ent, const std::string& anim);
 		void stop_animation(const rendering_entity_id_t ent, const std::string& anim);
+        void stop_all_entity_animations(const rendering_entity_id_t ent);
         std::vector<std::string> print_all_entity_animations_currently_playing(const rendering_entity_id_t entity_id);
         std::vector<std::string> print_all_animations_names_for_entity(const rendering_entity_id_t entity_id);
 
