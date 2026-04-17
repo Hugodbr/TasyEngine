@@ -194,6 +194,7 @@ namespace tasy{
         scene_id_t find_node_scene(node_id_t node);
 
         std::pair<int,int> get_window_size();
+        void handle_window_resized();
 
   //float rendering_frontend::get_window_width()
   //{
@@ -243,6 +244,7 @@ namespace tasy{
         struct window_procedure_userdata {
             WNDPROC previous_procedure{nullptr};
             bool close_requested{false};
+            rendering_backend_ogre* self{ nullptr };
         };
         bool error{false};
         window_procedure_userdata data{};

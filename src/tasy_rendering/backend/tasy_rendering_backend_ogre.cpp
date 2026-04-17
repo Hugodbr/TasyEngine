@@ -19,11 +19,33 @@ namespace tasy{
     LRESULT CALLBACK rendering_backend_ogre::window_procedure(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
         auto* data =
             reinterpret_cast<window_procedure_userdata*>(GetWindowLongPtr(hwnd, GWLP_USERDATA));
+
+        if (!data) {
+            return DefWindowProc(hwnd, msg, wparam, lparam);
+        }
+
+        switch (msg) {
+        case WM_CLOSE:
+            data->close_requested = true;
+            return 0;
+
+        case WM_SIZE:
+            if (data->self) {
+                data->self->handle_window_resized();
+            }
+            break;
+        }
+
+        return CallWindowProc(data->previous_procedure, hwnd, msg, wparam, lparam);
+        /*
+        auto* data =
+            reinterpret_cast<window_procedure_userdata*>(GetWindowLongPtr(hwnd, GWLP_USERDATA));
         if (msg == WM_CLOSE) {
             data->close_requested = true;
             return 0;
         }
         return CallWindowProc(data->previous_procedure, hwnd, msg, wparam, lparam);
+    */
     }
     void rendering_backend_ogre::init_ogre(){
         std::cout << "Ogre Root: " << static_cast<const void*>(&root) << std::endl;
@@ -84,7 +106,8 @@ namespace tasy{
         window->getCustomAttribute("WINDOW", &window_handler);
         data = window_procedure_userdata{
             reinterpret_cast<WNDPROC>(GetWindowLongPtr(window_handler, GWLP_WNDPROC)),
-            false
+            false,
+            this
         };
         SetWindowLongPtr(window_handler, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&data));
         SetWindowLongPtr(window_handler, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(window_procedure));
@@ -167,6 +190,7 @@ namespace tasy{
     void rendering_backend_ogre::set_screen_size(tasy::vec2<int> screen_size)
     {
 		window->resize(static_cast<unsigned int>(screen_size.x()), static_cast<unsigned int>(screen_size.y()));
+        handle_window_resized();
     }
 
     void rendering_backend_ogre::play_animation(const rendering_entity_id_t ent, const std::string& anim)
@@ -507,6 +531,7 @@ namespace tasy{
 			auto camera = camera_storage.get_elem(cam_id);
             window->addViewport(camera)->setMaterialScheme(Ogre::RTShader::ShaderGenerator::DEFAULT_SCHEME_NAME);
             main_camera = camera;
+            handle_window_resized();
         }
         vec3_f32 rendering_backend_ogre::get_node_position(const node_id_t node_id){
             Ogre::Node* on = node_storage.get_elem(node_id);
@@ -555,10 +580,30 @@ namespace tasy{
         }
         std::pair<int, int> rendering_backend_ogre::get_window_size() {
             RECT window_rect;
-            GetWindowRect(window_handler, &window_rect);
+            GetClientRect(window_handler, &window_rect);
             int window_width = (int)window_rect.right - window_rect.left;
             int window_height = (int)window_rect.bottom - window_rect.top;
             return { window_width, window_height };
+        }
+        void rendering_backend_ogre::handle_window_resized()
+        {
+            if (!window) return;
+
+            // Tell OGRE the native window changed size/position
+            window->windowMovedOrResized();
+
+            // Use client size, not outer window size
+            RECT client_rect{};
+            GetClientRect(window_handler, &client_rect);
+
+            const auto width = std::max(1l, client_rect.right - client_rect.left);
+            const auto height = std::max(1l, client_rect.bottom - client_rect.top);
+
+            if (main_camera) {
+                main_camera->setAspectRatio(static_cast<float>(width) / static_cast<float>(height));
+            }
+
+            tasy_ui.set_screen_size(width, height);
         }
         void rendering_backend_ogre::set_image_visibility_as(image2d img, bool is_visible)
         {
