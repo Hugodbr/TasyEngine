@@ -303,6 +303,9 @@ namespace tasy {
 #pragma endregion
 
 #pragma region RENDERING 3D
+        //Pauses animations and particle generators
+        TASY_API void pause_render_update();
+        TASY_API void resume_render_update();
         TASY_API void stop_all_entity_animations(tasy::entity ent_id);
         TASY_API void play_animation(tasy::entity ent_id, std::string anim_name);
         TASY_API void stop_animation(tasy::entity ent_id, std::string anim_name);

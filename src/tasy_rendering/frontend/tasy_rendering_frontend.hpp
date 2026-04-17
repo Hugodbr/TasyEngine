@@ -26,6 +26,9 @@ namespace tasy {
 		HWND get_window();
 
 		rendering_backend_ogre backend;
+		bool update_animations_n_particle_systems = true;
+		void pause_update();
+		void resume_update();
 
 		//substitute with add_component<node>
 		//scene get_current_scene();

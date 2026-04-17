@@ -12,13 +12,16 @@ namespace tasy {
 		backend.init_ogre();
     }
     void rendering_frontend::update(tasy::ecs& ecs, double delta_time) {
-        update_animations(delta_time);
+        if (update_animations_n_particle_systems) {
+            update_animations(delta_time);
+            update_particle_generators(ecs);
+        }
 		update_cameras_data(ecs);
         update_nodes_visibility(ecs);
         update_render_objects_transforms(ecs);
         update_image_pos_n_scale(ecs);
         update_buttons_images(ecs);
-		update_particle_generators(ecs);
+
         render_one_frame();
     }
     void rendering_frontend::cleanup(tasy::ecs& ecs) {
@@ -32,6 +35,12 @@ namespace tasy {
     HWND rendering_frontend::get_window() {
         return backend.window_handler;
 	}
+    void rendering_frontend::pause_update() {
+        update_animations_n_particle_systems = false;
+    }
+    void rendering_frontend::resume_update() {
+        update_animations_n_particle_systems = true;
+    }
 
     panel rendering_frontend::get_image_panel(tasy::ecs& ecs, tasy::entity ent)
     {
