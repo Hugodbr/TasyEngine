@@ -666,7 +666,7 @@ namespace tasy{
         void rendering_backend_ogre::update_particle_generator_emitter_data(Ogre::ParticleEmitter* emitter, particle_generator& component_data) {
             emitter->setEmissionRate(component_data.particles_per_second);
             emitter->setDirection(tasy_to_ogre_vector(component_data.emision_direction));
-            emitter->setAngle(Ogre::Radian(component_data.angle));
+            emitter->setAngle(Ogre::Radian(Ogre::Degree(component_data.angle)));
 			emitter->setTimeToLive(component_data.time_to_live);
 			emitter->setParticleVelocity(component_data.particles_initial_velocity);
 			emitter->setColour(
