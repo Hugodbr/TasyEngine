@@ -469,7 +469,10 @@ namespace game_physics_updated {
         text.font_path = "assets/Roboto-Regular.ttf";
         text.text_colour = { 1,0,0, 1 };
         text.char_size = 24;
-        eng->add_component<tasy::uitext>(eng->create_entity(), panel, text, tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{0.5f,0.5f}, true);
+        auto ent = eng->create_entity();
+        eng->add_component<tasy::uitext>(ent, panel, text, tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{0.5f,0.5f}, true);
+
+        eng->erase_component<tasy::uitext>(ent);
     }
 
     extern "C" {

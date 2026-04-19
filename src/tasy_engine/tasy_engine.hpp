@@ -975,6 +975,10 @@ namespace tasy {
         else if constexpr (std::is_same_v<T, tasy::button>) {
 			erase_component<tasy::button>(ecs::BUTTON_CMP_ID, ent_id);
         }
+        else if constexpr (std::is_same_v < T, tasy::uitext>) {
+            engine_rendering_system.erase_text(engine_ecs_system, ent_id);
+            erase_component<tasy::uitext>(ecs::UITEXT_CMP_ID, ent_id);
+        }
         //AUDIO================================================================================================================================================================
         else if constexpr (std::is_same_v<T, tasy::speaker>) {
             tasy::unimplemented_fail("");

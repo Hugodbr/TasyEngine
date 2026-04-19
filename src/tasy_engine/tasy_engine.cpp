@@ -304,6 +304,9 @@ namespace tasy{
         if (engine_ecs_system.has_component(ecs::NODE_CMP_ID, ent_id)) {
             erase_component<tasy::node>(ent_id);
         }
+        if (engine_ecs_system.has_component(ecs::UITEXT_CMP_ID, ent_id)) {
+            erase_component<tasy::uitext>(ent_id);
+        }
 
         //AUDIO COMPONENTS=======================================================================================================================================================
         if (engine_ecs_system.has_component(ecs::SPEAKER_CMP_ID, ent_id)) {

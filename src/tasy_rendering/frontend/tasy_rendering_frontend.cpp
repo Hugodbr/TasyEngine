@@ -282,6 +282,12 @@ namespace tasy {
             ecs.find<tasy::image2d>(ecs::ecs::IMAGE2D_CMP_ID, ent_id)
 		);
     }
+    void rendering_frontend::erase_text(tasy::ecs& ecs, tasy::entity ent_id)
+    {
+        backend.tasy_ui.erase_text(
+            ecs.find<tasy::uitext>(ecs::ecs::UITEXT_CMP_ID, ent_id)
+        );
+    }
     void rendering_frontend::erase_world_image(tasy::ecs& ecs, tasy::entity ent_id) {
         backend.destroy_world_image(
             ecs.find<tasy::node>(ecs::ecs::NODE_CMP_ID, ent_id).node_id,
