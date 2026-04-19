@@ -445,11 +445,11 @@ namespace angry
             if (engine.has_component(player, tasy::ecs::COLLISION_ID)) {
                 auto& player_coll_cmp = engine.find_component<tasy::collision>(tasy::ecs::COLLISION_ID, player);
 
-                for (size_t i = 0; i < player_coll_cmp.count; ++i)
+                for (size_t i = 0; i < player_coll_cmp.data.size_as(); ++i)
                 {
                     //if (collision.other_entity == column) // si quiero solo con columna
 
-                    switch (player_coll_cmp.data[i].contact_type) {
+                    switch (player_coll_cmp.data.at(i).contact_type) {
 
                     case (tasy::ContactType::CONTACT): // Colisiones normales de coliders
                         //std::cout << "Contact with: " << player_coll_cmp.data[i].other_entity << std::endl;
@@ -462,9 +462,9 @@ namespace angry
             if (engine.has_component(floor, tasy::ecs::COLLISION_ID)) {
                 auto& floor_coll_cmp = engine.find_component<tasy::collision>(tasy::ecs::COLLISION_ID, floor);
 
-                for (size_t i = 0; i < floor_coll_cmp.count; ++i)
+                for (size_t i = 0; i < floor_coll_cmp.data.size_as(); ++i)
                 {
-                    switch (floor_coll_cmp.data[i].contact_type) {
+                    switch (floor_coll_cmp.data.at(i).contact_type) {
 
                     case (tasy::ContactType::CONTACT): // Colisiones normales de coliders
                         //std::cout << "Contact with: " << floor_coll_cmp.data[i].other_entity << "this entity is: " << floor_coll_cmp.data[i].this_entity << std::endl;
@@ -480,18 +480,18 @@ namespace angry
 
                 //std::cout << "SIZE: " << column_coll_cmp.count << std::endl;
 
-                for (size_t i = 0; i < column_coll_cmp.count; ++i)
+                for (size_t i = 0; i < column_coll_cmp.data.size_as(); ++i)
                 {
-                    switch (column_coll_cmp.data[i].contact_type) 
+                    switch (column_coll_cmp.data.at(i).contact_type) 
                     {
                     case (tasy::ContactType::CONTACT): // Colisiones normales de coliders
-                        std::cout << "Contact with: " << entity_name.at(column_coll_cmp.data[i].other_entity) << " this entity reporting is: " << entity_name.at(column_coll_cmp.data[i].this_entity) << std::endl;
+                        std::cout << "Contact with: " << entity_name.at(column_coll_cmp.data.at(i).other_entity) << " this entity reporting is: " << entity_name.at(column_coll_cmp.data.at(i).this_entity) << std::endl;
                         break;
                     case (tasy::ContactType::TRIGGER_ENTER):
-                        std::cout << "Trigger entered by entity: " << entity_name.at(column_coll_cmp.data[i].other_entity) << std::endl;
+                        std::cout << "Trigger entered by entity: " << entity_name.at(column_coll_cmp.data.at(i).other_entity) << std::endl;
                         break;
                     case (tasy::ContactType::TRIGGER_EXIT):
-                        std::cout << "Trigger exit by entity: " << entity_name.at(column_coll_cmp.data[i].other_entity) << std::endl;
+                        std::cout << "Trigger exit by entity: " << entity_name.at(column_coll_cmp.data.at(i).other_entity) << std::endl;
                         break;
                     }
                 }

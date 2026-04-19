@@ -12,6 +12,7 @@
 #include <OgrePanelOverlayElement.h> // Si se usan paneles
 #include "OgreResourceGroupManager.h"
 #include <OgreRTShaderSystem.h>
+#include <OgreFontManager.h>
 
 // Materials
 #include <OgreMaterial.h>
@@ -55,6 +56,14 @@ namespace tasy {
     {
         return (panel_underlying_type)image.id.read_meta<scene_id_trait>();
     }
+    panel TasyUI::get_text_panel(const uitext text)
+    {
+        return panel{ get_text_panel_idx(text) };
+    }
+    panel_underlying_type TasyUI::get_text_panel_idx(const uitext text)
+    {
+        return (panel_underlying_type)text.id.read_meta<scene_id_trait>();
+    }
     void TasyUI::initUI() {
         //if (!Ogre::OverlayManager::getSingletonPtr()) //{
         //    Ogre::OverlayManager();
@@ -64,7 +73,7 @@ namespace tasy {
         //overlay->show();
     }
 
-    image2d TasyUI::addImage(const panel sus, const std::string& texture_name, const float x, const float y, const float width, const float height, const bool visible, const bool center)
+    image2d TasyUI::add_image(const panel sus, const std::string& texture_name, const float x, const float y, const float width, const float height, const bool visible, const bool center)
     {
         const auto image_scene = sus.read_index();
         tasy::debugbreak_fail_if(image_scene >= panels.size(), "The scene the image was intended to be added is non existent");
@@ -118,6 +127,96 @@ namespace tasy {
         panel->setDimensions(scale.x() * screen_width, scale.y()* screen_height);
 
         if (center) panel->setPosition(pos.x() * screen_width - scale.x()* screen_width / 2, pos.y() * screen_height - scale.y() * screen_height / 2);
+        else panel->setPosition(pos.x() * screen_width, pos.y() * screen_height);
+    }
+
+    void TasyUI::load_font(std::string font_path)
+    {
+        auto only_path = extract_folder_path_from_file_path(font_path);
+        std::cout << "Loading font: " + font_path << " from group "+only_path+"\n";
+        
+        auto& fm = Ogre::FontManager::getSingleton();
+        if (fm.resourceExists(font_path)) return;
+
+        auto font = fm.create(
+            font_path,
+            only_path
+        );
+        font->setType(Ogre::FT_TRUETYPE);
+        font->setSource(extract_file_name_from_file_path(font_path));
+        font->setTrueTypeSize(18);
+        font->setTrueTypeResolution(96);
+
+        font->load();
+    }
+
+    void TasyUI::add_text(const panel pan, tasy::uitext& text_cmp, const float x, const float y, const float width, const float height, const bool visible, const bool center)
+    {
+        const auto image_scene = pan.read_index();
+        tasy::debugbreak_fail_if(image_scene >= panels.size(), "The scene the image was intended to be added is non existent");
+
+        auto* container = static_cast<Ogre::OverlayContainer*>(
+            overlay_manager->createOverlayElement(
+                "Panel",
+                "panel_containe_of_textr_" + std::to_string(image_scene) + "_" + std::to_string(ui_elems_storage.get_n_elems_in_scene(image_scene))
+            ));
+        
+        // Panel es contenedor visual que se añade después a un overlay
+        // createOverlayElement devuelve un OverlayElement*, y Ogre recomienda
+        // hacer un static_cast a PanelOverlayElement* para acceder a sus propiedades 2D
+        auto unique_identifier = text_ui_elems_storage.insert_element(static_cast<Ogre::TextAreaOverlayElement*>(
+            overlay_manager->createOverlayElement(
+                "TextArea", 
+                "text" + std::to_string(image_scene) + "_" + std::to_string(ui_elems_storage.get_n_elems_in_scene(image_scene))
+            )),
+            image_scene
+        );
+        Ogre::TextAreaOverlayElement* text = text_ui_elems_storage.get_elem(unique_identifier);
+        
+        container->addChild(text);
+        container->setVisible(true);
+
+        text_cmp.id = unique_identifier;
+        
+        text->setMetricsMode(Ogre::GMM_PIXELS);
+
+        //std::cout << "Set font name as "
+        text->setFontName(make_string(text_cmp.font_path), extract_folder_path_from_file_path(make_string(text_cmp.font_path)));
+        text->setColour(
+            Ogre::ColourValue(
+                text_cmp.text_colour.x(),
+                text_cmp.text_colour.y(),
+                text_cmp.text_colour.z(),
+                text_cmp.text_colour.w()
+            )
+        );
+        text->setCaption(tasy::make_string(text_cmp.text));
+        text->setCharHeight(text_cmp.char_size);
+        text->setVisible(true);
+
+        update_text_pos_n_scale(text_cmp, vec2_f32{ x,y }, vec2_f32{ width,height }, center);
+
+        // Añadir panel al overlay
+        panels[image_scene]->add2D(container);
+
+        text->setVisible(visible);
+
+    }
+    void TasyUI::erase_text(uitext txt) {
+        auto panel = text_ui_elems_storage.get_elem(txt.id);
+        auto parent_pan = panel->getParent();
+        panels[get_text_panel_idx(txt)]->remove2D(panel->getParent());
+        overlay_manager->destroyOverlayElement(panel);
+        overlay_manager->destroyOverlayElement(parent_pan);
+        text_ui_elems_storage.erase_elem(txt.id);
+    }
+
+    void TasyUI::update_text_pos_n_scale(tasy::uitext& text, vec2_f32 pos, vec2_f32 scale, bool center) {
+        auto panel = text_ui_elems_storage.get_elem(text.id);
+
+        panel->setDimensions(scale.x() * screen_width, scale.y() * screen_height);
+
+        if (center) panel->setPosition(pos.x() * screen_width - scale.x() * screen_width / 2, pos.y() * screen_height - scale.y() * screen_height / 2);
         else panel->setPosition(pos.x() * screen_width, pos.y() * screen_height);
     }
 
@@ -246,18 +345,22 @@ namespace tasy {
         const auto pan = panel_id.read_index();
 
         Ogre::Overlay* overlay = overlay_manager->create("overlay" + std::to_string(pan));
+
         overlay->show();
         overlay->setVisible(initial_state_is_visible);
         
         //new panel needs to be created
         if (pan >= panels.size()) {
             panels.push_back(overlay);
+            overlay->setZOrder(pan);
             active_panels.push_back(initial_state_is_visible);
             ui_elems_storage.push_back_scene();
+            text_ui_elems_storage.push_back_scene();
         }
         //reuse one
         else {
             panels.at(pan) = overlay;
+            overlay->setZOrder(2*pan);
             active_panels.at(pan) = initial_state_is_visible;
         }
 

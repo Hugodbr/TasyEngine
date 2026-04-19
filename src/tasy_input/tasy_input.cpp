@@ -202,6 +202,16 @@ namespace tasy
         return {mousePos.x() - mouseLastPos.x(), mousePos.y() - mouseLastPos.y()};
     }
 
+    void input::set_mouse_position(input::screen_position pos)
+    {
+        mousePos = pos;
+    }
+
+    void input::toggle_show_cursor(bool show)
+    {
+        ShowCursor(show);
+    }
+
     static inline constexpr bool is_inside_rect(const tasy::vec4_f32 xywh, const tasy::vec2_f32 mouse_position) {
         return
             (mouse_position.x() >= xywh.x()

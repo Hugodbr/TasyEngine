@@ -303,6 +303,10 @@ namespace tasy {
 #pragma endregion
 
 #pragma region RENDERING 3D
+        //Pauses animations and particle generators
+        TASY_API void pause_render_update();
+        TASY_API void resume_render_update();
+        TASY_API void stop_all_entity_animations(tasy::entity ent_id);
         TASY_API void play_animation(tasy::entity ent_id, std::string anim_name);
         TASY_API void stop_animation(tasy::entity ent_id, std::string anim_name);
         TASY_API std::vector<std::string> get_all_entity_animations(tasy::entity ent_id);
@@ -463,6 +467,17 @@ namespace tasy {
         * @returns The distance as a vec2<int> value.
         */
         TASY_API input::screen_position get_mouse_delta(void);
+
+        /**
+        * Sets the current position of the mouse pointer on the screen to vec2<int> pos.
+        */
+        TASY_API void set_mouse_position(input::screen_position pos);
+
+        /**
+        * Returns the distance traversed by the mouse pointer on the screen since the previous frame.
+        * @returns The distance as a vec2<int> value.
+        */
+        TASY_API void toggle_show_cursor(bool show);
 
 #pragma endregion
 
@@ -797,6 +812,9 @@ namespace tasy {
         else if constexpr (std::is_same_v<T, tasy::button>) {
             engine_rendering_system.add_button(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }
+        else if constexpr (std::is_same_v < T, tasy::uitext>) {
+            engine_rendering_system.add_text(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+        }
         else if constexpr (std::is_same_v<T, tasy::rect>) {
             add_component<tasy::rect>(ecs::RECT_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
@@ -967,6 +985,10 @@ namespace tasy {
         }
         else if constexpr (std::is_same_v<T, tasy::button>) {
 			erase_component<tasy::button>(ecs::BUTTON_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v < T, tasy::uitext>) {
+            engine_rendering_system.erase_text(engine_ecs_system, ent_id);
+            erase_component<tasy::uitext>(ecs::UITEXT_CMP_ID, ent_id);
         }
         //AUDIO================================================================================================================================================================
         else if constexpr (std::is_same_v<T, tasy::speaker>) {
