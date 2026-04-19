@@ -801,6 +801,9 @@ namespace tasy {
         else if constexpr (std::is_same_v<T, tasy::button>) {
             engine_rendering_system.add_button(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }
+        else if constexpr (std::is_same_v < T, tasy::uitext>) {
+            engine_rendering_system.add_text(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+        }
         else if constexpr (std::is_same_v<T, tasy::rect>) {
             add_component<tasy::rect>(ecs::RECT_CMP_ID, ent_id, std::forward<Params>(p)...);
         }

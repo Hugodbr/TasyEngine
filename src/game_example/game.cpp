@@ -462,9 +462,19 @@ namespace game_physics_updated {
         }
     }
 
+    void init_text_ui_test(tasy::engine* eng) {
+        auto panel = eng->add_new_panel(true);
+        tasy::uitext text{};
+        text.text = "This is a test!";
+        text.font_path = "assets/Roboto-Regular.ttf";
+        text.text_colour = { 1,0,0, 1 };
+        text.char_size = 24;
+        eng->add_component<tasy::uitext>(eng->create_entity(), panel, text, tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{0.5f,0.5f}, true);
+    }
+
     extern "C" {
         __declspec(dllexport) void init_game(tasy::engine* eng) {
-
+            init_text_ui_test(eng);
               //init_lua(engine);
   //          load_level(engine);
             //init_lua_macro_test(engine);

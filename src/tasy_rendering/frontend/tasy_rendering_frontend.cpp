@@ -411,4 +411,32 @@ namespace tasy {
         but.pressed_texture = clicked_image;
         ecs.add_component<tasy::button>(ecs::BUTTON_CMP_ID, ent, but);
     }
+    void rendering_frontend::add_text(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, uitext& text, const bool visible)
+    {
+        tasy::debugbreak_fail_if(!ecs.has_component(ecs::ecs::RECT_CMP_ID, ent), "Intentando añadir imagen a una entidad sin un componente tasy::rect");
+        tasy::rect& rect = ecs.find<tasy::rect>(ecs::ecs::RECT_CMP_ID, ent);
+
+        debugbreak_fail_if(text.text.size() >= tasy::uitext::text_max_length, "El nombre de la imagen es demasiado largo, puede ser como mucho de 32 caracteres");
+
+        backend.add_text(scene_id, text, rect, visible);
+
+        ecs.add_component<tasy::uitext>(
+            ecs::UITEXT_CMP_ID,
+            ent,
+            text
+        );
+    }
+    void rendering_frontend::add_text(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, uitext& text, const vec2_f32 pos, const vec2_f32 size, const bool visible, const bool center)
+    {
+        if (!ecs.has_component(ecs::ecs::RECT_CMP_ID, ent)) {
+            ecs.add_component<tasy::rect>(ecs::RECT_CMP_ID, ent, pos, size, center);
+        }
+        else {
+            tasy::rect& rect = ecs.find<tasy::rect>(ecs::ecs::RECT_CMP_ID, ent);
+            rect.center = center;
+            rect.position = pos;
+            rect.scale = size;
+        }
+        add_text(ecs, ent, scene_id, text, visible);
+    }
 }

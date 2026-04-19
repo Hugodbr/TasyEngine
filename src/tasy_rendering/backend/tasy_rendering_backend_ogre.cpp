@@ -617,14 +617,26 @@ namespace tasy{
         {
             //std::string dir = tasy::extract_folder_path_from_file_path(texture_name);
 			//add_path_to_ogre_resource_loading(dir);
-            return tasy_ui.addImage(image_scene, texture_name, rect.position.x(), rect.position.y(), rect.scale.x(), rect.scale.y(), visible, rect.center);
+            return tasy_ui.add_image(image_scene, texture_name, rect.position.x(), rect.position.y(), rect.scale.x(), rect.scale.y(), visible, rect.center);
         }
         void rendering_backend_ogre::update_image_pos(const tasy::image2d& img, const tasy::rect& the_rect) {
             tasy_ui.update_image_pos_n_scale(img, the_rect.position, the_rect.scale, the_rect.center);
         }
 
+        void rendering_backend_ogre::erase_text(uitext text_cmp) {
+            tasy_ui.erase_text(text_cmp);
+        }
 
+        void rendering_backend_ogre::add_text(const panel image_scene, uitext& text_cmp, const tasy::rect& r, const bool visible) {
+            add_path_to_ogre_resource_loading(make_string(text_cmp.font_path));
+            tasy_ui.load_font(tasy::make_string(text_cmp.font_path));
+            return tasy_ui.add_text(image_scene, text_cmp, r.position.x(), r.position.y(), r.scale.x(), r.scale.y(), visible, r.center);
+        }
 
+        void rendering_backend_ogre::update_text_pos(tasy::uitext& text, const tasy::rect& the_rect)
+        {
+            tasy_ui.update_text_pos_n_scale(text, the_rect.position, the_rect.scale, the_rect.center);
+        }
 
         //PARTICLE GENERATORS--------------------------------------------------------------------------------------------------------------------------------
         void rendering_backend_ogre::update_particle_generator_data(particle_generator& component_data) {

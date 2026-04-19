@@ -3,12 +3,15 @@
 
 #include <string>
 #include "components/tasy_image2d.hpp"
+#include "components/tasy_uitext.hpp"
 #include "../tasy_rendering_types.hpp"
 //#include <tasy_rect.hpp>
 #include "tasy_error.hpp"
 #include <tasy_scene_elem_storage.hpp>
 #include <OgrePanelOverlayElement.h> // Si se usan paneles
 #include <tasy_rect.hpp>
+#include <OgreTextAreaOverlayElement.h>
+
 
 // Declaración anticipada
 namespace Ogre { class OverlayManager; class Overlay; }
@@ -45,10 +48,15 @@ namespace tasy {
         void initUI();
         // void addImage(tasy::image2d image);
         //void addImage(const scene image_scene, tasy::image2d image, tasy::rect rect); 
-        image2d addImage(const panel image_scene, const std::string& name, const float x, const float y, const float width, const float height, const bool visible = false, const bool center=false);
+        image2d add_image(const panel image_scene, const std::string& name, const float x, const float y, const float width, const float height, const bool visible = false, const bool center=false);
         void erase_image(image2d);
         void show_image(image2d img, bool is_visible);
         void update_image_pos_n_scale(image2d, vec2_f32 pos, vec2_f32 scale, bool center);
+
+        void load_font(std::string font_path);
+        void add_text(const panel pan, tasy::uitext& text_cmp, const float x, const float y, const float width, const float height, const bool visible = false, const bool center = false);
+        void erase_text(uitext);
+        void update_text_pos_n_scale(tasy::uitext& text_cmp, vec2_f32 pos, vec2_f32 scale, bool center);
 
         void change_image(image2d img, const std::string& new_texture_name);
         void change_image(image2d img);
@@ -73,10 +81,13 @@ namespace tasy {
     private:
         panel get_image_panel(const image2d image);
         panel_underlying_type get_image_panel_idx(const image2d image);
+        panel get_text_panel(const uitext image);
+        panel_underlying_type get_text_panel_idx(const uitext image);
         Ogre::OverlayManager* overlay_manager = nullptr;
         //int element_counter = 0;
 
         tasy::scene_element_storage<Ogre::PanelOverlayElement*> ui_elems_storage{};
+        tasy::scene_element_storage<Ogre::TextAreaOverlayElement*> text_ui_elems_storage{};
         std::vector<Ogre::Overlay*> panels{};
         std::vector<bool> active_panels{};
         identifier_allocator<panel> panel_allocator;

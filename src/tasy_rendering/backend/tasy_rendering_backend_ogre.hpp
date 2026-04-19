@@ -211,6 +211,10 @@ namespace tasy{
         void erase_image(image2d img);
         tasy::image2d add_image(const panel image_scene, const std::string& texture_name, const tasy::rect&, const bool visible);
         void update_image_pos(const tasy::image2d&, const tasy::rect&);
+
+        void erase_text(uitext text_cmp);
+        void add_text(const panel image_scene, uitext& text_cmp, const tasy::rect&, const bool visible);
+        void update_text_pos(tasy::uitext&, const tasy::rect&);
         //-------------------------------------
         void update_particle_generator_data(particle_generator& component_data);
         void update_camera_data(const camera& cam);

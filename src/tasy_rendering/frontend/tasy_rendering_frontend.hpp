@@ -78,6 +78,12 @@ namespace tasy {
 			const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image,
 			const vec2_f32 pos, const vec2_f32 size,
 			const bool visible = false, const bool center = false);
+		void add_text(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, uitext& text,
+			const bool visible = false);
+		void add_text(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, uitext& text,
+			const vec2_f32 pos, const vec2_f32 size,
+			const bool visible = false, const bool center = false);
+
 		//--------------------------------------------
 		std::pair<int,int> get_window_size();
 
