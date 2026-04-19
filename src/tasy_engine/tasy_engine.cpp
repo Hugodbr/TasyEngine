@@ -656,6 +656,16 @@ namespace tasy{
         return temp;
     }
 
+    void engine::set_mouse_position(input::screen_position pos)
+    {
+        engine_input.set_mouse_position(pos);
+    }
+
+    TASY_API void engine::toggle_show_cursor(bool show)
+    {
+        engine_input.toggle_show_cursor(show);
+    }
+
     void engine::update_all_buttons()
     {
         std::pair<int, int> screen_size = get_screen_size();
