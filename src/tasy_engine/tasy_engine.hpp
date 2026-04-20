@@ -540,6 +540,7 @@ namespace tasy {
 #pragma region Lua
         
         TASY_API void load_level(const std::string& level);
+        TASY_API void unload_level();
         TASY_API void instantiate(const std::string& path);
 
 #pragma endregion

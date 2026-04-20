@@ -749,6 +749,11 @@ namespace tasy{
         engine_lua.load_level(this, level);
     }
 
+    void engine::unload_level()
+    {
+        engine_lua.unload_level(this);
+    }
+
     void engine::instantiate(const std::string& path)
     {
         engine_lua.instantiate(this, path);
