@@ -133,10 +133,11 @@ namespace tasy {
     void TasyUI::load_font(std::string font_path)
     {
         auto only_path = extract_folder_path_from_file_path(font_path);
-        std::cout << "Loading font: " + font_path << " from group "+only_path+"\n";
         
         auto& fm = Ogre::FontManager::getSingleton();
-        if (fm.resourceExists(font_path)) return;
+        if (fm.resourceExists(font_path, only_path)) return;
+
+        std::cout << "Loading font: " + font_path << " from group " + only_path + "\n";
 
         auto font = fm.create(
             font_path,
@@ -180,19 +181,19 @@ namespace tasy {
         
         text->setMetricsMode(Ogre::GMM_PIXELS);
 
-        //std::cout << "Set font name as "
-        text->setFontName(make_string(text_cmp.font_path), extract_folder_path_from_file_path(make_string(text_cmp.font_path)));
-        text->setColour(
-            Ogre::ColourValue(
-                text_cmp.text_colour.x(),
-                text_cmp.text_colour.y(),
-                text_cmp.text_colour.z(),
-                text_cmp.text_colour.w()
-            )
-        );
-        text->setCaption(tasy::make_string(text_cmp.text));
-        text->setCharHeight(text_cmp.char_size);
-        text->setVisible(true);
+        ////std::cout << "Set font name as "
+        //text->setFontName(make_string(text_cmp.font_path), extract_folder_path_from_file_path(make_string(text_cmp.font_path)));
+        //text->setColour(
+        //    Ogre::ColourValue(
+        //        text_cmp.text_colour.x(),
+        //        text_cmp.text_colour.y(),
+        //        text_cmp.text_colour.z(),
+        //        text_cmp.text_colour.w()
+        //    )
+        //);
+        //text->setCaption(tasy::make_string(text_cmp.text));
+        //text->setCharHeight(text_cmp.char_size);
+        //text->setVisible(true);
 
         update_text_pos_n_scale(text_cmp, vec2_f32{ x,y }, vec2_f32{ width,height }, center);
 
@@ -211,13 +212,28 @@ namespace tasy {
         text_ui_elems_storage.erase_elem(txt.id);
     }
 
-    void TasyUI::update_text_pos_n_scale(tasy::uitext& text, vec2_f32 pos, vec2_f32 scale, bool center) {
-        auto panel = text_ui_elems_storage.get_elem(text.id);
+    void TasyUI::update_text_pos_n_scale(tasy::uitext& text_cmp, vec2_f32 pos, vec2_f32 scale, bool center) {
+        auto text = text_ui_elems_storage.get_elem(text_cmp.id);
 
-        panel->setDimensions(scale.x() * screen_width, scale.y() * screen_height);
+        //UPDATE REST
+        text->setFontName(make_string(text_cmp.font_path), extract_folder_path_from_file_path(make_string(text_cmp.font_path)));
+        text->setColour(
+            Ogre::ColourValue(
+                text_cmp.text_colour.x(),
+                text_cmp.text_colour.y(),
+                text_cmp.text_colour.z(),
+                text_cmp.text_colour.w()
+            )
+        );
+        text->setCaption(tasy::make_string(text_cmp.text));
+        text->setCharHeight(text_cmp.char_size);
+        text->setVisible(text_cmp.visible);
 
-        if (center) panel->setPosition(pos.x() * screen_width - scale.x() * screen_width / 2, pos.y() * screen_height - scale.y() * screen_height / 2);
-        else panel->setPosition(pos.x() * screen_width, pos.y() * screen_height);
+        //UPDATE POS N SCALE
+        text->setDimensions(scale.x() * screen_width, scale.y() * screen_height);
+
+        if (center) text->setPosition(pos.x() * screen_width - scale.x() * screen_width / 2, pos.y() * screen_height - scale.y() * screen_height / 2);
+        else text->setPosition(pos.x() * screen_width, pos.y() * screen_height);
     }
 
     void TasyUI::change_image(image2d img, const std::string& new_texture_name)

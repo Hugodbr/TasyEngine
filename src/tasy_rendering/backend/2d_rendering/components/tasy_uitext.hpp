@@ -11,7 +11,9 @@ namespace tasy{
         inplace_string<text_max_length> text;
         inplace_string<text_max_length> font_path;
         float char_size;
-        tasy::vec4_f32 text_colour;
+        tasy::vec4_f32 text_colour;        
+        bool visible;
+        //USO INTERNO, NO MODIFICAR
         text_id id;
     };
 }

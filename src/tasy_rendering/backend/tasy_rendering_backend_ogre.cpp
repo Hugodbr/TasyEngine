@@ -635,6 +635,8 @@ namespace tasy{
 
         void rendering_backend_ogre::update_text_pos(tasy::uitext& text, const tasy::rect& the_rect)
         {
+            add_path_to_ogre_resource_loading(make_string(text.font_path));
+            tasy_ui.load_font(tasy::make_string(text.font_path));
             tasy_ui.update_text_pos_n_scale(text, the_rect.position, the_rect.scale, the_rect.center);
         }
 
