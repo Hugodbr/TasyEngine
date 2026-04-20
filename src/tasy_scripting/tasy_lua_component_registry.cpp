@@ -31,7 +31,7 @@ namespace tasy {
             "sensor_box",
             "sensor_sphere",
             "sensor_capsule",
-            "collision_data"
+            "collision"
         };
 
         for (const auto& comp_name : ordered_components) {

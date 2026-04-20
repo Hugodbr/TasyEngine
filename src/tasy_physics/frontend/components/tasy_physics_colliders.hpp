@@ -17,13 +17,6 @@ namespace tasy {
 		//vec3_f32 offset;
 	};
 
-	struct collider_plane {
-		static constexpr geometry_type type = geometry_type::PLANE;
-		vec3_f32 normal;
-		float distance;
-		// can't be trigger
-	};
-
     struct collider_capsule {
 		static constexpr geometry_type type = geometry_type::CAPSULE;
 		float radius;
@@ -47,12 +40,6 @@ namespace tasy {
 		return collider_sphere{
 			.radius = 0.5f
 			//,.offset = vec3_f32::zero
-		};
-	}
-	inline constexpr collider_plane make_collider_plane_default() {
-		return collider_plane{
-			.normal = vec3_f32{0.0f, 1.0f, 0.0f},
-			.distance = 0.0f
 		};
 	}
 	inline constexpr collider_capsule make_collider_capsule_default() {

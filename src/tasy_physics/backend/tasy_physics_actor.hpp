@@ -38,7 +38,6 @@ namespace tasy
 		PxRigidActorPtr rigid_actor = nullptr;
 		physx::PxShape* collision_shape = nullptr;
 		physx::PxShape* trigger_shape = nullptr;
-		// TODO collision group
 	};
 
 }

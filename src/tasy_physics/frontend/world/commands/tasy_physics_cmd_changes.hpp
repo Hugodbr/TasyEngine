@@ -85,11 +85,6 @@ namespace tasy
 		{
 			assert(type == cc.type && "[collider_change_cmd:capsule] Collider change doesnt match geometry type");
 		}
-		collider_change_cmd(entity ent, geometry_type gt, const collider_plane& cp_)
-			: entity(ent), type(gt), cp(cp_)
-		{
-			assert(type == cp.type && "[collider_change_cmd:capsule] Collider change doesnt match geometry type");
-		}
 
 		entity entity;
 		geometry_type type;
@@ -98,7 +93,38 @@ namespace tasy
 			collider_box cb;
 			collider_sphere cs;
 			collider_capsule cc;
-			collider_plane cp;
+		};
+
+	};
+
+	/**
+	Changes the sensor of a PhysX entity
+	*/
+	struct sensor_change_cmd {
+
+		sensor_change_cmd(entity ent, geometry_type gt, const sensor_box& cb_)
+			: entity(ent), type(gt), cb(cb_)
+		{
+			assert(type == cb.type && "[sensor_change_cmd:box] Sensor change doesnt match geometry type");
+		}
+		sensor_change_cmd(entity ent, geometry_type gt, const sensor_sphere& cs_)
+			: entity(ent), type(gt), cs(cs_)
+		{
+			assert(type == cs.type && "[sensor_change_cmd:sphere] Sensor change doesnt match geometry type");
+		}
+		sensor_change_cmd(entity ent, geometry_type gt, const sensor_capsule& cc_)
+			: entity(ent), type(gt), cc(cc_)
+		{
+			assert(type == cc.type && "[sensor_change_cmd:capsule] Sensor change doesnt match geometry type");
+		}
+
+		entity entity;
+		geometry_type type;
+
+		union {
+			sensor_box cb;
+			sensor_sphere cs;
+			sensor_capsule cc;
 		};
 
 	};

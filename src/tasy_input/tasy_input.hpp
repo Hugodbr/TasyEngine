@@ -176,6 +176,17 @@ namespace tasy {
         */
         screen_position get_mouse_delta(void) const; 
 
+        //Setters for mouse 
+        /**
+        * Sets current mouse position to pos
+        */
+        void set_mouse_position(input::screen_position pos);
+
+        /**
+        * Shows or hides the cursor
+        */
+        void toggle_show_cursor(bool show);
+
         /**
          * Gets if player wants to close the game by input
         */

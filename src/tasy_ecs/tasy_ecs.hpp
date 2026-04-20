@@ -40,7 +40,7 @@ namespace tasy {
          * tasy::component component_id_speaker{};
          * ```
          */
-        enum cmp_ids {
+        enum cmp_ids : uint8_t {
             POSITION_CMP_ID, // --base
             ORIENTATION_CMP_ID,
             SCALE_CMP_ID, // --end base
@@ -52,6 +52,7 @@ namespace tasy {
 			NODE_CMP_ID, // -- end rendering
             BUTTON_CMP_ID,      // -- UI
             IMAGE2D_CMP_ID,
+            UITEXT_CMP_ID,
             RECT_CMP_ID,        // -- end UI
             SPEAKER_CMP_ID, // --audio
             SPEAKER_CORE_CMP_ID,
@@ -71,7 +72,6 @@ namespace tasy {
             BOX_SENSOR_CMP_ID,
             SPHERE_SENSOR_CMP_ID,
             CAPSULE_SENSOR_CMP_ID,
-            PLANE_COLLIDER_CMP_ID,
             COLLISION_ID, // -- end physics
             //Add here your components
             ENGINE_CMP_COUNT

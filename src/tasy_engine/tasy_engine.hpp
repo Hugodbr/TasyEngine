@@ -147,7 +147,8 @@ namespace tasy {
          * Erases the entity with the given id
 		 * Erasing an entity with components will leave dangling components in memory, so make sure to erase all components of the entity before erasing the entity itself
          */
-        TASY_API void erase_entity(tasy::entity);
+        TASY_API void erase_entity(const tasy::entity);
+        bool erase_components_with_extra_steps_needed(const tasy::entity ent_id);
 		//void erase_all_entity_components(tasy::entity ent_id);
 
 
@@ -299,6 +300,17 @@ namespace tasy {
         TASY_API void show_all_panels();
         TASY_API void show_only_one_panel(const tasy::panel);
         TASY_API void erase_panel(tasy::panel);
+#pragma endregion
+
+#pragma region RENDERING 3D
+        //Pauses animations and particle generators
+        TASY_API void pause_render_update();
+        TASY_API void resume_render_update();
+        TASY_API void stop_all_entity_animations(tasy::entity ent_id);
+        TASY_API void play_animation(tasy::entity ent_id, std::string anim_name);
+        TASY_API void stop_animation(tasy::entity ent_id, std::string anim_name);
+        TASY_API std::vector<std::string> get_all_entity_animations(tasy::entity ent_id);
+        TASY_API std::vector<std::string> get_all_entity_animations_currently_playing(tasy::entity ent_id);
 #pragma endregion
         
         /**
@@ -456,14 +468,29 @@ namespace tasy {
         */
         TASY_API input::screen_position get_mouse_delta(void);
 
+        /**
+        * Sets the current position of the mouse pointer on the screen to vec2<int> pos.
+        */
+        TASY_API void set_mouse_position(input::screen_position pos);
+
+        /**
+        * Returns the distance traversed by the mouse pointer on the screen since the previous frame.
+        * @returns The distance as a vec2<int> value.
+        */
+        TASY_API void toggle_show_cursor(bool show);
+
 #pragma endregion
 
 #pragma region physics
 
         /**
-         * .
+         * Already called by default by engine. Can be called to create fresh new physical world.
          */
         TASY_API void create_physical_world();
+        /**
+         * Destroys physical world. Only do this if physical entities are going to be erased as well. The engine takes care of the destruction when shuts down.
+         */
+        TASY_API void destroy_physical_world();
         /**
          * Adds a force to be applied to an entity next simulation step. See force_mode for more info.
          */
@@ -476,10 +503,18 @@ namespace tasy {
          * Forces an update in physics system so actions have an effect now.
          */
         TASY_API void update_physics();
-
+        /**
+         * Set entity to be active or not in physics. Active entities participate on simulation.
+         */
         TASY_API void set_entity_active_physics(tasy::entity entity, bool active);
-
+        /**
+         * Locks motion for dynamic body axis (linear/angular). See tasy::Axis_Lock
+         */
         TASY_API void lock_rb_dynamic_axis(tasy::entity entity, bool state, tasy::Axis_Lock axis_lock);
+        /**
+         * Enables or disables gravity only for dynamic bodies
+         */
+        TASY_API void set_gravity_active_for_dynamic(entity ent, bool active);
         /**
          * Raycast collision detection
         */
@@ -505,14 +540,15 @@ namespace tasy {
 #pragma region Lua
         
         TASY_API void load_level(const std::string& level);
+        TASY_API void unload_level();
         TASY_API void instantiate(const std::string& path);
 
 #pragma endregion
 
 
 
-        double get_dt() const { return dt; }
-        double get_t() const { return t; }
+        inline double get_dt() const { return dt; }
+        inline double get_t() const { return t; }
     private:
         std::chrono::steady_clock::time_point last_frame_time_stamp;
 
@@ -695,14 +731,6 @@ namespace tasy {
             else
                 physics_api::add_capsule_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
-        else if constexpr (std::is_same_v<T, tasy::collider_plane>) {
-            static_assert(
-                (sizeof...(Params) == 1 && (std::is_same_v<std::decay_t<Params>, tasy::collider_plane> && ...)),
-                "collider_plane one collider_plane!"
-                );
-
-             physics_api::add_plane_collider_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
-        }
         else if constexpr (std::is_same_v<T, tasy::sensor_box>) {
             static_assert(
                 ((sizeof...(Params) == 0 || ((sizeof...(Params) == 1)
@@ -756,8 +784,8 @@ namespace tasy {
             else
                 physics_api::add_material_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
         }
-        else if constexpr (std::is_same_v<T, tasy::collision_data>) {
-            add_component<tasy::collision_data>(ecs::COLLISION_ID, ent_id, std::forward<Params>(p)...);
+        else if constexpr (std::is_same_v<T, tasy::collision>) {
+            add_component<tasy::collision>(ecs::COLLISION_ID, ent_id, std::forward<Params>(p)...);
         }
     //RENDERING COMPONENTS=========================================================================================================================================================
         
@@ -784,6 +812,9 @@ namespace tasy {
         }
         else if constexpr (std::is_same_v<T, tasy::button>) {
             engine_rendering_system.add_button(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+        }
+        else if constexpr (std::is_same_v < T, tasy::uitext>) {
+            engine_rendering_system.add_text(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }
         else if constexpr (std::is_same_v<T, tasy::rect>) {
             add_component<tasy::rect>(ecs::RECT_CMP_ID, ent_id, std::forward<Params>(p)...);
@@ -875,17 +906,54 @@ namespace tasy {
             erase_component<tasy::scale>(ecs::SCALE_CMP_ID, ent_id);
         }
         //PHYSICS================================================================================================================================================================
+        else if constexpr (std::is_same_v<T, tasy::velocity>) {
+            erase_component<tasy::velocity>(ecs::VELOCITY_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::acceleration>) {
+            erase_component<tasy::acceleration>(ecs::ACCELERATION_CMP_ID, ent_id);
+        }
         else if constexpr (std::is_same_v<T, tasy::rigidbody_dynamic>) {
-            physics_api::mark_to_destroy_physical_entity(ent_id, physical_world);
+            physics_api::mark_to_destroy_physical_entity(engine_ecs_system, ent_id, physical_world);
             erase_component<tasy::rigidbody_dynamic>(ecs::RB_DYNAMIC_CMP_ID, ent_id);
         }
         else if constexpr (std::is_same_v<T, tasy::rigidbody_static>) {
-            physics_api::mark_to_destroy_physical_entity(ent_id, physical_world);
+            physics_api::mark_to_destroy_physical_entity(engine_ecs_system, ent_id, physical_world);
             erase_component<tasy::rigidbody_static>(ecs::RB_STATIC_CMP_ID, ent_id);
         }
         else if constexpr (std::is_same_v<T, tasy::rigidbody_kinematic>) {
-            physics_api::mark_to_destroy_physical_entity(ent_id, physical_world);
+            physics_api::mark_to_destroy_physical_entity(engine_ecs_system, ent_id, physical_world);
             erase_component<tasy::rigidbody_kinematic>(ecs::RB_KINEMATIC_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::collider_box>) {
+            physics_api::remove_collider_shape(ent_id, engine_physics_engine);
+            erase_component<tasy::collider_box>(ecs::BOX_COLLIDER_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::collider_sphere>) {
+            physics_api::remove_collider_shape(ent_id, engine_physics_engine);
+            erase_component<tasy::collider_sphere>(ecs::SPHERE_COLLIDER_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::collider_capsule>) {
+            physics_api::remove_collider_shape(ent_id, engine_physics_engine);
+            erase_component<tasy::collider_capsule>(ecs::SPHERE_COLLIDER_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::sensor_box>) {
+            physics_api::remove_sensor_shape(ent_id, engine_physics_engine);
+            erase_component<tasy::sensor_box>(ecs::BOX_SENSOR_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::sensor_sphere>) {
+            physics_api::remove_sensor_shape(ent_id, engine_physics_engine);
+            erase_component<tasy::sensor_sphere>(ecs::SPHERE_SENSOR_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::sensor_capsule>) {
+            physics_api::remove_sensor_shape(ent_id, engine_physics_engine);
+            erase_component<tasy::sensor_capsule>(ecs::CAPSULE_SENSOR_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::physics_material>) {
+            physics_api::remove_material(ent_id, engine_physics_engine);
+            erase_component<tasy::physics_material>(ecs::PHYSICS_MATERIAL_CMP_ID, ent_id);
+        }
+        else if constexpr (std::is_same_v<T, tasy::collision>) {
+            erase_component<tasy::collision>(ecs::COLLISION_ID, ent_id);
         }
         //RENDERING================================================================================================================================================================
         else if constexpr (std::is_same_v<T, tasy::node>) {
@@ -904,6 +972,10 @@ namespace tasy {
             engine_rendering_system.erase_rendering_entity(engine_ecs_system, ent_id);
 			erase_component<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id);
         }
+        else if constexpr (std::is_same_v<T, tasy::world_image>) {
+            engine_rendering_system.erase_world_image(engine_ecs_system, ent_id);
+            erase_component<tasy::world_image>(ecs::WORLD_IMAGE, ent_id);
+        }
         else if constexpr (std::is_same_v<T, tasy::particle_generator>) {
             engine_rendering_system.erase_particle_generator(engine_ecs_system, ent_id);
             erase_component<tasy::rendering_entity>(ecs::PARTICLE_GENERATOR_CMP_ID, ent_id);
@@ -915,10 +987,33 @@ namespace tasy {
         else if constexpr (std::is_same_v<T, tasy::button>) {
 			erase_component<tasy::button>(ecs::BUTTON_CMP_ID, ent_id);
         }
+        else if constexpr (std::is_same_v < T, tasy::uitext>) {
+            engine_rendering_system.erase_text(engine_ecs_system, ent_id);
+            erase_component<tasy::uitext>(ecs::UITEXT_CMP_ID, ent_id);
+        }
         //AUDIO================================================================================================================================================================
+        else if constexpr (std::is_same_v<T, tasy::speaker>) {
+            tasy::unimplemented_fail("");
+        }
+        else if constexpr (std::is_same_v<T, tasy::speaker_core>) {
+            tasy::unimplemented_fail("");
+        }
+        else if constexpr (std::is_same_v<T, tasy::speaker_spatial>) {
+            tasy::unimplemented_fail("");
+        }
+        else if constexpr (std::is_same_v<T, tasy::bank>) {
+            tasy::unimplemented_fail("");
+        }
+        else if constexpr (std::is_same_v<T, tasy::event>) {
+            tasy::unimplemented_fail("");
+        }
+        else if constexpr (std::is_same_v<T, tasy::listener>) {
+            tasy::unimplemented_fail("");
+        }
+        //ERROR
         else {
-            static_assert(tasy::always_false_v<T>, "This overload of erase_component is only meant to be used for the components of the engine.");
-		}
+            static_assert(tasy::always_false_v<T>, "This overload of add_component is only meant to be used for the components of the engine.");
+        }
     }
 
     // XXX: Removed because it encourages uncertainty to the caller and it is not efficient to implement.
@@ -992,6 +1087,6 @@ namespace tasy {
 
 #pragma endregion
 
-    
-
 }
+
+TASY_API extern tasy::engine engine;

@@ -97,6 +97,12 @@ namespace tasy{
 
         void set_screen_size(tasy::vec2<int> screen_size);
 
+        void play_animation(const rendering_entity_id_t ent, const std::string& anim);
+		void stop_animation(const rendering_entity_id_t ent, const std::string& anim);
+        void stop_all_entity_animations(const rendering_entity_id_t ent);
+        std::vector<std::string> print_all_entity_animations_currently_playing(const rendering_entity_id_t entity_id);
+        std::vector<std::string> print_all_animations_names_for_entity(const rendering_entity_id_t entity_id);
+
         void load_material_for_sky_dome(const std::string& png_path);
 
         void set_sky_dome(const std::string& png_path, float curvature, float tiling, float distance, bool draw_first);
@@ -188,6 +194,7 @@ namespace tasy{
         scene_id_t find_node_scene(node_id_t node);
 
         std::pair<int,int> get_window_size();
+        void handle_window_resized();
 
   //float rendering_frontend::get_window_width()
   //{
@@ -204,6 +211,10 @@ namespace tasy{
         void erase_image(image2d img);
         tasy::image2d add_image(const panel image_scene, const std::string& texture_name, const tasy::rect&, const bool visible);
         void update_image_pos(const tasy::image2d&, const tasy::rect&);
+
+        void erase_text(uitext text_cmp);
+        void add_text(const panel image_scene, uitext& text_cmp, const tasy::rect&, const bool visible);
+        void update_text_pos(tasy::uitext&, const tasy::rect&);
         //-------------------------------------
         void update_particle_generator_data(particle_generator& component_data);
         void update_camera_data(const camera& cam);
@@ -212,6 +223,9 @@ namespace tasy{
         tasy::vec3_f32 get_bounding_box_size(const Ogre::Entity* render_ent);
 
         void render_gizmos(const physics_debug_data&);
+
+        std::unordered_map<Ogre::Entity*, std::unordered_map<std::string, Ogre::AnimationState*>> animation_storage{};
+
     private:
         //vec3_f32 get_mesh_size_multiplier_to_convert_to_normalized_cube(Ogre::Entity* ent);
 
@@ -234,6 +248,7 @@ namespace tasy{
         struct window_procedure_userdata {
             WNDPROC previous_procedure{nullptr};
             bool close_requested{false};
+            rendering_backend_ogre* self{ nullptr };
         };
         bool error{false};
         window_procedure_userdata data{};

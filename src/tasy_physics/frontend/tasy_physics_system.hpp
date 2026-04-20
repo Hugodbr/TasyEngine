@@ -93,8 +93,8 @@ namespace tasy {
 		void process_dirty_damping(ecs& engine_ecs_system, physics_world &physical_world);
 		// TODO: Scale change must be explicit through an API. That API produces the command.
 		//void process_dirty_scale(ecs& engine_ecs_system, physics_world &physical_world);
-		// TODO: think about collider changes
-		//void process_dirty_colliders(ecs& engine_ecs_system, physics_world &physical_world);
+		void process_dirty_colliders(ecs& engine_ecs_system, physics_world &physical_world);
+		void process_dirty_sensors(ecs& engine_ecs_system, physics_world &physical_world);
 
 		// Consume commands
 		//
@@ -110,8 +110,8 @@ namespace tasy {
 		void consume_damping_change_commands(physics_world& pw);
 		void consume_max_velocity_change_commands(physics_world& pw);
 		void consume_material_change_commands(physics_world& pw);
-		// TODO: think about collider changes
-		//void consume_collider_change_commands(ecs& engine_ecs_system, physics_world &physical_world);
+		void consume_collider_change_commands(physics_world& pw);
+		void consume_sensor_change_commands(physics_world& pw);
 		void consume_entity_change_commands(physics_world &physical_world);
 
 	};

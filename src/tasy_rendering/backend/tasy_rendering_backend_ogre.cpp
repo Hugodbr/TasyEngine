@@ -19,11 +19,33 @@ namespace tasy{
     LRESULT CALLBACK rendering_backend_ogre::window_procedure(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
         auto* data =
             reinterpret_cast<window_procedure_userdata*>(GetWindowLongPtr(hwnd, GWLP_USERDATA));
+
+        if (!data) {
+            return DefWindowProc(hwnd, msg, wparam, lparam);
+        }
+
+        switch (msg) {
+        case WM_CLOSE:
+            data->close_requested = true;
+            return 0;
+
+        case WM_SIZE:
+            if (data->self) {
+                data->self->handle_window_resized();
+            }
+            break;
+        }
+
+        return CallWindowProc(data->previous_procedure, hwnd, msg, wparam, lparam);
+        /*
+        auto* data =
+            reinterpret_cast<window_procedure_userdata*>(GetWindowLongPtr(hwnd, GWLP_USERDATA));
         if (msg == WM_CLOSE) {
             data->close_requested = true;
             return 0;
         }
         return CallWindowProc(data->previous_procedure, hwnd, msg, wparam, lparam);
+    */
     }
     void rendering_backend_ogre::init_ogre(){
         std::cout << "Ogre Root: " << static_cast<const void*>(&root) << std::endl;
@@ -84,7 +106,8 @@ namespace tasy{
         window->getCustomAttribute("WINDOW", &window_handler);
         data = window_procedure_userdata{
             reinterpret_cast<WNDPROC>(GetWindowLongPtr(window_handler, GWLP_WNDPROC)),
-            false
+            false,
+            this
         };
         SetWindowLongPtr(window_handler, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&data));
         SetWindowLongPtr(window_handler, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(window_procedure));
@@ -142,9 +165,15 @@ namespace tasy{
         //ERASE SCENE IN OGRE
         Ogre::SceneManager* ogre_scene = scene_storage.at(0);
         scene_storage.pop_back();
+        entity_storage.pop_back_scene();
         node_storage.pop_back_scene();
         camera_storage.pop_back_scene();
         light_storage.pop_back_scene();
+        world_image_storage.pop_back_scene();
+        for (auto pg : particle_generator_storage.nodes_per_scene[0]) {
+            delete pg;
+        }
+        particle_generator_storage.pop_back_scene();
 
         ogre_scene->clearScene();
         root.destroySceneManager(ogre_scene);
@@ -161,6 +190,103 @@ namespace tasy{
     void rendering_backend_ogre::set_screen_size(tasy::vec2<int> screen_size)
     {
 		window->resize(static_cast<unsigned int>(screen_size.x()), static_cast<unsigned int>(screen_size.y()));
+        handle_window_resized();
+    }
+
+    void rendering_backend_ogre::play_animation(const rendering_entity_id_t ent, const std::string& anim)
+    {
+        auto entity = entity_storage.get_elem(ent);
+
+        if (!entity->hasAnimationState(anim)) {
+            std::cout << "WARNING: La animación que se está buscando (\""+anim+"\") no existe en esta entidad. La animación no se reproducirá\n";
+            return;
+        }
+
+        auto nmtn = entity->getAnimationState(anim);
+        animation_storage[entity][anim] = nmtn;
+
+        nmtn->setLoop(true);
+        nmtn->setEnabled(true);
+        nmtn->setWeight(1.0f);
+    }
+
+    void rendering_backend_ogre::stop_animation(const rendering_entity_id_t ent, const std::string& anim_name)
+    {
+        auto entity = entity_storage.get_elem(ent);
+
+        auto previous_anim = animation_storage.find(entity);
+        if (previous_anim != animation_storage.end()) {
+            auto anim = previous_anim->second.find(anim_name);
+            if (anim != previous_anim->second.end()) {
+                anim->second->setEnabled(false);
+                previous_anim->second.erase(anim_name);
+            }
+            else {
+                std::cout << "\nWARNING: This entity has no animation with this name currently running. You sure that call needs to be made?\n";
+            }
+        }
+        else {
+            std::cout << "\nWARNING: This entity has no animations. Are you sure this call needs to be made?\n";
+        }
+    }
+    void rendering_backend_ogre::stop_all_entity_animations(const rendering_entity_id_t ent) {
+        auto entity = entity_storage.get_elem(ent);
+        auto entity_animations = animation_storage.find(entity);
+        if (entity_animations == animation_storage.end()) {
+            std::cout << "WARNING: Stopping all animations of entity with no animations. You sure, yout should be calling this?\n";
+        }
+        for (auto& anim : entity_animations->second) {
+            anim.second->setEnabled(false);
+        }
+        entity_animations->second.clear();
+    }
+
+    std::vector<std::string> rendering_backend_ogre::print_all_entity_animations_currently_playing(const rendering_entity_id_t entity_id)
+    {
+        auto ent = entity_storage.get_elem(entity_id);
+        std::vector<std::string> vec{};
+        auto ss = animation_storage.find(ent);
+        if (ss == animation_storage.end()) {
+            std::cout << "This entity has no animations currently playing\n";
+        }
+        else {
+            std::cout << "Anims currently playing:\n";
+            for (auto anim : ss->second) {
+                std::cout << "   \"" << anim.first << "\"\n";
+                vec.push_back(anim.first);
+            }
+        }
+
+        return vec;
+    }
+
+    std::vector<std::string> rendering_backend_ogre::print_all_animations_names_for_entity(const rendering_entity_id_t entity_id)
+    {
+		auto entity = entity_storage.get_elem(entity_id);
+
+        std::vector<std::string> names = {};
+
+        if (!entity)
+            return names;
+
+        Ogre::AnimationStateSet* animSet = entity->getAllAnimationStates();
+
+        if (!animSet)
+            return names;
+
+        Ogre::AnimationStateIterator it = animSet->getAnimationStateIterator();
+		std::cout << "Printing all animation names for entity with id " << entity_id.value << ":\n";
+        while (it.hasMoreElements())
+        {
+            Ogre::AnimationState* animState = it.getNext();
+            if (animState) {
+                std::string anim_name = animState->getAnimationName();
+                names.push_back(anim_name);
+				std::cout << "Anim with name: " << anim_name << '\n';
+            }
+        }
+
+        return names;
     }
 
     void rendering_backend_ogre::load_material_for_sky_dome(const std::string& png_path)
@@ -288,6 +414,8 @@ namespace tasy{
             
 			//add here what the unimplemented fail says, that is, check if the entity we are destroying is the main entity of a viewport, and if that's the case, erase the viewport as well. If not, just destroy the entity as normal
             
+            stop_all_entity_animations(render_ent_id);
+
             node_storage.get_elem(node_id)->detachObject(ent);
             Ogre::SceneManager* scene = scene_storage.at(find_node_scene(node_id));
             scene->destroyEntity(ent);
@@ -403,6 +531,7 @@ namespace tasy{
 			auto camera = camera_storage.get_elem(cam_id);
             window->addViewport(camera)->setMaterialScheme(Ogre::RTShader::ShaderGenerator::DEFAULT_SCHEME_NAME);
             main_camera = camera;
+            handle_window_resized();
         }
         vec3_f32 rendering_backend_ogre::get_node_position(const node_id_t node_id){
             Ogre::Node* on = node_storage.get_elem(node_id);
@@ -451,10 +580,30 @@ namespace tasy{
         }
         std::pair<int, int> rendering_backend_ogre::get_window_size() {
             RECT window_rect;
-            GetWindowRect(window_handler, &window_rect);
+            GetClientRect(window_handler, &window_rect);
             int window_width = (int)window_rect.right - window_rect.left;
             int window_height = (int)window_rect.bottom - window_rect.top;
             return { window_width, window_height };
+        }
+        void rendering_backend_ogre::handle_window_resized()
+        {
+            if (!window) return;
+
+            // Tell OGRE the native window changed size/position
+            window->windowMovedOrResized();
+
+            // Use client size, not outer window size
+            RECT client_rect{};
+            GetClientRect(window_handler, &client_rect);
+
+            const auto width = std::max(1l, client_rect.right - client_rect.left);
+            const auto height = std::max(1l, client_rect.bottom - client_rect.top);
+
+            if (main_camera) {
+                main_camera->setAspectRatio(static_cast<float>(width) / static_cast<float>(height));
+            }
+
+            tasy_ui.set_screen_size(width, height);
         }
         void rendering_backend_ogre::set_image_visibility_as(image2d img, bool is_visible)
         {
@@ -468,14 +617,28 @@ namespace tasy{
         {
             //std::string dir = tasy::extract_folder_path_from_file_path(texture_name);
 			//add_path_to_ogre_resource_loading(dir);
-            return tasy_ui.addImage(image_scene, texture_name, rect.position.x(), rect.position.y(), rect.scale.x(), rect.scale.y(), visible, rect.center);
+            return tasy_ui.add_image(image_scene, texture_name, rect.position.x(), rect.position.y(), rect.scale.x(), rect.scale.y(), visible, rect.center);
         }
         void rendering_backend_ogre::update_image_pos(const tasy::image2d& img, const tasy::rect& the_rect) {
             tasy_ui.update_image_pos_n_scale(img, the_rect.position, the_rect.scale, the_rect.center);
         }
 
+        void rendering_backend_ogre::erase_text(uitext text_cmp) {
+            tasy_ui.erase_text(text_cmp);
+        }
 
+        void rendering_backend_ogre::add_text(const panel image_scene, uitext& text_cmp, const tasy::rect& r, const bool visible) {
+            add_path_to_ogre_resource_loading(make_string(text_cmp.font_path));
+            tasy_ui.load_font(tasy::make_string(text_cmp.font_path));
+            return tasy_ui.add_text(image_scene, text_cmp, r.position.x(), r.position.y(), r.scale.x(), r.scale.y(), visible, r.center);
+        }
 
+        void rendering_backend_ogre::update_text_pos(tasy::uitext& text, const tasy::rect& the_rect)
+        {
+            add_path_to_ogre_resource_loading(make_string(text.font_path));
+            tasy_ui.load_font(tasy::make_string(text.font_path));
+            tasy_ui.update_text_pos_n_scale(text, the_rect.position, the_rect.scale, the_rect.center);
+        }
 
         //PARTICLE GENERATORS--------------------------------------------------------------------------------------------------------------------------------
         void rendering_backend_ogre::update_particle_generator_data(particle_generator& component_data) {
@@ -517,7 +680,7 @@ namespace tasy{
         void rendering_backend_ogre::update_particle_generator_emitter_data(Ogre::ParticleEmitter* emitter, particle_generator& component_data) {
             emitter->setEmissionRate(component_data.particles_per_second);
             emitter->setDirection(tasy_to_ogre_vector(component_data.emision_direction));
-            emitter->setAngle(Ogre::Radian(component_data.angle));
+            emitter->setAngle(Ogre::Radian(Ogre::Degree(component_data.angle)));
 			emitter->setTimeToLive(component_data.time_to_live);
 			emitter->setParticleVelocity(component_data.particles_initial_velocity);
 			emitter->setColour(

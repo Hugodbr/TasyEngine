@@ -22,18 +22,18 @@ namespace angry
         float acc_kin = 15.0f; //     m/s^2
         float rot_acc_kin = 15.0f; //  m/s^2
 
-        inline void init(tasy::engine* engine) 
+        inline void init() 
         {
             // ===========================================================================================
             // PLAYER
             // ===========================================================================================
-            player = engine->create_entity_with_transform();
-            engine->add_component<tasy::rendering_entity>(player, "Sinbad.mesh");
+            player = engine.create_entity_with_transform();
+            engine.add_component<tasy::rendering_entity>(player, "Sinbad.mesh");
 
 // SCALING MODEL
-            auto aabb_player = engine->get_AABB_size(player);
+            auto aabb_player = engine.get_AABB_size(player);
             //std::cout << "aabb player: " << aabb_player << std::endl;
-            auto& scale_player = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, player);
+            auto& scale_player = engine.find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, player);
             //std::cout << "original scale player: " << scale_player.scale << std::endl;
             // If I want it to have height 1
             // If scale.x = scale.y = scale.z the model has original proportions
@@ -48,10 +48,10 @@ namespace angry
             tasy::rigidbody_kinematic rb_kinematic = tasy::make_rigidbody_kinematic_default();
             rb_kinematic.linear_damping_coef = linear_damping_coef;
             rb_kinematic.angular_damping_coef = angular_damping_coef;
-            engine->add_component<tasy::rigidbody_kinematic>(player, rb_kinematic);
+            engine.add_component<tasy::rigidbody_kinematic>(player, rb_kinematic);
 
             // Set a position for the player
-            auto& pos_player = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, player);
+            auto& pos_player = engine.find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, player);
             pos_player.pos.y() = 2.0f;
 
 // ============================
@@ -62,38 +62,38 @@ namespace angry
         // option 1
             //tasy::collider_box cb = tasy::make_collider_box_default();
             //cb.half_extends = { 1.0f, 1.0f, 1.0f };
-            //engine->add_component<tasy::collider_box>(player, cb);
+            //engine.add_component<tasy::collider_box>(player, cb);
         // option 2 : entity size
-            engine->add_component<tasy::collider_box>(player);
+            engine.add_component<tasy::collider_box>(player);
         // DEBUG SIZE:
-            //auto& coll_box_player = engine->find_component<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, player);
+            //auto& coll_box_player = engine.find_component<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, player);
             //std::cout << "player collider: " << coll_box_player.half_extends << std::endl;
             //std::cout << "player collider2x: " << coll_box_player.half_extends * 2 << std::endl;
 
 // COLLIDER SPHERE
         // option 1
             //tasy::collider_sphere cs = tasy::make_collider_sphere_default();
-            //engine->add_component<tasy::collider_sphere>(player, cs);
+            //engine.add_component<tasy::collider_sphere>(player, cs);
         // option 2 : entity size
-            //engine->add_component<tasy::collider_sphere>(player);
+            //engine.add_component<tasy::collider_sphere>(player);
         // DEBUG SIZE:
-            //auto& cs_player = engine->find_component<tasy::collider_sphere>(tasy::ecs::SPHERE_COLLIDER_CMP_ID, player);
+            //auto& cs_player = engine.find_component<tasy::collider_sphere>(tasy::ecs::SPHERE_COLLIDER_CMP_ID, player);
             //std::cout << "player collider sphere: " << cs_player.radius << std::endl;
 
 // COLLIDER CAPSULE
         // option 1
             //tasy::collider_capsule cc = tasy::make_collider_capsule_default();
-            //engine->add_component<tasy::collider_capsule>(player, cc);
+            //engine.add_component<tasy::collider_capsule>(player, cc);
         // option 2 : entity size
-            //engine->add_component<tasy::collider_capsule>(player);
+            //engine.add_component<tasy::collider_capsule>(player);
         // DEBUG SIZE:
-            //auto& cc_player = engine->find_component<tasy::collider_capsule>(tasy::ecs::CAPSULE_COLLIDER_CMP_ID, player);
+            //auto& cc_player = engine.find_component<tasy::collider_capsule>(tasy::ecs::CAPSULE_COLLIDER_CMP_ID, player);
             //std::cout << "player collider capsule: " << cc_player.radius << std::endl;
             //std::cout << "player collider height: " << cc_player.half_height << std::endl;
 
 // MATERIAL (no material component => default material in physics)
-            //engine->add_component<tasy::physics_material>(player);
-            //auto& material_player = engine->find_component<tasy::physics_material>(tasy::ecs::PHYSICS_MATERIAL_CMP_ID, player);
+            //engine.add_component<tasy::physics_material>(player);
+            //auto& material_player = engine.find_component<tasy::physics_material>(tasy::ecs::PHYSICS_MATERIAL_CMP_ID, player);
             //material_player.restitution = 1.0f;
 
             std::cout << "---END PLAYER---" << std::endl;
@@ -102,42 +102,42 @@ namespace angry
 // ENVIROMENT 
 // ===========================================================================================
             // STATIC FLOOR
-            floor = engine->create_entity_with_transform();
-            engine->add_component<tasy::rendering_entity>(floor, "cube.mesh");
-            auto& scale_floor = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, floor);
-            auto aabb_floor = engine->get_AABB_size(floor);
+            floor = engine.create_entity_with_transform();
+            engine.add_component<tasy::rendering_entity>(floor, "cube.mesh");
+            auto& scale_floor = engine.find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, floor);
+            auto aabb_floor = engine.get_AABB_size(floor);
             //std::cout << "aabb floor original: " << aabb_floor << std::endl;
             scale_floor.scale /= aabb_floor.x(); // aabb.x() * 1 means normalizing all components to x size and then scaling by 1 => x = 1
             //std::cout << "floor: scale / float: = " << scale_floor.scale << std::endl;
             // Since a box has no defined proportions, we can put scale values directly:
             scale_floor.scale *= tasy::vec3_f32{ 10.0f, 1.0f, 10.0f };
             //std::cout << "floor current size: " << scale_floor.scale * aabb_floor << std::endl;
-            engine->add_component<tasy::rigidbody_static>(floor);
-            engine->add_component<tasy::collider_box>(floor);
-            //auto& coll_box_floor = engine->find_component<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, floor);
+            engine.add_component<tasy::rigidbody_static>(floor);
+            engine.add_component<tasy::collider_box>(floor);
+            //auto& coll_box_floor = engine.find_component<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, floor);
             //std::cout << "floor static collider half: " << coll_box_floor.half_extends << std::endl;
             //std::cout << "floor static collider2x: " << coll_box_floor.half_extends * 2 << std::endl;
 
             // Set a position for the floor
-            auto& pos_floor = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, floor);
+            auto& pos_floor = engine.find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, floor);
             pos_floor.pos.y() = -0.5f;
 
             std::cout << "---END FLOOR---" << std::endl;
 
             // STATIC COLUMN
-            column = engine->create_entity_with_transform();
-            engine->add_component<tasy::rendering_entity>(column, "cube.mesh");
-            auto& scale_column = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, column);
-            auto aabb_column = engine->get_AABB_size(column);
+            column = engine.create_entity_with_transform();
+            engine.add_component<tasy::rendering_entity>(column, "cube.mesh");
+            auto& scale_column = engine.find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, column);
+            auto aabb_column = engine.get_AABB_size(column);
             //std::cout << "aabb floor original: " << aabb_column << std::endl;
             scale_column.scale /= aabb_column.x(); // aabb.x() * 1 means normalizing all components to x size and then scaling by 1 => x = 1
             //std::cout << "column: scale / float: = " << scale_column.scale << std::endl;
             scale_column.scale *= tasy::vec3_f32{ 1.0f, 3.0f, 1.0f };
             tasy::vec3_f32 column_size = scale_column.scale * aabb_column;
             //std::cout << "column current size: " << column_size << std::endl;
-            engine->add_component<tasy::rigidbody_static>(column);
-            engine->add_component<tasy::collider_box>(column);
-            auto& pos_column = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, column);
+            engine.add_component<tasy::rigidbody_static>(column);
+            engine.add_component<tasy::collider_box>(column);
+            auto& pos_column = engine.find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, column);
             pos_column.pos.y() = column_size.y() / 2.0f;
             pos_column.pos.x() = 1.5f;
 
@@ -146,11 +146,11 @@ namespace angry
             tasy::sensor_box sb = tasy::make_sensor_box_default();
             sb.half_extends = column_size / 2.0f; // divided by 2 because is HALF extends
             sb.half_extends += { 0.25f, 0.25f, 0.25f };
-            engine->add_component<tasy::sensor_box>(column, sb);
+            engine.add_component<tasy::sensor_box>(column, sb);
             // option 2 : entity size
-                //engine->add_component<tasy::sensor_box>(column);
+                //engine.add_component<tasy::sensor_box>(column);
             // DEBUG SIZE:
-                //auto& sensor_box_column = engine->find_component<tasy::sensor_box>(tasy::ecs::BOX_SENSOR_CMP_ID, column);
+                //auto& sensor_box_column = engine.find_component<tasy::sensor_box>(tasy::ecs::BOX_SENSOR_CMP_ID, column);
                 //std::cout << "sensor_box_column sensor: " << sensor_box_column.half_extends << std::endl;
                 //std::cout << "sensor_box_column sensor 2x: " << sensor_box_column.half_extends * 2 << std::endl;
 
@@ -162,11 +162,12 @@ namespace angry
             entity_name.insert({ floor, "Floor" });
             entity_name.insert({ column, "Column" });
             std::cout << "---END INIT---" << std::endl;
+
         }
 
-        inline void fixed_update(tasy::engine* engine) {
+        inline void fixed_update() {
             // Gravity
-            auto& acc_player = engine->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, player);
+            auto& acc_player = engine.find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, player);
             acc_player.linear += { 0.0f, -9.8f, 0.0f };
         }
 
@@ -174,36 +175,36 @@ namespace angry
     /// VELOCITY ORIENTED MOTION ============================================================================================
         namespace velocity
         {
-            inline void update_input(tasy::engine* eng) 
+            inline void update_input() 
             {
-                auto& acc = eng->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, player);
-                auto& vel = eng->find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, player);
-                auto& ori = eng->find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, player);
+                auto& acc = engine.find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, player);
+                auto& vel = engine.find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, player);
+                auto& ori = engine.find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, player);
                 tasy::vec3_f32 forward = tasy::forward_world_Z<float>(tasy::versor_f32::from(ori.ori));
                 tasy::vec3_f32 right = tasy::right_world_X<float>(tasy::versor_f32::from(ori.ori));
                 tasy::vec3_f32 up = tasy::up_world_Y<float>(tasy::versor_f32::from(ori.ori));
                 
-                if (eng->get_key(tasy::input::Key::W)) {
+                if (engine.get_key(tasy::input::Key::W)) {
                     vel.linear = forward * speed_kin;
                 }
-                if (eng->get_key(tasy::input::Key::S)) {
+                if (engine.get_key(tasy::input::Key::S)) {
                     vel.linear = -forward * speed_kin;
                 }
                 // Strafe
-                if (eng->get_key(tasy::input::Key::A)) {
+                if (engine.get_key(tasy::input::Key::A)) {
                     vel.linear = right * speed_kin;
                 }
-                if (eng->get_key(tasy::input::Key::D)) {
+                if (engine.get_key(tasy::input::Key::D)) {
                     vel.linear = -right * speed_kin;
                 }
-                if (eng->get_key(tasy::input::Key::Space)) {
+                if (engine.get_key(tasy::input::Key::Space)) {
                     vel.linear = up * jump_kin;
                 }
 
-                if (eng->get_key(tasy::input::Left)) {
+                if (engine.get_key(tasy::input::Left)) {
                     acc.angular_world.y() = rot_speed_kin;
                 }
-                if (eng->get_key(tasy::input::Right)) {
+                if (engine.get_key(tasy::input::Right)) {
                     acc.angular_world.y() = -rot_speed_kin;
                 }
             }
@@ -213,36 +214,36 @@ namespace angry
     /// ACCELERATION ORIENTED MOTION ============================================================================================
         namespace acceleration
         {
-            inline void update_input(tasy::engine* eng)
+            inline void update_input()
             {
-                auto& acc = eng->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, player);
-                auto& vel = eng->find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, player);
-                auto& ori = eng->find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, player);
+                auto& acc = engine.find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, player);
+                auto& vel = engine.find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, player);
+                auto& ori = engine.find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, player);
                 tasy::vec3_f32 forward = tasy::forward_world_Z<float>(tasy::versor_f32::from(ori.ori));
                 tasy::vec3_f32 right = tasy::right_world_X<float>(tasy::versor_f32::from(ori.ori));
                 tasy::vec3_f32 up = tasy::up_world_Y<float>(tasy::versor_f32::from(ori.ori));
 
-                if (eng->get_key(tasy::input::Key::W)) {
+                if (engine.get_key(tasy::input::Key::W)) {
                     acc.linear = forward * acc_kin;
                 }
-                if (eng->get_key(tasy::input::Key::S)) {
+                if (engine.get_key(tasy::input::Key::S)) {
                     acc.linear = -forward * acc_kin;
                 }
                 // Strafe
-                if (eng->get_key(tasy::input::Key::A)) {
+                if (engine.get_key(tasy::input::Key::A)) {
                     acc.linear = right * acc_kin;
                 }
-                if (eng->get_key(tasy::input::Key::D)) {
+                if (engine.get_key(tasy::input::Key::D)) {
                     acc.linear = -right * acc_kin;
                 }
-                if (eng->get_key(tasy::input::Key::Space)) {
+                if (engine.get_key(tasy::input::Key::Space)) {
                     vel.linear = up * jump_kin;
                 }
 
-                if (eng->get_key(tasy::input::Left)) {
+                if (engine.get_key(tasy::input::Left)) {
                     acc.angular_world.y() = rot_acc_kin;
                 }
-                if (eng->get_key(tasy::input::Right)) {
+                if (engine.get_key(tasy::input::Right)) {
                     acc.angular_world.y() = -rot_acc_kin;
                 }
             }
@@ -272,15 +273,15 @@ namespace angry
         float static_friction = 0.5f;
         float dynamic_friction = 0.5f;
 
-        inline void init(tasy::engine* engine) 
+        inline void init() 
         {
-            player = engine->create_entity_with_transform();
-            engine->add_component<tasy::rendering_entity>(player, "Sinbad.mesh");
+            player = engine.create_entity_with_transform();
+            engine.add_component<tasy::rendering_entity>(player, "Sinbad.mesh");
 
 // SCALING MODEL
-            auto aabb_player = engine->get_AABB_size(player);
+            auto aabb_player = engine.get_AABB_size(player);
             //std::cout << "aabb player: " << aabb_player << std::endl;
-            auto& scale_player = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, player);
+            auto& scale_player = engine.find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, player);
             //std::cout << "original scale player: " << scale_player.scale << std::endl;
             // If I want it to have height 1
             // If scale.x = scale.y = scale.z the model has original proportions
@@ -291,7 +292,7 @@ namespace angry
             //std::cout << "player box current size: " << scale_player.scale * aabb_player << std::endl;
 
             // Set a position for the player
-            auto& pos_player = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, player);
+            auto& pos_player = engine.find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, player);
             pos_player.pos.x() = -1.0f;
             pos_player.pos.y() = 2.0f;
 
@@ -299,14 +300,14 @@ namespace angry
             auto rb_dynamic = tasy::make_rigidbody_dynamic_default();
             rb_dynamic.linear_damping_coef = linear_damping_coef;
             rb_dynamic.angular_damping_coef = angular_damping_coef;
-            engine->add_component<tasy::rigidbody_dynamic>(player, rb_dynamic);
+            engine.add_component<tasy::rigidbody_dynamic>(player, rb_dynamic);
 
 // ============================
 // LOCK AXIS (ONLY FOR DYNAMIC)
 // ============================
-            engine->update_physics(); // -> make physics update now
-            engine->lock_rb_dynamic_axis(angry::player, true, tasy::Axis_Lock::LOCK_ANGULAR_X);
-            engine->lock_rb_dynamic_axis(angry::player, true, tasy::Axis_Lock::LOCK_ANGULAR_Z);
+            engine.update_physics(); // -> make physics update now
+            engine.lock_rb_dynamic_axis(angry::player, true, tasy::Axis_Lock::LOCK_ANGULAR_X);
+            engine.lock_rb_dynamic_axis(angry::player, true, tasy::Axis_Lock::LOCK_ANGULAR_Z);
 
 // ============================
 // DIFFERENT COLLIDERS EXAMPLES
@@ -316,38 +317,38 @@ namespace angry
         // option 1
              //tasy::collider_box cb = tasy::make_collider_box_default();
              //cb.half_extends = { 1.0f, 1.0f, 1.0f };
-             //engine->add_component<tasy::collider_box>(player, cb);
+             //engine.add_component<tasy::collider_box>(player, cb);
         // option 2 : entity size
-            engine->add_component<tasy::collider_box>(player);
+            engine.add_component<tasy::collider_box>(player);
         // DEBUG SIZE:
-            //auto& coll_box_player = engine->find_component<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, player);
+            //auto& coll_box_player = engine.find_component<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, player);
             //std::cout << "player collider: " << coll_box_player.half_extends << std::endl;
             //std::cout << "player collider2x: " << coll_box_player.half_extends * 2 << std::endl;
 
     // COLLIDER SPHERE
         // option 1
             //tasy::collider_sphere cs = tasy::make_collider_sphere_default();
-            //engine->add_component<tasy::collider_sphere>(player, cs);
+            //engine.add_component<tasy::collider_sphere>(player, cs);
         // option 2 : entity size
-            //engine->add_component<tasy::collider_sphere>(player);
+            //engine.add_component<tasy::collider_sphere>(player);
         // DEBUG SIZE:
-            //auto& cs_player = engine->find_component<tasy::collider_sphere>(tasy::ecs::SPHERE_COLLIDER_CMP_ID, player);
+            //auto& cs_player = engine.find_component<tasy::collider_sphere>(tasy::ecs::SPHERE_COLLIDER_CMP_ID, player);
             //std::cout << "player collider sphere: " << cs_player.radius << std::endl;
 
     // COLLIDER CAPSULE
         // option 1
             //tasy::collider_capsule cc = tasy::make_collider_capsule_default();
-            //engine->add_component<tasy::collider_capsule>(player, cc);
+            //engine.add_component<tasy::collider_capsule>(player, cc);
         // option 2 : entity size
-            //engine->add_component<tasy::collider_capsule>(player);
+            //engine.add_component<tasy::collider_capsule>(player);
         // DEBUG SIZE:
-            //auto& cc_player = engine->find_component<tasy::collider_capsule>(tasy::ecs::CAPSULE_COLLIDER_CMP_ID, player);
+            //auto& cc_player = engine.find_component<tasy::collider_capsule>(tasy::ecs::CAPSULE_COLLIDER_CMP_ID, player);
             //std::cout << "player collider capsule: " << cc_player.radius << std::endl;
             //std::cout << "player collider height: " << cc_player.half_height << std::endl;
 
     // MATERIAL (no material component => default material in physics)
-            engine->add_component<tasy::physics_material>(player);
-            auto& material_player = engine->find_component<tasy::physics_material>(tasy::ecs::PHYSICS_MATERIAL_CMP_ID, player);
+            engine.add_component<tasy::physics_material>(player);
+            auto& material_player = engine.find_component<tasy::physics_material>(tasy::ecs::PHYSICS_MATERIAL_CMP_ID, player);
             material_player.restitution = restitution;
             material_player.dynamic_friction = dynamic_friction;
             material_player.dynamic_friction = static_friction;
@@ -360,11 +361,11 @@ namespace angry
         // option 1
              tasy::sensor_box sb = tasy::make_sensor_box_default();
              sb.half_extends += { 0.5f, 0.5f, 0.5f };
-             engine->add_component<tasy::sensor_box>(player, sb);
+             engine.add_component<tasy::sensor_box>(player, sb);
         // option 2 : entity size
-            //engine->add_component<tasy::sensor_box>(player);
+            //engine.add_component<tasy::sensor_box>(player);
         // DEBUG SIZE:
-            //auto& sensor_box_player = engine->find_component<tasy::sensor_box>(tasy::ecs::BOX_SENSOR_CMP_ID, player);
+            //auto& sensor_box_player = engine.find_component<tasy::sensor_box>(tasy::ecs::BOX_SENSOR_CMP_ID, player);
             //std::cout << "player sensor: " << sensor_box_player.half_extends << std::endl;
             //std::cout << "player sensor 2x: " << sensor_box_player.half_extends * 2 << std::endl;
 
@@ -374,43 +375,43 @@ namespace angry
 // ENVIROMENT 
 // ===========================================================================================
         // STATIC FLOOR
-            floor = engine->create_entity_with_transform();
-            engine->add_component<tasy::rendering_entity>(floor, "cube.mesh");
-            auto& scale_floor = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, floor);
-            auto aabb_floor = engine->get_AABB_size(floor);
+            floor = engine.create_entity_with_transform();
+            engine.add_component<tasy::rendering_entity>(floor, "cube.mesh");
+            auto& scale_floor = engine.find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, floor);
+            auto aabb_floor = engine.get_AABB_size(floor);
             //std::cout << "aabb floor original: " << aabb_floor << std::endl;
             scale_floor.scale /= aabb_floor.x(); // aabb.x() * 1 means normalizing all components to x size and then scaling by 1 => x = 1
             //std::cout << "floor: scale / float: = " << scale_floor.scale << std::endl;
             // Since a box has no defined proportions, we can put scale values directly:
             scale_floor.scale *= tasy::vec3_f32{ 10.0f, 1.0f, 10.0f };
             //std::cout << "floor current size: " << scale_floor.scale * aabb_floor << std::endl;
-            engine->add_component<tasy::rigidbody_static>(floor);
-            engine->add_component<tasy::collider_box>(floor);
-            engine->add_component<tasy::sensor_box>(floor);
-            //auto& coll_box_floor = engine->find_component<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, floor);
+            engine.add_component<tasy::rigidbody_static>(floor);
+            engine.add_component<tasy::collider_box>(floor);
+            engine.add_component<tasy::sensor_box>(floor);
+            //auto& coll_box_floor = engine.find_component<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, floor);
             //std::cout << "floor static collider half: " << coll_box_floor.half_extends << std::endl;
             //std::cout << "floor static collider2x: " << coll_box_floor.half_extends * 2 << std::endl;
 
             // Set a position for the floor
-            auto& pos_floor = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, floor);
+            auto& pos_floor = engine.find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, floor);
             pos_floor.pos.y() = -0.5f;
 
             std::cout << "---END FLOOR---" << std::endl;
 
     // STATIC COLUMN
-            column = engine->create_entity_with_transform();
-            engine->add_component<tasy::rendering_entity>(column, "cube.mesh");
-            auto& scale_column = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, column);
-            auto aabb_column = engine->get_AABB_size(column);
+            column = engine.create_entity_with_transform();
+            engine.add_component<tasy::rendering_entity>(column, "cube.mesh");
+            auto& scale_column = engine.find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, column);
+            auto aabb_column = engine.get_AABB_size(column);
             //std::cout << "aabb floor original: " << aabb_column << std::endl;
             scale_column.scale /= aabb_column.x(); // aabb.x() * 1 means normalizing all components to x size and then scaling by 1 => x = 1
             //std::cout << "column: scale / float: = " << scale_column.scale << std::endl;
             scale_column.scale *= tasy::vec3_f32{ 1.0f, 3.0f, 1.0f };
             tasy::vec3_f32 column_size = scale_column.scale * aabb_column;
             //std::cout << "column current size: " << column_size << std::endl;
-            engine->add_component<tasy::rigidbody_static>(column);
-            engine->add_component<tasy::collider_box>(column);
-            auto& pos_column = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, column);
+            engine.add_component<tasy::rigidbody_static>(column);
+            engine.add_component<tasy::collider_box>(column);
+            auto& pos_column = engine.find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, column);
             pos_column.pos.y() = column_size.y() / 2.0f;
             pos_column.pos.x() = 1.5f;
 
@@ -419,11 +420,11 @@ namespace angry
              tasy::sensor_box sb2 = tasy::make_sensor_box_default();
              sb2.half_extends = column_size / 2.0f; // divided by 2 because is HALF extends
              sb2.half_extends += { 0.5f, 0.0f, 0.5f };
-             engine->add_component<tasy::sensor_box>(column, sb2);
+             engine.add_component<tasy::sensor_box>(column, sb2);
         // option 2 : entity size
-            //engine->add_component<tasy::sensor_box>(column);
+            //engine.add_component<tasy::sensor_box>(column);
         // DEBUG SIZE:
-            //auto& sensor_box_column = engine->find_component<tasy::sensor_box>(tasy::ecs::BOX_SENSOR_CMP_ID, column);
+            //auto& sensor_box_column = engine.find_component<tasy::sensor_box>(tasy::ecs::BOX_SENSOR_CMP_ID, column);
             //std::cout << "sensor_box_column sensor: " << sensor_box_column.half_extends << std::endl;
             //std::cout << "sensor_box_column sensor 2x: " << sensor_box_column.half_extends * 2 << std::endl;
 
@@ -438,17 +439,17 @@ namespace angry
 
         }
 
-        inline void fixed_update(tasy::engine* engine) 
+        inline void fixed_update() 
         {
         // PLAYER
-            if (engine->has_component(player, tasy::ecs::COLLISION_ID)) {
-                auto& player_coll_cmp = engine->find_component<tasy::collision>(tasy::ecs::COLLISION_ID, player);
+            if (engine.has_component(player, tasy::ecs::COLLISION_ID)) {
+                auto& player_coll_cmp = engine.find_component<tasy::collision>(tasy::ecs::COLLISION_ID, player);
 
-                for (size_t i = 0; i < player_coll_cmp.count; ++i)
+                for (size_t i = 0; i < player_coll_cmp.data.size_as(); ++i)
                 {
                     //if (collision.other_entity == column) // si quiero solo con columna
 
-                    switch (player_coll_cmp.data[i].contact_type) {
+                    switch (player_coll_cmp.data.at(i).contact_type) {
 
                     case (tasy::ContactType::CONTACT): // Colisiones normales de coliders
                         //std::cout << "Contact with: " << player_coll_cmp.data[i].other_entity << std::endl;
@@ -458,12 +459,12 @@ namespace angry
             }
 
         // FLOOR
-            if (engine->has_component(floor, tasy::ecs::COLLISION_ID)) {
-                auto& floor_coll_cmp = engine->find_component<tasy::collision>(tasy::ecs::COLLISION_ID, floor);
+            if (engine.has_component(floor, tasy::ecs::COLLISION_ID)) {
+                auto& floor_coll_cmp = engine.find_component<tasy::collision>(tasy::ecs::COLLISION_ID, floor);
 
-                for (size_t i = 0; i < floor_coll_cmp.count; ++i)
+                for (size_t i = 0; i < floor_coll_cmp.data.size_as(); ++i)
                 {
-                    switch (floor_coll_cmp.data[i].contact_type) {
+                    switch (floor_coll_cmp.data.at(i).contact_type) {
 
                     case (tasy::ContactType::CONTACT): // Colisiones normales de coliders
                         //std::cout << "Contact with: " << floor_coll_cmp.data[i].other_entity << "this entity is: " << floor_coll_cmp.data[i].this_entity << std::endl;
@@ -474,23 +475,23 @@ namespace angry
             }
 
         // COLUMN
-            if (engine->has_component(column, tasy::ecs::COLLISION_ID)) {
-                auto& column_coll_cmp = engine->find_component<tasy::collision>(tasy::ecs::COLLISION_ID, column);
+            if (engine.has_component(column, tasy::ecs::COLLISION_ID)) {
+                auto& column_coll_cmp = engine.find_component<tasy::collision>(tasy::ecs::COLLISION_ID, column);
 
                 //std::cout << "SIZE: " << column_coll_cmp.count << std::endl;
 
-                for (size_t i = 0; i < column_coll_cmp.count; ++i)
+                for (size_t i = 0; i < column_coll_cmp.data.size_as(); ++i)
                 {
-                    switch (column_coll_cmp.data[i].contact_type) 
+                    switch (column_coll_cmp.data.at(i).contact_type) 
                     {
                     case (tasy::ContactType::CONTACT): // Colisiones normales de coliders
-                        std::cout << "Contact with: " << entity_name.at(column_coll_cmp.data[i].other_entity) << " this entity reporting is: " << entity_name.at(column_coll_cmp.data[i].this_entity) << std::endl;
+                        std::cout << "Contact with: " << entity_name.at(column_coll_cmp.data.at(i).other_entity) << " this entity reporting is: " << entity_name.at(column_coll_cmp.data.at(i).this_entity) << std::endl;
                         break;
                     case (tasy::ContactType::TRIGGER_ENTER):
-                        std::cout << "Trigger entered by entity: " << entity_name.at(column_coll_cmp.data[i].other_entity) << std::endl;
+                        std::cout << "Trigger entered by entity: " << entity_name.at(column_coll_cmp.data.at(i).other_entity) << std::endl;
                         break;
                     case (tasy::ContactType::TRIGGER_EXIT):
-                        std::cout << "Trigger exit by entity: " << entity_name.at(column_coll_cmp.data[i].other_entity) << std::endl;
+                        std::cout << "Trigger exit by entity: " << entity_name.at(column_coll_cmp.data.at(i).other_entity) << std::endl;
                         break;
                     }
                 }
@@ -498,9 +499,9 @@ namespace angry
 
                         
             (void)engine;
-            //float damp1 = engine->engine_physics_engine.get_linear_damping(player);
+            //float damp1 = engine.engine_physics_engine.get_linear_damping(player);
             //std::cout << "physx damp? " << damp1 << std::endl;
-            //auto& rb = engine->find_component<tasy::rigidbody_dynamic>(tasy::ecs::RB_DYNAMIC_CMP_ID, player);
+            //auto& rb = engine.find_component<tasy::rigidbody_dynamic>(tasy::ecs::RB_DYNAMIC_CMP_ID, player);
             //std::cout << "cmp damp? " << rb.linear_damping_coef << std::endl;
         }
 
@@ -510,43 +511,69 @@ namespace angry
             float force_mag = 40.0f;
 
 
-            inline void update_input(tasy::engine* eng) 
+            inline void update_input() 
             {
-                auto& ori = eng->find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, player);
+                auto& ori = engine.find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, player);
                 tasy::vec3_f32 forward = tasy::forward_world_Z<float>(tasy::versor_f32::from(ori.ori));
                 tasy::vec3_f32 right = tasy::right_world_X<float>(tasy::versor_f32::from(ori.ori));
                 tasy::vec3_f32 up = tasy::up_world_Y<float>(tasy::versor_f32::from(ori.ori));
 
 
-                if (eng->get_key(tasy::input::Key::W)) {
-                    eng->add_force(player, forward * force_mag, tasy::force_mode::FORCE);
+                if (engine.get_key(tasy::input::Key::W)) {
+                    engine.add_force(player, forward * force_mag, tasy::force_mode::FORCE);
                 }
-                if (eng->get_key(tasy::input::Key::S)) {
-                    eng->add_force(player, -forward * force_mag, tasy::force_mode::FORCE);
+                if (engine.get_key(tasy::input::Key::S)) {
+                    engine.add_force(player, -forward * force_mag, tasy::force_mode::FORCE);
                 }
                 // Strafe
-                if (eng->get_key(tasy::input::Key::A)) {
-                    eng->add_force(player, right * force_mag, tasy::force_mode::FORCE);
+                if (engine.get_key(tasy::input::Key::A)) {
+                    engine.add_force(player, right * force_mag, tasy::force_mode::FORCE);
 
                 }
-                if (eng->get_key(tasy::input::Key::D)) {
-                    eng->add_force(player, -right * force_mag, tasy::force_mode::FORCE);
+                if (engine.get_key(tasy::input::Key::D)) {
+                    engine.add_force(player, -right * force_mag, tasy::force_mode::FORCE);
 
                 }
-                if (eng->get_key(tasy::input::Key::Space)) {
-                    eng->add_force(player, up * force_mag, tasy::force_mode::FORCE);
+                if (engine.get_key(tasy::input::Key::Space)) {
+                    engine.add_force(player, up * force_mag, tasy::force_mode::FORCE);
                 }
 
-                if (eng->get_key(tasy::input::Left)) {
-                    eng->add_torque(player, up * force_mag/2.0f, tasy::force_mode::FORCE);
+                if (engine.get_key(tasy::input::Left)) {
+                    engine.add_torque(player, up * force_mag/2.0f, tasy::force_mode::FORCE);
 
                 }
-                if (eng->get_key(tasy::input::Right)) {
-                    eng->add_torque(player, -up * force_mag/2.0f, tasy::force_mode::FORCE);
+                if (engine.get_key(tasy::input::Right)) {
+                    engine.add_torque(player, -up * force_mag/2.0f, tasy::force_mode::FORCE);
                 }
-                if (eng->get_key_down(tasy::input::P)) {
-                    eng->erase_component<tasy::rigidbody_dynamic>(player);
+                if (engine.get_key_down(tasy::input::E)) {
+                    engine.erase_component<tasy::rigidbody_dynamic>(player);
                 }
+                if (engine.get_key_down(tasy::input::G)) {
+                    engine.set_gravity_active_for_dynamic(player, false);
+                }
+
+                if (engine.get_key_down(tasy::input::J)) {
+                    engine.destroy_physical_world();
+                }
+                if (engine.get_key_down(tasy::input::K)) {
+                    engine.create_physical_world();
+                }
+                if (engine.get_key_down(tasy::input::L)) {
+                    init();
+                }
+                if (engine.get_key_down(tasy::input::C)) {
+                    engine.erase_component<tasy::collider_box>(player);
+                    engine.add_component<tasy::collider_box>(player);
+                }
+                if (engine.get_key_down(tasy::input::V)) {
+                    auto& col = engine.find_component<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, player);
+                    col.half_extends /= 2.0f;
+                }
+                if (engine.get_key_down(tasy::input::B)) {
+                    auto& col = engine.find_component<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, player);
+                    col.half_extends *= 2.0f;
+                }
+                
             
             }
         }
@@ -554,36 +581,36 @@ namespace angry
 /// VELOCITY ORIENTED MOTION ============================================================================================
         namespace velocity 
         {
-            inline void update_input(tasy::engine* eng) 
+            inline void update_input() 
             {
-                //auto& acc = eng->find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, player);
-                auto& vel = eng->find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, player);
-                auto& ori = eng->find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, player);
+                //auto& acc = engine.find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, player);
+                auto& vel = engine.find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, player);
+                auto& ori = engine.find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, player);
                 tasy::vec3_f32 forward = tasy::forward_world_Z<float>(tasy::versor_f32::from(ori.ori));
                 tasy::vec3_f32 right = tasy::right_world_X<float>(tasy::versor_f32::from(ori.ori));
                 tasy::vec3_f32 up = tasy::up_world_Y<float>(tasy::versor_f32::from(ori.ori));
 
-                if (eng->get_key(tasy::input::Key::W)) {
+                if (engine.get_key(tasy::input::Key::W)) {
                     vel.linear = forward * speed_kin;
                 }
-                if (eng->get_key(tasy::input::Key::S)) {
+                if (engine.get_key(tasy::input::Key::S)) {
                     vel.linear = -forward * speed_kin;
                 }
                 // Strafe
-                if (eng->get_key(tasy::input::Key::A)) {
+                if (engine.get_key(tasy::input::Key::A)) {
                     vel.linear = right * speed_kin;
                 }
-                if (eng->get_key(tasy::input::Key::D)) {
+                if (engine.get_key(tasy::input::Key::D)) {
                     vel.linear = -right * speed_kin;
                 }
-                if (eng->get_key(tasy::input::Key::Space)) {
+                if (engine.get_key(tasy::input::Key::Space)) {
                     vel.linear = up * jump_kin;
                 }
 
-                if (eng->get_key(tasy::input::Left)) {
+                if (engine.get_key(tasy::input::Left)) {
                     vel.angular_world.y() = rot_speed_kin/5.0f;
                 }
-                if (eng->get_key(tasy::input::Right)) {
+                if (engine.get_key(tasy::input::Right)) {
                     vel.angular_world.y() = -rot_speed_kin/5.0f;
                 }
             }

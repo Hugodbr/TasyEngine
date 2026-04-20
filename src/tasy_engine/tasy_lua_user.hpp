@@ -11,7 +11,8 @@ namespace tasy {
 	{
 	private:
 
-		//Creo que esto deber�a estar privado
+		std::vector<tasy::entity> current_level_entities;
+
 		// FIXME: investigate which parts of Lua are getting 'stuck'/'stored' in the .dll memory space,
 		// making us not able to let the "normal" RAII of sol::state work, and forcing us to use an optional and reset it manually
 		// before 'tasy::engine' as a whole runs its destructor. Because before running it, it has already freed the .dll.
@@ -38,6 +39,8 @@ namespace tasy {
 		void instantiate(tasy::engine* engine, const std::string& path);
 
 		void load_level(tasy::engine* engine, const std::string& level);
+
+		void unload_level(tasy::engine* engine);
 
 		void load_lua_configuration(tasy::engine* engine, sol::table config_data);
 
