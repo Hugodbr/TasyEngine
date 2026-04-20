@@ -485,6 +485,8 @@ void tasy::lua_user::initialize_engine_component_lua(tasy::engine* engine)
 
 void tasy::lua_user::load_level(tasy::engine* engine, const std::string& level)
 {
+    unload_level(engine);
+
     sol::table nivel_data = lua_state.value().script_file(level);
 
     for (auto& pair : nivel_data) {
@@ -512,10 +514,19 @@ void tasy::lua_user::load_level(tasy::engine* engine, const std::string& level)
 
                     // Inyectamos los componentes usando la fabrica
                     lua_component_registry.parse_lua_components(components_lua, nueva_entidad);
+                    current_level_entities.push_back(nueva_entidad);
                 }
             }
         }
     }
+}
+
+void tasy::lua_user::unload_level(tasy::engine* engine)
+{
+    for (tasy::entity ent : current_level_entities) {
+        engine->erase_entity(ent);
+    }
+    current_level_entities.clear();
 }
 
 void tasy::lua_user::load_lua_configuration(tasy::engine* engine, sol::table config_data) {
@@ -569,5 +580,7 @@ void tasy::lua_user::instantiate(tasy::engine* engine, const std::string& path)
     tasy::entity entity = engine->create_entity();
 
     lua_component_registry.parse_lua_components(prefab, entity);
+
+    current_level_entities.push_back(entity);
 }
 

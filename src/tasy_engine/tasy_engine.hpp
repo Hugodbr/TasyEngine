@@ -468,6 +468,17 @@ namespace tasy {
         */
         TASY_API input::screen_position get_mouse_delta(void);
 
+        /**
+        * Sets the current position of the mouse pointer on the screen to vec2<int> pos.
+        */
+        TASY_API void set_mouse_position(input::screen_position pos);
+
+        /**
+        * Returns the distance traversed by the mouse pointer on the screen since the previous frame.
+        * @returns The distance as a vec2<int> value.
+        */
+        TASY_API void toggle_show_cursor(bool show);
+
 #pragma endregion
 
 #pragma region physics
