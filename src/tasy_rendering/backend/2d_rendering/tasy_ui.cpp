@@ -159,7 +159,7 @@ namespace tasy {
         auto* container = static_cast<Ogre::OverlayContainer*>(
             overlay_manager->createOverlayElement(
                 "Panel",
-                "panel_containe_of_textr_" + std::to_string(image_scene) + "_" + std::to_string(ui_elems_storage.get_n_elems_in_scene(image_scene))
+                "panel_containe_of_textr_" + std::to_string(image_scene) + "_" + std::to_string(text_ui_elems_storage.get_n_elems_in_scene(image_scene))
             ));
         
         // Panel es contenedor visual que se añade después a un overlay
@@ -168,7 +168,7 @@ namespace tasy {
         auto unique_identifier = text_ui_elems_storage.insert_element(static_cast<Ogre::TextAreaOverlayElement*>(
             overlay_manager->createOverlayElement(
                 "TextArea", 
-                "text" + std::to_string(image_scene) + "_" + std::to_string(ui_elems_storage.get_n_elems_in_scene(image_scene))
+                "text" + std::to_string(image_scene) + "_" + std::to_string(text_ui_elems_storage.get_n_elems_in_scene(image_scene))
             )),
             image_scene
         );
