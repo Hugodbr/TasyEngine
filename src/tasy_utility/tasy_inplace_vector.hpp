@@ -142,6 +142,9 @@ namespace tasy {
 
         inline static constexpr auto capacity_v = storage_type::capacity_v;
         inline static constexpr auto alignment_v = storage_type::alignment_v;
+
+        using iterator = T *;
+        using const_iterator = const T *;
         
         
         using size_type = typename tasy::uint_value_t<capacity_v>::least;
@@ -216,6 +219,12 @@ namespace tasy {
         inline constexpr const value_type& front() const noexcept;
         inline constexpr value_type& back_mut() noexcept;
         inline constexpr const value_type& back() const noexcept;
+
+        inline constexpr iterator begin();
+        inline constexpr iterator end();
+
+        inline constexpr const_iterator begin() const;
+        inline constexpr const_iterator end() const;
     };
 
     template <typename T, std::size_t Capacity, std::align_val_t Alignment = static_cast<std::align_val_t>(alignof(T))>
@@ -525,6 +534,27 @@ namespace tasy {
     inline constexpr const typename inplace_vector<T, Capacity, Alignment>::value_type&
     inplace_vector<T, Capacity, Alignment>::back() const noexcept {
         return at(size() - 1u);
+    }
+
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr inplace_vector<T, Capacity, Alignment>::iterator
+    inplace_vector<T, Capacity, Alignment>::begin() {
+        return data_mut();
+    }
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr inplace_vector<T, Capacity, Alignment>::iterator
+    inplace_vector<T, Capacity, Alignment>::end() {
+        return data_mut() + size_as();
+    }
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr inplace_vector<T, Capacity, Alignment>::const_iterator
+    inplace_vector<T, Capacity, Alignment>::begin() const {
+        return data();
+    }
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr inplace_vector<T, Capacity, Alignment>::const_iterator
+    inplace_vector<T, Capacity, Alignment>::end() const {
+        return data() + size_as();
     }
 
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
