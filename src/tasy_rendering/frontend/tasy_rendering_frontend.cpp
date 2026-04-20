@@ -21,6 +21,7 @@ namespace tasy {
         update_render_objects_transforms(ecs);
         update_image_pos_n_scale(ecs);
         update_buttons_images(ecs);
+        update_text_pos_n_scale(ecs);
 
         render_one_frame();
     }
@@ -103,9 +104,15 @@ namespace tasy {
         }
         auto rect_view = ecs.iter_leading<const tasy::image2d&, const tasy::rect&>(ecs::IMAGE2D_CMP_ID, ecs::RECT_CMP_ID);
         for (auto [entity, image2d, rect] : rect_view) {
-            //backend.set_node_scale(comp_scale.scale, comp_node.node_id);
-            // std::cout << "entity: " << entity << " - updated\n";
             backend.update_image_pos(image2d, rect);
+        }
+    }
+
+    void rendering_frontend::update_text_pos_n_scale(tasy::ecs& ecs)
+    {
+        auto rect_view = ecs.iter_leading<tasy::uitext&, const tasy::rect&>(ecs::UITEXT_CMP_ID, ecs::RECT_CMP_ID);
+        for (auto [entity, text, rect] : rect_view) {
+            backend.update_text_pos(text, rect);
         }
     }
 

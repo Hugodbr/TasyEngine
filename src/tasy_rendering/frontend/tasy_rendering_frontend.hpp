@@ -93,6 +93,7 @@ namespace tasy {
 		void update_nodes_visibility(tasy::ecs& ecs);
 		void update_render_objects_transforms(tasy::ecs& ecs);
 		void update_image_pos_n_scale(tasy::ecs& ecs);
+		void update_text_pos_n_scale(tasy::ecs& ecs);
 		void update_buttons_images(tasy::ecs& ecs);
 		void render_one_frame();
 		void update_particle_generators(tasy::ecs& ecs);
