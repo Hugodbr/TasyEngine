@@ -52,7 +52,7 @@ namespace tasy {
          */
         void fixed_update();
 
-        std::pair<int,int> get_screen_size();
+        TASY_API std::pair<int,int> get_screen_size();
 
         void set_target_fps(int fps);
 
