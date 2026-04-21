@@ -15,9 +15,12 @@
 #include <backend/components/tasy_node.hpp>
 #include <tasy_speaker.hpp>
 
-tasy::engine engine{};
-
 namespace tasy{
+
+    engine& engine::get_engine() {
+        static engine s_instance {};
+        return s_instance;
+    }
 
     void engine::init() {
 
@@ -25,7 +28,7 @@ namespace tasy{
         engine_ecs_system.init<
             position, orientation, scale, 
             rendering_entity, world_image, camera, light, particle_generator, node,
-            button, image2d, rect,
+            button, image2d, uitext, rect,
             speaker, speaker_core, speaker_spatial, bank, event, listener,
             velocity, acceleration, rigidbody_static, rigidbody_dynamic, rigidbody_kinematic, physics_material,
             collider_box, collider_sphere, collider_capsule,
@@ -35,7 +38,7 @@ namespace tasy{
             {
                 ecs::POSITION_CMP_ID, ecs::ORIENTATION_CMP_ID, ecs::SCALE_CMP_ID,
                 ecs::RENDERING_ENTITY_CMP_ID, ecs::WORLD_IMAGE, ecs::CAMERA_CMP_ID, ecs::LIGHT_CMP_ID, ecs::PARTICLE_GENERATOR_CMP_ID, ecs::NODE_CMP_ID,
-                ecs::BUTTON_CMP_ID, ecs::IMAGE2D_CMP_ID, ecs::RECT_CMP_ID,
+                ecs::BUTTON_CMP_ID, ecs::IMAGE2D_CMP_ID, ecs::UITEXT_CMP_ID, ecs::RECT_CMP_ID,
                 ecs::SPEAKER_CMP_ID, ecs::SPEAKER_CORE_CMP_ID, ecs::SPEAKER_SPATIAL_CMP_ID, ecs::BANK_CMP_ID, ecs::EVENT_CMP_ID, ecs::LISTENER_CMP_ID,
                 ecs::VELOCITY_CMP_ID, ecs::ACCELERATION_CMP_ID, ecs::RB_STATIC_CMP_ID, ecs::RB_DYNAMIC_CMP_ID, ecs::RB_KINEMATIC_CMP_ID, ecs::PHYSICS_MATERIAL_CMP_ID,
                 ecs::BOX_COLLIDER_CMP_ID, ecs::SPHERE_COLLIDER_CMP_ID, ecs::CAPSULE_COLLIDER_CMP_ID,
@@ -139,15 +142,15 @@ namespace tasy{
 
     void engine::fixed_update()
     {
-        if (fixed_update_game) 
+        if (fixed_update_game)
             fixed_update_game(this);
 
-        engine_physics_system.fixed_update(engine_ecs_system, physical_world);
+        if (physics_enabled) {
+            engine_physics_system.fixed_update(engine_ecs_system, physical_world);
 #ifdef _DEBUG
-        engine_rendering_system.render_gizmos(physical_world.debug_data_buffer);
+            engine_rendering_system.render_gizmos(physical_world.debug_data_buffer);
 #endif
-        // - PHYSX TEST. DO NOT ERASE
-        //std::cout << "update y: " << engine_physics_engine.get_position(1).y() << " \n";
+        }
     }
 
     std::pair<int,int> engine::get_screen_size() {
@@ -303,6 +306,9 @@ namespace tasy{
         }
         if (engine_ecs_system.has_component(ecs::NODE_CMP_ID, ent_id)) {
             erase_component<tasy::node>(ent_id);
+        }
+        if (engine_ecs_system.has_component(ecs::UITEXT_CMP_ID, ent_id)) {
+            erase_component<tasy::uitext>(ent_id);
         }
 
         //AUDIO COMPONENTS=======================================================================================================================================================
@@ -478,6 +484,19 @@ namespace tasy{
         engine_rendering_system.backend.tasy_ui.erase_panel(pan);
     }
 
+    TASY_API void engine::pause_render_update()
+    {
+        engine_rendering_system.pause_update();
+    }
+    TASY_API void engine::resume_render_update() {
+        engine_rendering_system.resume_update();
+    }
+
+    TASY_API void engine::stop_all_entity_animations(tasy::entity ent_id) {
+        debugbreak_fail_if(has_component(ecs::RENDERING_ENTITY_CMP_ID, ent_id), "Error: trying to stop all entity animations from an entity with no rendering component. Thats cannot be done");
+        engine_rendering_system.backend.stop_all_entity_animations(find_component<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id).rendering_entity_id);
+    }
+
     TASY_API void engine::play_animation(tasy::entity ent_id, std::string anim_name)
     {
         tasy::debugbreak_fail_if(!engine_ecs_system.has_component(ecs::RENDERING_ENTITY_CMP_ID,ent_id), "This entity does not have a rendering entity attached, so it cannot have animations");
@@ -640,6 +659,16 @@ namespace tasy{
         return temp;
     }
 
+    void engine::set_mouse_position(input::screen_position pos)
+    {
+        engine_input.set_mouse_position(pos);
+    }
+
+    TASY_API void engine::toggle_show_cursor(bool show)
+    {
+        engine_input.toggle_show_cursor(show);
+    }
+
     void engine::update_all_buttons()
     {
         std::pair<int, int> screen_size = get_screen_size();
@@ -686,6 +715,9 @@ namespace tasy{
     void engine::update_physics() {
         physics_api::update_now(engine_ecs_system, physical_world, engine_physics_system);
     }
+    void engine::set_physics_enable(bool enable) {
+        physics_enabled = enable;
+    }
     void engine::set_gravity_active_for_dynamic(entity ent, bool active) {
         physics_api::set_gravity_active(ent, active, engine_physics_engine);
     }
@@ -712,7 +744,6 @@ namespace tasy{
 
     void engine::set_screen_size(vec2<int> window_size) {
 		engine_rendering_system.backend.set_screen_size(window_size);
-        //engine_input.
     }
 
 #pragma endregion
@@ -722,6 +753,11 @@ namespace tasy{
     void engine::load_level(const std::string& level)
     {
         engine_lua.load_level(this, level);
+    }
+
+    void engine::unload_level()
+    {
+        engine_lua.unload_level(this);
     }
 
     void engine::instantiate(const std::string& path)

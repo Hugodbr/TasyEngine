@@ -99,6 +99,7 @@ namespace tasy{
 
         void play_animation(const rendering_entity_id_t ent, const std::string& anim);
 		void stop_animation(const rendering_entity_id_t ent, const std::string& anim);
+        void stop_all_entity_animations(const rendering_entity_id_t ent);
         std::vector<std::string> print_all_entity_animations_currently_playing(const rendering_entity_id_t entity_id);
         std::vector<std::string> print_all_animations_names_for_entity(const rendering_entity_id_t entity_id);
 
@@ -193,6 +194,7 @@ namespace tasy{
         scene_id_t find_node_scene(node_id_t node);
 
         std::pair<int,int> get_window_size();
+        void handle_window_resized();
 
   //float rendering_frontend::get_window_width()
   //{
@@ -209,6 +211,10 @@ namespace tasy{
         void erase_image(image2d img);
         tasy::image2d add_image(const panel image_scene, const std::string& texture_name, const tasy::rect&, const bool visible);
         void update_image_pos(const tasy::image2d&, const tasy::rect&);
+
+        void erase_text(uitext text_cmp);
+        void add_text(const panel image_scene, uitext& text_cmp, const tasy::rect&, const bool visible);
+        void update_text_pos(tasy::uitext&, const tasy::rect&);
         //-------------------------------------
         void update_particle_generator_data(particle_generator& component_data);
         void update_camera_data(const camera& cam);
@@ -242,6 +248,7 @@ namespace tasy{
         struct window_procedure_userdata {
             WNDPROC previous_procedure{nullptr};
             bool close_requested{false};
+            rendering_backend_ogre* self{ nullptr };
         };
         bool error{false};
         window_procedure_userdata data{};

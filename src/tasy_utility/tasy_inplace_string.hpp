@@ -25,6 +25,9 @@ namespace tasy {
         inline static constexpr auto capacity_v = storage_type::capacity_v;
         inline static constexpr auto alignment_v = storage_type::alignment_v;
 
+        using iterator = typename storage_type::iterator;
+        using const_iterator = typename storage_type::const_iterator;
+
         static_assert(std::is_trivially_default_constructible_v<value_type>, "static error: char_type must be trivially default constructible");
         static_assert(std::is_trivially_copyable_v<value_type>, "static error: char_type must be trivially copyable");
         static_assert(std::is_trivially_destructible_v<value_type>, "static error: char_type must be trivially destructible");
@@ -97,6 +100,11 @@ namespace tasy {
 
         inline constexpr char_type* cstr_mut() noexcept;
         inline constexpr const char_type* cstr() const noexcept;
+
+        inline constexpr iterator begin();
+        inline constexpr iterator end();
+        inline constexpr const_iterator begin() const;
+        inline constexpr const_iterator end() const;
     };
 
     template <std::size_t Capacity, std::align_val_t Alignment>
@@ -269,6 +277,27 @@ namespace tasy {
         tasy::debugbreak_fail_unless(size() < capacity(), "Cannot get C string from inplace_string: no space for null terminator");
         tasy::debugbreak_fail_unless(buffer.storage().at(size()) == char_type{0}, "Cannot get C string from inplace_string: no null terminator at end of string");
         return data();
+    }
+
+    template <std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr inplace_string<Capacity, Alignment>::iterator
+    inplace_string<Capacity, Alignment>::begin() {
+        return buffer.begin();
+    }
+    template <std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr inplace_string<Capacity, Alignment>::iterator
+    inplace_string<Capacity, Alignment>::end() {
+        return buffer.end();
+    }
+    template <std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr inplace_string<Capacity, Alignment>::const_iterator
+    inplace_string<Capacity, Alignment>::begin() const {
+        return buffer.begin();
+    }
+    template <std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr inplace_string<Capacity, Alignment>::const_iterator
+    inplace_string<Capacity, Alignment>::end() const {
+        return buffer.end();
     }
 
     template <std::size_t Capacity, std::align_val_t Alignment>

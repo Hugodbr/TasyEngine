@@ -14,6 +14,8 @@ project(tasy_utility)
     add_library(${PROJECT_NAME})
     if (MSVC)
         enable_cxx_compiler_flag_if_supported(FLAG "/Zc:__cplusplus" TARGET ${PROJECT_NAME})
+        # XXX: we already checked for constant-evaluation errors manually, so its safe to turn them off from here
+        target_compile_definitions(${PROJECT_NAME} PUBLIC TASY_ERROR_SILENCE_CONSTEVAL_WARNING_MSVC=true)
     endif()
     target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options)
 

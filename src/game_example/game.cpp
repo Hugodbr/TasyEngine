@@ -462,10 +462,30 @@ namespace game_physics_updated {
         }
     }
 
+    tasy::entity test_text_in_scene;
+    void init_text_ui_test(tasy::engine* eng) {
+        auto panel = eng->add_new_panel(true);
+        tasy::uitext text{};
+        text.text = "This is a test!";
+        text.font_path = "assets/Roboto-Regular.ttf";
+        text.text_colour = { 1,0,0, 1 };
+        text.char_size = 24;
+        text.visible = true;
+        test_text_in_scene = eng->create_entity();
+        eng->add_component<tasy::uitext>(test_text_in_scene, panel, text, tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{0.5f,0.5f}, true);
+    }
+
+    void text_update(tasy::engine* eng) {
+        if (eng->get_key_down(tasy::input::A)) {
+            auto& txt = eng->find_component<tasy::uitext>(tasy::ecs::UITEXT_CMP_ID, test_text_in_scene);
+            txt.text = tasy::make_string(txt.text) + "a";
+        }
+    }
+
     extern "C" {
         __declspec(dllexport) void init_game(tasy::engine* eng) {
-
-              //init_lua(engine);
+            init_text_ui_test(eng);
+            init_lua(eng);
   //          load_level(engine);
             //init_lua_macro_test(engine);
 
@@ -511,6 +531,7 @@ namespace game_physics_updated {
            // prueba_input(engine);
             
             update_anim_test(eng);
+            text_update(eng);
            //update_prueba_world_image(engine);
             //update_third_person_camera(engine);
 

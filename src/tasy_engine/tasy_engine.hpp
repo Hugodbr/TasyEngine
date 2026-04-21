@@ -52,7 +52,13 @@ namespace tasy {
          */
         void fixed_update();
 
-        std::pair<int,int> get_screen_size();
+        TASY_API static engine& get_engine();
+
+        // Prevent copying and assignment
+        engine(const engine&) = delete;
+        engine& operator=(const engine&) = delete;
+
+        TASY_API std::pair<int,int> get_screen_size();
 
         void set_target_fps(int fps);
 
@@ -303,6 +309,10 @@ namespace tasy {
 #pragma endregion
 
 #pragma region RENDERING 3D
+        //Pauses animations and particle generators
+        TASY_API void pause_render_update();
+        TASY_API void resume_render_update();
+        TASY_API void stop_all_entity_animations(tasy::entity ent_id);
         TASY_API void play_animation(tasy::entity ent_id, std::string anim_name);
         TASY_API void stop_animation(tasy::entity ent_id, std::string anim_name);
         TASY_API std::vector<std::string> get_all_entity_animations(tasy::entity ent_id);
@@ -464,6 +474,17 @@ namespace tasy {
         */
         TASY_API input::screen_position get_mouse_delta(void);
 
+        /**
+        * Sets the current position of the mouse pointer on the screen to vec2<int> pos.
+        */
+        TASY_API void set_mouse_position(input::screen_position pos);
+
+        /**
+        * Returns the distance traversed by the mouse pointer on the screen since the previous frame.
+        * @returns The distance as a vec2<int> value.
+        */
+        TASY_API void toggle_show_cursor(bool show);
+
 #pragma endregion
 
 #pragma region physics
@@ -488,6 +509,10 @@ namespace tasy {
          * Forces an update in physics system so actions have an effect now.
          */
         TASY_API void update_physics();
+        /**
+         * Set physics system to be updated
+         */
+        TASY_API void set_physics_enable(bool enable);
         /**
          * Set entity to be active or not in physics. Active entities participate on simulation.
          */
@@ -525,6 +550,7 @@ namespace tasy {
 #pragma region Lua
         
         TASY_API void load_level(const std::string& level);
+        TASY_API void unload_level();
         TASY_API void instantiate(const std::string& path);
 
 #pragma endregion
@@ -534,6 +560,8 @@ namespace tasy {
         inline double get_dt() const { return dt; }
         inline double get_t() const { return t; }
     private:
+        engine() = default; // Constructor privado por defecto para el singleton
+
         std::chrono::steady_clock::time_point last_frame_time_stamp;
 
         double time_between_fixed_updates = 1.0 / 60.0;
@@ -553,6 +581,7 @@ namespace tasy {
         tasy::physics_engine engine_physics_engine {};
         tasy::physics_system engine_physics_system {};
         tasy::physics_world physical_world {};
+        bool physics_enabled = true;
 
         /**If this variable is false tasy::engine::update will return false, and in doing so the main loop will break, exiting the application*/
         bool game_should_continue = true;
@@ -797,6 +826,9 @@ namespace tasy {
         else if constexpr (std::is_same_v<T, tasy::button>) {
             engine_rendering_system.add_button(engine_ecs_system, ent_id, std::forward<Params>(p)...);
         }
+        else if constexpr (std::is_same_v < T, tasy::uitext>) {
+            engine_rendering_system.add_text(engine_ecs_system, ent_id, std::forward<Params>(p)...);
+        }
         else if constexpr (std::is_same_v<T, tasy::rect>) {
             add_component<tasy::rect>(ecs::RECT_CMP_ID, ent_id, std::forward<Params>(p)...);
         }
@@ -968,6 +1000,10 @@ namespace tasy {
         else if constexpr (std::is_same_v<T, tasy::button>) {
 			erase_component<tasy::button>(ecs::BUTTON_CMP_ID, ent_id);
         }
+        else if constexpr (std::is_same_v < T, tasy::uitext>) {
+            engine_rendering_system.erase_text(engine_ecs_system, ent_id);
+            erase_component<tasy::uitext>(ecs::UITEXT_CMP_ID, ent_id);
+        }
         //AUDIO================================================================================================================================================================
         else if constexpr (std::is_same_v<T, tasy::speaker>) {
             tasy::unimplemented_fail("");
@@ -1063,7 +1099,4 @@ namespace tasy {
     }
 
 #pragma endregion
-
 }
-
-TASY_API extern tasy::engine engine;

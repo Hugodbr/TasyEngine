@@ -52,6 +52,7 @@ namespace tasy {
 			NODE_CMP_ID, // -- end rendering
             BUTTON_CMP_ID,      // -- UI
             IMAGE2D_CMP_ID,
+            UITEXT_CMP_ID,
             RECT_CMP_ID,        // -- end UI
             SPEAKER_CMP_ID, // --audio
             SPEAKER_CORE_CMP_ID,

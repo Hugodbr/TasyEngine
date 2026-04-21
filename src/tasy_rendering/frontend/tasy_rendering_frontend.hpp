@@ -26,6 +26,9 @@ namespace tasy {
 		HWND get_window();
 
 		rendering_backend_ogre backend;
+		bool update_animations_n_particle_systems = true;
+		void pause_update();
+		void resume_update();
 
 		//substitute with add_component<node>
 		//scene get_current_scene();
@@ -54,6 +57,7 @@ namespace tasy {
 		void erase_rendering_entity(tasy::ecs& ecs, tasy::entity ent_id);
 		void erase_particle_generator(tasy::ecs& ecs, tasy::entity ent_id);
 		void erase_image(tasy::ecs& ecs, tasy::entity ent_id);
+		void erase_text(tasy::ecs& ecs, tasy::entity ent_id);
 		void erase_world_image(tasy::ecs& ecs, tasy::entity ent_id);
 
 		//Getters related to window size
@@ -75,6 +79,12 @@ namespace tasy {
 			const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image,
 			const vec2_f32 pos, const vec2_f32 size,
 			const bool visible = false, const bool center = false);
+		void add_text(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, uitext& text,
+			const bool visible = false);
+		void add_text(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, uitext& text,
+			const vec2_f32 pos, const vec2_f32 size,
+			const bool visible = false, const bool center = false);
+
 		//--------------------------------------------
 		std::pair<int,int> get_window_size();
 
@@ -83,6 +93,7 @@ namespace tasy {
 		void update_nodes_visibility(tasy::ecs& ecs);
 		void update_render_objects_transforms(tasy::ecs& ecs);
 		void update_image_pos_n_scale(tasy::ecs& ecs);
+		void update_text_pos_n_scale(tasy::ecs& ecs);
 		void update_buttons_images(tasy::ecs& ecs);
 		void render_one_frame();
 		void update_particle_generators(tasy::ecs& ecs);

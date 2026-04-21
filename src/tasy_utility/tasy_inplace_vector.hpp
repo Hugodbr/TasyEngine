@@ -142,6 +142,9 @@ namespace tasy {
 
         inline static constexpr auto capacity_v = storage_type::capacity_v;
         inline static constexpr auto alignment_v = storage_type::alignment_v;
+
+        using iterator = T *;
+        using const_iterator = const T *;
         
         
         using size_type = typename tasy::uint_value_t<capacity_v>::least;
@@ -180,6 +183,7 @@ namespace tasy {
 
         inline constexpr capacity_type capacity() noexcept;
         inline constexpr size_type size() const noexcept;
+        inline constexpr std::size_t size_as() const noexcept;
         inline constexpr bool empty() const noexcept;
 
         inline constexpr storage_type& storage_mut() noexcept;
@@ -188,8 +192,8 @@ namespace tasy {
         inline constexpr T* data_mut() noexcept;
         inline constexpr const T* data() const noexcept;
 
-        inline constexpr T& at_mut(size_type idx) noexcept;
-        inline constexpr const T& at(size_type idx) const noexcept;
+        inline constexpr T& at_mut(std::size_t idx) noexcept;
+        inline constexpr const T& at(std::size_t idx) const noexcept;
 
         inline constexpr void reserve_exact(const capacity_type additional_capacity);
         inline constexpr void reserve(const capacity_type additional_capacity);
@@ -215,6 +219,12 @@ namespace tasy {
         inline constexpr const value_type& front() const noexcept;
         inline constexpr value_type& back_mut() noexcept;
         inline constexpr const value_type& back() const noexcept;
+
+        inline constexpr iterator begin();
+        inline constexpr iterator end();
+
+        inline constexpr const_iterator begin() const;
+        inline constexpr const_iterator end() const;
     };
 
     template <typename T, std::size_t Capacity, std::align_val_t Alignment = static_cast<std::align_val_t>(alignof(T))>
@@ -347,6 +357,11 @@ namespace tasy {
         return used;
     }
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr std::size_t
+    inplace_vector<T, Capacity, Alignment>::size_as() const noexcept {
+        return static_cast<std::size_t>(size());
+    }
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
     inline constexpr bool inplace_vector<T, Capacity, Alignment>::empty() const noexcept {
         return size() == 0;
     }
@@ -371,13 +386,13 @@ namespace tasy {
         return storage().data();
     }
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
-    inline constexpr T& inplace_vector<T, Capacity, Alignment>::at_mut(size_type idx) noexcept {
-        tasy::debugbreak_fail_unless(idx < size(), "Index out of bounds in call to inplace_vector::at");
+    inline constexpr T& inplace_vector<T, Capacity, Alignment>::at_mut(std::size_t idx) noexcept {
+        tasy::debugbreak_fail_unless(idx < size_as(), "Index out of bounds in call to inplace_vector::at");
         return storage_mut().at_mut(idx);
     }
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
-    inline constexpr const T& inplace_vector<T, Capacity, Alignment>::at(size_type idx) const noexcept {
-        tasy::debugbreak_fail_unless(idx < size(), "Index out of bounds in call to inplace_vector::at");
+    inline constexpr const T& inplace_vector<T, Capacity, Alignment>::at(std::size_t idx) const noexcept {
+        tasy::debugbreak_fail_unless(idx < size_as(), "Index out of bounds in call to inplace_vector::at");
         return storage().at(idx);
     }
 
@@ -397,7 +412,7 @@ namespace tasy {
     }
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
     inline constexpr void inplace_vector<T, Capacity, Alignment>::reserve(const capacity_type additional_capacity) {
-        reserve_exact((std::max)(additional_capacity, size() << 1ull));
+        reserve_exact((std::max)(additional_capacity, size_as() << 1ull));
     }
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
     inline constexpr void inplace_vector<T, Capacity, Alignment>::shrink_exact(const capacity_type new_capacity) {
@@ -414,7 +429,7 @@ namespace tasy {
     }
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
     inline constexpr void inplace_vector<T, Capacity, Alignment>::shrink(const capacity_type new_capacity) {
-        shrink_exact((std::max)(new_capacity, size()));
+        shrink_exact((std::max)(new_capacity, size_as()));
     }
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
     inline constexpr void inplace_vector<T, Capacity, Alignment>::shrink_to_fit() {
@@ -519,6 +534,27 @@ namespace tasy {
     inline constexpr const typename inplace_vector<T, Capacity, Alignment>::value_type&
     inplace_vector<T, Capacity, Alignment>::back() const noexcept {
         return at(size() - 1u);
+    }
+
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr inplace_vector<T, Capacity, Alignment>::iterator
+    inplace_vector<T, Capacity, Alignment>::begin() {
+        return data_mut();
+    }
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr inplace_vector<T, Capacity, Alignment>::iterator
+    inplace_vector<T, Capacity, Alignment>::end() {
+        return data_mut() + size_as();
+    }
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr inplace_vector<T, Capacity, Alignment>::const_iterator
+    inplace_vector<T, Capacity, Alignment>::begin() const {
+        return data();
+    }
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr inplace_vector<T, Capacity, Alignment>::const_iterator
+    inplace_vector<T, Capacity, Alignment>::end() const {
+        return data() + size_as();
     }
 
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
