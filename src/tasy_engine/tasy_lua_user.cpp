@@ -158,8 +158,8 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
         "far_plane_distance", &LuaCameraProxy::far_plane_distance
     );
     lua_component_registry.register_component_type<LuaCameraProxy>("camera",
-        [engine](tasy::entity ent, LuaCameraProxy /*data*/) {
-            engine->add_component<tasy::camera>(ent);
+        [engine](tasy::entity ent, LuaCameraProxy data) {
+            engine->add_component<tasy::camera>(ent, data.fov, data.near_plane_distance, data.far_plane_distance);
         }
     );
 
