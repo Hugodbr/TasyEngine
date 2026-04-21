@@ -2,6 +2,9 @@
 
 #include <iostream>
 #include <algorithm>
+#include <cmath>
+#include <cassert>
+#include <utility>
 #include <unordered_set>
 
 #include <frontend/components/tasy_physics_colliders.hpp>
@@ -17,6 +20,8 @@
 #include <tasy_error.hpp>
 #include "frontend/components/tasy_physics_collision_data.hpp"
 #include <hamilton/tasy_spatial.hpp>
+#include <hamilton/tasy_vec.hpp>
+#include <hamilton/tasy_quaternion.hpp>
 
 
 namespace tasy 
@@ -50,8 +55,8 @@ namespace tasy
 	void physics_system::fixed_update(ecs& engine_ecs_system, physics_world &physical_world)
 	{
 		assert(m_physics_engine->has_scene() && "[physics_system::fixed_update] Physx world (scene) was never created!");
-		if (!m_physics_engine->has_scene())
-			return;
+		//if (!m_physics_engine->has_scene())
+		//	return;
 
 		consume_add_components_commands(physical_world);
 
@@ -157,6 +162,56 @@ namespace tasy
 		consume_entity_change_commands(physical_world);
     }
 
+	std::pair<vec3_f32, quaternion_f32> physics_system::get_next_kinematic_transform(entity entity, double delta_time, tasy::position pos_cmp, tasy::velocity vel_cmp, tasy::orientation ori_cmp, tasy::acceleration acc_cmp, tasy::rigidbody_kinematic rb_cmp)
+	{
+		assert(m_physics_engine->entity_has_actor(entity) && "[physics_system::get_next_kinematic_transform] Entity has no actor.");
+
+		float dt_f = static_cast<float>(delta_time);
+
+		// Linear -----------------------------------------------------
+		//std::cout << "acc linear = " << acc.linear << std::endl;
+		vel_cmp.linear += acc_cmp.linear * dt_f;
+		vel_cmp.linear *= std::powf(rb_cmp.linear_damping_coef, dt_f);
+
+		// Cap max linear velocity
+		vel_cmp.linear = (almost_equal(vel_cmp.linear, vec3_f32::zero, 0.000001f) ? vec3_f32::zero : vel_cmp.linear.normalized()) * std::min(vel_cmp.linear.norm(), rb_cmp.max_linear_velocity);
+
+		pos_cmp.pos += vel_cmp.linear * dt_f;
+
+		//std::cout << "position = " << pos.pos << std::endl;
+		//std::cout << "velocity = " << vel.linear << std::endl;
+		//std::cout << "=========================================================" << std::endl;
+
+		// Angular ----------------------------------------------------
+		// in world space
+		vel_cmp.angular_world += acc_cmp.angular_world * dt_f;
+		vel_cmp.angular_world *= std::powf(rb_cmp.angular_damping_coef, dt_f);
+		// local/body space
+		vel_cmp.angular_body += acc_cmp.angular_body * dt_f;
+		vel_cmp.angular_body *= std::powf(rb_cmp.angular_damping_coef, dt_f);
+
+		versor_f32 q = versor_f32::from(ori_cmp.ori);
+		// body angular velocity -> world angular velocity
+		vec3_f32 angular_body_world = versor_rotate(q, vel_cmp.angular_body);
+
+		// total angular velocity in world space
+		vec3_f32 angular_total_world = vel_cmp.angular_world + angular_body_world;
+
+		// Cap max angular velocity
+		angular_total_world = almost_equal(angular_total_world, vec3_f32::zero, 0.001f) ? vec3_f32::zero : angular_total_world.normalized() * std::min(angular_total_world.norm(), rb_cmp.max_angular_velocity);
+
+		// rotation from angular velocity
+		quaternion_f32 dq = quaternion_from_angular_velocity(angular_total_world, dt_f);
+
+		// integrate (world space angular velocity
+		quaternion_f32 q_new = dq * q.into();
+
+		// normalize
+		ori_cmp.ori = q_new; // orientation in world space
+
+		return { pos_cmp.pos, ori_cmp.ori };
+	}
+
 	void physics_system::integrate_kinematic_bodies(ecs& engine_ecs_system)
 	{
 		auto view = engine_ecs_system.iter<position&, velocity&, orientation&, acceleration&, rigidbody_kinematic>(
@@ -168,7 +223,7 @@ namespace tasy
 
 		for (auto [entity, pos, vel, ori, acc, rb] : view)
 		{
-			assert(m_physics_engine->entity_has_actor(entity) && "[physics_system::integrate_kinematic_bodies] Should be impossible.");
+			assert(m_physics_engine->entity_has_actor(entity) && "[physics_system::integrate_kinematic_bodies] Entity has no actor.");
 
 			// IF Entity was removed from the scene, skip
 			if (!m_physics_engine->entity_actor_is_at_scene(entity))

@@ -32,6 +32,8 @@ namespace tasy {
 		void fixed_update(ecs& engine_ecs_system, physics_world &physical_world);
 		void force_update(ecs& engine_ecs_system, physics_world& physical_world);
 
+		std::pair<vec3_f32, quaternion_f32> get_next_kinematic_transform(entity entity, double delta_time, tasy::position pos_cmp, tasy::velocity vel_cmp, tasy::orientation ori_cmp, tasy::acceleration acc_cmp, tasy::rigidbody_kinematic rb_kin_cmp);
+
 	private:
 		// =======================================================================================================
 		// METHODS
@@ -51,6 +53,8 @@ namespace tasy {
 		// Has submethods
 		void consume_commands(physics_world &physical_world);
 
+		//
+		
 		void integrate_kinematic_bodies(ecs& engine_ecs_system);
 
 		// Clear all debug data

@@ -99,6 +99,11 @@ namespace tasy {
 		pw.entity_change_cmd_buffer.push_back(cmd);
 	}
 
+	std::pair<vec3_f32, quaternion_f32> physics_api::get_next_kinematic_transform(physics_system& physics_system, entity entity, double delta_time, tasy::position pos_cmp, tasy::velocity vel_cmp, tasy::orientation ori_cmp, tasy::acceleration acc_cmp, tasy::rigidbody_kinematic rb_kin_cmp)
+	{
+		return physics_system.get_next_kinematic_transform(entity, delta_time, pos_cmp, vel_cmp, ori_cmp, acc_cmp, rb_kin_cmp);
+	}
+
 	void physics_api::update_now(ecs& ecs, physics_world& pw, physics_system& physics_system)
 	{
 		physics_system.force_update(ecs, pw);

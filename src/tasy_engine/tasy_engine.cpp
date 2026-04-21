@@ -715,6 +715,9 @@ namespace tasy{
     void engine::update_physics() {
         physics_api::update_now(engine_ecs_system, physical_world, engine_physics_system);
     }
+    std::pair<tasy::vec3_f32, tasy::quaternion_f32> engine::get_next_transform(tasy::entity entity, tasy::position pos_cmp, tasy::velocity vel_cmp, tasy::orientation ori_cmp, tasy::acceleration acc_cmp, tasy::rigidbody_kinematic rb_kin_cmp) {
+        return physics_api::get_next_kinematic_transform(engine_physics_system, entity, time_between_fixed_updates, pos_cmp, vel_cmp, ori_cmp, acc_cmp, rb_kin_cmp);
+    }
     void engine::set_physics_enable(bool enable) {
         physics_enabled = enable;
     }

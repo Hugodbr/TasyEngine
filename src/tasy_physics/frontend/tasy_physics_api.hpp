@@ -25,6 +25,8 @@ namespace tasy {
 		static void mark_to_remove_physical_entity_from_world(entity entity, physics_world& pw);
 		static void mark_to_add_physical_entity_to_world(entity entity, physics_world& pw);
 
+		static std::pair<vec3_f32, quaternion_f32> get_next_kinematic_transform(physics_system& physics_system, entity entity, double delta_time, tasy::position pos_cmp, tasy::velocity vel_cmp, tasy::orientation ori_cmp, tasy::acceleration acc_cmp, tasy::rigidbody_kinematic rb_kin_cmp);
+
 		//
 		static void update_now(ecs& ecs, physics_world& pw, physics_system& physics_system);
 

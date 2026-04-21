@@ -510,6 +510,10 @@ namespace tasy {
          */
         TASY_API void update_physics();
         /**
+         * Get next transform forr a kinematic rigidbody
+         */
+        TASY_API std::pair<vec3_f32, quaternion_f32> get_next_transform(tasy::entity entity, tasy::position pos_cmp, tasy::velocity vel_cmp, tasy::orientation ori_cmp, tasy::acceleration acc_cmp, tasy::rigidbody_kinematic rb_kin_cmp);
+        /**
          * Set physics system to be updated
          */
         TASY_API void set_physics_enable(bool enable);
