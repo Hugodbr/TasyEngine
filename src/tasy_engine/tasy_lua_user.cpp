@@ -49,19 +49,6 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
             [](tasy::vec2_f32& v, float val) { v.y() = val; }
         )
     );
-    //______________Node______________
-    /*
-    lua_state.value().new_usertype<tasy::node>("Node");
-
-    // Register wirh a Lambda that call the engine
-    lua_component_registry.register_component_type<bool>("node",
-        [engine](tasy::entity ent, bool visible) {
-            // this call our function whith the special engine logic
-            engine->add_component<tasy::node>(ent, visible);
-        }
-    );
-    */
-
     //______________Position______________
 
     lua_state.value().new_usertype<tasy::position>("Position",
