@@ -52,6 +52,12 @@ namespace tasy {
          */
         void fixed_update();
 
+        TASY_API static engine& get_engine();
+
+        // Prevent copying and assignment
+        engine(const engine&) = delete;
+        engine& operator=(const engine&) = delete;
+
         TASY_API std::pair<int,int> get_screen_size();
 
         void set_target_fps(int fps);
@@ -554,6 +560,8 @@ namespace tasy {
         inline double get_dt() const { return dt; }
         inline double get_t() const { return t; }
     private:
+        engine() = default; // Constructor privado por defecto para el singleton
+
         std::chrono::steady_clock::time_point last_frame_time_stamp;
 
         double time_between_fixed_updates = 1.0 / 60.0;
@@ -1091,7 +1099,4 @@ namespace tasy {
     }
 
 #pragma endregion
-
 }
-
-TASY_API extern tasy::engine engine;
