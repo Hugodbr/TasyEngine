@@ -27,7 +27,8 @@ nivel["CamaraPrincipal"] = {
         orientation = Orientation.make_orientation_default(),
         scale = Scale.new(Vec3(1.0, 1.0, 1.0)),
         camera = Camera.new(),
-        light = Light.new(0, Vec3(1,1,1), 1000000.0)
+        light = Light.make_light_default();
+        -- light = Light.new(0, Vec3(1,1,1), 1000000.0)
     }
 }
 

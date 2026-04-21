@@ -31,6 +31,14 @@ struct light{
      */
     float range;
 };
+
+    inline constexpr light make_light_default() {
+        light l;
+        l.color = tasy::vec3_f32{ 1,1,1 };
+        l.range = 1000;
+        l.light_type = light::LT_POINT;
+        return l;
+    }
 }
 
 #endif

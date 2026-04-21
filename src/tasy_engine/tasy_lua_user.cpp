@@ -32,7 +32,7 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
         )
     );
     //______________Node______________
-
+    /*
     lua_state.value().new_usertype<tasy::node>("Node");
 
     // Register wirh a Lambda that call the engine
@@ -40,9 +40,9 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
         [engine](tasy::entity ent, bool visible) {
             // this call our function whith the special engine logic
             engine->add_component<tasy::node>(ent, visible);
-
         }
     );
+    */
 
     //______________Position______________
 
@@ -111,7 +111,8 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
         float distance;
     };
     lua_state.value().new_usertype<Lua_Light_Proxy>("Light",
-        sol::constructors<Lua_Light_Proxy(int, tasy::vec3_f32, float)>(),
+        sol::constructors<decltype(tasy::make_light_default),Lua_Light_Proxy(int, tasy::vec3_f32, float)>(),
+        "make_light_default", &tasy::make_light_default,
         "type", &Lua_Light_Proxy::type,
         "color", &Lua_Light_Proxy::color,
         "distance", &Lua_Light_Proxy::distance
@@ -144,9 +145,17 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
     //______________Camera______________
 
     // Register the camera
-    struct LuaCameraProxy {};
+    struct LuaCameraProxy {
+        float fov;
+        float near_plane_distance;
+        float far_plane_distance;
+    };
     lua_state.value().new_usertype<LuaCameraProxy>("Camera",
-        sol::constructors<LuaCameraProxy()>()
+        sol::constructors<decltype(tasy::make_camera_default), LuaCameraProxy(float, float, float)>(),
+        "make_camera_default", &tasy::make_camera_default,
+        "fov", &LuaCameraProxy::fov,
+        "near_plane_distance", &LuaCameraProxy::near_plane_distance,
+        "far_plane_distance", &LuaCameraProxy::far_plane_distance
     );
     lua_component_registry.register_component_type<LuaCameraProxy>("camera",
         [engine](tasy::entity ent, LuaCameraProxy /*data*/) {
