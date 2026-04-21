@@ -45,6 +45,8 @@ namespace game_physics_updated {
 
 #pragma region utilities
     void create_axis() {
+        tasy::engine& engine = tasy::engine::get_engine();
+
         for (int i = 0; i < 4; ++i) {
             auto ent = engine.create_entity();
             engine.add_component<tasy::rendering_entity>(ent, "cube.mesh");
@@ -56,6 +58,8 @@ namespace game_physics_updated {
 
     void update_third_person_camera()
     {
+        tasy::engine& engine = tasy::engine::get_engine();
+
         // Posicion
         tasy::position& player_pos_cmp = engine.find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, sky::player);
 
@@ -97,6 +101,8 @@ namespace game_physics_updated {
 
         __declspec(dllexport) void init_game() 
         {
+            tasy::engine& engine = tasy::engine::get_engine();
+
             tasy::log("Hello from the PHYSX game!");
 
             // NO HAY QUE TOCAR NADA AQUI

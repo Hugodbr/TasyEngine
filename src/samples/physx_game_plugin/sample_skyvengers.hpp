@@ -22,6 +22,7 @@ namespace sky
 
         inline void init()
         {
+            tasy::engine& engine = tasy::engine::get_engine();
 
 // ===========================================================================================
 // PLAYER
@@ -88,6 +89,8 @@ namespace sky
         }
 
         inline void fixed_update() {
+            tasy::engine& engine = tasy::engine::get_engine();
+
             // Gravity
             //auto& acc_player = engine.find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, player);
             //acc_player.linear += { 0.0f, -9.8f, 0.0f };
@@ -109,6 +112,8 @@ namespace sky
         {
             inline void update_input()
             {
+                tasy::engine& engine = tasy::engine::get_engine();
+
                 //auto& acc = engine.find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, player);
                 auto& vel = engine.find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, player);
                 auto& ori = engine.find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, player);
@@ -150,6 +155,8 @@ namespace sky
         {
             inline void update_input()
             {
+                tasy::engine& engine = tasy::engine::get_engine();
+
                 auto& acc = engine.find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, player);
                 //auto& vel = engine.find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, player);
                 auto& ori = engine.find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, player);
@@ -208,6 +215,7 @@ namespace sky
 
         inline void init() 
         {
+            tasy::engine& engine = tasy::engine::get_engine();
 
     // ===========================================================================================
     // PLAYER
@@ -281,6 +289,8 @@ namespace sky
             float force_mag = 60.0f;
 
             inline void fixed_update() {
+                tasy::engine& engine = tasy::engine::get_engine();
+
                 //auto& ori = engine.find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, player);
                 //tasy::vec3_f32 forward = tasy::forward_world_Z<float>(tasy::versor_f32::from(ori.ori));
                 //engine.add_force(player, - forward * force_mag, tasy::force_mode::FORCE);
@@ -290,6 +300,7 @@ namespace sky
 
             inline void update_input()
             {
+                tasy::engine& engine = tasy::engine::get_engine();
 
                 //auto& acc = engine.find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, player);
                 //auto& vel = engine.find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, player);
@@ -336,6 +347,8 @@ namespace sky
         {
 
             inline void fixed_update() {
+                tasy::engine& engine = tasy::engine::get_engine();
+
                 auto& vel_k = engine.find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, player);
                 auto& ori = engine.find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, player);
 
@@ -347,6 +360,8 @@ namespace sky
 
             inline void update_input()
             {
+                tasy::engine& engine = tasy::engine::get_engine();
+
                 //auto& acc = engine.find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, player);
                 auto& vel = engine.find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, player);
                 auto& ori = engine.find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, player);

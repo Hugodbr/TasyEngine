@@ -75,8 +75,32 @@ namespace tasy {
 		m_engine->notifyContact(actor1, actor2); // Notify the physics engine about the contact event
 	}
 
+	void ContactReportCallback::onConstraintBreak(physx::PxConstraintInfo* constraints, physx::PxU32 count)
+	{
+		// No implementation.
+		PX_UNUSED(constraints);
+		PX_UNUSED(count);
+	}
+
+	void ContactReportCallback::onWake(physx::PxActor** actors, physx::PxU32 count)
+	{
+		// No implementation.
+		PX_UNUSED(actors);
+		PX_UNUSED(count);
+	}
+
+	void ContactReportCallback::onSleep(physx::PxActor** actors, physx::PxU32 count)
+	{
+		// No implementation.
+		PX_UNUSED(actors);
+		PX_UNUSED(count);
+	}
+
 	void ContactReportCallback::onTrigger(physx::PxTriggerPair* pairs, physx::PxU32 count)
 	{
+		PX_UNUSED(pairs);
+		PX_UNUSED(count);
+
 		// std::cout << "Trigger event detected." << std::endl;
 		for (physx::PxU32 i = 0; i < count; ++i) {
 			physx::PxTriggerPair& pair = pairs[i];
@@ -94,4 +118,10 @@ namespace tasy {
 			// std::cout << "Trigger Actor: " << triggerActor << ", Other Actor: " << otherActor << std::endl;
 		}
 	}
+
+	void ContactReportCallback::onAdvance(const physx::PxRigidBody* const*, const physx::PxTransform*, const physx::PxU32)
+	{
+		// No implementation.
+	}
+
 }

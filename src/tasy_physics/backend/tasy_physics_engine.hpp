@@ -270,12 +270,8 @@ namespace tasy
         // Notification methods called by ContactReportCallback
         void notifyContact(physx::PxActor* actor1, physx::PxActor* actor2);
         void notifyContact_between_entities(entity ent1, entity ent2);
-        void notifyConstraintBreak(physx::PxConstraintInfo* constraints, physx::PxU32 count);
-        void notifyWake(physx::PxActor** actors, physx::PxU32 count);
-        void notifySleep(physx::PxActor** actors, physx::PxU32 count);
         void notifyTriggerEnter(physx::PxTriggerPair* pairs, physx::PxU32 count);
         void notifyTriggerExit(physx::PxTriggerPair* pairs, physx::PxU32 count);
-        void notifyAdvance(const physx::PxRigidBody* const* bodies, const physx::PxTransform* poses, const physx::PxU32 count);
 
         // Non-Physical Collsions
         //Raycast works projecting a line from the origin towards the direction given

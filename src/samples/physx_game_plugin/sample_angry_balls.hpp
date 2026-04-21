@@ -24,6 +24,7 @@ namespace angry
 
         inline void init() 
         {
+            tasy::engine& engine = tasy::engine::get_engine();
             // ===========================================================================================
             // PLAYER
             // ===========================================================================================
@@ -166,6 +167,8 @@ namespace angry
         }
 
         inline void fixed_update() {
+            tasy::engine& engine = tasy::engine::get_engine();
+
             // Gravity
             auto& acc_player = engine.find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, player);
             acc_player.linear += { 0.0f, -9.8f, 0.0f };
@@ -177,6 +180,8 @@ namespace angry
         {
             inline void update_input() 
             {
+                tasy::engine& engine = tasy::engine::get_engine();
+
                 auto& acc = engine.find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, player);
                 auto& vel = engine.find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, player);
                 auto& ori = engine.find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, player);
@@ -216,6 +221,8 @@ namespace angry
         {
             inline void update_input()
             {
+                tasy::engine& engine = tasy::engine::get_engine();
+
                 auto& acc = engine.find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, player);
                 auto& vel = engine.find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, player);
                 auto& ori = engine.find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, player);
@@ -275,6 +282,8 @@ namespace angry
 
         inline void init() 
         {
+            tasy::engine& engine = tasy::engine::get_engine();
+
             player = engine.create_entity_with_transform();
             engine.add_component<tasy::rendering_entity>(player, "Sinbad.mesh");
 
@@ -441,6 +450,8 @@ namespace angry
 
         inline void fixed_update() 
         {
+            tasy::engine& engine = tasy::engine::get_engine();
+
         // PLAYER
             if (engine.has_component(player, tasy::ecs::COLLISION_ID)) {
                 auto& player_coll_cmp = engine.find_component<tasy::collision>(tasy::ecs::COLLISION_ID, player);
@@ -513,6 +524,8 @@ namespace angry
 
             inline void update_input() 
             {
+                tasy::engine& engine = tasy::engine::get_engine();
+
                 auto& ori = engine.find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, player);
                 tasy::vec3_f32 forward = tasy::forward_world_Z<float>(tasy::versor_f32::from(ori.ori));
                 tasy::vec3_f32 right = tasy::right_world_X<float>(tasy::versor_f32::from(ori.ori));
@@ -583,6 +596,8 @@ namespace angry
         {
             inline void update_input() 
             {
+                tasy::engine& engine = tasy::engine::get_engine();
+
                 //auto& acc = engine.find_component<tasy::acceleration>(tasy::ecs::ACCELERATION_CMP_ID, player);
                 auto& vel = engine.find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, player);
                 auto& ori = engine.find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, player);

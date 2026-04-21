@@ -1421,30 +1421,6 @@ namespace tasy {
         notifyContact(rigidactor1, rigidactor2);
     }
 
-    void physics_engine::notifyConstraintBreak(physx::PxConstraintInfo* constraints, physx::PxU32 count)
-    {
-        PX_UNUSED(constraints);
-        PX_UNUSED(count);
-
-
-    }
-
-    void physics_engine::notifyWake(physx::PxActor** actors, physx::PxU32 count)
-    {
-        PX_UNUSED(actors);
-        PX_UNUSED(count);
-
-
-    }
-
-    void physics_engine::notifySleep(physx::PxActor** actors, physx::PxU32 count)
-    {
-        PX_UNUSED(actors);
-        PX_UNUSED(count);
-
-
-    }
-
     void physics_engine::notifyTriggerEnter(physx::PxTriggerPair* pairs, physx::PxU32 count)
     {
         for (physx::PxU32 i = 0; i < count; ++i) {
@@ -1477,14 +1453,6 @@ namespace tasy {
             // std::cout << "enter exit: en1 " << ud_trigger->entity << " ent2 " << ud_other->entity << " \n";
 
         }
-    }
-
-    void physics_engine::notifyAdvance(const physx::PxRigidBody* const* bodies, const physx::PxTransform* poses, const physx::PxU32 count)
-    {
-        PX_UNUSED(bodies);
-        PX_UNUSED(poses);
-        PX_UNUSED(count);
-
     }
 
     bool physics_engine::check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance)
