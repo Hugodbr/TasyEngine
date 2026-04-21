@@ -31,6 +31,24 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
             [](tasy::vec3_f32& v, float val) { v.z() = val; }
         )
     );
+    lua_state.value().new_usertype<tasy::vec2_f32>("Vec2",
+
+        // 1. FACTORY: teach how to build a Vec3 from Lua
+        sol::call_constructor, sol::factories(
+            []() { return tasy::vec2_f32{}; },
+            [](float x, float y) { return tasy::vec2_f32{ x, y }; }
+        ),
+
+        // 2. PROPERTIES: We use lambdas to call the correct function x()
+        "x", sol::property(
+            [](const tasy::vec2_f32& v) -> float { return v.x(); }, // Getter
+            [](tasy::vec2_f32& v, float val) { v.x() = val; } // Setter
+        ),
+        "y", sol::property(
+            [](const tasy::vec2_f32& v) -> float { return v.y(); },
+            [](tasy::vec2_f32& v, float val) { v.y() = val; }
+        )
+    );
     //______________Node______________
     /*
     lua_state.value().new_usertype<tasy::node>("Node");
@@ -309,7 +327,10 @@ void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
     //______________Rect______________
 
     lua_state.value().new_usertype<tasy::rect>("Rect",
-        sol::constructors<tasy::rect()>()
+        sol::constructors<tasy::rect(vec2_f32, vec2_f32, bool)>(),
+        "position", &tasy::rect::position,
+        "scale", &tasy::rect::scale,
+        "center", &tasy::rect::center
     );
 
     lua_component_registry.register_component_type<tasy::rect>("rect",
@@ -324,7 +345,8 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
     //______________RB_Static______________
 
     lua_state.value().new_usertype<tasy::rigidbody_static>("Rigidbody_static",
-        sol::constructors<tasy::rigidbody_static()>()
+        sol::constructors<decltype(tasy::make_rigidbody_static_default)>(),
+        "make_rb_static_default", &tasy::make_rigidbody_static_default
     );
 
     lua_component_registry.register_component_type<tasy::rigidbody_static>("rigidbody_static",
@@ -336,7 +358,11 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
     //______________Velocity______________
 
     lua_state.value().new_usertype<tasy::velocity>("Velocity",
-        sol::constructors<tasy::velocity()>()
+        sol::constructors<decltype(tasy::make_velocity_default),tasy::velocity(tasy::vec3_f32, tasy::vec3_f32, tasy::vec3_f32)>(),
+        "make_velocity_default", &tasy::make_velocity_default,
+        "linear", &tasy::velocity::linear,
+        "angular_body", &tasy::velocity::angular_body,
+        "angular_world", &tasy::velocity::angular_world
     );
 
     lua_component_registry.register_component_type<tasy::velocity>("velocity",
@@ -348,7 +374,13 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
     //______________RB_Dynamic______________
 
     lua_state.value().new_usertype<tasy::rigidbody_dynamic>("Rigidbody_dynamic",
-        sol::constructors<tasy::rigidbody_dynamic()>()
+        sol::constructors<decltype(tasy::make_rigidbody_dynamic_default), tasy::rigidbody_dynamic(float,float,float,float,float)>(),
+        "make_rb_dynamic_default", &tasy::make_rigidbody_dynamic_default,
+        "mass", &tasy::rigidbody_dynamic::mass,
+        "linear_damping_coef", &tasy::rigidbody_dynamic::linear_damping_coef,
+        "angular_damping_coef", &tasy::rigidbody_dynamic::angular_damping_coef,
+        "max_linear_velocity", &tasy::rigidbody_dynamic::max_linear_velocity,
+        "max_angular_velocity", &tasy::rigidbody_dynamic::max_angular_velocity
     );
 
     lua_component_registry.register_component_type<tasy::rigidbody_dynamic>("rigidbody_dynamic",
@@ -360,13 +392,14 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
     //______________RB_Kinematic______________
     lua_state.value().new_usertype<tasy::rigidbody_kinematic>("Rigidbody_kinematic",
         sol::constructors<
-        tasy::rigidbody_kinematic(),
+        decltype(make_rigidbody_kinematic_default),
         tasy::rigidbody_kinematic(
             float,
             float,
             float,
             float
         )>(),
+        "make_rb_kinematic_default", &tasy::make_rigidbody_kinematic_default,
         "linear_damping_coef", &tasy::rigidbody_kinematic::linear_damping_coef,
         "angular_damping_coef", &tasy::rigidbody_kinematic::angular_damping_coef,
         "max_linear_velocity", &tasy::rigidbody_kinematic::max_linear_velocity,
@@ -383,39 +416,43 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
     //______________Box_Collider______________
 
     lua_state.value().new_usertype<tasy::collider_box>("Collider_box",
-        sol::constructors<tasy::collider_box()>()
+        sol::constructors<decltype(tasy::make_collider_box_default), tasy::collider_box(vec3_f32)>(),
+        "make_collider_box_default", &tasy::make_collider_box_default,
+        "half_extents", &tasy::collider_box::half_extends
     );
 
     lua_component_registry.register_component_type<tasy::collider_box>("collider_box",
         [engine](tasy::entity ent, tasy::collider_box data) {
-            (void)data;
-            engine->add_component<tasy::collider_box>(ent);// , data);
+            engine->add_component<tasy::collider_box>(ent, data);// , data);
         }
     );
 
     //______________Sphere_Collider______________
 
     lua_state.value().new_usertype<tasy::collider_sphere>("Collider_sphere",
-        sol::constructors<tasy::collider_sphere()>()
+        sol::constructors<decltype(tasy::make_collider_sphere_default),tasy::collider_sphere(float)>(),
+        "make_collider_sphere_default", &tasy::make_collider_sphere_default,
+        "radius", &tasy::collider_sphere::radius
     );
 
     lua_component_registry.register_component_type<tasy::collider_sphere>("collider_sphere",
         [engine](tasy::entity ent, tasy::collider_sphere data) {
-            (void)data;
-            engine->add_component<tasy::collider_sphere>(ent);// , data);
+            engine->add_component<tasy::collider_sphere>(ent, data);// , data);
         }
     );
 
     //______________Capsule_Collider______________
 
     lua_state.value().new_usertype<tasy::collider_capsule>("Collider_capsule",
-        sol::constructors<tasy::collider_capsule()>()
+        sol::constructors<decltype(tasy::make_collider_capsule_default),tasy::collider_capsule(float, float)>(),
+        "make_collider_capsule_default", &tasy::make_collider_capsule_default,
+        "radius", &tasy::collider_capsule::radius,
+        "half_height", &tasy::collider_capsule::half_height
     );
 
     lua_component_registry.register_component_type<tasy::collider_capsule>("collider_capsule",
         [engine](tasy::entity ent, tasy::collider_capsule data) {
-            (void)data;
-            engine->add_component<tasy::collider_capsule>(ent);// , data);
+            engine->add_component<tasy::collider_capsule>(ent, data);
         }
     );
 
