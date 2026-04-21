@@ -521,6 +521,20 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
             engine->add_component<tasy::sensor_capsule>(ent, data);
         }
     );
+
+    //_____________MATERIAL____________________
+    lua_state.value().new_usertype<tasy::physics_material>("Physics_material",
+        sol::constructors<decltype(tasy::make_material_default), tasy::physics_material(float, float, float)>(),
+        "static_friction", &tasy::physics_material::static_friction,
+        "dynamic_friction", &tasy::physics_material::dynamic_friction,
+        "restitution", &tasy::physics_material::restitution,
+        "make_material_default", &tasy::make_material_default
+    );
+    lua_component_registry.register_component_type<tasy::physics_material>("physics_material",
+        [engine](tasy::entity ent, tasy::physics_material data) {
+            engine->add_component<tasy::physics_material>(ent, data);
+        }
+    );
 }
 
 void tasy::lua_user::init(tasy::engine* engine) {
