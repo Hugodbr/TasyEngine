@@ -333,6 +333,50 @@ void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
         }
     );
 
+    lua_state.value().new_usertype<tasy::uitext>("UItext");
+
+
+    lua_component_registry.register_component_type<sol::table>("ui_text",
+        [engine](tasy::entity ent, sol::table data) {
+            tasy::panel pan = data["panel"];
+            
+            tasy::uitext uitxt{};
+            uitxt.char_size = data["char_size"];
+            uitxt.font_path = tasy::inplace_string<tasy::uitext::text_max_length>{ data["font_path"] };
+            uitxt.text = tasy::inplace_string<tasy::uitext::text_max_length>{data["text"]};
+            uitxt.text_colour = { data["text_color"] };
+            uitxt.visible = data.get_or("visible", true);
+
+            //ExtraParameters
+            if (data["pos"].valid() && data["size"].valid()) {
+                tasy::vec2_f32 pos = data["pos"];
+                tasy::vec2_f32 size = data["size"];
+                bool center = data.get_or("center", false);
+
+
+                engine->add_component<tasy::uitext>(
+                    ent,
+                    pan,
+                    uitxt,
+                    pos,
+                    size,
+                    uitxt.visible,
+                    center
+                );
+            }
+            else {
+                engine->add_component<tasy::uitext>(
+                    ent,
+                    pan,
+                    uitxt,
+                    uitxt.visible
+                );
+            }
+
+
+        }
+    );
+
     //______________Rect______________
 
     //lua_state.value().new_usertype<tasy::rect>("Rect",
