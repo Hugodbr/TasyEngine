@@ -65,8 +65,9 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
     //______________Position______________
 
     lua_state.value().new_usertype<tasy::position>("Position",
-        sol::constructors<tasy::position(), tasy::position(tasy::vec3_f32)>(),
-        "pos", &tasy::position::pos
+        sol::constructors<decltype(tasy::make_position_default), tasy::position(tasy::vec3_f32)>(),
+        "pos", &tasy::position::pos,
+        "make_position_default", &tasy::make_position_default
     );
 
     // We regestry wirh a Lambda that call the engine
@@ -93,8 +94,9 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
     //______________scale______________
 
     lua_state.value().new_usertype<tasy::scale>("Scale",
-        sol::constructors<tasy::scale(), tasy::scale(tasy::vec3_f32)>(),
-        "scale", &tasy::scale::scale
+        sol::constructors<decltype(tasy::make_scale_default), tasy::scale(tasy::vec3_f32)>(),
+        "scale", &tasy::scale::scale,
+        "make_scale_default", &tasy::make_scale_default
     );
 
     lua_component_registry.register_component_type<tasy::scale>("scale",
@@ -496,18 +498,6 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
     lua_component_registry.register_component_type<tasy::sensor_capsule>("sensor_capsule",
         [engine](tasy::entity ent, tasy::sensor_capsule data) {
             engine->add_component<tasy::sensor_capsule>(ent, data);
-        }
-    );
-
-    //______________Collision______________
-
-    lua_state.value().new_usertype<tasy::collision>("Collision",
-        sol::constructors<tasy::collision()>()
-    );
-
-    lua_component_registry.register_component_type<tasy::collision>("collision",
-        [engine](tasy::entity ent, tasy::collision data) {
-            engine->add_component<tasy::collision>(ent, data);
         }
     );
 }

@@ -9,6 +9,10 @@ namespace tasy{
     struct scale{
         vec3_f32 scale;
     };
+
+    inline scale make_scale_default(){
+        return scale{tasy::vec3_f32{1,1,1}};
+    }
 }
 
 #endif
