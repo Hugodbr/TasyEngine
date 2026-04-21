@@ -61,12 +61,12 @@ namespace game_physics_updated {
         tasy::engine& engine = tasy::engine::get_engine();
 
         // Posicion
-        tasy::position& player_pos_cmp = engine.find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, sky::player);
+        tasy::position& player_pos_cmp = engine.find_component<tasy::position>(sky::player);
 
         tasy::vec3_f32 player_pos = player_pos_cmp.pos;
 
         // Forward del player 
-        auto& player_ori = engine.find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, sky::player);
+        auto& player_ori = engine.find_component<tasy::orientation>(sky::player);
 
         // Convertimos orientacion a forward (siendo el frontal -z)
         tasy::versor_f32 q = tasy::versor_f32::from(player_ori.ori);
@@ -83,7 +83,7 @@ namespace game_physics_updated {
         - forward * distance;            //Z
 
         // Apply Camera Position
-        auto& cam_pos_cmp = engine.find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, THE_CAMERA);
+        auto& cam_pos_cmp = engine.find_component<tasy::position>(THE_CAMERA);
 
         cam_pos_cmp.pos = cam_pos;
 
@@ -124,11 +124,11 @@ namespace game_physics_updated {
             //CREATE CAMARA
             engine.add_component<tasy::camera>(THE_CAMERA = engine.create_entity_with_transform());
 
-            auto& cam_d = engine.find_component<tasy::camera>(tasy::ecs::CAMERA_CMP_ID, THE_CAMERA);
+            auto& cam_d = engine.find_component<tasy::camera>(THE_CAMERA);
             cam_d.fov = 45.0f;
 
             float point = 5.0f;
-            engine.find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, THE_CAMERA).pos = tasy::vec3_f32{ point, point, point };
+            engine.find_component<tasy::position>(THE_CAMERA).pos = tasy::vec3_f32{ point, point, point };
             engine.look_towards_point(THE_CAMERA, tasy::vec3_f32{ 0, 0, 0 }, tasy::vec3_f32{ 0, 1, 0 });
             engine.set_as_main_camera(THE_CAMERA);
 

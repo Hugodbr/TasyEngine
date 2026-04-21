@@ -2,6 +2,7 @@
 
 #include "tasy_world.hpp"
 #include <typeinfo>
+#include <typeindex>
 #include <unordered_map>
 #include <memory>
 #include <type_traits>
@@ -10,7 +11,7 @@ namespace tasy {
 	struct ecs {
         // The world, but it's a JOJO reference https://www.youtube.com/watch?v=NRBqnKjJ8AE
         tasy::world zawarudo{};
-        std::unordered_map<std::reference_wrapper<const std::type_info>, component> component_from_type{};
+        std::unordered_map<std::type_index, component> component_from_type{};
 
         void destroy_raw();
         
@@ -33,7 +34,8 @@ namespace tasy {
 
         template <typename T>
         tasy::component register_component();
-		void unregister_component(tasy::component cmp_id);
+        template <typename T>
+		void unregister_component();
         
         template <typename T>
         tasy::component get_component() const;
@@ -45,7 +47,7 @@ namespace tasy {
         template<typename T>
         void add_component(tasy::entity ent_id, const T& component_value);
         template<typename T, typename ...Params>
-        void add_component(tasy::entity ent_id, Params&&...);
+        T &add_component(tasy::entity ent_id, Params&&...);
 
         //ENTITIES
         tasy::entity create_entity();
@@ -84,7 +86,7 @@ namespace tasy {
     template <typename T>
     inline tasy::component ecs::register_component() {
 		tasy::component new_component = zawarudo.allocate_component();
-        const auto insertion = component_from_type.insert({std::cref(typeid(T)), new_component});
+        const auto insertion = component_from_type.insert({std::type_index{typeid(T)}, new_component});
         tasy::debugbreak_fail_unless(insertion.second, "error: component type already registered in call to register_component<T>()");
 
         static constexpr std::size_t component_size{
@@ -93,16 +95,25 @@ namespace tasy {
 		zawarudo.register_component_sized(new_component, component_size);
 		return zawarudo.get_registered_component(new_component).raw();
     }
+    template <typename T>
+    inline void ecs::unregister_component() {
+        const auto it = component_from_type.find(std::type_index{typeid(T)});
+        tasy::debugbreak_fail_unless(it != component_from_type.end(), "error: component type not registered in call to unregister_component<T>()");
+        const tasy::component cmp_id = it->second;
+        component_from_type.erase(it);
+        zawarudo.unregister_component(cmp_id);
+        zawarudo.free_component(cmp_id);
+    }
 
     template <typename T>
     inline tasy::component ecs::get_component() const {
-        const auto it = component_from_type.find(std::cref(typeid(T)));
+        const auto it = component_from_type.find(std::type_index{typeid(T)});
         tasy::debugbreak_fail_unless(it != component_from_type.end(), "error: component type not registered in call to get_component<T>()");
         return it->second;
     }
     template <typename T>
     inline auto ecs::get_component_ok() const -> std::optional<tasy::component> {
-        const auto it = component_from_type.find(std::cref(typeid(T)));
+        const auto it = component_from_type.find(std::type_index{typeid(T)});
         if (it == component_from_type.end()) {
             return std::nullopt;
         }
@@ -120,9 +131,9 @@ namespace tasy {
 		zawarudo.insert<T>(get_component<T>(), ent_id, component_value);
     }
     template<typename T, typename ...Params>
-    inline void ecs::add_component(tasy::entity ent_id, Params&& ...p)
+    inline T &ecs::add_component(tasy::entity ent_id, Params&& ...p)
     {
-		zawarudo.emplace<T>(get_component<T>(), ent_id, std::forward<Params>(p)...);
+		return zawarudo.emplace<T>(get_component<T>(), ent_id, std::forward<Params>(p)...);
     }
 
     template<typename ...Ts>
@@ -166,7 +177,12 @@ namespace tasy {
     {
 		return zawarudo.find_ok<T>(get_component<T>(), entity_id);
     }
-    
+
+    template <typename T>
+    inline bool ecs::has_component(const entity entity_id) const {
+        return zawarudo.has_component(get_component<T>(), entity_id);
+    }
+
     template <typename T>
     void ecs::erase(const entity entity_id) {
         zawarudo.erase<T>(get_component<T>(), entity_id);
@@ -175,14 +191,7 @@ namespace tasy {
     bool ecs::erase_ok(const entity entity_id) {
         return zawarudo.erase_ok<T>(get_component<T>(), entity_id);
     }
-    template <typename T>
-    void ecs::erase(const entity entity_id) {
-        zawarudo.erase<T>(get_component<T>(), entity_id);
-    }
-    template <typename T>
-    bool ecs::erase_ok(const entity entity_id) {
-        return zawarudo.erase_ok<T>(get_component<T>(), entity_id);
-    }
+
     template <typename T>
     tasy::resource ecs::add_resource(T &&resource)
     {
@@ -207,7 +216,7 @@ namespace tasy {
         zawarudo.unregister_resource(res);
         zawarudo.free_resource(res);
     }
-    
+
     template <typename T>
     T& ecs::find_resource(const resource resource_id) {
         return zawarudo.find_resource<T>(resource_id);

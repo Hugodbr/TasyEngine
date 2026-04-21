@@ -214,8 +214,7 @@ namespace tasy
 
 	void physics_system::integrate_kinematic_bodies(ecs& engine_ecs_system)
 	{
-		auto view = engine_ecs_system.iter<position&, velocity&, orientation&, acceleration&, rigidbody_kinematic>(
-			ecs::POSITION_CMP_ID, ecs::VELOCITY_CMP_ID, ecs::ORIENTATION_CMP_ID, ecs::ACCELERATION_CMP_ID, ecs::RB_KINEMATIC_CMP_ID);
+		auto view = engine_ecs_system.iter<position&, velocity&, orientation&, acceleration&, rigidbody_kinematic>();
 
 		//std::cout << "integrate_kinematic_bodies " << std::endl;
 
@@ -286,7 +285,7 @@ namespace tasy
 			////std::cout << "getposPHYSX= " << m_physics_engine->get_position(entity).y() << std::endl;
 			////std::cout << "getposCOMPO= " << pos.pos.y() << std::endl;
 			// 
-			//const auto& cb = engine_ecs_system.find<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID, entity);
+			//const auto& cb = engine_ecs_system.find<tasy::collider_box>(entity);
 
 			//vec3_f32 pos_dx = { pos.pos.x() - previous_pos.x(), 0.0f, 0.0f };
 			//vec3_f32 pos_dy = { 0.0f, pos.pos.y() - previous_pos.y(), 0.0f };
@@ -375,14 +374,14 @@ namespace tasy
     {
 		std::vector<entity> ent_to_erase = {};
 
-		auto collisions = engine_ecs_system.iter<const collision&>(ecs::COLLISION_ID);
+		auto collisions = engine_ecs_system.iter<const collision&>();
 		for (const auto& [entity, cls] : collisions) {
 			ent_to_erase.push_back(entity);
 		}
 
 		for (auto& e : ent_to_erase) {
 			// std::cout << "entity? " << e << std::endl;
-			engine_ecs_system.erase<collision>(ecs::COLLISION_ID, e);
+			engine_ecs_system.erase<collision>(e);
 			// if (!engine_ecs_system.has_component(ecs::COLLISION_ID, e))
 			// 	std::cout << "cmp erased " << std::endl;
 		}
@@ -413,12 +412,12 @@ namespace tasy
 			// std::cout << "other: " << data.other_entity << std::endl;
 			// std::cout << "------------" << std::endl;
 
-			if (!engine_ecs_system.has_component(ecs::COLLISION_ID, a_entity)) {
+			if (!engine_ecs_system.has_component<collision>(a_entity)) {
 				tasy::collision coll = make_collision_default();
-				engine_ecs_system.add_component<collision>(ecs::COLLISION_ID, a_entity, coll);
+				engine_ecs_system.add_component<collision>(a_entity, coll);
 			}
 
-			auto a_collision = engine_ecs_system.find_ok<collision>(ecs::COLLISION_ID, a_entity);
+			auto a_collision = engine_ecs_system.find_ok<collision>(a_entity);
 			auto& collision_cmp = a_collision.value().get();
 			if (collision_cmp.data.size() < collision_cmp.data.capacity())
 				collision_cmp.data.push(data);
@@ -440,7 +439,7 @@ namespace tasy
     void physics_system::sync_components(ecs &engine_ecs_system)
     {
 		auto view = engine_ecs_system.iter<position&, velocity&, orientation&>(
-			ecs::POSITION_CMP_ID, ecs::VELOCITY_CMP_ID, ecs::ORIENTATION_CMP_ID);
+			);
 
 		//std::cout << "sync " << std::endl;
 
@@ -626,7 +625,7 @@ namespace tasy
 
     void physics_system::process_dirty_position(ecs &engine_ecs_system, physics_world &physical_world)
     {
-		auto positions = engine_ecs_system.iter<position>(ecs::POSITION_CMP_ID);
+		auto positions = engine_ecs_system.iter<position>();
 		for (auto [entity, pos] : positions) {
 			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
 			{
@@ -646,7 +645,7 @@ namespace tasy
 
 	void physics_system::process_dirty_orientation(ecs& engine_ecs_system, physics_world& physical_world)
 	{
-		auto orientations = engine_ecs_system.iter<orientation>(ecs::ORIENTATION_CMP_ID);
+		auto orientations = engine_ecs_system.iter<orientation>();
 		for (auto [entity, ori] : orientations) {
 			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
 			{
@@ -666,7 +665,7 @@ namespace tasy
 
 	void physics_system::process_dirty_materials(ecs& engine_ecs_system, physics_world& physical_world)
 	{
-		auto materials = engine_ecs_system.iter<physics_material>(ecs::PHYSICS_MATERIAL_CMP_ID);
+		auto materials = engine_ecs_system.iter<physics_material>();
 		for (auto [entity, material] : materials) {
 			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
 			{
@@ -715,7 +714,7 @@ namespace tasy
 
 	void physics_system::process_dirty_max_velocities(ecs& engine_ecs_system, physics_world& physical_world)
 	{
-		auto rb_dynamic = engine_ecs_system.iter<rigidbody_dynamic>(ecs::RB_DYNAMIC_CMP_ID);
+		auto rb_dynamic = engine_ecs_system.iter<rigidbody_dynamic>();
 		for (auto [entity, rbdyn] : rb_dynamic) {
 			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
 			{
@@ -745,7 +744,7 @@ namespace tasy
 
 	void physics_system::process_dirty_damping(ecs& engine_ecs_system, physics_world& physical_world)
 	{
-		auto rb_dynamic = engine_ecs_system.iter<rigidbody_dynamic>(ecs::RB_DYNAMIC_CMP_ID);
+		auto rb_dynamic = engine_ecs_system.iter<rigidbody_dynamic>();
 		for (auto [entity, rbdyn] : rb_dynamic) {
 			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
 			{
@@ -782,7 +781,7 @@ namespace tasy
 
     void physics_system::process_dirty_velocities(ecs &engine_ecs_system, physics_world &physical_world)
     {
-		auto velocities = engine_ecs_system.iter<velocity>(ecs::VELOCITY_CMP_ID);
+		auto velocities = engine_ecs_system.iter<velocity>();
 		for (auto [entity, vel] : velocities) {
 			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
 			{
@@ -827,7 +826,7 @@ namespace tasy
 
     void physics_system::process_dirty_accelerations(ecs &engine_ecs_system, physics_world &physical_world)
     {
-		auto accelerations = engine_ecs_system.iter<acceleration>(ecs::ACCELERATION_CMP_ID);
+		auto accelerations = engine_ecs_system.iter<acceleration>();
 		for (auto [entity, acc] : accelerations) {
 			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
 			{
@@ -877,7 +876,7 @@ namespace tasy
 
   //  void physics_system::process_dirty_scale(ecs &engine_ecs_system, physics_world &physical_world)
   //  {
-		//auto scales = engine_ecs_system.iter<scale>(ecs::SCALE_CMP_ID);
+		//auto scales = engine_ecs_system.iter<scale>();
 		//for (auto [entity, scl] : scales) {
 		//	physical_world.scale_change_cmd_buffer.push_back({ entity,scl.scale });
 		//}
@@ -885,7 +884,7 @@ namespace tasy
 
 	void physics_system::process_dirty_colliders(ecs& engine_ecs_system, physics_world& physical_world)
 	{
-		auto colliders_box = engine_ecs_system.iter<tasy::collider_box>(tasy::ecs::BOX_COLLIDER_CMP_ID);
+		auto colliders_box = engine_ecs_system.iter<tasy::collider_box>();
 		for (auto [entity, col] : colliders_box) {
 			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
 			{
@@ -897,7 +896,7 @@ namespace tasy
 				}
 			}
 		}
-		auto colliders_sphere = engine_ecs_system.iter<tasy::collider_sphere>(tasy::ecs::SPHERE_COLLIDER_CMP_ID);
+		auto colliders_sphere = engine_ecs_system.iter<tasy::collider_sphere>();
 		for (auto [entity, col] : colliders_sphere) {
 			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
 			{
@@ -908,7 +907,7 @@ namespace tasy
 				}
 			}
 		}
-		auto colliders_capsule = engine_ecs_system.iter<tasy::collider_capsule>(tasy::ecs::CAPSULE_COLLIDER_CMP_ID);
+		auto colliders_capsule = engine_ecs_system.iter<tasy::collider_capsule>();
 		for (auto [entity, col] : colliders_capsule) {
 			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
 			{
@@ -923,7 +922,7 @@ namespace tasy
 
 	void physics_system::process_dirty_sensors(ecs& engine_ecs_system, physics_world& physical_world)
 	{
-		auto sensors_box = engine_ecs_system.iter<tasy::sensor_box>(tasy::ecs::BOX_SENSOR_CMP_ID);
+		auto sensors_box = engine_ecs_system.iter<tasy::sensor_box>();
 		for (auto [entity, sen] : sensors_box) {
 			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
 			{
@@ -934,7 +933,7 @@ namespace tasy
 				}
 			}
 		}
-		auto sensors_sphere = engine_ecs_system.iter<tasy::sensor_sphere>(tasy::ecs::SPHERE_SENSOR_CMP_ID);
+		auto sensors_sphere = engine_ecs_system.iter<tasy::sensor_sphere>();
 		for (auto [entity, sen] : sensors_sphere) {
 			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
 			{
@@ -945,7 +944,7 @@ namespace tasy
 				}
 			}
 		}
-		auto sensors_capsule = engine_ecs_system.iter<tasy::sensor_capsule>(tasy::ecs::CAPSULE_SENSOR_CMP_ID);
+		auto sensors_capsule = engine_ecs_system.iter<tasy::sensor_capsule>();
 		for (auto [entity, sen] : sensors_capsule) {
 			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
 			{

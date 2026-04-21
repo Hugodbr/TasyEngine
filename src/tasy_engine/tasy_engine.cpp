@@ -22,30 +22,45 @@ namespace tasy{
         return s_instance;
     }
 
+    void register_engine_components(tasy::engine& engine) {
+        engine.register_component<position>();
+        engine.register_component<orientation>();
+        engine.register_component<scale>();
+        engine.register_component<rendering_entity>();
+        engine.register_component<world_image>();
+        engine.register_component<camera>();
+        engine.register_component<light>();
+        engine.register_component<particle_generator>();
+        engine.register_component<node>();
+        engine.register_component<button>();
+        engine.register_component<image2d>();
+        engine.register_component<uitext>();
+        engine.register_component<rect>();
+        engine.register_component<speaker>();
+        engine.register_component<speaker_core>();
+        engine.register_component<speaker_spatial>();
+        engine.register_component<bank>();
+        engine.register_component<event>();
+        engine.register_component<listener>();
+        engine.register_component<velocity>();
+        engine.register_component<acceleration>();
+        engine.register_component<rigidbody_static>();
+        engine.register_component<rigidbody_dynamic>();
+        engine.register_component<rigidbody_kinematic>();
+        engine.register_component<physics_material>();
+        engine.register_component<collider_box>();
+        engine.register_component<collider_sphere>();
+        engine.register_component<collider_capsule>();
+        engine.register_component<sensor_box>();
+        engine.register_component<sensor_sphere>();
+        engine.register_component<sensor_capsule>();
+        engine.register_component<collision>();
+    }
+
     void engine::init() {
 
         //Initialize all the modules and systems
-        engine_ecs_system.init<
-            position, orientation, scale, 
-            rendering_entity, world_image, camera, light, particle_generator, node,
-            button, image2d, uitext, rect,
-            speaker, speaker_core, speaker_spatial, bank, event, listener,
-            velocity, acceleration, rigidbody_static, rigidbody_dynamic, rigidbody_kinematic, physics_material,
-            collider_box, collider_sphere, collider_capsule,
-            sensor_box, sensor_sphere, sensor_capsule,
-            collision
-        >(
-            {
-                ecs::POSITION_CMP_ID, ecs::ORIENTATION_CMP_ID, ecs::SCALE_CMP_ID,
-                ecs::RENDERING_ENTITY_CMP_ID, ecs::WORLD_IMAGE, ecs::CAMERA_CMP_ID, ecs::LIGHT_CMP_ID, ecs::PARTICLE_GENERATOR_CMP_ID, ecs::NODE_CMP_ID,
-                ecs::BUTTON_CMP_ID, ecs::IMAGE2D_CMP_ID, ecs::UITEXT_CMP_ID, ecs::RECT_CMP_ID,
-                ecs::SPEAKER_CMP_ID, ecs::SPEAKER_CORE_CMP_ID, ecs::SPEAKER_SPATIAL_CMP_ID, ecs::BANK_CMP_ID, ecs::EVENT_CMP_ID, ecs::LISTENER_CMP_ID,
-                ecs::VELOCITY_CMP_ID, ecs::ACCELERATION_CMP_ID, ecs::RB_STATIC_CMP_ID, ecs::RB_DYNAMIC_CMP_ID, ecs::RB_KINEMATIC_CMP_ID, ecs::PHYSICS_MATERIAL_CMP_ID,
-                ecs::BOX_COLLIDER_CMP_ID, ecs::SPHERE_COLLIDER_CMP_ID, ecs::CAPSULE_COLLIDER_CMP_ID,
-                ecs::BOX_SENSOR_CMP_ID, ecs::SPHERE_SENSOR_CMP_ID, ecs::CAPSULE_SENSOR_CMP_ID,
-                ecs::COLLISION_ID
-            }
-        );
+        register_engine_components(*this);
         engine_rendering_system.init(engine_ecs_system);
 
         //// TODO: Inicializamos el OverlaySystem (esto es lo que estaba en ogre_main_loop)
@@ -194,8 +209,8 @@ namespace tasy{
 
     TASY_API tasy::vec3_f32 engine::get_AABB_size(tasy::entity ent)
     {
-		tasy::debugbreak_fail_if(!has_component(ecs::RENDERING_ENTITY_CMP_ID, ent), "This entity does not have a rendering entity component, thus it has no bounding box");
-        return engine_rendering_system.backend.get_bounding_box_size(engine_ecs_system.find<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent).rendering_entity_id);
+		tasy::debugbreak_fail_if(!has_component<tasy::rendering_entity>(ent), "This entity does not have a rendering entity component, thus it has no bounding box");
+        return engine_rendering_system.backend.get_bounding_box_size(engine_ecs_system.find<tasy::rendering_entity>(ent).rendering_entity_id);
     }
     
 
@@ -244,121 +259,123 @@ namespace tasy{
         engine_ecs_system.erase_entity(entity_id);
     }
     bool engine::erase_components_with_extra_steps_needed(const tasy::entity ent_id) {
+        (void)ent_id;
         //PHYSICS COMPONENTS======================================================================================================================================================
-        if (engine_ecs_system.has_component(ecs::VELOCITY_CMP_ID, ent_id)) {
-            erase_component<tasy::velocity>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::ACCELERATION_CMP_ID, ent_id)) {
-            erase_component<tasy::acceleration>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::RB_STATIC_CMP_ID, ent_id)) {
-            erase_component<tasy::rigidbody_static>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::RB_DYNAMIC_CMP_ID, ent_id)) {
-            erase_component<tasy::rigidbody_dynamic>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::RB_KINEMATIC_CMP_ID, ent_id)) {
-            erase_component<tasy::rigidbody_kinematic>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::BOX_COLLIDER_CMP_ID, ent_id)) {
-            erase_component<tasy::collider_box>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::SPHERE_COLLIDER_CMP_ID, ent_id)) {
-            erase_component<tasy::collider_sphere>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::CAPSULE_COLLIDER_CMP_ID, ent_id)) {
-            erase_component<tasy::collider_capsule>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::BOX_SENSOR_CMP_ID, ent_id)) {
-            erase_component<tasy::sensor_box>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::SPHERE_SENSOR_CMP_ID, ent_id)) {
-            erase_component<tasy::sensor_sphere>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::CAPSULE_SENSOR_CMP_ID, ent_id)) {
-            erase_component<tasy::sensor_capsule>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::PHYSICS_MATERIAL_CMP_ID, ent_id)) {
-            erase_component<tasy::physics_material>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::COLLISION_ID, ent_id)) {
-            erase_component<tasy::collision>(ent_id);
-        }
+        // if (engine_ecs_system.has_component<tasy::velocity>(ent_id)) {
+        //     erase_component<tasy::velocity>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::acceleration>(ent_id)) {
+        //     erase_component<tasy::acceleration>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::rigidbody_static>(ent_id)) {
+        //     erase_component<tasy::rigidbody_static>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::rigidbody_dynamic>(ent_id)) {
+        //     erase_component<tasy::rigidbody_dynamic>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::rigidbody_kinematic>(ent_id)) {
+        //     erase_component<tasy::rigidbody_kinematic>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::collider_box>(ent_id)) {
+        //     erase_component<tasy::collider_box>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::collider_sphere>(ent_id)) {
+        //     erase_component<tasy::collider_sphere>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::collider_capsule>(ent_id)) {
+        //     erase_component<tasy::collider_capsule>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::sensor_box>(ent_id)) {
+        //     erase_component<tasy::sensor_box>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::sensor_sphere>(ent_id)) {
+        //     erase_component<tasy::sensor_sphere>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::sensor_capsule>(ent_id)) {
+        //     erase_component<tasy::sensor_capsule>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::physics_material>(ent_id)) {
+        //     erase_component<tasy::physics_material>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::collision>(ent_id)) {
+        //     erase_component<tasy::collision>(ent_id);
+        // }
 
-        //RENDERING COMPONENTS===================================================================================================================================================
-        if (engine_ecs_system.has_component(ecs::CAMERA_CMP_ID, ent_id)) {
-            erase_component<tasy::camera>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::LIGHT_CMP_ID, ent_id)) {
-            erase_component<tasy::light>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::RENDERING_ENTITY_CMP_ID, ent_id)) {
-            erase_component<tasy::rendering_entity>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::WORLD_IMAGE, ent_id)) {
-            erase_component<tasy::world_image>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::PARTICLE_GENERATOR_CMP_ID, ent_id)) {
-            erase_component<tasy::particle_generator>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::IMAGE2D_CMP_ID, ent_id)) {
-            erase_component<tasy::image2d>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::NODE_CMP_ID, ent_id)) {
-            erase_component<tasy::node>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::UITEXT_CMP_ID, ent_id)) {
-            erase_component<tasy::uitext>(ent_id);
-        }
+        // //RENDERING COMPONENTS===================================================================================================================================================
+        // if (engine_ecs_system.has_component<tasy::camera>(ent_id)) {
+        //     erase_component<tasy::camera>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::light>(ent_id)) {
+        //     erase_component<tasy::light>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::rendering_entity>(ent_id)) {
+        //     erase_component<tasy::rendering_entity>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::world_image>(ent_id)) {
+        //     erase_component<tasy::world_image>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::particle_generator>(ent_id)) {
+        //    erase_component<tasy::particle_generator>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::image2d>(ent_id)) {
+        //     erase_component<tasy::image2d>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::node>(ent_id)) {
+        //     erase_component<tasy::node>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::uitext>(ent_id)) {
+        //     erase_component<tasy::uitext>(ent_id);
+        // }
 
-        //AUDIO COMPONENTS=======================================================================================================================================================
-        if (engine_ecs_system.has_component(ecs::SPEAKER_CMP_ID, ent_id)) {
-            erase_component<tasy::speaker>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::SPEAKER_CORE_CMP_ID, ent_id)) {
-            erase_component<tasy::speaker_core>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::SPEAKER_SPATIAL_CMP_ID, ent_id)) {
-            erase_component<tasy::speaker_spatial>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::SPEAKER_CORE_CMP_ID, ent_id)) {
-            erase_component<tasy::speaker_core>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::SPEAKER_SPATIAL_CMP_ID, ent_id)) {
-            erase_component<tasy::speaker_spatial>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::BANK_CMP_ID, ent_id)) {
-            erase_component<tasy::bank>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::EVENT_CMP_ID, ent_id)) {
-            erase_component<tasy::event>(ent_id);
-        }
-        if (engine_ecs_system.has_component(ecs::LISTENER_CMP_ID, ent_id)) {
-            erase_component<tasy::listener>(ent_id);
-        }
-
-        return true;
+        // //AUDIO COMPONENTS=======================================================================================================================================================
+        // if (engine_ecs_system.has_component<tasy::speaker>(ent_id)) {
+        //     erase_component<tasy::speaker>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::speaker_core>(ent_id)) {
+        //     erase_component<tasy::speaker_core>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::speaker_spatial>(ent_id)) {
+        //     erase_component<tasy::speaker_spatial>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::speaker_core>(ent_id)) {
+        //     erase_component<tasy::speaker_core>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::speaker_spatial>(ent_id)) {
+        //     erase_component<tasy::speaker_spatial>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::bank>(ent_id)) {
+        //     erase_component<tasy::bank>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::event>(ent_id)) {
+        //     erase_component<tasy::event>(ent_id);
+        // }
+        // if (engine_ecs_system.has_component<tasy::listener>(ent_id)) {
+        //     erase_component<tasy::listener>(ent_id);
+        // }
+        tasy::unimplemented_fail(
+            "unimplemented: refactoring ecs"
+        );
     }
 
     TASY_API void engine::set_rendering_entity_visibility(const tasy::entity ent, const bool visible) {
-        tasy::node& node = find_component<tasy::node>(ecs::NODE_CMP_ID, ent);
+        tasy::node& node = find_component<tasy::node>(ent);
         node.visible = visible;
     }
     TASY_API bool engine::get_rendering_entity_is_visible(const tasy::entity ent) {
-        tasy::node& node = find_component<tasy::node>(ecs::NODE_CMP_ID, ent);
+        tasy::node& node = find_component<tasy::node>(ent);
         return node.visible;
     }
     TASY_API void engine::toggle_rendering_entity_visibility(const tasy::entity ent) {
-        tasy::node& node = find_component<tasy::node>(ecs::NODE_CMP_ID, ent);
+        tasy::node& node = find_component<tasy::node>(ent);
         node.visible = !node.visible;
     }
 
     TASY_API void engine::look_towards_point(tasy::entity ent, vec3_f32 point, vec3_f32 upwards)
     {
         //FAILS IF ENTITY DOES NOT HAVE ORIENTATION OR POSITION
-        tasy::debugbreak_fail_if(!has_component(ecs::ORIENTATION_CMP_ID, ent) || !has_component(ecs::POSITION_CMP_ID, ent), "This entity does not posess either orientation or position");
-        auto& pos = find_component<tasy::position>(ecs::POSITION_CMP_ID, ent);
-        auto& orient = find_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent);
+        tasy::debugbreak_fail_if(!has_component<tasy::orientation>(ent) || !has_component<tasy::position>(ent), "This entity does not posess either orientation or position");
+        auto& pos = find_component<tasy::position>(ent);
+        auto& orient = find_component<tasy::orientation>(ent);
         vec3_f32 direction_vec = point - pos.pos;
         const auto versor_pointing_dir = tasy::versor_look_z_up_lh(
             // XXX: Ogre's local coordinate systems are right-handed, thus resulting in a backwards forward vector for objects.
@@ -369,7 +386,7 @@ namespace tasy{
             -direction_vec,
             upwards
         );
-        //auto quat_expected = engine_rendering_system.backend.node_look_at(point, find_component<tasy::node>(ecs::NODE_CMP_ID,ent).node_id);
+        //auto quat_expected = engine_rendering_system.backend.node_look_at(point, find_component<tasy::node>(ent).node_id);
         orient.ori = versor_pointing_dir.into();//quat_expected;
         //std::cout << "expected: " << quat_expected.i << ' ' << quat_expected.j << ' ' << quat_expected.k << ' ' << quat_expected.r<<" --> "
           //  << versor_pointing_dir.i << ' ' << versor_pointing_dir.j << ' ' << versor_pointing_dir.k << ' ' << versor_pointing_dir.r<<'\n';
@@ -377,18 +394,18 @@ namespace tasy{
 
     TASY_API void engine::look_towards_entity(tasy::entity ent, tasy::entity entity_look_at, vec3_f32 upwards)
     {
-        tasy::debugbreak_fail_if(!has_component(ecs::POSITION_CMP_ID, entity_look_at), "The entity you are trying to look at has no position");
-        look_towards_point(ent, find_component<tasy::position>(ecs::POSITION_CMP_ID, entity_look_at).pos, upwards);
+        tasy::debugbreak_fail_if(!has_component<tasy::position>(entity_look_at), "The entity you are trying to look at has no position");
+        look_towards_point(ent, find_component<tasy::position>(entity_look_at).pos, upwards);
     }
     void engine::look_towards_direction(tasy::entity ent, vec3_f32 direction, vec3_f32 upwards) {
-		look_towards_point(ent, find_component<tasy::position>(ecs::POSITION_CMP_ID, ent).pos + direction, upwards);
+		look_towards_point(ent, find_component<tasy::position>(ent).pos + direction, upwards);
     }
 
     void engine::set_orientation_euler_xyz_radians(tasy::entity ent, vec3_f32 euler_radians)
     {
-        tasy::debugbreak_fail_if(!has_component(ecs::ORIENTATION_CMP_ID, ent), "This entity has no orientation component");
+        tasy::debugbreak_fail_if(!has_component<tasy::orientation>(ent), "This entity has no orientation component");
 
-        auto& orient = find_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent);
+        auto& orient = find_component<tasy::orientation>(ent);
 
         const auto qx = tasy::quaternion_from_axis_angle(tasy::vec3_f32{ 1.0f, 0.0f, 0.0f }, euler_radians.x());
         const auto qy = tasy::quaternion_from_axis_angle(tasy::vec3_f32{ 0.0f, 1.0f, 0.0f }, euler_radians.y());
@@ -406,9 +423,9 @@ namespace tasy{
 
     TASY_API void engine::rotate_orientation_euler_xyz(tasy::entity ent, vec3_f32 euler_degrees)
     {
-        tasy::debugbreak_fail_if(!has_component(ecs::ORIENTATION_CMP_ID, ent), "This entity has no orientation component");
+        tasy::debugbreak_fail_if(!has_component<tasy::orientation>(ent), "This entity has no orientation component");
 
-        auto& orient = find_component<tasy::orientation>(ecs::ORIENTATION_CMP_ID, ent);
+        auto& orient = find_component<tasy::orientation>(ent);
 
         constexpr float k_deg_to_rad = 0.01745329251994329577f;
         const auto euler_radians = euler_degrees * k_deg_to_rad;
@@ -493,58 +510,41 @@ namespace tasy{
     }
 
     TASY_API void engine::stop_all_entity_animations(tasy::entity ent_id) {
-        debugbreak_fail_if(has_component(ecs::RENDERING_ENTITY_CMP_ID, ent_id), "Error: trying to stop all entity animations from an entity with no rendering component. Thats cannot be done");
-        engine_rendering_system.backend.stop_all_entity_animations(find_component<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id).rendering_entity_id);
+        debugbreak_fail_if(has_component<tasy::rendering_entity>(ent_id), "Error: trying to stop all entity animations from an entity with no rendering component. Thats cannot be done");
+        engine_rendering_system.backend.stop_all_entity_animations(find_component<tasy::rendering_entity>(ent_id).rendering_entity_id);
     }
 
     TASY_API void engine::play_animation(tasy::entity ent_id, std::string anim_name)
     {
-        tasy::debugbreak_fail_if(!engine_ecs_system.has_component(ecs::RENDERING_ENTITY_CMP_ID,ent_id), "This entity does not have a rendering entity attached, so it cannot have animations");
-        auto f = find_component<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id);
+        tasy::debugbreak_fail_if(!engine_ecs_system.has_component<tasy::rendering_entity>(ent_id), "This entity does not have a rendering entity attached, so it cannot have animations");
+        auto f = find_component<tasy::rendering_entity>(ent_id);
         engine_rendering_system.backend.play_animation(f.rendering_entity_id, anim_name);
     }
 
     TASY_API void engine::stop_animation(tasy::entity ent_id, std::string anim_name)
     {
-        tasy::debugbreak_fail_if(!engine_ecs_system.has_component(ecs::RENDERING_ENTITY_CMP_ID, ent_id), "This entity does not have a rendering entity attached, so it cannot have animations");
-        auto f = find_component<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id);
+        tasy::debugbreak_fail_if(!engine_ecs_system.has_component<tasy::rendering_entity>(ent_id), "This entity does not have a rendering entity attached, so it cannot have animations");
+        auto f = find_component<tasy::rendering_entity>(ent_id);
         engine_rendering_system.backend.stop_animation(f.rendering_entity_id, anim_name);
     }
 
     TASY_API std::vector<std::string> engine::get_all_entity_animations(tasy::entity ent_id)
     {
-        tasy::debugbreak_fail_if(!engine_ecs_system.has_component(ecs::RENDERING_ENTITY_CMP_ID, ent_id), "This entity does not have a rendering entity attached, so it cannot have animations");
-        auto f = find_component<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id);
+        tasy::debugbreak_fail_if(!engine_ecs_system.has_component<tasy::rendering_entity>(ent_id), "This entity does not have a rendering entity attached, so it cannot have animations");
+        auto f = find_component<tasy::rendering_entity>(ent_id);
         return engine_rendering_system.backend.print_all_animations_names_for_entity(f.rendering_entity_id);
     }
 
     TASY_API std::vector<std::string> engine::get_all_entity_animations_currently_playing(tasy::entity ent_id)
     {
-        tasy::debugbreak_fail_if(!engine_ecs_system.has_component(ecs::RENDERING_ENTITY_CMP_ID, ent_id), "This entity does not have a rendering entity attached, so it cannot have animations");
-        auto f = find_component<tasy::rendering_entity>(ecs::RENDERING_ENTITY_CMP_ID, ent_id);
+        tasy::debugbreak_fail_if(!engine_ecs_system.has_component<tasy::rendering_entity>(ent_id), "This entity does not have a rendering entity attached, so it cannot have animations");
+        auto f = find_component<tasy::rendering_entity>(ent_id);
         return engine_rendering_system.backend.print_all_entity_animations_currently_playing(f.rendering_entity_id);
     }
 
 #pragma endregion
 
 #pragma region Components
-
-    TASY_API bool engine::has_component(tasy::entity ent_id, ecs::cmp_ids cmp_id) const
-    {
-        return engine_ecs_system.has_component(cmp_id, ent_id);
-    }
-    TASY_API bool engine::has_component(tasy::component cmp_id, tasy::entity ent_id) const
-    {
-        return engine_ecs_system.has_component(cmp_id, ent_id);
-    }
-
-    void engine::unregister_component(tasy::component cmp_id) {
-        engine_ecs_system.unregister_component(cmp_id);
-    }
-
-    tasy::component engine::get_cmp_id(ecs::cmp_ids cmp_enum_value) {
-        return engine_ecs_system.get_cmp_id(cmp_enum_value);
-    }
 
     TASY_API void engine::set_sky_dome(const std::string& png_path, float curvature, float tiling, float distance, bool draw_first)
     {
@@ -557,24 +557,24 @@ namespace tasy{
 
     void engine::scale_proportionally_to_width(tasy::entity id, float measure)
     {
-		debugbreak_fail_if(!has_component(ecs::SCALE_CMP_ID, id), "This entity has no rendering_entity component");
-        auto& scale = find_component<tasy::scale>(ecs::SCALE_CMP_ID, id);
+		debugbreak_fail_if(!has_component<tasy::scale>(id), "This entity has no rendering_entity component");
+        auto& scale = find_component<tasy::scale>(id);
         auto size = get_AABB_size(id);
         scale.scale = scale.scale * measure /size.x();
     }
 
     void engine::scale_proportionally_to_height(tasy::entity id, float measure)
     {
-        debugbreak_fail_if(!has_component(ecs::SCALE_CMP_ID, id), "This entity has no rendering_entity component");
-        auto& scale = find_component<tasy::scale>(ecs::SCALE_CMP_ID, id);
+        debugbreak_fail_if(!has_component<tasy::scale>(id), "This entity has no rendering_entity component");
+        auto& scale = find_component<tasy::scale>(id);
         auto size = get_AABB_size(id);
         scale.scale = scale.scale * measure / size.y();
     }
 
     void engine::scale_proportionally_to_depth(tasy::entity id, float measure)
     {
-        debugbreak_fail_if(!has_component(ecs::SCALE_CMP_ID, id), "This entity has no rendering_entity component");
-        auto& scale = find_component<tasy::scale>(ecs::SCALE_CMP_ID, id);
+        debugbreak_fail_if(!has_component<tasy::scale>(id), "This entity has no rendering_entity component");
+        auto& scale = find_component<tasy::scale>(id);
         auto size = get_AABB_size(id);
         scale.scale = scale.scale * measure / size.z();
     }
@@ -590,21 +590,21 @@ namespace tasy{
 
     TASY_API void engine::play_event(tasy::entity entID)
     {
-        auto& evt = engine_ecs_system.find<tasy::event>(ecs::EVENT_CMP_ID, entID);
+        auto& evt = engine_ecs_system.find<tasy::event>(entID);
         engine_audio.load_event(evt);
         engine_audio.play_event(audio::event_handle{ evt.instance });
     }
 
     TASY_API bool engine::set_event_parameter(tasy::entity entID, const std::string& parameter_name, float f_value) {
 
-        auto& evt = engine_ecs_system.find<tasy::event>(ecs::EVENT_CMP_ID, entID);
+        auto& evt = engine_ecs_system.find<tasy::event>(entID);
         bool parameter_changed = engine_audio.set_event_parameter(audio::event_handle{ evt.instance }, parameter_name, f_value);
         return parameter_changed;
     }
 
     TASY_API bool engine::get_event_parameter(tasy::entity entID, const std::string& parameter_name, float &f_value) {
 
-        auto& evt = engine_ecs_system.find<tasy::event>(ecs::EVENT_CMP_ID, entID);
+        auto& evt = engine_ecs_system.find<tasy::event>(entID);
         bool parameter_changed = engine_audio.get_event_parameter(audio::event_handle{ evt.instance }, parameter_name, f_value);
         return parameter_changed;
     }
@@ -672,11 +672,7 @@ namespace tasy{
     void engine::update_all_buttons()
     {
         std::pair<int, int> screen_size = get_screen_size();
-        auto buttons_view = engine_ecs_system.iter_leading<tasy::button&, const tasy::image2d&, const tasy::rect&>(
-            ecs::BUTTON_CMP_ID,
-            ecs::IMAGE2D_CMP_ID,
-            ecs::RECT_CMP_ID
-        );
+        auto buttons_view = engine_ecs_system.iter_leading<tasy::button&, const tasy::image2d&, const tasy::rect&>();
         for (auto [entity_id, button, image, rect] : buttons_view) {
             if (!image.visible || !engine_rendering_system.backend.tasy_ui.is_panel_visible(get_image_panel(entity_id))) continue;
             // FIXME: choose
@@ -689,9 +685,9 @@ namespace tasy{
 
     /*TASY_API void engine::update_button(tasy::entity ent, int screen_w, int screen_h)
     {
-        auto& btn = find_component<tasy::button>(tasy::ecs::BUTTON_CMP_ID, ent);
+        auto& btn = find_component<tasy::button>(ent);
 
-        auto& rect = find_component<tasy::rect>(tasy::ecs::RECT_CMP_ID, ent);
+        auto& rect = find_component<tasy::rect>(ent);
 
         engine_input.update_button(btn, rect, screen_w, screen_h);
     }*/

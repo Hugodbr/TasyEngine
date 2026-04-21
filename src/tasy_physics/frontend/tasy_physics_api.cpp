@@ -28,55 +28,55 @@ namespace tasy {
 		cmd.action = EntityChangeType::DESTROY;
 		pw.entity_change_cmd_buffer.push_back(cmd);
 
-		if (ecs.has_component(ecs::BOX_COLLIDER_CMP_ID, entity)) {
-			ecs.erase<tasy::collider_box>(ecs::BOX_COLLIDER_CMP_ID, entity);
+		if (ecs.has_component<tasy::collider_box>(entity)) {
+			ecs.erase_ok<tasy::collider_box>(entity);
 #ifdef _DEBUG
-			std::cout << "Box collider component erased? " << (!ecs.has_component(ecs::BOX_COLLIDER_CMP_ID, entity) ? "Yes" : "No") << std::endl;
+			std::cout << "Box collider component erased? " << (!ecs.has_component<tasy::collider_box>(entity) ? "Yes" : "No") << std::endl;
 #endif // _DEBUG
 		}
-		else if (ecs.has_component(ecs::CAPSULE_COLLIDER_CMP_ID, entity)) {
-			ecs.erase<tasy::collider_capsule>(ecs::CAPSULE_COLLIDER_CMP_ID, entity);
+		else if (ecs.has_component<tasy::collider_capsule>(entity)) {
+			ecs.erase_ok<tasy::collider_capsule>(entity);
 #ifdef _DEBUG
-			std::cout << "Capsule collider component erased? " << (!ecs.has_component(ecs::CAPSULE_COLLIDER_CMP_ID, entity) ? "Yes" : "No") << std::endl;
+			std::cout << "Capsule collider component erased? " << (!ecs.has_component<tasy::collider_capsule>(entity) ? "Yes" : "No") << std::endl;
 #endif // _DEBUG
 		}
-		else if (ecs.has_component(ecs::SPHERE_COLLIDER_CMP_ID, entity)) {
-			ecs.erase<tasy::collider_sphere>(ecs::SPHERE_COLLIDER_CMP_ID, entity);
+		else if (ecs.has_component<tasy::collider_sphere>(entity)) {
+			ecs.erase_ok<tasy::collider_sphere>(entity);
 #ifdef _DEBUG
-			std::cout << "Sphere collider component erased? " << (!ecs.has_component(ecs::SPHERE_COLLIDER_CMP_ID, entity) ? "Yes" : "No") << std::endl;
-#endif // _DEBUG
-		}
-
-		if (ecs.has_component(ecs::BOX_SENSOR_CMP_ID, entity)) {
-			ecs.erase<tasy::sensor_box>(ecs::BOX_SENSOR_CMP_ID, entity);
-#ifdef _DEBUG
-			std::cout << "Box sensor component erased? " << (!ecs.has_component(ecs::BOX_SENSOR_CMP_ID, entity) ? "Yes" : "No") << std::endl;
-#endif // _DEBUG
-		}
-		else if (ecs.has_component(ecs::CAPSULE_SENSOR_CMP_ID, entity)) {
-			ecs.erase<tasy::sensor_capsule>(ecs::CAPSULE_SENSOR_CMP_ID, entity);
-#ifdef _DEBUG
-			std::cout << "Capsule sensor component erased? " << (!ecs.has_component(ecs::CAPSULE_SENSOR_CMP_ID, entity) ? "Yes" : "No") << std::endl;
-#endif // _DEBUG
-		}
-		else if (ecs.has_component(ecs::SPHERE_COLLIDER_CMP_ID, entity)) {
-			ecs.erase<tasy::sensor_sphere>(ecs::SPHERE_COLLIDER_CMP_ID, entity);
-#ifdef _DEBUG
-			std::cout << "Sphere sensor component erased? " << (!ecs.has_component(ecs::SPHERE_SENSOR_CMP_ID, entity) ? "Yes" : "No") << std::endl;
+			std::cout << "Sphere collider component erased? " << (!ecs.has_component<tasy::collider_sphere>(entity) ? "Yes" : "No") << std::endl;
 #endif // _DEBUG
 		}
 
-		if (ecs.has_component(ecs::PHYSICS_MATERIAL_CMP_ID, entity)) {
-			ecs.erase<tasy::physics_material>(ecs::PHYSICS_MATERIAL_CMP_ID, entity);
+		if (ecs.has_component<tasy::sensor_box>(entity)) {
+			ecs.erase_ok<tasy::sensor_box>(entity);
 #ifdef _DEBUG
-			std::cout << "Material component erased? " << (!ecs.has_component(ecs::PHYSICS_MATERIAL_CMP_ID, entity) ? "Yes" : "No") << std::endl;
+			std::cout << "Box sensor component erased? " << (!ecs.has_component<tasy::sensor_box>(entity) ? "Yes" : "No") << std::endl;
+#endif // _DEBUG
+		}
+		else if (ecs.has_component<tasy::sensor_capsule>(entity)) {
+			ecs.erase_ok<tasy::sensor_capsule>(entity);
+#ifdef _DEBUG
+			std::cout << "Capsule sensor component erased? " << (!ecs.has_component<tasy::sensor_capsule>(entity) ? "Yes" : "No") << std::endl;
+#endif // _DEBUG
+		}
+		else if (ecs.has_component<tasy::sensor_sphere>(entity)) {
+			ecs.erase_ok<tasy::sensor_sphere>(entity);
+#ifdef _DEBUG
+			std::cout << "Sphere sensor component erased? " << (!ecs.has_component<tasy::sensor_sphere>(entity) ? "Yes" : "No") << std::endl;
 #endif // _DEBUG
 		}
 
-		if (ecs.has_component(ecs::COLLISION_ID, entity)) {
-			ecs.erase<tasy::collision>(ecs::COLLISION_ID, entity);
+		if (ecs.has_component<tasy::physics_material>(entity)) {
+			ecs.erase_ok<tasy::physics_material>(entity);
 #ifdef _DEBUG
-			std::cout << "Collision component erased? " << (!ecs.has_component(ecs::COLLISION_ID, entity) ? "Yes" : "No") << std::endl;
+			std::cout << "Material component erased? " << (!ecs.has_component<tasy::physics_material>(entity) ? "Yes" : "No") << std::endl;
+#endif // _DEBUG
+		}
+
+		if (ecs.has_component<tasy::collision>(entity)) {
+			ecs.erase_ok<tasy::collision>(entity);
+#ifdef _DEBUG
+			std::cout << "Collision component erased? " << (!ecs.has_component<tasy::collision>(entity) ? "Yes" : "No") << std::endl;
 #endif // _DEBUG
 		}
 
@@ -137,10 +137,10 @@ namespace tasy {
 
 	void physics_api::add_rb_static_cmp(ecs& ecs, entity ent, physics_world& pw, rigidbody_static& rs_cmp)
 	{
-		ecs.add_component(ecs::RB_STATIC_CMP_ID, ent, rs_cmp);
+		ecs.add_component<tasy::rigidbody_static>(ent, rs_cmp);
 
-		if (!ecs.has_component(ecs::VELOCITY_CMP_ID, ent)) {
-			ecs.add_component<velocity>(ecs::VELOCITY_CMP_ID, ent);
+		if (!ecs.has_component<tasy::velocity>(ent)) {
+			ecs.add_component<tasy::velocity>(ent);
 		}
 
 		add_rb_static_cmd cmd;
@@ -150,16 +150,14 @@ namespace tasy {
 
 	void physics_api::add_rb_dynamic_cmp(ecs& ecs, entity ent, physics_world& pw, rigidbody_dynamic& rd_cmp)
 	{
-		ecs.add_component(ecs::RB_DYNAMIC_CMP_ID, ent, rd_cmp);
+		ecs.add_component<tasy::rigidbody_dynamic>(ent, rd_cmp);
 
-		if (!ecs.has_component(ecs::VELOCITY_CMP_ID, ent)) {
-			auto vel = tasy::velocity();
-			ecs.add_component<velocity>(ecs::VELOCITY_CMP_ID, ent, vel);
+		if (!ecs.has_component<tasy::velocity>(ent)) {
+			ecs.add_component<tasy::velocity>(ent);
 		}
 		// SHOULD BE READ ONLY
-		if (!ecs.has_component(ecs::ACCELERATION_CMP_ID, ent)) {
-			auto acc = tasy::acceleration();
-			ecs.add_component<acceleration>(ecs::ACCELERATION_CMP_ID, ent, acc);
+		if (!ecs.has_component<tasy::acceleration>(ent)) {
+			ecs.add_component<tasy::acceleration>(ent);
 		}
 
 		add_rb_dynamic_cmd cmd;
@@ -169,15 +167,13 @@ namespace tasy {
 
 	void physics_api::add_rb_kinematic_cmp(ecs& ecs, entity ent, physics_world& pw, rigidbody_kinematic& rk_cmp)
 	{
-		ecs.add_component(ecs::RB_KINEMATIC_CMP_ID, ent, rk_cmp);
+		ecs.add_component<tasy::rigidbody_kinematic>(ent, rk_cmp);
 
-		if (!ecs.has_component(ecs::VELOCITY_CMP_ID, ent)) {
-			auto vel = tasy::velocity();
-			ecs.add_component<velocity>(ecs::VELOCITY_CMP_ID, ent, vel);
+		if (!ecs.has_component<tasy::velocity>(ent)) {
+			ecs.add_component<tasy::velocity>(ent);
 		}
-		if (!ecs.has_component(ecs::ACCELERATION_CMP_ID, ent)) {
-			auto acc = tasy::acceleration();
-			ecs.add_component<acceleration>(ecs::ACCELERATION_CMP_ID, ent, acc);
+		if (!ecs.has_component<tasy::acceleration>(ent)) {
+			ecs.add_component<tasy::acceleration>(ent);
 		}
 
 		add_rb_kinematic_cmd cmd;
@@ -187,7 +183,7 @@ namespace tasy {
 
 	void physics_api::add_collider_cmp(ecs& ecs, entity ent, physics_world& pw, geometry_type geo_type, vec3_f32 aabb, bool sensor)
 	{
-		const auto& sc = ecs.find<tasy::scale>(tasy::ecs::SCALE_CMP_ID, ent);
+		const auto& sc = ecs.find<tasy::scale>(ent);
 		//std::cout << "scale en add collider: " << sc.scale << std::endl;
 
 
@@ -280,7 +276,7 @@ namespace tasy {
 
 	void physics_api::add_box_collider_cmp(ecs& ecs, entity ent, physics_world &pw, collider_box cb_cmp)
 	{
-		ecs.add_component(ecs::BOX_COLLIDER_CMP_ID, ent, cb_cmp);
+		ecs.add_component<tasy::collider_box>(ent, cb_cmp);
 
 		add_collider_cmd cmd(ent, cb_cmp.type, cb_cmp);
 		pw.add_collider_cmd_buffer.push_back(cmd);
@@ -288,7 +284,7 @@ namespace tasy {
 
 	void physics_api::add_sphere_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_sphere cs_cmp)
 	{
-		ecs.add_component(ecs::SPHERE_COLLIDER_CMP_ID, ent, cs_cmp);
+		ecs.add_component<tasy::collider_sphere>(ent, cs_cmp);
 
 		add_collider_cmd cmd(ent, cs_cmp.type, cs_cmp);
 		pw.add_collider_cmd_buffer.push_back(cmd);
@@ -296,7 +292,7 @@ namespace tasy {
 
 	void physics_api::add_capsule_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_capsule cc_cmp)
 	{
-		ecs.add_component(ecs::CAPSULE_COLLIDER_CMP_ID, ent, cc_cmp);
+		ecs.add_component<tasy::collider_capsule>(ent, cc_cmp);
 
 		add_collider_cmd cmd(ent, cc_cmp.type, cc_cmp);
 		pw.add_collider_cmd_buffer.push_back(cmd);
@@ -314,7 +310,7 @@ namespace tasy {
 
 	void physics_api::add_box_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_box sb_cmp)
 	{
-		ecs.add_component(ecs::BOX_SENSOR_CMP_ID, ent, sb_cmp);
+		ecs.add_component<tasy::sensor_box>(ent, sb_cmp);
 
 		add_sensor_cmd cmd(ent, sb_cmp.type, sb_cmp);
 		pw.add_sensor_cmd_buffer.push_back(cmd);
@@ -322,7 +318,7 @@ namespace tasy {
 
 	void physics_api::add_sphere_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_sphere ss_cmp)
 	{
-		ecs.add_component(ecs::SPHERE_SENSOR_CMP_ID, ent, ss_cmp);
+		ecs.add_component<tasy::sensor_sphere>(ent, ss_cmp);
 
 		add_sensor_cmd cmd(ent, ss_cmp.type, ss_cmp);
 		pw.add_sensor_cmd_buffer.push_back(cmd);
@@ -330,7 +326,7 @@ namespace tasy {
 
 	void physics_api::add_capsule_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_capsule sc_cmp)
 	{
-		ecs.add_component(ecs::CAPSULE_SENSOR_CMP_ID, ent, sc_cmp);
+		ecs.add_component<tasy::sensor_capsule>(ent, sc_cmp);
 
 		add_sensor_cmd cmd(ent, sc_cmp.type, sc_cmp);
 		pw.add_sensor_cmd_buffer.push_back(cmd);
@@ -344,7 +340,7 @@ namespace tasy {
 
 	void physics_api::add_material_cmp(ecs& ecs, entity ent, physics_world& pw, const physics_material& pm_cmp)
 	{
-		ecs.add_component(ecs::PHYSICS_MATERIAL_CMP_ID, ent, pm_cmp);
+		ecs.add_component<tasy::physics_material>(ent, pm_cmp);
 
 		add_material_cmd cmd(ent, pm_cmp);
 		pw.add_material_cmd_buffer.push_back(cmd);

@@ -55,10 +55,10 @@ namespace game_physics_updated {
         rbk.linear_damping_coef = 0.5;
         eng->add_component<tasy::rigidbody_kinematic>(happy_cube_Kin, rbk);
         eng->add_component<tasy::collider_box>(happy_cube_Kin);
-        auto& pos_d = eng->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, happy_cube_Kin);
+        auto& pos_d = eng->find_component<tasy::position>(happy_cube_Kin);
         pos_d.pos.y() = 3.0f;
 
-        auto& vel_k = eng->find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, happy_cube_Kin);
+        auto& vel_k = eng->find_component<tasy::velocity>(happy_cube_Kin);
         vel_k.linear.y() = 1.0f;
         vel_k.angular_world.y() = 0.1f;
         vel_k.angular_body.x() = 1.0f;
@@ -73,7 +73,7 @@ namespace game_physics_updated {
         //cb_d.half_y = 0.5f;
         //cb_d.half_z = 0.5f;
         //engine->add_component<tasy::collider_box>(happy_cube_Dyn, cb_d);
-        //auto& pos_d = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, happy_cube_Dyn);
+        //auto& pos_d = engine->find_component<tasy::position>(happy_cube_Dyn);
         //pos_d.pos.y() = 3.0f;
 
         // STATIC
@@ -85,16 +85,16 @@ namespace game_physics_updated {
         //cb_s.half_y = 0.5f;
         //cb_s.half_z = 0.5f;
         //engine->add_component<tasy::collider_box>(happy_cube_Sta, cb_s);
-        //auto& pos_s = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, happy_cube_Sta);
+        //auto& pos_s = engine->find_component<tasy::position>(happy_cube_Sta);
         //pos_s.pos.y() = 0.0f;
 
 
 
-        //auto* vel = &engine->find_component_ok<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, happy_cube);
+        //auto* vel = &engine->find_component_ok<tasy::velocity>(happy_cube);
     }
 
     void update_physics_test(tasy::engine* eng) {
-        //auto& vel_k = engine->find_component<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, happy_cube_Kin);
+        //auto& vel_k = engine->find_component<tasy::velocity>(happy_cube_Kin);
         //vel_k.linear.y() = 1.0f;
         (void)eng;
     }
@@ -115,7 +115,7 @@ namespace game_physics_updated {
             (spk_ent, spk);
 
         //Si queremos cambiar el volumen por ejemplo:
-        auto* core = &eng->find_component<tasy::speaker_core>(tasy::ecs::SPEAKER_CORE_CMP_ID, spk_ent);
+        auto* core = &eng->find_component<tasy::speaker_core>(spk_ent);
 
         core->volume = 0.5;
 
@@ -186,12 +186,12 @@ namespace game_physics_updated {
 
         //(void)eng;
 
-        tag_camera_id = eng->register_component<tag_camera>("TagCamera", "tag_camera",
+        tag_camera_id = eng->register_component_with_scripting<tag_camera>("TagCamera", "tag_camera",
             []([[maybe_unused]]auto& usertype) {});
 
 
         //____COMPONENTE PROPIO____
-        tag_player_id = eng->register_component<tag_player>("TagPlayer", "tag_player",
+        tag_player_id = eng->register_component_with_scripting<tag_player>("TagPlayer", "tag_player",
             [](auto& usertype) {
             usertype["player_id"] = &tag_player::player_id;
             }); 
@@ -199,13 +199,13 @@ namespace game_physics_updated {
 
     void update_lua_macro_test(tasy::engine* eng) {
         // Aquí podríamos actualizar cosas cada frame si fuera necesario
-        eng->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent).pos.x() += static_cast<float>(1.0f * eng->get_dt());
+        eng->find_component<tasy::position>(ogre_ent).pos.x() += static_cast<float>(1.0f * eng->get_dt());
 
         // ¡LA HEMOS ENCONTRADO! 'cam_ent_id' es el ID de la cámara creada por Lua.
         eng->look_towards_entity(THE_CAMERA, ogre_ent, tasy::vec3_f32{ 0, 1, 0 });
         
 
-        auto& rect = eng->find_component<tasy::rect>(tasy::ecs::RECT_CMP_ID, image_ent);
+        auto& rect = eng->find_component<tasy::rect>(image_ent);
         rect.position.x() += 0.01f * (float)eng->get_dt();
         rect.position.y() += 0.01f * (float)eng->get_dt();
 
@@ -290,9 +290,9 @@ namespace game_physics_updated {
         //engine->erase_component<tasy::rendering_entity>(ogre_ent); // Probamos a borrar el componente de renderizado y ver que no se muestra
 
         //MOVING OGRE
-        //auto& ogre_scale = engine->find_component<tasy::scale>(tasy::ecs::SCALE_CMP_ID, ogre_ent);
+        //auto& ogre_scale = engine->find_component<tasy::scale>(ogre_ent);
         //ogre_scale.scale = tasy::vec3_f32{ 100, 100, 100 };
-        //auto& ogre_pos = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
+        //auto& ogre_pos = engine->find_component<tasy::position>(ogre_ent);
         //ogre_pos.pos = tasy::vec3_f32{ 0, 0, -0 };
 
     }
@@ -307,7 +307,7 @@ namespace game_physics_updated {
     void prueba_world_image(tasy::engine* eng) {
 		world_image_test_ent = eng->create_entity_with_transform();
 		eng->add_component<tasy::world_image>(world_image_test_ent, "assets/2D/stone_bricks.png");
-		eng->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, world_image_test_ent).pos = tasy::vec3_f32{ 0,0,0 };
+		eng->find_component<tasy::position>(world_image_test_ent).pos = tasy::vec3_f32{ 0,0,0 };
 		eng->look_towards_entity(world_image_test_ent, THE_CAMERA, tasy::vec3_f32{ 0,1,0 });
 
         tasy::particle_generator p_gen_data{ tasy::make_particle_generator_default() };
@@ -332,7 +332,7 @@ namespace game_physics_updated {
         eng->add_component<tasy::particle_generator>(world_image_test_ent, p_gen_data);
     }
     void input_based_entity_movement(tasy::engine* eng, tasy::entity ent) {
-        auto& pos = eng->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ent);
+        auto& pos = eng->find_component<tasy::position>(ent);
 
         if (eng->get_key(tasy::input::Key::W)) {
             pos.pos += tasy::vec3_f32{ 0,0,1 } * 5.0f * (float)eng->get_dt();
@@ -362,7 +362,7 @@ namespace game_physics_updated {
     {
         eng->add_component<tasy::camera>(THE_CAMERA = eng->create_entity_with_transform());
         float point = 12.0f;
-        eng->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, THE_CAMERA).pos = tasy::vec3_f32{ point, point, point };
+        eng->find_component<tasy::position>(THE_CAMERA).pos = tasy::vec3_f32{ point, point, point };
         eng->look_towards_point(THE_CAMERA, tasy::vec3_f32{ 0, 0, 0 }, tasy::vec3_f32{ 0, 1, 0 });
         eng->set_as_main_camera(THE_CAMERA);
     }
@@ -382,18 +382,16 @@ namespace game_physics_updated {
     void bind_lua_entities(tasy::engine* eng) {
 
         // camara
-        auto vista_camara = eng->iter<tag_camera>(tag_camera_id);
+        auto vista_camara = eng->iter<tag_camera>();
         for (auto [cam_ent_id, tag] : vista_camara) {
             THE_CAMERA = cam_ent_id;
-			//auto var = engine->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, THE_CAMERA).pos;
+			//auto var = engine->find_component<tasy::position>(THE_CAMERA).pos;
             eng->set_as_main_camera(THE_CAMERA);
             eng->look_towards_point(THE_CAMERA, tasy::vec3_f32{ 0, 0, 0 }, tasy::vec3_f32{ 0, 1, 0 });
         }
 
         // jugador exigiendo que tenga position y orientation para que Ogre no crashee
-        auto vista_jugador = eng->iter<tag_player, tasy::position, tasy::orientation>(
-            tag_player_id, tasy::ecs::POSITION_CMP_ID, tasy::ecs::ORIENTATION_CMP_ID
-        );
+        auto vista_jugador = eng->iter<tag_player, tasy::position, tasy::orientation>();
 
         for (auto [jug_ent_id, tag, pos, ori] : vista_jugador) {
             world_image_test_ent = jug_ent_id;
@@ -408,12 +406,12 @@ namespace game_physics_updated {
     void update_third_person_camera(tasy::engine* eng)
     {
         // Posicion
-        tasy::position& player_pos_cmp = eng->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
+        tasy::position& player_pos_cmp = eng->find_component<tasy::position>(ogre_ent);
 
         tasy::vec3_f32 player_pos = player_pos_cmp.pos;
 
         // Forward del player 
-        auto& player_ori = eng->find_component<tasy::orientation>(tasy::ecs::ORIENTATION_CMP_ID, ogre_ent);
+        auto& player_ori = eng->find_component<tasy::orientation>(ogre_ent);
 
         // Convertimos orientacion a forward (siendo el frontal -z)
         tasy::versor_f32 q = tasy::versor_f32::from(player_ori.ori);
@@ -430,7 +428,7 @@ namespace game_physics_updated {
             - forward * distance;            //Z
 
         // Apply Camera Position
-        auto& cam_pos_cmp = eng->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, THE_CAMERA);
+        auto& cam_pos_cmp = eng->find_component<tasy::position>(THE_CAMERA);
 
         cam_pos_cmp.pos = cam_pos;
 
@@ -465,6 +463,7 @@ namespace game_physics_updated {
     tasy::entity test_text_in_scene;
     void init_text_ui_test(tasy::engine* eng) {
         auto panel = eng->add_new_panel(true);
+        (void)panel;
         tasy::uitext text{};
         text.text = "This is a test!";
         text.font_path = "assets/Roboto-Regular.ttf";
@@ -472,12 +471,20 @@ namespace game_physics_updated {
         text.char_size = 24;
         text.visible = true;
         test_text_in_scene = eng->create_entity();
-        eng->add_component<tasy::uitext>(test_text_in_scene, panel, text, tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{0.5f,0.5f}, true);
+        
+        eng->add_component<tasy::uitext>(test_text_in_scene, text);
+        tasy::unimplemented_fail(
+            "unimplemented: the line below was disabled, prior to ecs migration it additionally positioned the uitext"
+        );
+        // eng->add_component<tasy::uitext>(
+        //     test_text_in_scene,
+        //     panel, text, tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{0.5f,0.5f}, true
+        // );
     }
 
     void text_update(tasy::engine* eng) {
         if (eng->get_key_down(tasy::input::A)) {
-            auto& txt = eng->find_component<tasy::uitext>(tasy::ecs::UITEXT_CMP_ID, test_text_in_scene);
+            auto& txt = eng->find_component<tasy::uitext>(test_text_in_scene);
             txt.text = tasy::make_string(txt.text) + "a";
         }
     }
@@ -506,17 +513,25 @@ namespace game_physics_updated {
 			create_axis(eng);
             prueba_Audio(eng);
 
-            //auto spk = engine->iter_leading<tasy::speaker>(tasy::ecs::SPEAKER_CMP_ID);
+            //auto spk = engine->iter_leading<tasy::speaker>();
             //for (auto [entity, speaker] : spk) {
             //    engine->play_sound(entity);
             //}
 
             THE_CAMERA = eng->create_entity_with_transform();
-            eng->find_component<tasy::position>(tasy::ecs::POSITION_CMP_ID, THE_CAMERA).pos = tasy::vec3_f32{10,10,10};
+            eng->find_component<tasy::position>(THE_CAMERA).pos = tasy::vec3_f32{10,10,10};
             eng->add_component<tasy::camera>(THE_CAMERA);
             eng->look_towards_point(THE_CAMERA, tasy::vec3_f32{ 0, 0, 0 });
             eng->set_as_main_camera(THE_CAMERA);
-            eng->add_component<tasy::light>(THE_CAMERA, tasy::light::LT_POINT, tasy::vec3_f32{ 1.0f,1.0f,1.0f }, 10000.0f);
+
+            tasy::unimplemented_fail(
+                "unimplemented: the line below poisons the value of light_id_t during ecs migration, find way to acquire the correct value before insertion (construct the light and then add it to the ecs)"
+            );
+            eng->add_component<tasy::light>(
+                THE_CAMERA,
+                tasy::light_id_t{(std::numeric_limits<tasy::light_id_t>::max)()},
+                tasy::light::LT_POINT, tasy::vec3_f32{ 1.0f,1.0f,1.0f }, 10000.0f
+            );
 
             init_physics_test(eng);
             sky_dome_creation(eng);
