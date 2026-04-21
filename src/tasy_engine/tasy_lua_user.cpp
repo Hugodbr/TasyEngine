@@ -109,6 +109,19 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
             engine->add_component<tasy::rendering_entity>(ent, data.mesh_name);
         }
     );
+    struct LuaRenderingWorldImageProxy { std::string png_name; };
+
+    lua_state.value().new_usertype<LuaRenderingWorldImageProxy>("WorldImage",
+        sol::constructors<LuaRenderingWorldImageProxy(std::string)>(),
+        "mesh_name", &LuaRenderingWorldImageProxy::png_name
+    );
+
+    lua_component_registry.register_component_type<LuaRenderingWorldImageProxy>("world_image",
+        [engine](tasy::entity ent, LuaRenderingWorldImageProxy data) {
+            // use de lua string to call the ogre function
+            engine->add_component<tasy::world_image>(ent, data.png_name);
+        }
+    );
 
     //______________Light______________
     // Register the light (Proxy to the color, distance and type)
