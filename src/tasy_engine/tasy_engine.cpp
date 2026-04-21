@@ -139,15 +139,15 @@ namespace tasy{
 
     void engine::fixed_update()
     {
-        if (fixed_update_game) 
+        if (fixed_update_game)
             fixed_update_game(this);
 
-        engine_physics_system.fixed_update(engine_ecs_system, physical_world);
+        if (physics_enabled) {
+            engine_physics_system.fixed_update(engine_ecs_system, physical_world);
 #ifdef _DEBUG
-        engine_rendering_system.render_gizmos(physical_world.debug_data_buffer);
+            engine_rendering_system.render_gizmos(physical_world.debug_data_buffer);
 #endif
-        // - PHYSX TEST. DO NOT ERASE
-        //std::cout << "update y: " << engine_physics_engine.get_position(1).y() << " \n";
+        }
     }
 
     std::pair<int,int> engine::get_screen_size() {
@@ -711,6 +711,9 @@ namespace tasy{
     }
     void engine::update_physics() {
         physics_api::update_now(engine_ecs_system, physical_world, engine_physics_system);
+    }
+    void engine::set_physics_enable(bool enable) {
+        physics_enabled = enable;
     }
     void engine::set_gravity_active_for_dynamic(entity ent, bool active) {
         physics_api::set_gravity_active(ent, active, engine_physics_engine);

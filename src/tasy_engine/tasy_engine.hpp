@@ -504,6 +504,10 @@ namespace tasy {
          */
         TASY_API void update_physics();
         /**
+         * Set physics system to be updated
+         */
+        TASY_API void set_physics_enable(bool enable);
+        /**
          * Set entity to be active or not in physics. Active entities participate on simulation.
          */
         TASY_API void set_entity_active_physics(tasy::entity entity, bool active);
@@ -569,6 +573,7 @@ namespace tasy {
         tasy::physics_engine engine_physics_engine {};
         tasy::physics_system engine_physics_system {};
         tasy::physics_world physical_world {};
+        bool physics_enabled = true;
 
         /**If this variable is false tasy::engine::update will return false, and in doing so the main loop will break, exiting the application*/
         bool game_should_continue = true;
