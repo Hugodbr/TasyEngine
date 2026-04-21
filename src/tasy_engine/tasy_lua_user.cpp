@@ -335,18 +335,18 @@ void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
 
     //______________Rect______________
 
-    lua_state.value().new_usertype<tasy::rect>("Rect",
-        sol::constructors<tasy::rect(vec2_f32, vec2_f32, bool)>(),
-        "position", &tasy::rect::position,
-        "scale", &tasy::rect::scale,
-        "center", &tasy::rect::center
-    );
+    //lua_state.value().new_usertype<tasy::rect>("Rect",
+    //    sol::constructors<tasy::rect(vec2_f32, vec2_f32, bool)>(),
+    //    "position", &tasy::rect::position,
+    //    "scale", &tasy::rect::scale,
+    //    "center", &tasy::rect::center
+    //);
 
-    lua_component_registry.register_component_type<tasy::rect>("rect",
-        [engine](tasy::entity ent, tasy::rect data) {
-            engine->add_component<tasy::rect>(ent, data);
-        }
-    );
+    //lua_component_registry.register_component_type<tasy::rect>("rect",
+    //    [engine](tasy::entity ent, tasy::rect data) {
+    //        engine->add_component<tasy::rect>(ent, data);
+    //    }
+    //);
 }
 
 void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
@@ -377,6 +377,20 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
     lua_component_registry.register_component_type<tasy::velocity>("velocity",
         [engine](tasy::entity ent, tasy::velocity data) {
             engine->add_component<tasy::velocity>(ent, data);
+        }
+    );
+
+    lua_state.value().new_usertype<tasy::acceleration>("Acceleration",
+        sol::constructors<decltype(tasy::make_acceleration_default), tasy::acceleration(tasy::vec3_f32, tasy::vec3_f32, tasy::vec3_f32)>(),
+        "make_acceleration_default", &tasy::make_acceleration_default,
+        "linear", &tasy::acceleration::linear,
+        "angular_body", &tasy::acceleration::angular_body,
+        "angular_world", &tasy::acceleration::angular_world
+    );
+
+    lua_component_registry.register_component_type<tasy::acceleration>("acceleration",
+        [engine](tasy::entity ent, tasy::acceleration data) {
+            engine->add_component<tasy::acceleration>(ent, data);
         }
     );
 
