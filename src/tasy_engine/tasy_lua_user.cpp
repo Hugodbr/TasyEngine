@@ -136,9 +136,29 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
 
 
     // We registry th orientation
-    //lua_state.value().new_usertype<tasy::particle_generator>("Particle_generator",
-    //    sol::constructors<tasy::particle_generator()>()
-    //);
+    lua_state.value().new_usertype<tasy::particle_generator>("Particle_generator",
+        sol::constructors<decltype(tasy::make_particle_generator_default)>(),
+        "emitter_type", &tasy::particle_generator::type,
+        "particle_type", &tasy::particle_generator::particle_type,
+        "active", &tasy::particle_generator::active,
+        "quota", &tasy::particle_generator::quota,
+        "particle_size", &tasy::particle_generator::particle_size,
+        "emision_direction", &tasy::particle_generator::emision_direction,
+        "particles_initial_velocity", &tasy::particle_generator::particles_initial_velocity,
+        "angle", &tasy::particle_generator::angle,
+        "particles_per_second", &tasy::particle_generator::particles_per_second,
+        "time_to_live", &tasy::particle_generator::time_to_live,
+        "start_spectrum_initial_color", &tasy::particle_generator::start_spectrum_initial_color,
+        "end_spectrum_initial_color", &tasy::particle_generator::end_spectrum_initial_color,
+        "force_for_particles_per_second", &tasy::particle_generator::force_for_particles_per_second,
+        "colour_change_per_second", &tasy::particle_generator::colour_change_per_second,
+        "particle_min_initial_size", &tasy::particle_generator::particle_min_initial_size,
+        "particle_max_initial_size", &tasy::particle_generator::particle_max_initial_size,
+        "particle_scale_per_second", &tasy::particle_generator::particle_scale_per_second,
+        "particle_min_rotation_speed", &tasy::particle_generator::particle_min_rotation_speed,
+        "particle_max_rotation_speed", &tasy::particle_generator::particle_max_rotation_speed,
+        "particle_generates_with_random_rotation", &tasy::particle_generator::particle_generates_with_random_rotation
+    );
 
 
     // We register wirh a Lambda that call the engine
