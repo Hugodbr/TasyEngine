@@ -204,6 +204,7 @@ namespace tasy
 
     void input::set_mouse_position(input::screen_position pos)
     {
+        SDL_WarpMouseInWindow(window.get(), static_cast<float>(pos.x()), static_cast<float>(pos.y()));
         mousePos = pos;
     }
 
