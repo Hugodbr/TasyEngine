@@ -459,7 +459,9 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
     //______________Box_Sensor______________
 
     lua_state.value().new_usertype<tasy::sensor_box>("Sensor_box",
-        sol::constructors<tasy::sensor_box()>()
+        sol::constructors<decltype(tasy::make_sensor_box_default),tasy::sensor_box(tasy::vec3_f32)>(),
+        "make_sensor_box_default", &tasy::make_sensor_box_default,
+        "half_extends", &tasy::sensor_box::half_extends
     );
 
     lua_component_registry.register_component_type<tasy::sensor_box>("sensor_box",
@@ -471,7 +473,9 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
     //______________Sphere_Sensor______________
 
     lua_state.value().new_usertype<tasy::sensor_sphere>("Sensor_sphere",
-        sol::constructors<tasy::sensor_sphere()>()
+        sol::constructors<decltype(tasy::make_sensor_sphere_default),tasy::sensor_sphere(float)>(),
+        "make_sensor_sphere_default", &tasy::make_sensor_sphere_default,
+        "radius", &tasy::sensor_sphere::radius
     );
 
     lua_component_registry.register_component_type<tasy::sensor_sphere>("sensor_sphere",
@@ -483,7 +487,10 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
     //______________Capsule_Sensor______________
 
     lua_state.value().new_usertype<tasy::sensor_capsule>("Sensor_capsule",
-        sol::constructors<tasy::sensor_capsule()>()
+        sol::constructors<decltype(tasy::make_sensor_capsule_default),tasy::sensor_capsule(float,float)>(),
+        "make_sensor_capsule_default", &tasy::make_sensor_capsule_default,
+        "radius", &tasy::sensor_capsule::radius,
+        "half_height", &tasy::sensor_capsule::half_height
     );
 
     lua_component_registry.register_component_type<tasy::sensor_capsule>("sensor_capsule",
