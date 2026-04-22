@@ -19,7 +19,7 @@ nivel["Configuracion"] = {
 }
 
 nivel["my_prefab"] = {
-    prefab = "assets/particle_generator_prefab.lua"
+    prefab = "assets/button_prefab.lua"
 }
 
 -- Camara con su tag

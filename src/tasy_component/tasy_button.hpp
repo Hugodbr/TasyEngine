@@ -46,6 +46,13 @@ namespace tasy {
     inline bool is_button_idle(const button& b) {
         return b.state == button::Idle;
 	}
+
+    inline button make_button_default() {
+        return button{
+            button::ButtonState::None,
+            "","",""
+        };
+    }
 }
 
 #endif

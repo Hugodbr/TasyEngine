@@ -77,6 +77,7 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
     );
     lua_state.value().new_usertype<tasy::panel>("Panel",
         sol::call_constructor, sol::factories(
+            [engine]() {return engine->add_new_panel(); },
             [engine](bool visible) { return engine->add_new_panel(visible); }
         )
     );
@@ -293,15 +294,21 @@ void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
 {
     //______________Button______________
 
-    lua_state.value().new_usertype<tasy::button>("Button");
+    lua_state.value().new_usertype<tasy::button>("Button"/*,
+        sol::constructors<decltype(tasy::make_button_default)>(),
+        "make_button_default", &tasy::make_button_default,
+        "idle_texture", &tasy::button::idle_texture,
+        "hover_texture", &tasy::button::hover_texture,
+        "pressed_texture", &tasy::button::pressed_texture,*/
+        );
 
     lua_component_registry.register_component_type<sol::table>("button",
         [engine](tasy::entity ent, sol::table data)
         {
-            tasy::panel scene_id = data["scene_id"];
+            tasy::panel scene_id = data["panel"];
             std::string default_image = data["default_image"];
             std::string hovering_image = data["hovering_image"];
-            std::string clicked_image = data["clicked_image"];
+            std::string clicked_image = data["pressed_image"];
             bool visible = data.get_or("visible", true);
 
             //ExtraParameters
@@ -344,7 +351,7 @@ void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
     lua_component_registry.register_component_type<sol::table>("image2d",
         [engine](tasy::entity ent, sol::table data) {
 
-            tasy::panel scene_id = data["scene_id"];
+            tasy::panel scene_id = data["panel"];
             std::string image_name = data["image_name"];
 
             bool visible = data.get_or("visible", true);
