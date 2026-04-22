@@ -574,6 +574,42 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
             engine->add_component<tasy::physics_material>(ent, data);
         }
     );
+
+    //______________AABB______________
+
+    lua_state.value().new_usertype<tasy::aabb>("AABB",
+        sol::constructors<tasy::aabb()>()
+    );
+
+    lua_component_registry.register_component_type<tasy::aabb>("aabb",
+        [engine](tasy::entity ent, tasy::aabb data) {
+            engine->add_component<tasy::aabb>(ent, data);
+        }
+    );
+
+    //______________Collider fit______________
+
+    lua_state.value().new_usertype<tasy::collider_autofit>("ColliderAuto",
+        sol::constructors<tasy::collider_autofit()>()
+    );
+
+    lua_component_registry.register_component_type<tasy::collider_autofit>("collider_auto",
+        [engine](tasy::entity ent, tasy::collider_autofit data) {
+            engine->add_component<tasy::collider_autofit>(ent, data);
+        }
+    );
+
+    //______________Sensor fit______________
+
+    lua_state.value().new_usertype<tasy::sensor_fit_with_offset>("SensorAuto",
+        sol::constructors<tasy::sensor_fit_with_offset()>()
+    );
+
+    lua_component_registry.register_component_type<tasy::sensor_fit_with_offset>("sensor_auto",
+        [engine](tasy::entity ent, tasy::sensor_fit_with_offset data) {
+            engine->add_component<tasy::sensor_fit_with_offset>(ent, data);
+        }
+    );
 }
 
 void tasy::lua_user::init(tasy::engine* engine) {

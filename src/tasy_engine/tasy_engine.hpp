@@ -22,6 +22,7 @@
 #include <tasy_acceleration.hpp>
 #include <tasy_orientation.hpp>
 #include <tasy_scale.hpp>
+#include <tasy_aabb.hpp>
 #include <cassert>
 
 namespace tasy {
@@ -150,6 +151,30 @@ namespace tasy {
          */
         TASY_API tasy::entity create_entity_with_transform();
         /**
+         * Creates an entity and returns its id.
+         * The id is needed to add components, or erase it.
+         * Return value: id of the new entity
+         * Adittionaly adds a position, scale, orientation, velocity and acceleration component to the entity with default values
+         */
+        TASY_API tasy::entity create_entity_with_motion();
+        /**
+         * Removes collider from entity
+         */
+        TASY_API void remove_collider_from_entity(const tasy::entity);
+        /**
+         * Removes sensor from entity
+         */
+        TASY_API void remove_sensor_from_entity(const tasy::entity);
+        /**
+         * Removes all physics associated components such as:
+         * Any rididbody
+         * Any collider
+         * Any sensor
+         * Material if has
+         * Motion components (velocity & acceleration) are not removed
+         */
+        TASY_API void remove_all_physics_components_from_entity(const tasy::entity);
+        /**-
          * Erases the entity with the given id
 		 * Erasing an entity with components will leave dangling components in memory, so make sure to erase all components of the entity before erasing the entity itself
          */
@@ -227,12 +252,50 @@ namespace tasy {
 
 		template<typename T>
         void erase_component(tasy::entity ent_id);
+        template<>
+        void erase_component<tasy::rigidbody_kinematic>(tasy::entity ent_id) = delete;
+        template<>
+        void erase_component<tasy::rigidbody_static>(tasy::entity ent_id) = delete;
+        template<>
+        void erase_component<tasy::rigidbody_dynamic>(tasy::entity ent_id) = delete;
+        template<>
+        void erase_component<tasy::collider_box>(tasy::entity ent_id) = delete;
+        template<>
+        void erase_component<tasy::collider_sphere>(tasy::entity ent_id) = delete;
+        template<>
+        void erase_component<tasy::collider_capsule>(tasy::entity ent_id) = delete;
+        template<>
+        void erase_component<tasy::sensor_box>(tasy::entity ent_id) = delete;
+        template<>
+        void erase_component<tasy::sensor_sphere>(tasy::entity ent_id) = delete;
+        template<>
+        void erase_component<tasy::sensor_capsule>(tasy::entity ent_id) = delete;
+
         /**
          * Erases the component of cmp_id type of the ent_id entity
          * Return value: returns true if the component was present and erased
          */
         template <typename T>
         bool erase_component_ok(tasy::entity ent_id);
+        template<>
+        bool erase_component_ok<tasy::rigidbody_kinematic>(tasy::entity ent_id) = delete;
+        template<>
+        bool erase_component_ok<tasy::rigidbody_static>(tasy::entity ent_id) = delete;
+        template<>
+        bool erase_component_ok<tasy::rigidbody_dynamic>(tasy::entity ent_id) = delete;
+        template<>
+        bool erase_component_ok<tasy::collider_box>(tasy::entity ent_id) = delete;
+        template<>
+        bool erase_component_ok<tasy::collider_sphere>(tasy::entity ent_id) = delete;
+        template<>
+        bool erase_component_ok<tasy::collider_capsule>(tasy::entity ent_id) = delete;
+        template<>
+        bool erase_component_ok<tasy::sensor_box>(tasy::entity ent_id) = delete;
+        template<>
+        bool erase_component_ok<tasy::sensor_sphere>(tasy::entity ent_id) = delete;
+        template<>
+        bool erase_component_ok<tasy::sensor_capsule>(tasy::entity ent_id) = delete;
+
         /**
          * Use this function when cmp_id component type is no longer needed.
          * This method will throw an exception if there is still any entity with a component of this type attached

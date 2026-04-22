@@ -3,6 +3,7 @@
 #include <tasy_position.hpp>
 #include <tasy_orientation.hpp>
 #include <tasy_scale.hpp>
+#include <tasy_aabb.hpp>
 #include <climits>
 
 #include "tasy_lua_user.hpp"
@@ -70,23 +71,7 @@ namespace tasy{
         engine_audio.init();
         engine_input.init(engine_rendering_system.get_window());
 
-        // Physics
-        engine_physics_engine.init(time_between_fixed_updates);
-        engine_physics_system.init(&engine_physics_engine);
 
-        // - PHYSX TEST. DO NOT ERASE
-        engine_physics_engine.create_scene();
-        //engine_physics_engine.create_rigid_dynamic(1);
-        //engine_physics_engine.attach_collider(1, box_geometry(10.0f, 10.0f, 10.0f));
-        //engine_physics_engine.set_position(1, { 0.0f, 40.0f, 0.0f });
-        //engine_physics_engine.add_entity_actor_to_scene(1);
-        ////engine_physics_engine.add_force(1, { 0.0f, 30.0f, 0.0f }, force_mode::IMPULSE);
-        ////std::cout << "init y: " << engine_physics_engine.get_position(1).y() << std::endl;
-        //engine_physics_engine.create_rigid_static(2);
-        //engine_physics_engine.attach_collider(2, box_geometry(100.0f, 5.0f, 100.0f));
-        //engine_physics_engine.set_position(2, { 0.0f, 0.0f, 0.0f });
-        //engine_physics_engine.add_entity_actor_to_scene(2);
-        // - END PHYSX TEST. DO NOT ERASE
 
 
         // LUA
@@ -114,6 +99,12 @@ namespace tasy{
         {   
             init_game(this);
         }
+
+        // Physics
+        // after init game
+        engine_physics_engine.init(time_between_fixed_updates);
+        engine_physics_system.init(&engine_physics_engine);
+        engine_physics_engine.create_scene();
 
         last_frame_time_stamp = std::chrono::steady_clock::now();
     }
@@ -254,8 +245,40 @@ namespace tasy{
         return new_entity;
     }
 
+    TASY_API tasy::entity engine::create_entity_with_motion()
+    {
+        tasy::entity new_entity = engine_ecs_system.create_entity();
+
+        add_component<tasy::position>(new_entity);
+        add_component<tasy::orientation>(new_entity);
+        add_component<tasy::scale>(new_entity);
+        add_component<tasy::velocity>(new_entity);
+        add_component<tasy::acceleration>(new_entity);
+
+        return new_entity;
+    }
+
+    TASY_API void engine::remove_collider_from_entity(const tasy::entity entity)
+    {
+        engine_physics_engine.detach_shape(entity, false);
+    }
+
+    TASY_API void engine::remove_sensor_from_entity(const tasy::entity entity)
+    {
+        engine_physics_engine.detach_shape(entity, true);
+    }
+
+    TASY_API void engine::remove_all_physics_components_from_entity(const tasy::entity entity)
+    {
+        physics_api::destroy_physical_entity(engine_ecs_system, entity, engine_physics_engine);
+    }
+
     void engine::erase_entity(const tasy::entity entity_id) {
         erase_components_with_extra_steps_needed(entity_id);
+
+        if (engine_physics_engine.entity_has_actor(entity_id)) {
+            remove_all_physics_components_from_entity(entity_id);
+        }
         engine_ecs_system.erase_entity(entity_id);
     }
     bool engine::erase_components_with_extra_steps_needed(const tasy::entity ent_id) {

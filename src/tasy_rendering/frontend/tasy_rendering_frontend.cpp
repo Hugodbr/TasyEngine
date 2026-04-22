@@ -2,6 +2,7 @@
 #include <tasy_position.hpp>
 #include <tasy_orientation.hpp>
 #include <tasy_scale.hpp>
+#include <tasy_aabb.hpp>
 #include <tasy_rect.hpp>
 #include <tasy_button.hpp>
 
@@ -198,7 +199,17 @@ namespace tasy {
         }
 
         rendering_entity render_entity = backend.create_entity(node.node_id, mesh_name);
-        ecs.add_component<tasy::rendering_entity>(ent, render_entity);
+        ecs.add_component<tasy::rendering_entity>(
+            ent,
+			render_entity
+		);
+
+        vec3_f32 aabb = backend.get_bounding_box_size(render_entity.rendering_entity_id);
+        // NOTE: mirar si esto no resulta en problemas
+        ecs.add_component<tasy::aabb>(
+            ent,
+            aabb
+		);
     }
 
     void rendering_frontend::create_world_image(tasy::ecs& ecs, tasy::entity ent_id, const std::string& texture_name)
