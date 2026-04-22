@@ -484,7 +484,7 @@ namespace game_physics_updated {
 
     extern "C" {
         __declspec(dllexport) void init_game(tasy::engine* eng) {
-            init_text_ui_test(eng);
+            //init_text_ui_test(eng);
             init_lua_macro_test(eng);
   //          load_level(engine);
             //init_lua_macro_test(engine);

@@ -374,42 +374,85 @@ void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
         }
     );
 
-    lua_component_registry.register_component_type<sol::table>("ui_text",
-        [engine](tasy::entity ent, sol::table data) {
-            tasy::panel pan = data["panel"];
-            
-            tasy::uitext uitxt{};
-            uitxt.char_size = data["char_size"];
-            uitxt.font_path = tasy::inplace_string<tasy::uitext::text_max_length>{ data["font_path"] };
-            uitxt.text = tasy::inplace_string<tasy::uitext::text_max_length>{data["text"]};
-            uitxt.text_colour = { data["text_color"] };
-            uitxt.visible = data.get_or("visible", true);
+    struct adding_ui_text_struct {
+        tasy::panel pan;
+        float char_height;
+        std::string text;
+        std::string font_path;
+        tasy::vec4_f32 color;
+        bool visible;
+        bool center;
+        tasy::vec2_f32 pos;
+        tasy::vec2_f32 size;
+    };
 
-            //ExtraParameters
-            if (data["pos"].valid() && data["size"].valid()) {
-                tasy::vec2_f32 pos = data["pos"];
-                tasy::vec2_f32 size = data["size"];
-                bool center = data.get_or("center", false);
+    lua_state.value().new_usertype<adding_ui_text_struct>("UIText",
+        sol::constructors<adding_ui_text_struct()>(),
+        "panel", &adding_ui_text_struct::pan,
+        "char_height", &adding_ui_text_struct::char_height,
+        "text", &adding_ui_text_struct::text,
+        "font_path", &adding_ui_text_struct::font_path,
+        "color", &adding_ui_text_struct::color,
+        "visible", &adding_ui_text_struct::visible,
+        "center", &adding_ui_text_struct::center,
+        "pos", &adding_ui_text_struct::pos,
+        "size", &adding_ui_text_struct::size
+    );
+
+    lua_component_registry.register_component_type<adding_ui_text_struct>("uitext",
+        [engine](tasy::entity ent, adding_ui_text_struct data) {
+
+            tasy::uitext uitxt = tasy::uitext{
+                    data.text,
+                    data.font_path,
+                    data.char_height,
+                    data.color,
+                    data.visible
+            };
+
+            engine->add_component<tasy::uitext>(
+                ent,
+                data.pan,
+                uitxt,
+                data.pos,
+                data.size,
+                data.visible,
+                data.center
+            );
+            //tasy::panel pan = data["panel"];
+            //
+            //tasy::uitext uitxt{};
+            //uitxt.char_size = data["char_size"];
+            //uitxt.font_path = tasy::inplace_string<tasy::uitext::text_max_length>{ data["font_path"] };
+            //uitxt.text = tasy::inplace_string<tasy::uitext::text_max_length>{data["text"]};
+            //uitxt.text_colour = { data["text_color"] };
+            //uitxt.visible = data.get_or("visible", true);
+
+            ////ExtraParameters
+            //if (data["pos"].valid() && data["size"].valid()) {
+            //    tasy::vec2_f32 pos = data["pos"];
+            //    tasy::vec2_f32 size = data["size"];
+            //    bool center = data.get_or("center", false);
 
 
-                engine->add_component<tasy::uitext>(
-                    ent,
-                    pan,
-                    uitxt,
-                    pos,
-                    size,
-                    uitxt.visible,
-                    center
-                );
-            }
-            else {
-                engine->add_component<tasy::uitext>(
-                    ent,
-                    pan,
-                    uitxt,
-                    uitxt.visible
-                );
-            }
+            //    engine->add_component<tasy::uitext>(
+            //        ent,
+            //        pan,
+            //        uitxt,
+            //        pos,
+            //        size,
+            //        uitxt.visible,
+            //        center
+            //    );
+            //}
+            //else {
+            //    engine->add_component<tasy::uitext>(
+            //        ent,
+            //        pan,
+            //        uitxt,
+            //        uitxt.visible
+            //    );
+            //}
 
 
         }
