@@ -167,7 +167,11 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
         "make_light_default", &tasy::make_light_default,
         "type", &Lua_Light_Proxy::type,
         "color", &Lua_Light_Proxy::color,
-        "distance", &Lua_Light_Proxy::distance
+        "distance", &Lua_Light_Proxy::distance,
+        "point", tasy::light::types::LT_POINT,
+        "directional", tasy::light::types::LT_DIRECTIONAL,
+        "spotlight", tasy::light::types::LT_SPOTLIGHT,
+        "rectlight", tasy::light::types::LT_RECLIGHT
     );
     lua_component_registry.register_component_type<Lua_Light_Proxy>("light",
         [engine](tasy::entity ent, Lua_Light_Proxy data) {
