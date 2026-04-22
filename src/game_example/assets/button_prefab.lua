@@ -1,6 +1,9 @@
+--you may want to use the same panel for several ui elements
+my_panel = Panel(true)
+
 table = {
     button = {
-        panel = Panel(true),
+        panel = my_panel,
         default_image = "assets/2D/idle.png",
         hovering_image = "assets/2D/hovering.png",
         pressed_image = "assets/2D/pressed.png",
