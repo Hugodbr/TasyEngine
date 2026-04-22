@@ -294,14 +294,6 @@ void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
 {
     //______________Button______________
 
-    lua_state.value().new_usertype<tasy::button>("Button"/*,
-        sol::constructors<decltype(tasy::make_button_default)>(),
-        "make_button_default", &tasy::make_button_default,
-        "idle_texture", &tasy::button::idle_texture,
-        "hover_texture", &tasy::button::hover_texture,
-        "pressed_texture", &tasy::button::pressed_texture,*/
-        );
-
     lua_component_registry.register_component_type<sol::table>("button",
         [engine](tasy::entity ent, sol::table data)
         {
@@ -345,9 +337,6 @@ void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
 
     //______________Image2D______________
 
-    lua_state.value().new_usertype<tasy::image2d>("Image2d");
-
-
     lua_component_registry.register_component_type<sol::table>("image2d",
         [engine](tasy::entity ent, sol::table data) {
 
@@ -384,9 +373,6 @@ void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
 
         }
     );
-
-    lua_state.value().new_usertype<tasy::uitext>("UItext");
-
 
     lua_component_registry.register_component_type<sol::table>("ui_text",
         [engine](tasy::entity ent, sol::table data) {
