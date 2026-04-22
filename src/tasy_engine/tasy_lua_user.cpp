@@ -126,14 +126,16 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
     );
     lua_component_registry.register_component_type<Lua_Light_Proxy>("light",
         [engine](tasy::entity ent, Lua_Light_Proxy data) {
+            (void)ent;
+            (void)data;
             // Cast the Lua int to an stric enum of C++
             tasy::unimplemented_fail(
                 "uimplemented: missing light_id as first argument to light constructor"
             );
-            engine->add_component<tasy::light>(
-                ent,
-                tasy::light_id_t{(std::numeric_limits<tasy::light_id_t>::max)()}, (tasy::light::types)data.type, data.color, data.distance
-            );
+            //engine->add_component<tasy::light>(
+            //    ent,
+            //    tasy::light_id_t{(std::numeric_limits<tasy::light_id_t>::max)()}, (tasy::light::types)data.type, data.color, data.distance
+            //);
         }
     );
 
@@ -192,14 +194,16 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
     );
     lua_component_registry.register_component_type<LuaCameraProxy>("camera",
         [engine](tasy::entity ent, LuaCameraProxy data) {
+            (void)ent;
+            (void)data;
             tasy::unimplemented_fail(
                 "uimplemented: missing camera_id as first argument to camera constructor"
             );
-            engine->add_component<tasy::camera>(
-                ent,
-                tasy::camera_id_t{(std::numeric_limits<tasy::camera_id_t>::max)()},
-                data.fov, data.near_plane_distance, data.far_plane_distance
-            );
+            //engine->add_component<tasy::camera>(
+            //    ent,
+            //    tasy::camera_id_t{(std::numeric_limits<tasy::camera_id_t>::max)()},
+            //    data.fov, data.near_plane_distance, data.far_plane_distance
+            //);
         }
     );
 
@@ -283,39 +287,39 @@ void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
             tasy::unimplemented_fail(
                 "uimplemented: migration, adjust how to construct a button"
             );
-            if (data["pos"].valid() && data["size"].valid()) {
-                tasy::vec2_f32 pos = data["pos"];
-                tasy::vec2_f32 size = data["size"];
-                bool center = data.get_or("center", false);
-                (void)pos;
-                (void)size;
-                (void)center;
+            //if (data["pos"].valid() && data["size"].valid()) {
+            //    tasy::vec2_f32 pos = data["pos"];
+            //    tasy::vec2_f32 size = data["size"];
+            //    bool center = data.get_or("center", false);
+            //    (void)pos;
+            //    (void)size;
+            //    (void)center;
 
-                // FIXME: bring back, adjusted!
-                // engine->add_component<tasy::button>(
-                //     ent,
-                //     tasy::button_id_t{(std::numeric_limits<tasy::button_id_t>::max)()},
-                //     scene_id,
-                //     default_image,
-                //     hovering_image,
-                //     clicked_image,
-                //     pos,
-                //     size,
-                //     visible,
-                //     center
-                // );
-            }
-            else {
-                // FIXME: bring back, adjusted!
-                // engine->add_component<tasy::button>(
-                //     ent,
-                //     scene_id,
-                //     default_image,
-                //     hovering_image,
-                //     clicked_image,
-                //     visible
-                // );
-            }
+            //    // FIXME: bring back, adjusted!
+            //    // engine->add_component<tasy::button>(
+            //    //     ent,
+            //    //     tasy::button_id_t{(std::numeric_limits<tasy::button_id_t>::max)()},
+            //    //     scene_id,
+            //    //     default_image,
+            //    //     hovering_image,
+            //    //     clicked_image,
+            //    //     pos,
+            //    //     size,
+            //    //     visible,
+            //    //     center
+            //    // );
+            //}
+            //else {
+            //    // FIXME: bring back, adjusted!
+            //    // engine->add_component<tasy::button>(
+            //    //     ent,
+            //    //     scene_id,
+            //    //     default_image,
+            //    //     hovering_image,
+            //    //     clicked_image,
+            //    //     visible
+            //    // );
+            //}
 
         }
     );
@@ -341,32 +345,32 @@ void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
             tasy::unimplemented_fail(
                 "uimplemented: migration, adjust how to construct an image2d"
             );
-            if (data["pos"].valid() && data["size"].valid()) {
-                tasy::vec2_f32 pos = data["pos"];
-                tasy::vec2_f32 size = data["size"];
-                bool center = data.get_or("center", false);
-                (void)pos;
-                (void)size;
-                (void)center;
-                
-                // engine->add_component<tasy::image2d>(
-                //     ent,
-                //     scene_id,
-                //     image_name,
-                //     pos,
-                //     size,
-                //     visible,
-                //     center
-                // );
-            }
-            else {
-                // engine->add_component<tasy::image2d>(
-                //     ent,
-                //     scene_id,
-                //     image_name,
-                //     visible
-                // );
-            }
+            //if (data["pos"].valid() && data["size"].valid()) {
+            //    tasy::vec2_f32 pos = data["pos"];
+            //    tasy::vec2_f32 size = data["size"];
+            //    bool center = data.get_or("center", false);
+            //    (void)pos;
+            //    (void)size;
+            //    (void)center;
+            //    
+            //    // engine->add_component<tasy::image2d>(
+            //    //     ent,
+            //    //     scene_id,
+            //    //     image_name,
+            //    //     pos,
+            //    //     size,
+            //    //     visible,
+            //    //     center
+            //    // );
+            //}
+            //else {
+            //    // engine->add_component<tasy::image2d>(
+            //    //     ent,
+            //    //     scene_id,
+            //    //     image_name,
+            //    //     visible
+            //    // );
+            //}
 
 
         }
