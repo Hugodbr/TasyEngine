@@ -27,10 +27,16 @@ namespace sky
 // ===========================================================================================
 // PLAYER
 // ===========================================================================================
-            player = engine.create_entity_with_transform();
+            player = engine.create_entity();
+            engine.add_component_bundle_transform(
+                player,
+                tasy::vec3_f32{ 0,0,0 },
+                tasy::quaternion_f32::identity,
+                tasy::vec3_f32{ 1.0f,1.0f,1.0f }
+            );
             //auto& render_player = engine.find_component<tasy::rendering_entity>(player);
             //engine.toggle_rendering_entity_visibility(player);
-            engine.add_component<tasy::rendering_entity>(player, "assets/3D/plane.mesh");
+            engine.add_component_bundle_rendering_entity_aabb(player, {"assets/3D/plane.mesh"});
             auto aabb_player = engine.get_AABB_size(player);
             std::cout << "aabb player: " << aabb_player << std::endl;
             auto& scale_player = engine.find_component<tasy::scale>(player);
@@ -50,7 +56,7 @@ namespace sky
             engine.add_component<tasy::rigidbody_kinematic>(player, rb_kinematic);
 
             // Collider box created without passing parameters creates box of AABB size * SCALE => current box size
-            engine.add_component<tasy::collider_box>(player);
+            engine.add_component<tasy::collider_box>(player, tasy::make_collider_box_default());
             auto& coll_box_player = engine.find_component<tasy::collider_box>(player);
             std::cout << "player collider half: " << coll_box_player.half_extends << std::endl;
             std::cout << "player collider2x: " << coll_box_player.half_extends * 2 << std::endl;
@@ -65,8 +71,14 @@ namespace sky
 // ENVIROMENT 
 // ===========================================================================================
             // STATIC FLOOR
-            floor = engine.create_entity_with_transform();
-            engine.add_component<tasy::rendering_entity>(floor, "cube.mesh");
+            floor = engine.create_entity();
+            engine.add_component_bundle_transform(
+                floor,
+                tasy::vec3_f32{ 0,0,0 },
+                tasy::quaternion_f32::identity,
+                tasy::vec3_f32{ 1.0f,1.0f,1.0f }
+            );
+            engine.add_component_bundle_rendering_entity_aabb(floor, {"cube.mesh"});
             auto& scale_floor = engine.find_component<tasy::scale>(floor);
             auto aabb_floor = engine.get_AABB_size(floor);
             std::cout << "aabb floor original: " << aabb_floor << std::endl;
@@ -75,8 +87,8 @@ namespace sky
             // Since a box has no defined proportions, we can put scale values directly:
             scale_floor.scale *= tasy::vec3_f32{ 100.0f, 1.0f, 100.0f };
             std::cout << "floor current size: " << scale_floor.scale * aabb_floor << std::endl;
-            engine.add_component<tasy::rigidbody_static>(floor);
-            engine.add_component<tasy::collider_box>(floor);
+            engine.add_component<tasy::rigidbody_static>(floor, tasy::make_rigidbody_static_default());
+            engine.add_component<tasy::collider_box>(floor, tasy::make_collider_box_default());
             auto& coll_box_floor = engine.find_component<tasy::collider_box>(floor);
             std::cout << "floor static collider half: " << coll_box_floor.half_extends << std::endl;
             std::cout << "floor static collider2x: " << coll_box_floor.half_extends * 2 << std::endl;
@@ -120,7 +132,8 @@ namespace sky
                 tasy::vec3_f32 forward = tasy::forward_world_Z<float>(tasy::versor_f32::from(ori.ori));
                 tasy::vec3_f32 right = tasy::right_world_X<float>(tasy::versor_f32::from(ori.ori));
                 tasy::vec3_f32 up = tasy::up_world_Y<float>(tasy::versor_f32::from(ori.ori));
-
+                (void)right;
+                (void)up;
 
                 if (engine.get_key(tasy::input::Key::W)) {
                     vel.angular_body.x() = -rot_speed_kin_vel/2.0f;
@@ -163,7 +176,8 @@ namespace sky
                 tasy::vec3_f32 forward = tasy::forward_world_Z<float>(tasy::versor_f32::from(ori.ori));
                 tasy::vec3_f32 right = tasy::right_world_X<float>(tasy::versor_f32::from(ori.ori));
                 tasy::vec3_f32 up = tasy::up_world_Y<float>(tasy::versor_f32::from(ori.ori));
-
+                (void)right;
+                (void)up;
 
                 if (engine.get_key(tasy::input::Key::W)) {
                     acc.angular_body.x() = -rot_speed_kin;
@@ -220,10 +234,16 @@ namespace sky
     // ===========================================================================================
     // PLAYER
     // ===========================================================================================
-            player = engine.create_entity_with_transform();
+            player = engine.create_entity();
+            engine.add_component_bundle_transform(
+                player,
+                tasy::vec3_f32{ 0,0,0 },
+                tasy::quaternion_f32::identity,
+                tasy::vec3_f32{ 1.0f,1.0f,1.0f }
+            );
             //auto& render_player = engine.find_component<tasy::rendering_entity>(player);
             //engine.toggle_rendering_entity_visibility(player);
-            engine.add_component<tasy::rendering_entity>(player, "assets/3D/plane.mesh");
+            engine.add_component_bundle_rendering_entity_aabb(player, {"assets/3D/plane.mesh"});
             auto aabb_player = engine.get_AABB_size(player);
             std::cout << "aabb player: " << aabb_player << std::endl;
             auto& scale_player = engine.find_component<tasy::scale>(player);
@@ -244,7 +264,7 @@ namespace sky
             engine.add_component<tasy::rigidbody_dynamic>(player, rb_dynamic);
 
             // Collider box created without passing parameters creates box of AABB size * SCALE => current box size
-            engine.add_component<tasy::collider_box>(player);
+            engine.add_component<tasy::collider_box>(player, tasy::make_collider_box_default());
             auto& coll_box_player = engine.find_component<tasy::collider_box>(player);
             std::cout << "player collider half: " << coll_box_player.half_extends << std::endl;
             std::cout << "player collider2x: " << coll_box_player.half_extends * 2 << std::endl;
@@ -259,8 +279,14 @@ namespace sky
 // ENVIROMENT 
 // ===========================================================================================
             // STATIC FLOOR
-            floor = engine.create_entity_with_transform();
-            engine.add_component<tasy::rendering_entity>(floor, "cube.mesh");
+            floor = engine.create_entity();
+            engine.add_component_bundle_transform(
+                floor,
+                tasy::vec3_f32{ 0,0,0 },
+                tasy::quaternion_f32::identity,
+                tasy::vec3_f32{ 1.0f,1.0f,1.0f }
+            );
+            engine.add_component_bundle_rendering_entity_aabb(floor, {"cube.mesh"});
             auto& scale_floor = engine.find_component<tasy::scale>(floor);
             auto aabb_floor = engine.get_AABB_size(floor);
             std::cout << "aabb floor original: " << aabb_floor << std::endl;
@@ -269,8 +295,8 @@ namespace sky
             // Since a box has no defined proportions, we can put scale values directly:
             scale_floor.scale *= tasy::vec3_f32{ 100.0f, 1.0f, 100.0f };
             std::cout << "floor current size: " << scale_floor.scale * aabb_floor << std::endl;
-            engine.add_component<tasy::rigidbody_static>(floor);
-            engine.add_component<tasy::collider_box>(floor);
+            engine.add_component<tasy::rigidbody_static>(floor, tasy::make_rigidbody_static_default());
+            engine.add_component<tasy::collider_box>(floor, tasy::make_collider_box_default());
             auto& coll_box_floor = engine.find_component<tasy::collider_box>(floor);
             std::cout << "floor static collider half: " << coll_box_floor.half_extends << std::endl;
             std::cout << "floor static collider2x: " << coll_box_floor.half_extends * 2 << std::endl;
