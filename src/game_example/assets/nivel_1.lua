@@ -18,6 +18,10 @@ nivel["Configuracion"] = {
     }
 }
 
+nivel["my_prefab"] = {
+    prefab = "assets/particle_generator_prefab.lua"
+}
+
 -- Camara con su tag
 nivel["CamaraPrincipal"] = {
     -- prefab = "assets/prefabs/camera.lua"
@@ -26,7 +30,7 @@ nivel["CamaraPrincipal"] = {
         position = Position.new(Vec3(12.0, 12.0, 12.0)),
         orientation = Orientation.make_orientation_default(),
         scale = Scale.new(Vec3(1.0, 1.0, 1.0)),
-        camera = Camera.new(),
+        camera = Camera.make_camera_default(),
         light = Light.make_light_default();
         -- light = Light.new(0, Vec3(1,1,1), 1000000.0)
     }
@@ -53,7 +57,7 @@ nivel["MiJugador"] = {
         -- world_image = Image2d.new("assets/2D/stone_bricks.png"),
         -- prueba de audio
         -- speaker = Speaker.new("sound.wav")
-        rendering_entity = Rendering_entity.new("ogre.mesh")
+        rendering_entity = RenderingEntity.new("Sinbad.mesh")
 
     }
 }

@@ -13,7 +13,7 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
 
         // 1. FACTORY: teach how to build a Vec3 from Lua
         sol::call_constructor, sol::factories(
-            []() { return tasy::vec3_f32{}; },
+            []() { return tasy::vec3_f32{0,0,0}; },
             [](float x, float y, float z) { return tasy::vec3_f32{ x, y, z }; }
         ),
 
@@ -31,11 +31,37 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
             [](tasy::vec3_f32& v, float val) { v.z() = val; }
         )
     );
+    lua_state.value().new_usertype<tasy::vec4_f32>("Vec4",
+
+        // 1. FACTORY: teach how to build a Vec3 from Lua
+        sol::call_constructor, sol::factories(
+            []() { return tasy::vec4_f32{0,0,0,0}; },
+            [](float x, float y, float z, float w) { return tasy::vec4_f32{ x, y, z, w }; }
+        ),
+
+        // 2. PROPERTIES: We use lambdas to call the correct function x()
+        "x", sol::property(
+            [](const tasy::vec4_f32& v) -> float { return v.x(); }, // Getter
+            [](tasy::vec4_f32& v, float val) { v.x() = val; } // Setter
+        ),
+        "y", sol::property(
+            [](const tasy::vec4_f32& v) -> float { return v.y(); },
+            [](tasy::vec4_f32& v, float val) { v.y() = val; }
+        ),
+        "z", sol::property(
+            [](const tasy::vec4_f32& v) -> float { return v.z(); },
+            [](tasy::vec4_f32& v, float val) { v.z() = val; }
+        ),
+        "w", sol::property(
+            [](const tasy::vec4_f32& v) -> float { return v.w(); },
+            [](tasy::vec4_f32& v, float val) { v.w() = val; }
+        )
+    );
     lua_state.value().new_usertype<tasy::vec2_f32>("Vec2",
 
         // 1. FACTORY: teach how to build a Vec3 from Lua
         sol::call_constructor, sol::factories(
-            []() { return tasy::vec2_f32{}; },
+            []() { return tasy::vec2_f32{0,0}; },
             [](float x, float y) { return tasy::vec2_f32{ x, y }; }
         ),
 
@@ -47,6 +73,11 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
         "y", sol::property(
             [](const tasy::vec2_f32& v) -> float { return v.y(); },
             [](tasy::vec2_f32& v, float val) { v.y() = val; }
+        )
+    );
+    lua_state.value().new_usertype<tasy::panel>("Panel",
+        sol::call_constructor, sol::factories(
+            [engine](bool visible) { return engine->add_new_panel(visible); }
         )
     );
     //______________Position______________
@@ -149,8 +180,9 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
 
 
     // We registry th orientation
-    lua_state.value().new_usertype<tasy::particle_generator>("Particle_generator",
+    lua_state.value().new_usertype<tasy::particle_generator>("ParticleGenerator",
         sol::constructors<decltype(tasy::make_particle_generator_default)>(),
+        "make_particle_generator_default", &tasy::make_particle_generator_default,
         "emitter_type", &tasy::particle_generator::type,
         "particle_type", &tasy::particle_generator::particle_type,
         "active", &tasy::particle_generator::active,
