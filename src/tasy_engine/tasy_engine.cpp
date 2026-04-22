@@ -564,6 +564,64 @@ namespace tasy{
         return std::make_pair(std::ref(constructed_camera), std::ref(constructed_node));
     }
 
+    TASY_API auto engine::add_component_light(const tasy::entity entity, const tasy::light_descriptor &light_desc, const tasy::node &node) -> tasy::light & {
+        return engine_rendering_system.create_component_light(engine_ecs_system, entity, light_desc, node);
+    }
+    TASY_API auto engine::add_component_bundle_light(const tasy::entity entity, const tasy::light_descriptor &light_desc) -> std::pair<tasy::light &, tasy::node &> {
+        auto &constructed_node = add_component_node_visible(entity);
+        auto &constructed_light = add_component_light(entity, light_desc, constructed_node);
+        return std::make_pair(std::ref(constructed_light), std::ref(constructed_node));
+    }
+
+    TASY_API auto engine::add_component_rendering_entity(
+        const tasy::entity entity, const tasy::rendering_entity_descriptor &desc, const tasy::node &node
+    ) -> tasy::rendering_entity & {
+        return engine_rendering_system.create_component_rendering_entity(engine_ecs_system, entity, desc, node);
+    }
+    TASY_API auto engine::add_component_bundle_rendering_entity(
+        const tasy::entity entity, const tasy::rendering_entity_descriptor &desc
+    )-> std::pair<tasy::rendering_entity &, tasy::node &> {
+        auto &constructed_node = add_component_node_visible(entity);
+        auto &constructed_rendering_entity = add_component_rendering_entity(entity, desc, constructed_node);
+        return std::make_pair(std::ref(constructed_rendering_entity), std::ref(constructed_node));
+    }
+    TASY_API auto engine::add_component_bundle_rendering_entity_aabb(
+        const tasy::entity entity, const tasy::rendering_entity_descriptor &desc
+    ) -> std::tuple<tasy::rendering_entity &, tasy::node &, tasy::aabb &> {
+        auto [rendering_entity, node] = add_component_bundle_rendering_entity(entity, desc);
+        auto &aabb = emplace_component<tasy::aabb>(
+            entity,
+            engine_rendering_system.bounding_box_size(rendering_entity)
+        );
+        return std::make_tuple(std::ref(rendering_entity), std::ref(node), std::ref(aabb));
+    }
+
+    TASY_API auto engine::add_component_world_image(
+        const tasy::entity entity, const tasy::world_image_descriptor &image_desc, const tasy::node &node
+    ) -> tasy::world_image & {
+        return engine_rendering_system.create_component_world_image(engine_ecs_system, entity, image_desc, node);
+    }
+    TASY_API auto engine::add_component_bundle_world_image(
+        const tasy::entity entity, const tasy::world_image_descriptor &image_desc
+    ) -> std::pair<tasy::world_image &, tasy::node &> {
+        auto &constructed_node = add_component_node_visible(entity);
+        auto &constructed_world_image = add_component_world_image(entity, image_desc, constructed_node);
+        return std::make_pair(std::ref(constructed_world_image), std::ref(constructed_node));
+    }
+    TASY_API auto engine::add_component_particle_generator(
+        const tasy::entity entity, const tasy::particle_generator_descriptor &generator_desc, const tasy::node &node
+    ) -> tasy::particle_generator & {
+        return engine_rendering_system.create_component_particle_generator(engine_ecs_system, entity, generator_desc, node);
+    }
+    TASY_API auto engine::add_component_bundle_particle_generator(
+        const tasy::entity entity, const tasy::particle_generator_descriptor &generator_desc
+    ) -> std::pair<tasy::particle_generator &, tasy::node &> {
+        auto &constructed_node = add_component_node_visible(entity);
+        auto &constructed_particle_generator = add_component_particle_generator(entity, generator_desc, constructed_node);
+        return std::make_pair(std::ref(constructed_particle_generator), std::ref(constructed_node));
+    }
+
+    
     TASY_API void engine::set_sky_dome(const std::string &png_path, float curvature, float tiling, float distance, bool draw_first)
     {
         engine_rendering_system.backend.set_sky_dome(png_path, curvature, tiling, distance, draw_first);

@@ -138,77 +138,6 @@ namespace tasy {
         }
     }
 
-    void rendering_frontend::create_light(tasy::ecs& ecs, tasy::entity ent, 
-        tasy::light::types light_type, 
-        vec3_f32 light_color, 
-        float range)
-    {
-        if (!ecs.has_component<tasy::node>(ent)) {
-            create_node(ecs, ent);
-        }
-
-        light light_component{ backend.create_light(
-                ecs.find<tasy::node>(
-                    
-                    ent
-                ).node_id,
-                light_type,
-                light_color,
-                range
-			), light_type, light_color, range };
-
-        ecs.add_component<tasy::light>(ent, light_component);
-    }
-
-    void rendering_frontend::create_rendering_entity(tasy::ecs& ecs, tasy::entity ent, const std::string& mesh_name)
-    {
-        if (!ecs.has_component<tasy::node>(ent)) {
-            create_node(ecs, ent);
-        }
-		tasy::node& node = ecs.find<tasy::node>(ent);
-
-        if (mesh_name.size() > tasy::rendering_entity::max_name_size) {
-            tasy::debugbreak_fail_message("El nombre de la malla sobrepasa el límite de caracteres establecido por tasy::rendering_entity::max_mesh_name_size");
-        }
-
-        rendering_entity render_entity = backend.create_entity(node.node_id, mesh_name);
-        ecs.add_component<tasy::rendering_entity>(
-            ent,
-			render_entity
-		);
-
-        vec3_f32 aabb = backend.get_bounding_box_size(render_entity.rendering_entity_id);
-        // NOTE: mirar si esto no resulta en problemas
-        ecs.add_component<tasy::aabb>(
-            ent,
-            {aabb}
-		);
-    }
-
-    void rendering_frontend::create_world_image(tasy::ecs& ecs, tasy::entity ent_id, const std::string& texture_name)
-    {
-        if (!ecs.has_component<tasy::node>(ent_id)) {
-            create_node(ecs, ent_id);
-        }
-        tasy::node& node = ecs.find<tasy::node>(ent_id);
-
-        if (texture_name.size() > tasy::world_image::max_name_size) {
-            tasy::debugbreak_fail_message("El nombre de la malla sobrepasa el límite de caracteres establecido por tasy::rendering_entity::max_mesh_name_size");
-        }
-        ecs.add_component<tasy::world_image>(ent_id, backend.create_world_image(node.node_id, texture_name));
-    }
-
-
-    void rendering_frontend::create_particle_generator(tasy::ecs& ecs, tasy::entity ent_id, particle_generator& particle_gen_data)
-    {
-        if (!ecs.has_component<tasy::node>(ent_id)) {
-            create_node(ecs, ent_id);
-        }
-        tasy::node& node = ecs.find<tasy::node>(ent_id);
-
-        backend.create_particle_generator(node.node_id, particle_gen_data);
-        ecs.add_component<tasy::particle_generator>(ent_id, particle_gen_data);
-    }
 
     auto rendering_frontend::create_component_node_visible(tasy::ecs &ecs, const tasy::entity ent) -> tasy::node & {
         return ecs.emplace_component<tasy::node>(ent, tasy::node{backend.create_node(true), true});
@@ -224,6 +153,40 @@ namespace tasy {
             cam_desc.near_plane_distance,
             cam_desc.far_plane_distance
         });
+    }
+    auto rendering_frontend::create_component_light(
+        tasy::ecs &ecs, const tasy::entity ent, const tasy::light_descriptor &light_desc, const tasy::node &node
+    ) -> tasy::light & {
+        return ecs.emplace_component<tasy::light>(ent, tasy::light{
+            backend.create_light(node.node_id, light_desc.light_type, light_desc.color, light_desc.range),
+            light_desc.color,
+            light_desc.range,
+            light_desc.light_type
+        });
+    }
+    auto rendering_frontend::create_component_rendering_entity(
+        tasy::ecs &ecs, tasy::entity ent_id, const tasy::rendering_entity_descriptor &desc, const tasy::node &node
+    ) -> tasy::rendering_entity & {
+        return ecs.emplace_component<tasy::rendering_entity>(
+            ent_id,
+            backend.create_entity(node.node_id, tasy::make_string(desc.mesh_name))
+        );
+    }
+    auto rendering_frontend::create_component_world_image(
+        tasy::ecs &ecs, tasy::entity ent_id, const tasy::world_image_descriptor &desc, const tasy::node &node
+    ) -> tasy::world_image & {
+        return ecs.emplace_component<tasy::world_image>(
+            ent_id,
+            backend.create_world_image(node.node_id, tasy::make_string(desc.image_name))
+        );
+    }
+    auto rendering_frontend::create_component_particle_generator(
+        tasy::ecs &ecs, tasy::entity ent_id, const tasy::particle_generator_descriptor &desc, const tasy::node &node
+    ) -> tasy::particle_generator & {
+        return ecs.emplace_component<tasy::particle_generator>(
+            ent_id,
+            backend.create_particle_generator(node.node_id, desc)
+        );
     }
 
     void rendering_frontend::erase_node(tasy::ecs& ecs, tasy::entity ent)
@@ -328,6 +291,10 @@ namespace tasy {
     int rendering_frontend::get_window_height()
     {
         return window_height;
+    }
+
+    auto rendering_frontend::bounding_box_size(const tasy::rendering_entity &entity) const -> tasy::vec3_f32 {
+        return backend.get_bounding_box_size(entity.rendering_entity_id);
     }
 
     void rendering_frontend::set_as_main_camera(tasy::ecs& ecs, tasy::entity ent)

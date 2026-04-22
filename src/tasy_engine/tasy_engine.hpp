@@ -352,6 +352,53 @@ namespace tasy {
         TASY_API auto add_component_camera(const tasy::entity entity, const tasy::camera_descriptor &camera_desc, const tasy::node &node) -> tasy::camera&;
         TASY_API auto add_component_bundle_camera(const tasy::entity entity, const tasy::camera_descriptor &camera_desc) -> std::pair<tasy::camera&, tasy::node&>;
 
+
+        template <> void add_component<tasy::light>(tasy::entity entity, const tasy::light &light) = delete;
+        template <> void add_component<tasy::light>(tasy::entity entity, tasy::light &&light) = delete;
+        template <> tasy::light& emplace_component<tasy::light, tasy::light&&>(tasy::entity entity, tasy::light &&light) = delete;
+        template <> tasy::light& emplace_component<tasy::light, const tasy::light&>(tasy::entity entity, const tasy::light &light) = delete;
+        TASY_API auto add_component_light(const tasy::entity entity, const tasy::light_descriptor &light_desc, const tasy::node &node) -> tasy::light&;
+        TASY_API auto add_component_bundle_light(const tasy::entity entity, const tasy::light_descriptor &light_desc) -> std::pair<tasy::light&, tasy::node&>;
+
+
+        template <> void add_component<tasy::rendering_entity>(tasy::entity entity, const tasy::rendering_entity &rendering_entity) = delete;
+        template <> void add_component<tasy::rendering_entity>(tasy::entity entity, tasy::rendering_entity &&rendering_entity) = delete;
+        template <> tasy::rendering_entity& emplace_component<tasy::rendering_entity, tasy::rendering_entity&&>(tasy::entity entity, tasy::rendering_entity &&rendering_entity) = delete;
+        template <> tasy::rendering_entity& emplace_component<tasy::rendering_entity, const tasy::rendering_entity&>(tasy::entity entity, const tasy::rendering_entity &rendering_entity) = delete;
+        TASY_API auto add_component_rendering_entity(
+            const tasy::entity entity, const tasy::rendering_entity_descriptor &desc, const tasy::node &node
+        ) -> tasy::rendering_entity&;
+        TASY_API auto add_component_bundle_rendering_entity(
+            const tasy::entity entity, const tasy::rendering_entity_descriptor &desc
+        ) -> std::pair<tasy::rendering_entity&, tasy::node&>;
+        TASY_API auto add_component_bundle_rendering_entity_aabb(
+            const tasy::entity entity, const tasy::rendering_entity_descriptor &desc
+        ) -> std::tuple<tasy::rendering_entity&, tasy::node&, tasy::aabb&>;
+
+
+        template <> void add_component<tasy::world_image>(tasy::entity entity, const tasy::world_image &world_image) = delete;
+        template <> void add_component<tasy::world_image>(tasy::entity entity, tasy::world_image &&world_image) = delete;
+        template <> tasy::world_image& emplace_component<tasy::world_image, tasy::world_image&&>(tasy::entity entity, tasy::world_image &&world_image) = delete;
+        template <> tasy::world_image& emplace_component<tasy::world_image, const tasy::world_image&>(tasy::entity entity, const tasy::world_image &world_image) = delete;
+        TASY_API auto add_component_world_image(
+            const tasy::entity entity, const tasy::world_image_descriptor &image_desc, const tasy::node &node
+        ) -> tasy::world_image&;
+        TASY_API auto add_component_bundle_world_image(
+            const tasy::entity entity, const tasy::world_image_descriptor &image_desc
+        ) -> std::pair<tasy::world_image&, tasy::node&>;
+
+
+        template <> void add_component<tasy::particle_generator>(tasy::entity entity, const tasy::particle_generator &generator) = delete;
+        template <> void add_component<tasy::particle_generator>(tasy::entity entity, tasy::particle_generator &&generator) = delete;
+        template <> tasy::particle_generator& emplace_component<tasy::particle_generator, tasy::particle_generator&&>(tasy::entity entity, tasy::particle_generator &&generator) = delete;
+        template <> tasy::particle_generator& emplace_component<tasy::particle_generator, const tasy::particle_generator&>(tasy::entity entity, const tasy::particle_generator &generator) = delete;
+        TASY_API auto add_component_particle_generator(
+            const tasy::entity entity, const tasy::particle_generator_descriptor &generator_desc, const tasy::node &node
+        ) -> tasy::particle_generator&;
+        TASY_API auto add_component_bundle_particle_generator(
+            const tasy::entity entity, const tasy::particle_generator_descriptor &generator_desc
+        ) -> std::pair<tasy::particle_generator&, tasy::node&>;
+
 #pragma endregion
 
 

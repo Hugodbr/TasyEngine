@@ -318,13 +318,13 @@ namespace game_physics_updated {
             tasy::quaternion_f32::identity,
             tasy::vec3_f32{ 1.0f,1.0f,1.0f }
         );
-		eng->emplace_component<tasy::world_image>(world_image_test_ent, "assets/2D/stone_bricks.png");
+		auto [image, node] = eng->add_component_bundle_world_image(world_image_test_ent, tasy::world_image_descriptor{ "assets/2D/stone_bricks.png" });
 		eng->find_component<tasy::position>(world_image_test_ent).pos = tasy::vec3_f32{ 0,0,0 };
 		eng->look_towards_entity(world_image_test_ent, THE_CAMERA, tasy::vec3_f32{ 0,1,0 });
 
-        tasy::particle_generator p_gen_data{ tasy::make_particle_generator_default() };
-        p_gen_data.type = tasy::particle_generator::et_point;
-        p_gen_data.particle_type = tasy::particle_generator::PT_STAR;
+        tasy::particle_generator_descriptor p_gen_data{ tasy::make_particle_generator_descriptor_default() };
+        p_gen_data.type_emitter = tasy::particle_generator::et_point;
+        p_gen_data.type_particle = tasy::particle_generator::PT_STAR;
 
         p_gen_data.quota = 500;
         //p_gen_data.texture_name = "assets/2D/stone_bricks.png";
@@ -341,7 +341,7 @@ namespace game_physics_updated {
         p_gen_data.particle_min_rotation_speed = 0.0f;
         p_gen_data.particle_max_rotation_speed = 20.0f;
 
-        eng->add_component<tasy::particle_generator>(world_image_test_ent, p_gen_data);
+        eng->add_component_particle_generator(world_image_test_ent, p_gen_data, node);
     }
     void input_based_entity_movement(tasy::engine* eng, tasy::entity ent) {
         auto& pos = eng->find_component<tasy::position>(ent);
@@ -540,7 +540,7 @@ namespace game_physics_updated {
                 tasy::quaternion_f32::identity,
                 tasy::vec3_f32{ 1.0f,1.0f,1.0f }
             );
-            eng->add_component_bundle_camera(
+            auto [cam, node] = eng->add_component_bundle_camera(
                 THE_CAMERA,
                 tasy::camera_descriptor{
                     .fov = 90.0f,
@@ -550,14 +550,14 @@ namespace game_physics_updated {
             );
             eng->look_towards_point(THE_CAMERA, tasy::vec3_f32{ 0, 0, 0 });
             eng->set_as_main_camera(THE_CAMERA);
-
-            tasy::unimplemented_fail(
-                "unimplemented: the line below poisons the value of light_id_t during ecs migration, find way to acquire the correct value before insertion (construct the light and then add it to the ecs)"
-            );
-            eng->emplace_component<tasy::light>(
+            eng->add_component_light(
                 THE_CAMERA,
-                tasy::light_id_t{(std::numeric_limits<tasy::light_id_t>::max)()},
-                tasy::light::LT_POINT, tasy::vec3_f32{ 1.0f,1.0f,1.0f }, 10000.0f
+                tasy::light_descriptor{
+                    .color = tasy::vec3_f32{ 1.0f,1.0f,1.0f },
+                    .range = 10000.0f,
+                    .light_type = tasy::light::LT_POINT,
+                },
+                node
             );
 
             init_physics_test(eng);

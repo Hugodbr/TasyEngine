@@ -34,15 +34,22 @@ namespace tasy {
 		panel get_image_panel(tasy::ecs& ecs, tasy::entity);
 		panel get_image_panel(tasy::image2d node);
 
-		void create_light(tasy::ecs& ecs, tasy::entity ent, tasy::light::types light_type = tasy::light::LT_POINT, vec3_f32 light_color = vec3_f32{ 1,1,1 }, float range=1000);
-		void create_rendering_entity(tasy::ecs& ecs, tasy::entity ent_id, const std::string& mesh_name);
-		void create_world_image(tasy::ecs& ecs, tasy::entity ent_id, const std::string& texture_name);
-		void create_particle_generator(tasy::ecs& ecs, tasy::entity ent_id, particle_generator& particle_gen_data);
-
+	
 		auto create_component_node_visible(tasy::ecs& ecs, const tasy::entity ent) -> tasy::node&;
 		auto create_component_node_invisible(tasy::ecs& ecs, const tasy::entity ent) -> tasy::node&;
 		auto create_component_camera(tasy::ecs& ecs, const tasy::entity ent, const tasy::camera_descriptor& cam_desc, const tasy::node& node) -> tasy::camera&;
-	
+		auto create_component_light(tasy::ecs& ecs, const tasy::entity ent, const tasy::light_descriptor& light_desc, const tasy::node& node) -> tasy::light&;
+		auto create_component_rendering_entity(
+			tasy::ecs& ecs, tasy::entity ent_id, const tasy::rendering_entity_descriptor& desc, const tasy::node& node
+		) -> tasy::rendering_entity&;
+		auto create_component_world_image(
+			tasy::ecs& ecs, tasy::entity ent_id, const tasy::world_image_descriptor& desc, const tasy::node& node
+		) -> tasy::world_image&;
+		auto create_component_particle_generator(
+			tasy::ecs& ecs, tasy::entity ent_id, const tasy::particle_generator_descriptor& desc, const tasy::node& node
+		) -> tasy::particle_generator&;
+
+
 		void erase_node(tasy::ecs& ecs, tasy::entity ent);
 		void erase_camera(tasy::ecs& ecs, tasy::entity ent);
 		void erase_light(tasy::ecs& ecs, tasy::entity ent);
@@ -55,6 +62,8 @@ namespace tasy {
 		//Getters related to window size
 		int get_window_width();
 		int get_window_height();
+
+		auto bounding_box_size(const tasy::rendering_entity &entity) const -> tasy::vec3_f32; 
 
 		void set_as_main_camera(tasy::ecs& ecs, tasy::entity ent);
 

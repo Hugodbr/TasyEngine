@@ -179,8 +179,14 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
     // We register wirh a Lambda that call the engine
     lua_component_registry.register_component_type<tasy::particle_generator>("particle_generator",
         [engine](tasy::entity ent, tasy::particle_generator data) {
+            (void)engine;
+            (void)ent;
+            (void)data;
             // this call our function whith the special engine logic
-            engine->add_component<tasy::particle_generator>(ent, data);
+            // engine->add_component<tasy::particle_generator>(ent, data);
+            tasy::unimplemented_fail(
+                "uimplemented: missing particle_generator_id as first argument to particle_generator constructor"
+            );
         }
     );
 
