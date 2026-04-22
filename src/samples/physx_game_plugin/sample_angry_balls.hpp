@@ -411,13 +411,11 @@ namespace angry
 // ===========================================================================================
         // STATIC FLOOR
             floor = engine.create_entity();
-            engine.add_component_bundle_motion(
+            engine.add_component_bundle_transform(
                 floor,
                 tasy::vec3_f32{ 0,0,0 },
                 tasy::quaternion_f32::identity,
-                tasy::vec3_f32{ 1.0f,1.0f,1.0f },
-                tasy::make_velocity_default(),
-                tasy::make_acceleration_default()
+                tasy::vec3_f32{ 1.0f,1.0f,1.0f }
             );
             engine.add_component_bundle_rendering_entity_aabb(floor, {"cube.mesh"});
             auto& scale_floor = engine.find_component<tasy::scale>(floor);
@@ -443,13 +441,11 @@ namespace angry
 
     // STATIC COLUMN
             column = engine.create_entity();
-            engine.add_component_bundle_motion(
+            engine.add_component_bundle_transform(
                 column,
                 tasy::vec3_f32{ 0,0,0 },
                 tasy::quaternion_f32::identity,
-                tasy::vec3_f32{ 1.0f,1.0f,1.0f },
-                tasy::make_velocity_default(),
-                tasy::make_acceleration_default()
+                tasy::vec3_f32{ 1.0f,1.0f,1.0f }
             );
             engine.add_component_bundle_rendering_entity_aabb(column, {"cube.mesh"});
             auto& scale_column = engine.find_component<tasy::scale>(column);

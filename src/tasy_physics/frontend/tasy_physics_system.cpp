@@ -552,8 +552,8 @@ namespace tasy
 		for (auto [entity, rb_static] : engine_ecs_system.iter<rigidbody_static>()) {
 			if (!m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor NO representation in physx
 			{
-				assert(engine_ecs_system.has_component<velocity>(entity) 
-					&& engine_ecs_system.has_component<acceleration>(entity)
+				assert(!engine_ecs_system.has_component<velocity>(entity) 
+					&& !engine_ecs_system.has_component<acceleration>(entity)
 					&& engine_ecs_system.has_component<scale>(entity)
 					&& engine_ecs_system.has_component<orientation>(entity)
 					&& engine_ecs_system.has_component<position>(entity)
