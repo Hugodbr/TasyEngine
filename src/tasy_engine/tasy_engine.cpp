@@ -27,33 +27,43 @@ namespace tasy{
         engine.register_component<position>();
         engine.register_component<orientation>();
         engine.register_component<scale>();
+        
         engine.register_component<rendering_entity>();
         engine.register_component<aabb>();
+
         engine.register_component<world_image>();
         engine.register_component<camera>();
         engine.register_component<light>();
         engine.register_component<particle_generator>();
         engine.register_component<node>();
+
         engine.register_component<button>();
         engine.register_component<image2d>();
         engine.register_component<uitext>();
         engine.register_component<rect>();
+
         engine.register_component<speaker>();
         engine.register_component<speaker_core>();
         engine.register_component<speaker_spatial>();
         engine.register_component<bank>();
         engine.register_component<event>();
         engine.register_component<listener>();
+
         engine.register_component<velocity>();
         engine.register_component<acceleration>();
+
         engine.register_component<rigidbody_static>();
         engine.register_component<rigidbody_dynamic>();
         engine.register_component<rigidbody_kinematic>();
+
         engine.register_component<physics_material>();
+
         engine.register_component<collider_autofit>();
         engine.register_component<collider_box>();
         engine.register_component<collider_sphere>();
         engine.register_component<collider_capsule>();
+
+        engine.register_component<sensor_fit_with_offset>();
         engine.register_component<sensor_box>();
         engine.register_component<sensor_sphere>();
         engine.register_component<sensor_capsule>();
@@ -73,7 +83,11 @@ namespace tasy{
         engine_audio.init();
         engine_input.init(engine_rendering_system.get_window());
 
-
+        // Physics
+        // NOT after init game
+        engine_physics_engine.init(time_between_fixed_updates);
+        engine_physics_system.init(&engine_physics_engine);
+        engine_physics_engine.create_scene();
 
 
         // LUA
@@ -102,11 +116,6 @@ namespace tasy{
             init_game(this);
         }
 
-        // Physics
-        // after init game
-        engine_physics_engine.init(time_between_fixed_updates);
-        engine_physics_system.init(&engine_physics_engine);
-        engine_physics_engine.create_scene();
 
         last_frame_time_stamp = std::chrono::steady_clock::now();
     }
