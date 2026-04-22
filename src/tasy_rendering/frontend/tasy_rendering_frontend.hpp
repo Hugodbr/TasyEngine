@@ -68,20 +68,12 @@ namespace tasy {
 		void set_as_main_camera(tasy::ecs& ecs, tasy::entity ent);
 
 		// UI-----------------------------------------
-		void add_image(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const std::string& image_name,
-			const bool visible=false);
-		void add_image(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const std::string& image_name,
-			const vec2_f32 pos, const vec2_f32 size, 
-			const bool visible = false, const bool center = false);
-		void add_button(tasy::ecs& ecs, tasy::entity ent, const panel scene_id,
-			const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image,
-			const bool visible=false);
-		void add_button(tasy::ecs& ecs, tasy::entity ent, const panel scene_id,
-			const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image,
-			const vec2_f32 pos, const vec2_f32 size,
-			const bool visible = false, const bool center = false);
-
-
+		auto create_component_image_visible(
+			tasy::ecs& ecs, const tasy::entity entity, const panel scene, const tasy::image_descriptor &descriptor, const tasy::rect &rect
+		) -> tasy::image2d&;
+		auto create_component_image_invisible(
+			tasy::ecs& ecs, const tasy::entity entity, const panel scene, const tasy::image_descriptor &descriptor, const tasy::rect &rect
+		) -> tasy::image2d&;
 		auto create_component_uitext(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const uitext_descriptor& text, const rect& rect) -> tasy::uitext&;
 
 		//--------------------------------------------

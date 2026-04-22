@@ -596,9 +596,46 @@ namespace tasy{
         auto &constructed_world_image = add_component_world_image(entity, image_desc, constructed_node);
         return std::make_pair(std::ref(constructed_world_image), std::ref(constructed_node));
     }
+
+    TASY_API auto engine::add_component_image_visible(
+        const tasy::entity entity, const tasy::panel &panel, const tasy::image_descriptor &image_desc, const tasy::rect &rect
+    ) -> tasy::image2d & {
+        return engine_rendering_system.create_component_image_visible(engine_ecs_system, entity, panel, image_desc, rect);
+    }
+    TASY_API auto engine::add_component_image_invisible(
+        const tasy::entity entity, const tasy::panel &panel, const tasy::image_descriptor &image_desc, const tasy::rect &rect
+    ) -> tasy::image2d & {
+        return engine_rendering_system.create_component_image_invisible(engine_ecs_system, entity, panel, image_desc, rect);
+    }
+    TASY_API auto engine::add_component_bundle_image_visible(
+        const tasy::entity entity, const tasy::panel &panel, const tasy::image_descriptor &image_desc, tasy::rect &&rect
+    ) -> std::pair<tasy::image2d &, tasy::rect &> {
+        auto &constructed_rect = emplace_component<tasy::rect>(entity, std::move(rect));
+        auto &constructed_image = add_component_image_visible(entity, panel, image_desc, constructed_rect);
+        return std::make_pair(std::ref(constructed_image), std::ref(constructed_rect));
+    }
+    TASY_API auto engine::add_component_bundle_image_invisible(
+        const tasy::entity entity, const tasy::panel &panel, const tasy::image_descriptor &image_desc, tasy::rect &&rect
+    ) -> std::pair<tasy::image2d &, tasy::rect &> {
+        auto &constructed_rect = emplace_component<tasy::rect>(entity, std::move(rect));
+        auto &constructed_image = add_component_image_invisible(entity, panel, image_desc, constructed_rect);
+        return std::make_pair(std::ref(constructed_image), std::ref(constructed_rect));
+    }
+
+
+    TASY_API auto engine::add_component_bundle_button(
+        const tasy::entity entity, const tasy::panel &panel, const tasy::button &button, const tasy::image_descriptor &image_desc, tasy::rect &&rect
+    ) -> std::pair<tasy::image2d&, tasy::rect &> {
+        auto &constructed_rect = emplace_component<tasy::rect>(entity, std::move(rect));
+        auto &constructed_image = add_component_image_visible(entity, panel, image_desc, constructed_rect);
+        add_component<tasy::button>(entity, button);
+        return std::make_pair(std::ref(constructed_image), std::ref(constructed_rect));
+    }
+
+
     TASY_API auto engine::add_component_particle_generator(
-        const tasy::entity entity, const tasy::particle_generator_descriptor &generator_desc, const tasy::node &node
-    ) -> tasy::particle_generator & {
+        const tasy::entity entity, const tasy::particle_generator_descriptor &generator_desc, const tasy::node &node) -> tasy::particle_generator &
+    {
         return engine_rendering_system.create_component_particle_generator(engine_ecs_system, entity, generator_desc, node);
     }
     TASY_API auto engine::add_component_bundle_particle_generator(

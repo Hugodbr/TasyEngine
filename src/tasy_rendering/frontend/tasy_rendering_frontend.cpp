@@ -305,76 +305,26 @@ namespace tasy {
         
     }
 
-    void rendering_frontend::add_image(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const std::string& image_name, const bool visible)
-    {
-        tasy::debugbreak_fail_if(!ecs.has_component<tasy::rect>(ent), "Intentando añadir imagen a una entidad sin un componente tasy::rect");
-        tasy::rect& rect = ecs.find<tasy::rect>(ent);
-
-        debugbreak_fail_if(image_name.size() >= 32, "El nombre de la imagen es demasiado largo, puede ser como mucho de 32 caracteres");
-
-        ecs.add_component<tasy::image2d>(
-            
-            ent,
-            backend.add_image(scene_id, image_name, rect, visible)
+    auto rendering_frontend::create_component_image_visible(
+        tasy::ecs &ecs, const tasy::entity entity, const panel scene, const tasy::image_descriptor &descriptor, const tasy::rect &rect
+    ) -> tasy::image2d & {
+        return ecs.emplace_component<tasy::image2d>(
+            entity,
+            backend.add_image(scene, tasy::make_string(descriptor.image_path), rect, true)
+        );
+    }
+    auto rendering_frontend::create_component_image_invisible(
+        tasy::ecs &ecs, const tasy::entity entity, const panel scene, const tasy::image_descriptor &descriptor, const tasy::rect &rect
+    ) -> tasy::image2d & {
+        return ecs.emplace_component<tasy::image2d>(
+            entity,
+            backend.add_image(scene, tasy::make_string(descriptor.image_path), rect, false)
         );
     }
 
-    void rendering_frontend::add_image(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const std::string& image_name, const vec2_f32 pos, const vec2_f32 size, const bool visible, const bool center)
-    {
-        if (!ecs.has_component<tasy::rect>(ent)) {
-            ecs.add_component<tasy::rect>(ent, {pos, size, center});
-        }
-        else {
-            tasy::rect& rect = ecs.find<tasy::rect>(ent);
-            rect.center = center;
-            rect.position = pos;
-            rect.scale = size;
-        }
-        add_image(ecs, ent, scene_id, image_name, visible);
-    }
-    void rendering_frontend::add_button(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image, bool visible)
-    {
-        if (!ecs.has_component<tasy::image2d>(ent)) {
-            add_image(ecs,ent,scene_id, default_image, visible);
-        }
-        else {
-            tasy::image2d& img = ecs.find<tasy::image2d>(ent);
-            img.name = default_image;
-            img.visible = visible;
-        }
-        
-        tasy::button but = tasy::button{};
-        but.idle_texture = default_image;
-        but.hover_texture = hovering_image;
-        but.pressed_texture = clicked_image;
-        ecs.add_component<tasy::button>(ent, but);
-    }
-    void rendering_frontend::add_button(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image, const vec2_f32 pos, const vec2_f32 size, const bool visible, const bool center)
-    {
-        if (!ecs.has_component<tasy::rect>(ent)) {
-            add_image(ecs, ent, scene_id, default_image, pos,size,visible,center);
-        }
-        else {
-            tasy::rect& rect = ecs.find<tasy::rect>(ent);
-            rect.center = center;
-            rect.position = pos;
-            rect.scale = size;
-
-            tasy::image2d& img = ecs.find<tasy::image2d>(ent);
-            img.name = default_image;
-            img.visible = visible;
-        }
-
-        tasy::button but = tasy::button{};
-        but.idle_texture = default_image;
-        but.hover_texture = hovering_image;
-        but.pressed_texture = clicked_image;
-        ecs.add_component<tasy::button>(ent, but);
-    }
-
     auto rendering_frontend::create_component_uitext(
-        tasy::ecs& ecs, tasy::entity entity, const panel scene_id, const uitext_descriptor& text, const rect& rect
-    ) -> tasy::uitext& {
+        tasy::ecs &ecs, tasy::entity entity, const panel scene_id, const uitext_descriptor &text, const rect &rect) -> tasy::uitext &
+    {
         auto text_result = backend.add_text(scene_id, text, rect);
         return ecs.emplace_component<tasy::uitext>(entity, std::move(text_result));
     }
