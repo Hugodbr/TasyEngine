@@ -336,41 +336,35 @@ void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
     );
 
     //______________Image2D______________
+    struct adding_image2d_text_struct {
+        tasy::panel pan;
+        std::string image_path;
+        bool visible;
+        bool center;
+        tasy::vec2_f32 pos;
+        tasy::vec2_f32 size;
+    };
+    lua_state.value().new_usertype<adding_image2d_text_struct>("Image2D",
+        sol::constructors<adding_image2d_text_struct()>(),
+        "panel", &adding_image2d_text_struct::pan,
+        "image_path", &adding_image2d_text_struct::image_path,
+        "visible", &adding_image2d_text_struct::visible,
+        "center", &adding_image2d_text_struct::center,
+        "pos", &adding_image2d_text_struct::pos,
+        "size", &adding_image2d_text_struct::size
+    );
 
-    lua_component_registry.register_component_type<sol::table>("image2d",
-        [engine](tasy::entity ent, sol::table data) {
-
-            tasy::panel scene_id = data["panel"];
-            std::string image_name = data["image_name"];
-
-            bool visible = data.get_or("visible", true);
-
-            //ExtraParameters
-            if (data["pos"].valid() && data["size"].valid()) {
-                tasy::vec2_f32 pos = data["pos"];
-                tasy::vec2_f32 size = data["size"];
-                bool center = data.get_or("center", false);
-
-                engine->add_component<tasy::image2d>(
-                    ent,
-                    scene_id,
-                    image_name,
-                    pos,
-                    size,
-                    visible,
-                    center
-                );
-            }
-            else {
-                engine->add_component<tasy::image2d>(
-                    ent,
-                    scene_id,
-                    image_name,
-                    visible
-                );
-            }
-
-
+    lua_component_registry.register_component_type<adding_image2d_text_struct>("image2d",
+        [engine](tasy::entity ent, adding_image2d_text_struct data) {
+            engine->add_component<tasy::image2d>(
+                ent,
+                data.pan,
+                data.image_path,
+                data.pos,
+                data.size,
+                data.visible,
+                data.center
+            );
         }
     );
 
