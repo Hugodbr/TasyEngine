@@ -158,31 +158,47 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
     //______________Light______________
     // Register the light (Proxy to the color, distance and type)
     struct Lua_Light_Proxy {
-        int type; // 0 -> LT_POINT
+        tasy::light::types type; // 0 -> LT_POINT
         tasy::vec3_f32 color;
         float distance;
     };
-    lua_state.value().new_usertype<Lua_Light_Proxy>("Light",
-        sol::constructors<decltype(tasy::make_light_default),Lua_Light_Proxy(int, tasy::vec3_f32, float)>(),
-        "make_light_default", &tasy::make_light_default,
-        "type", &Lua_Light_Proxy::type,
-        "color", &Lua_Light_Proxy::color,
-        "distance", &Lua_Light_Proxy::distance,
+    lua_state.value().new_enum("LightTypes",
         "point", tasy::light::types::LT_POINT,
         "directional", tasy::light::types::LT_DIRECTIONAL,
         "spotlight", tasy::light::types::LT_SPOTLIGHT,
         "rectlight", tasy::light::types::LT_RECLIGHT
     );
+    lua_state.value().new_usertype<Lua_Light_Proxy>("Light",
+        sol::constructors<decltype(tasy::make_light_default),Lua_Light_Proxy(tasy::light::types, tasy::vec3_f32, float)>(),
+        "make_light_default", &tasy::make_light_default,
+        "type", &Lua_Light_Proxy::type,
+        "color", &Lua_Light_Proxy::color,
+        "distance", &Lua_Light_Proxy::distance
+    );
     lua_component_registry.register_component_type<Lua_Light_Proxy>("light",
         [engine](tasy::entity ent, Lua_Light_Proxy data) {
             // Cast the Lua int to an stric enum of C++
-            engine->add_component<tasy::light>(ent, (tasy::light::types)data.type, data.color, data.distance);
+            engine->add_component<tasy::light>(ent, data.type, data.color, data.distance);
         }
     );
 
 
     //______________Particle_Generator______________
-
+    lua_state.value().new_enum("EmitterType",
+        "point", tasy::particle_generator::emitter_type::et_point,
+        "box", tasy::particle_generator::emitter_type::et_box,
+        "cylinder", tasy::particle_generator::emitter_type::et_cylinder,
+        "ellipsoid", tasy::particle_generator::emitter_type::et_ellipsoid,
+        "hollow_ellipsoid", tasy::particle_generator::emitter_type::et_hollow_ellipsoid,
+        "ring", tasy::particle_generator::emitter_type::et_ring
+    );
+    lua_state.value().new_enum("ParticleType",
+        "soft_circle", tasy::particle_generator::particle_type::PT_SOFT_CIRCLE,
+        "hard_circle", tasy::particle_generator::particle_type::PT_HARD_CIRCLE,
+        "star", tasy::particle_generator::particle_type::PT_STAR,
+        "square", tasy::particle_generator::particle_type::PT_SQUARE,
+        "smoke", tasy::particle_generator::particle_type::PT_SMOKE
+    );
 
     // We registry th orientation
     lua_state.value().new_usertype<tasy::particle_generator>("ParticleGenerator",
