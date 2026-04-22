@@ -39,10 +39,10 @@ namespace game_physics_updated {
     void create_axis(tasy::engine* eng) {
         for (int i = 0; i < 4; ++i) {
 			auto ent = eng->create_entity();
-            eng->add_component<tasy::rendering_entity>(ent, "cube.mesh");
+            eng->emplace_component<tasy::rendering_entity>(ent, "cube.mesh");
             tasy::vec3_f32 my_vec{ (i == 0) * 1.5f, (i == 1) * 1.5f, (i == 2) * 1.5f };
-            eng->add_component<tasy::position>(ent, my_vec);
-            eng->add_component<tasy::scale>(ent, tasy::vec3_f32{ 1.0f,1.0f,1.0f });
+            eng->emplace_component<tasy::position>(ent, my_vec);
+            eng->emplace_component<tasy::scale>(ent, tasy::vec3_f32{ 1.0f,1.0f,1.0f });
         }
     }
 
@@ -50,11 +50,11 @@ namespace game_physics_updated {
         
         //// KINEMATIC
         happy_cube_Kin = eng->create_entity_with_transform();
-        eng->add_component<tasy::rendering_entity>(happy_cube_Kin, "cube.mesh");
+        eng->emplace_component<tasy::rendering_entity>(happy_cube_Kin, "cube.mesh");
         auto rbk = tasy::rigidbody_kinematic();
         rbk.linear_damping_coef = 0.5;
-        eng->add_component<tasy::rigidbody_kinematic>(happy_cube_Kin, rbk);
-        eng->add_component<tasy::collider_box>(happy_cube_Kin);
+        eng->emplace_component<tasy::rigidbody_kinematic>(happy_cube_Kin, rbk);
+        eng->emplace_component<tasy::collider_box>(happy_cube_Kin);
         auto& pos_d = eng->find_component<tasy::position>(happy_cube_Kin);
         pos_d.pos.y() = 3.0f;
 
@@ -306,7 +306,7 @@ namespace game_physics_updated {
     //This will throw if the camera is not created previous to this call
     void prueba_world_image(tasy::engine* eng) {
 		world_image_test_ent = eng->create_entity_with_transform();
-		eng->add_component<tasy::world_image>(world_image_test_ent, "assets/2D/stone_bricks.png");
+		eng->emplace_component<tasy::world_image>(world_image_test_ent, "assets/2D/stone_bricks.png");
 		eng->find_component<tasy::position>(world_image_test_ent).pos = tasy::vec3_f32{ 0,0,0 };
 		eng->look_towards_entity(world_image_test_ent, THE_CAMERA, tasy::vec3_f32{ 0,1,0 });
 
@@ -360,19 +360,23 @@ namespace game_physics_updated {
 
     void prueba_first_person_camera(tasy::engine* eng)
     {
-        eng->add_component<tasy::camera>(THE_CAMERA = eng->create_entity_with_transform());
-        float point = 12.0f;
-        eng->find_component<tasy::position>(THE_CAMERA).pos = tasy::vec3_f32{ point, point, point };
-        eng->look_towards_point(THE_CAMERA, tasy::vec3_f32{ 0, 0, 0 }, tasy::vec3_f32{ 0, 1, 0 });
-        eng->set_as_main_camera(THE_CAMERA);
+        (void)eng;
+        tasy::unimplemented_fail("Use `engine::add_component_bundle_camera` instead");
+        // eng->emplace_component<tasy::camera>(THE_CAMERA = eng->create_entity_with_transform());
+        // float point = 12.0f;
+        // eng->find_component<tasy::position>(THE_CAMERA).pos = tasy::vec3_f32{ point, point, point };
+        // eng->look_towards_point(THE_CAMERA, tasy::vec3_f32{ 0, 0, 0 }, tasy::vec3_f32{ 0, 1, 0 });
+        // eng->set_as_main_camera(THE_CAMERA);
     }
 
     //Regarding Skyvengers, we gotta update the rotation with the player's plane rotation and a
     //little lerp, to slow it up. 
     void prueba_third_person_camera(tasy::engine* eng)
     {
-        eng->add_component<tasy::camera>(THE_CAMERA = eng->create_entity_with_transform());
-        eng->set_as_main_camera(THE_CAMERA);
+        (void)eng;
+        tasy::unimplemented_fail("Use `engine::add_component_bundle_camera` instead");
+        // eng->add_component<tasy::camera>(THE_CAMERA = eng->create_entity_with_transform());
+        // eng->set_as_main_camera(THE_CAMERA);
 
         //In update thirt_person_camera, it is positioned accordingly to players pos
     }
@@ -444,7 +448,7 @@ namespace game_physics_updated {
     tasy::entity ogre_animated_entity;
     void animation_test(tasy::engine* eng) {
         ogre_animated_entity = eng->create_entity_with_transform();
-        eng->add_component<tasy::rendering_entity>(ogre_animated_entity, "assets/3D/Raccoon.mesh");
+        eng->emplace_component<tasy::rendering_entity>(ogre_animated_entity, "assets/3D/Raccoon.mesh");
         eng->get_all_entity_animations(ogre_animated_entity);
         eng->play_animation(ogre_animated_entity, "Idle");
         //eng->play_animation(ogre_animated_entity, "2.Walk");
@@ -463,23 +467,16 @@ namespace game_physics_updated {
     tasy::entity test_text_in_scene;
     void init_text_ui_test(tasy::engine* eng) {
         auto panel = eng->add_new_panel(true);
-        (void)panel;
-        tasy::uitext text{};
-        text.text = "This is a test!";
-        text.font_path = "assets/Roboto-Regular.ttf";
-        text.text_colour = { 1,0,0, 1 };
-        text.char_size = 24;
-        text.visible = true;
+        const auto text = tasy::uitext_descriptor{
+            .color{ 1.0f, 0.0f, 0.0f, 1.0f },
+            .font_size = 24.0,
+            .text = "This is a test!",
+            .font_path = "assets/Roboto-Regular.ttf",
+            .visible = true
+        };
         test_text_in_scene = eng->create_entity();
         
-        eng->add_component<tasy::uitext>(test_text_in_scene, text);
-        tasy::unimplemented_fail(
-            "unimplemented: the line below was disabled, prior to ecs migration it additionally positioned the uitext"
-        );
-        // eng->add_component<tasy::uitext>(
-        //     test_text_in_scene,
-        //     panel, text, tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{0.5f,0.5f}, true
-        // );
+        eng->add_component_bundle_text(test_text_in_scene, panel, {tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{0.5f,0.5f}, true}, text);
     }
 
     void text_update(tasy::engine* eng) {
@@ -520,14 +517,14 @@ namespace game_physics_updated {
 
             THE_CAMERA = eng->create_entity_with_transform();
             eng->find_component<tasy::position>(THE_CAMERA).pos = tasy::vec3_f32{10,10,10};
-            eng->add_component<tasy::camera>(THE_CAMERA);
+            eng->emplace_component<tasy::camera>(THE_CAMERA);
             eng->look_towards_point(THE_CAMERA, tasy::vec3_f32{ 0, 0, 0 });
             eng->set_as_main_camera(THE_CAMERA);
 
             tasy::unimplemented_fail(
                 "unimplemented: the line below poisons the value of light_id_t during ecs migration, find way to acquire the correct value before insertion (construct the light and then add it to the ecs)"
             );
-            eng->add_component<tasy::light>(
+            eng->emplace_component<tasy::light>(
                 THE_CAMERA,
                 tasy::light_id_t{(std::numeric_limits<tasy::light_id_t>::max)()},
                 tasy::light::LT_POINT, tasy::vec3_f32{ 1.0f,1.0f,1.0f }, 10000.0f

@@ -211,7 +211,7 @@ namespace tasy {
         template <typename T>
         void add_component(tasy::entity ent_id, const T& component_value);
         template <typename T, typename ...Params>
-        T &add_component(tasy::entity ent_id, Params&& ...params);
+        T &emplace_component(tasy::entity ent_id, Params&& ...params);
 
 
         template <typename T>
@@ -312,6 +312,21 @@ namespace tasy {
         view_leading<Ts...> iter_leading();
         template <typename ...Ts>
         view_leading<Ts...> iter_leading() const;
+#pragma endregion
+
+#pragma region bundles
+        template <> void add_component<tasy::uitext>(tasy::entity entity, const tasy::uitext &text) = delete;
+        template <> void add_component<tasy::uitext>(tasy::entity entity, tasy::uitext &&text) = delete;
+        template <> tasy::uitext& emplace_component<tasy::uitext, tasy::uitext&&>(tasy::entity entity, tasy::uitext &&text) = delete;
+        template <> tasy::uitext& emplace_component<tasy::uitext, const tasy::uitext&>(tasy::entity entity, const tasy::uitext &text) = delete;
+        TASY_API auto add_component_text(
+            const tasy::entity entity, const tasy::panel panel, const tasy::rect &rect, const tasy::uitext_descriptor &text
+        ) -> tasy::uitext&;
+        TASY_API auto add_component_bundle_text(
+            const tasy::entity entity, const tasy::panel panel, tasy::rect &&rect, const tasy::uitext_descriptor &text
+        ) -> std::pair<tasy::rect&, tasy::uitext&>;
+
+#pragma endregion
 
 
         //Prefer set sky plane over this
@@ -327,7 +342,6 @@ namespace tasy {
         //After this call, width of the entity will be measure, the rest of the dimensions will be scaled proportionally
         void scale_proportionally_to_depth(tasy::entity id, float measure);
 
-#pragma endregion
 
 #pragma region UI
         TASY_API tasy::panel get_image_panel(tasy::entity ent_id);
@@ -648,16 +662,15 @@ namespace tasy {
         lua_usertype(usertype);     
         engine_lua.get_lua_component_registry().register_component_type<T>(registry_name,
             // XXX: THIS CAPTURE REQUIRES THAT ENGINE DOES NOT MOVE IN MEMORY
-            [this, component](tasy::entity ent, T data) {
-                this->add_component<T>(component, ent, data);
+            [this](tasy::entity ent, T data) {
+                this->add_component<T>(ent, data);
             }
         );      
         return component;
     }
 
     template <typename T>
-    void engine::add_component(tasy::entity ent_id, T &&component_value)
-    {
+    void engine::add_component(tasy::entity ent_id, T &&component_value) {
         return engine_ecs_system.add_component<T>(ent_id, std::forward<T>(component_value));
     }
     template <typename T>
@@ -665,8 +678,8 @@ namespace tasy {
         return engine_ecs_system.add_component<T>(ent_id, component_value);
     }
     template <typename T, typename ...Params>
-    T &engine::add_component(tasy::entity ent_id, Params&& ...params) {
-        return engine_ecs_system.add_component<T>(ent_id, std::forward<Params>(params)...);
+    T &engine::emplace_component(tasy::entity ent_id, Params&& ...params) {
+        return engine_ecs_system.emplace_component<T>(ent_id, std::forward<Params>(params)...);
     }
 
     template <typename T>

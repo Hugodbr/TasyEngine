@@ -239,23 +239,26 @@ namespace tasy{
           * engine.add_component(cmp_id, ent_id, complex_component);
           * ```
           */
-        add_component<tasy::position>(new_entity);
-        add_component<tasy::orientation>(new_entity);
-        add_component<tasy::scale>(new_entity);
-        return new_entity;
+
+        add_component<tasy::position>(new_entity, {0.0f, 0.0f, 0.0f});
+        add_component<tasy::orientation>(new_entity, {tasy::quaternion_f32::identity});
+        add_component<tasy::scale>(new_entity, {1.0f, 1.0f, 1.0f});
+        tasy::unimplemented_fail("DEAFULT VALUES! FORBIDDEN: at least use `make_*_default`");
+        // return new_entity;
     }
 
     TASY_API tasy::entity engine::create_entity_with_motion()
     {
         tasy::entity new_entity = engine_ecs_system.create_entity();
 
-        add_component<tasy::position>(new_entity);
-        add_component<tasy::orientation>(new_entity);
-        add_component<tasy::scale>(new_entity);
-        add_component<tasy::velocity>(new_entity);
-        add_component<tasy::acceleration>(new_entity);
+        emplace_component<tasy::position>(new_entity);
+        emplace_component<tasy::orientation>(new_entity);
+        emplace_component<tasy::scale>(new_entity);
+        emplace_component<tasy::velocity>(new_entity);
+        emplace_component<tasy::acceleration>(new_entity);
+        tasy::unimplemented_fail("DEAFULT VALUES! FORBIDDEN: at least use `make_*_default`");
 
-        return new_entity;
+        // return new_entity;
     }
 
     TASY_API void engine::remove_collider_from_entity(const tasy::entity entity)
@@ -569,7 +572,18 @@ namespace tasy{
 
 #pragma region Components
 
-    TASY_API void engine::set_sky_dome(const std::string& png_path, float curvature, float tiling, float distance, bool draw_first)
+    auto engine::add_component_text(const tasy::entity entity, const tasy::panel panel, const tasy::rect &rect, const tasy::uitext_descriptor &text) -> tasy::uitext& {
+        return engine_rendering_system.add_component_uitext(engine_ecs_system, entity, panel, text, rect);
+    }
+    auto engine::add_component_bundle_text(
+        const tasy::entity entity, const tasy::panel panel, tasy::rect &&rect, const tasy::uitext_descriptor &text
+    ) -> std::pair<tasy::rect&, tasy::uitext&> {
+        auto &constructed_rect = emplace_component<tasy::rect>(entity, std::move(rect));
+        auto &constructed_text = add_component_text(entity, panel, constructed_rect, text);
+        return std::make_pair(std::ref(constructed_rect), std::ref(constructed_text));
+    }
+
+    TASY_API void engine::set_sky_dome(const std::string &png_path, float curvature, float tiling, float distance, bool draw_first)
     {
         engine_rendering_system.backend.set_sky_dome(png_path, curvature, tiling, distance, draw_first);
     }

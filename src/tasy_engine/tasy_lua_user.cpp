@@ -106,7 +106,13 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
     lua_component_registry.register_component_type<LuaRenderingProxy>("rendering_entity",
         [engine](tasy::entity ent, LuaRenderingProxy data) {
             // use de lua string to call the ogre function
-            engine->add_component<tasy::rendering_entity>(ent, data.mesh_name);
+            // engine->add_component<tasy::rendering_entity>(ent, data.mesh_name);
+            (void)engine;
+            (void)ent;
+            (void)data;
+            tasy::unimplemented_fail(
+                "uimplemented: missing mesh_id as first argument to rendering_entity constructor"
+            );
         }
     );
 

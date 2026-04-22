@@ -151,7 +151,7 @@ namespace tasy {
         font->load();
     }
 
-    void TasyUI::add_text(const panel pan, tasy::uitext& text_cmp, const float x, const float y, const float width, const float height, const bool visible, const bool center)
+    tasy::uitext TasyUI::add_text(const panel pan, const tasy::uitext_descriptor& text, const float x, const float y, const float width, const float height, const bool center)
     {
         const auto image_scene = pan.read_index();
         tasy::debugbreak_fail_if(image_scene >= panels.size(), "The scene the image was intended to be added is non existent");
@@ -172,36 +172,26 @@ namespace tasy {
             )),
             image_scene
         );
-        Ogre::TextAreaOverlayElement* text = text_ui_elems_storage.get_elem(unique_identifier);
+        Ogre::TextAreaOverlayElement* text_element = text_ui_elems_storage.get_elem(unique_identifier);
         
-        container->addChild(text);
+        container->addChild(text_element);
         container->setVisible(true);
-
-        text_cmp.id = unique_identifier;
         
-        text->setMetricsMode(Ogre::GMM_PIXELS);
+        text_element->setMetricsMode(Ogre::GMM_PIXELS);
+        const auto result = uitext{
+            .color = text.color,
+            .font_size = text.font_size,
+            .id = unique_identifier,
+            .text = text.text,
+            .font_path = text.font_path,
+            .visible = text.visible
+        };
 
-        ////std::cout << "Set font name as "
-        //text->setFontName(make_string(text_cmp.font_path), extract_folder_path_from_file_path(make_string(text_cmp.font_path)));
-        //text->setColour(
-        //    Ogre::ColourValue(
-        //        text_cmp.text_colour.x(),
-        //        text_cmp.text_colour.y(),
-        //        text_cmp.text_colour.z(),
-        //        text_cmp.text_colour.w()
-        //    )
-        //);
-        //text->setCaption(tasy::make_string(text_cmp.text));
-        //text->setCharHeight(text_cmp.char_size);
-        //text->setVisible(true);
-
-        update_text_pos_n_scale(text_cmp, vec2_f32{ x,y }, vec2_f32{ width,height }, center);
-
+        update_text_pos_n_scale(result, vec2_f32{ x,y }, vec2_f32{ width,height }, center);
         // Añadir panel al overlay
         panels[image_scene]->add2D(container);
-
-        text->setVisible(visible);
-
+        text_element->setVisible(result.visible);
+        return result;
     }
     void TasyUI::erase_text(uitext txt) {
         auto panel = text_ui_elems_storage.get_elem(txt.id);
@@ -212,21 +202,21 @@ namespace tasy {
         text_ui_elems_storage.erase_elem(txt.id);
     }
 
-    void TasyUI::update_text_pos_n_scale(tasy::uitext& text_cmp, vec2_f32 pos, vec2_f32 scale, bool center) {
+    void TasyUI::update_text_pos_n_scale(const tasy::uitext& text_cmp, vec2_f32 pos, vec2_f32 scale, bool center) {
         auto text = text_ui_elems_storage.get_elem(text_cmp.id);
 
         //UPDATE REST
         text->setFontName(make_string(text_cmp.font_path), extract_folder_path_from_file_path(make_string(text_cmp.font_path)));
         text->setColour(
             Ogre::ColourValue(
-                text_cmp.text_colour.x(),
-                text_cmp.text_colour.y(),
-                text_cmp.text_colour.z(),
-                text_cmp.text_colour.w()
+                text_cmp.color.x(),
+                text_cmp.color.y(),
+                text_cmp.color.z(),
+                text_cmp.color.w()
             )
         );
         text->setCaption(tasy::make_string(text_cmp.text));
-        text->setCharHeight(text_cmp.char_size);
+        text->setCharHeight(text_cmp.font_size);
         text->setVisible(text_cmp.visible);
 
         //UPDATE POS N SCALE

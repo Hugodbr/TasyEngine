@@ -627,10 +627,10 @@ namespace tasy{
             tasy_ui.erase_text(text_cmp);
         }
 
-        void rendering_backend_ogre::add_text(const panel image_scene, uitext& text_cmp, const tasy::rect& r, const bool visible) {
-            add_path_to_ogre_resource_loading(make_string(text_cmp.font_path));
-            tasy_ui.load_font(tasy::make_string(text_cmp.font_path));
-            return tasy_ui.add_text(image_scene, text_cmp, r.position.x(), r.position.y(), r.scale.x(), r.scale.y(), visible, r.center);
+        tasy::uitext rendering_backend_ogre::add_text(const panel image_scene, const uitext_descriptor& text, const tasy::rect& r) {
+            add_path_to_ogre_resource_loading(make_string(text.font_path));
+            tasy_ui.load_font(tasy::make_string(text.font_path));
+            return tasy_ui.add_text(image_scene, text, r.position.x(), r.position.y(), r.scale.x(), r.scale.y(), r.center);
         }
 
         void rendering_backend_ogre::update_text_pos(tasy::uitext& text, const tasy::rect& the_rect)

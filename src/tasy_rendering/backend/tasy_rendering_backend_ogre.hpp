@@ -213,7 +213,7 @@ namespace tasy{
         void update_image_pos(const tasy::image2d&, const tasy::rect&);
 
         void erase_text(uitext text_cmp);
-        void add_text(const panel image_scene, uitext& text_cmp, const tasy::rect&, const bool visible);
+        tasy::uitext add_text(const panel image_scene, const tasy::uitext_descriptor& text, const tasy::rect&);
         void update_text_pos(tasy::uitext&, const tasy::rect&);
         //-------------------------------------
         void update_particle_generator_data(particle_generator& component_data);

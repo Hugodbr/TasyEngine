@@ -208,7 +208,7 @@ namespace tasy {
         // NOTE: mirar si esto no resulta en problemas
         ecs.add_component<tasy::aabb>(
             ent,
-            aabb
+            {aabb}
 		);
     }
 
@@ -366,7 +366,7 @@ namespace tasy {
     void rendering_frontend::add_image(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const std::string& image_name, const vec2_f32 pos, const vec2_f32 size, const bool visible, const bool center)
     {
         if (!ecs.has_component<tasy::rect>(ent)) {
-            ecs.add_component<tasy::rect>(ent, pos, size, center);
+            ecs.add_component<tasy::rect>(ent, {pos, size, center});
         }
         else {
             tasy::rect& rect = ecs.find<tasy::rect>(ent);
@@ -415,32 +415,11 @@ namespace tasy {
         but.pressed_texture = clicked_image;
         ecs.add_component<tasy::button>(ent, but);
     }
-    void rendering_frontend::add_text(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, uitext& text, const bool visible)
-    {
-        tasy::debugbreak_fail_if(!ecs.has_component<tasy::rect>(ent), "Intentando añadir imagen a una entidad sin un componente tasy::rect");
-        tasy::rect& rect = ecs.find<tasy::rect>(ent);
 
-        debugbreak_fail_if(text.text.size() >= tasy::uitext::text_max_length, "El nombre de la imagen es demasiado largo, puede ser como mucho de 32 caracteres");
-
-        backend.add_text(scene_id, text, rect, visible);
-
-        ecs.add_component<tasy::uitext>(
-            
-            ent,
-            text
-        );
-    }
-    void rendering_frontend::add_text(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, uitext& text, const vec2_f32 pos, const vec2_f32 size, const bool visible, const bool center)
-    {
-        if (!ecs.has_component<tasy::rect>(ent)) {
-            ecs.add_component<tasy::rect>(ent, pos, size, center);
-        }
-        else {
-            tasy::rect& rect = ecs.find<tasy::rect>(ent);
-            rect.center = center;
-            rect.position = pos;
-            rect.scale = size;
-        }
-        add_text(ecs, ent, scene_id, text, visible);
+    auto rendering_frontend::add_component_uitext(
+        tasy::ecs& ecs, tasy::entity entity, const panel scene_id, const uitext_descriptor& text, const rect& rect
+    ) -> tasy::uitext& {
+        auto text_result = backend.add_text(scene_id, text, rect);
+        return ecs.emplace_component<tasy::uitext>(entity, std::move(text_result));
     }
 }
