@@ -126,6 +126,7 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
     );
     lua_component_registry.register_component_type<Lua_Light_Proxy>("light",
         [engine](tasy::entity ent, Lua_Light_Proxy data) {
+            (void)engine;
             (void)ent;
             (void)data;
             // Cast the Lua int to an stric enum of C++
@@ -194,6 +195,7 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
     );
     lua_component_registry.register_component_type<LuaCameraProxy>("camera",
         [engine](tasy::entity ent, LuaCameraProxy data) {
+            (void)engine;
             (void)ent;
             (void)data;
             tasy::unimplemented_fail(
