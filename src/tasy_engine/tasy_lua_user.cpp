@@ -252,7 +252,13 @@ void tasy::lua_user::initialize_audio_component_lua(tasy::engine* engine) {
 
     lua_component_registry.register_component_type<tasy::bank>("bank",
         [engine](tasy::entity ent, tasy::bank data) {
-            engine->add_component<tasy::bank>(ent, data);
+            // engine->add_component<tasy::bank>(ent, data);
+            (void)engine;
+            (void)ent;
+            (void)data;
+            tasy::unimplemented_fail(
+                "uimplemented: migration, adjust how to construct a bank, call `add_component_bank` instead of `add_component`"
+            );
         }
     );
 

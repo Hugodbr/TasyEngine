@@ -50,13 +50,19 @@ namespace game_physics_updated {
         
         //// KINEMATIC
         happy_cube_Kin = eng->create_entity();
-        eng->add_component_bundle_transform(
+        eng->add_component_bundle_motion(
             happy_cube_Kin,
             tasy::vec3_f32{ 0,0,0 },
             tasy::quaternion_f32::identity,
-            tasy::vec3_f32{ 1.0f,1.0f,1.0f }
+            tasy::vec3_f32{ 1.0f,1.0f,1.0f },
+            tasy::make_velocity_default(),
+            tasy::make_acceleration_default()
         );
-        eng->emplace_component<tasy::rendering_entity>(happy_cube_Kin, "cube.mesh");
+        auto [renderer, node, box] = eng->add_component_bundle_rendering_entity_aabb(
+            happy_cube_Kin,
+            {"cube.mesh"}
+        );
+        (void)renderer; (void)node; (void)box;
         auto rbk = tasy::rigidbody_kinematic();
         rbk.linear_damping_coef = 0.5;
         eng->emplace_component<tasy::rigidbody_kinematic>(happy_cube_Kin, rbk);

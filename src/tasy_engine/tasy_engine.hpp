@@ -144,13 +144,6 @@ namespace tasy {
          */
         TASY_API tasy::entity create_entity();
         /**
-         * Creates an entity and returns its id.
-         * The id is needed to add components, or erase it.
-         * Return value: id of the new entity
-         * Adittionaly adds a position, scale, orientation, velocity and acceleration component to the entity with default values
-         */
-        TASY_API tasy::entity create_entity_with_motion();
-        /**
          * Removes collider from entity
          */
         TASY_API void remove_collider_from_entity(const tasy::entity);
@@ -333,9 +326,24 @@ namespace tasy {
             const tasy::entity entity, Speaker &&speaker, SpeakerCore &&core
         ) -> std::optional<std::reference_wrapper<tasy::speaker_spatial>>;
 
-        
+        template <> void add_component<tasy::bank>(tasy::entity entity, const tasy::bank &soundbank) = delete;
+        template <> void add_component<tasy::bank>(tasy::entity entity, tasy::bank &&soundbank) = delete;
+        template <> tasy::bank& emplace_component<tasy::bank, tasy::bank&&>(tasy::entity entity, tasy::bank &&soundbank) = delete;
+        template <> tasy::bank& emplace_component<tasy::bank, const tasy::bank&>(tasy::entity entity, const tasy::bank &soundbank) = delete;
+        template <typename Bank = tasy::bank>
+        auto add_component_bank(const tasy::entity entity, Bank &&bank) -> void;
+
+
         template <typename Position = tasy::position, typename Orientation = tasy::orientation, typename Scale = tasy::scale>
         auto add_component_bundle_transform(const tasy::entity entity, Position &&position, Orientation &&orientation, Scale &&scale) -> void;
+        template <
+            typename Position = tasy::position, typename Orientation = tasy::orientation, typename Scale = tasy::scale,
+            typename Velocity = tasy::velocity, typename Acceleration = tasy::acceleration
+        >
+        auto add_component_bundle_motion(
+            const tasy::entity entity, Position &&position, Orientation &&orientation, Scale &&scale,
+            Velocity &&velocity, Acceleration &&acceleration
+        ) -> void;
 
 
         template <> void add_component<tasy::node>(tasy::entity entity, const tasy::node &node) = delete;
@@ -792,28 +800,6 @@ namespace tasy {
     // Estos ifs se comprueban en tiempo de compilación, por lo que no suponen ningún coste en tiempo de ejecución.
     // Además, al ser constexpr, el hecho de que no se cumpla ninguna condición no es un error, sino que simplemente
     // hace que el bloque de código dentro del else final no se compile.
-    // BASE COMPONENTS=========================================================================================================================================================
-    //     if constexpr (std::is_same_v<T, tasy::position>) {
-
-    //         add_component<tasy::position>(ent_id, std::forward<Params>(p)...);
-    //     }
-    //     else if constexpr (std::is_same_v<T, tasy::orientation>) {
-
-    //         add_component<tasy::orientation>(ent_id, std::forward<Params>(p)...);
-    //     }
-    //     else if constexpr (std::is_same_v<T, tasy::scale>) {
-
-    //         add_component<tasy::scale>(ent_id, std::forward<Params>(p)...);
-    //     }
-    // //PHYSICS COMPONENTS======================================================================================================================================================
-    //     else if constexpr (std::is_same_v<T, tasy::velocity>) {
-
-    //         add_component<tasy::velocity>(ent_id, std::forward<Params>(p)...);
-    //     }
-    //     else if constexpr (std::is_same_v<T, tasy::acceleration>) {
-
-    //         add_component<tasy::acceleration>(ent_id, std::forward<Params>(p)...);
-    //     }
     //     else if constexpr (std::is_same_v<T, tasy::rigidbody_static>) {
     //         static_assert(
     //             (sizeof...(Params) == 0) ||
@@ -942,28 +928,9 @@ namespace tasy {
     //         else
     //             physics_api::add_material_cmp(engine_ecs_system, ent_id, physical_world, std::forward<Params>(p)...);
     //     }
+    
     //     else if constexpr (std::is_same_v<T, tasy::collision>) {
     //         add_component<tasy::collision>(ecs::COLLISION_ID, ent_id, std::forward<Params>(p)...);
-    //     }
-    // //RENDERING COMPONENTS=========================================================================================================================================================
-        
-    //     else if constexpr (std::is_same_v<T, tasy::node>) {
-    //         engine_rendering_system.create_node(engine_ecs_system, ent_id, std::forward<Params>(p)...);
-    //     }
-    //     else if constexpr (std::is_same_v<T, tasy::camera>) {
-    //         engine_rendering_system.create_camera(engine_ecs_system, ent_id, std::forward<Params>(p)...);
-    //     }
-    //     else if constexpr (std::is_same_v<T, tasy::light>) {
-    //         engine_rendering_system.create_light(engine_ecs_system, ent_id, std::forward<Params>(p)...);
-    //     }
-    //     else if constexpr (std::is_same_v<T, tasy::rendering_entity>) {
-    //         engine_rendering_system.create_rendering_entity(engine_ecs_system, ent_id, std::forward<Params>(p)...);
-    //     }
-    //     else if constexpr (std::is_same_v<T, tasy::world_image>) {
-    //         engine_rendering_system.create_world_image(engine_ecs_system, ent_id, std::forward<Params>(p)...);
-    //         }
-    //     else if constexpr (std::is_same_v<T, tasy::particle_generator>) {
-	// 		engine_rendering_system.create_particle_generator(engine_ecs_system, ent_id, std::forward<Params>(p)...);
     //     }
     //     else if constexpr (std::is_same_v<T, tasy::image2d>) {
     //         engine_rendering_system.add_image(engine_ecs_system, ent_id, std::forward<Params>(p)...);
@@ -971,55 +938,7 @@ namespace tasy {
     //     else if constexpr (std::is_same_v<T, tasy::button>) {
     //         engine_rendering_system.add_button(engine_ecs_system, ent_id, std::forward<Params>(p)...);
     //     }
-    //     else if constexpr (std::is_same_v < T, tasy::uitext>) {
-    //         engine_rendering_system.add_text(engine_ecs_system, ent_id, std::forward<Params>(p)...);
-    //     }
-    //     else if constexpr (std::is_same_v<T, tasy::rect>) {
-    //         add_component<tasy::rect>(ent_id, std::forward<Params>(p)...);
-    //     }
 
-    // //AUDIO COMPONENTS=========================================================================================================================================================
-    //     else if constexpr (std::is_same_v<T, tasy::speaker>) {
-
-    //         speaker& spk(std::forward<Params>(p)...);
-    //         add_component<tasy::speaker>(ent_id,spk);
-
-    //         // Añade un segundo automáticamente
-    //         tasy::speaker_core extra_spk_core{};
-    //         add_component<tasy::speaker_core>(ent_id, extra_spk_core);
-
-    //         if (spk.flags & speaker::speaker_flags_three_dimensional) {
-
-    //             tasy::speaker_spatial extra_spk_spatial{};
-    //             add_component<speaker_spatial>(ent_id, extra_spk_spatial);
-    //         }
-
-    //         //Despues cargamos automaticamente el recurso
-    //         load(spk, tasy::SOUND);
-    //     }
-    //     else if constexpr (std::is_same_v<T, tasy::speaker_core>) {
-
-    //         add_component<tasy::speaker_core>(ent_id, std::forward<Params>(p)...);
-    //     }
-    //     else if constexpr (std::is_same_v<T, tasy::speaker_spatial>) {
-
-    //         add_component<tasy::speaker_spatial>(ent_id, std::forward<Params>(p)...);
-    //     }
-    //     else if constexpr (std::is_same_v<T, tasy::bank>) {
-
-    //         bank& bank(std::forward<Params>(p)...);
-    //         add_component<tasy::bank>(ent_id, bank);
-
-    //         //cargamos automaticamente el recurso
-    //         load(bank, tasy::BANK);
-    //     }
-    //     else if constexpr (std::is_same_v<T, tasy::event>) {
-    //         event& event(std::forward<Params>(p)...);
-    //         add_component<tasy::event>(ent_id, event);
-    //     }
-    //     else if constexpr (std::is_same_v<T, tasy::listener>) {
-    //         add_component<tasy::listener>(ent_id, std::forward<Params>(p)...);
-    //     }
     //     else {
     //         static_assert(tasy::always_false_v<T>, "This overload of add_component is only meant to be used for the components of the engine.");
     //     }
@@ -1241,10 +1160,31 @@ namespace tasy {
             return std::nullopt;
         }
     }
+    template <typename Bank>
+    inline auto engine::add_component_bank(const tasy::entity entity, Bank &&bank) -> void {
+        load(bank, tasy::BANK);
+        emplace_component<tasy::bank>(entity, std::forward<Bank>(bank));
+    }
     template <typename Position, typename Orientation, typename Scale>
-    inline auto engine::add_component_bundle_transform(const tasy::entity entity, Position &&position, Orientation &&orientation, Scale &&scale) -> void {
+    inline auto engine::add_component_bundle_transform(const tasy::entity entity, Position &&position, Orientation &&orientation, Scale &&scale) -> void
+    {
         emplace_component<tasy::position>(entity, std::forward<Position>(position));
         emplace_component<tasy::orientation>(entity, std::forward<Orientation>(orientation));
         emplace_component<tasy::scale>(entity, std::forward<Scale>(scale));
+    }
+    template <typename Position, typename Orientation, typename Scale, typename Velocity, typename Acceleration>
+    inline auto engine::add_component_bundle_motion(
+        const tasy::entity entity,
+        Position &&position, Orientation &&orientation, Scale &&scale,
+        Velocity &&velocity, Acceleration &&acceleration
+    ) -> void {
+        add_component_bundle_transform(
+            entity,
+            std::forward<Position>(position),
+            std::forward<Orientation>(orientation),
+            std::forward<Scale>(scale)
+        );
+        emplace_component<tasy::velocity>(entity, std::forward<Velocity>(velocity));
+        emplace_component<tasy::acceleration>(entity, std::forward<Acceleration>(acceleration));
     }
 }

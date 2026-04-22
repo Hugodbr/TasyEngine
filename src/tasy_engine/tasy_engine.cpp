@@ -28,6 +28,7 @@ namespace tasy{
         engine.register_component<orientation>();
         engine.register_component<scale>();
         engine.register_component<rendering_entity>();
+        engine.register_component<aabb>();
         engine.register_component<world_image>();
         engine.register_component<camera>();
         engine.register_component<light>();
@@ -49,6 +50,7 @@ namespace tasy{
         engine.register_component<rigidbody_dynamic>();
         engine.register_component<rigidbody_kinematic>();
         engine.register_component<physics_material>();
+        engine.register_component<collider_autofit>();
         engine.register_component<collider_box>();
         engine.register_component<collider_sphere>();
         engine.register_component<collider_capsule>();
@@ -210,20 +212,6 @@ namespace tasy{
     TASY_API tasy::entity engine::create_entity()
     {
         return engine_ecs_system.create_entity();
-    }
-
-    TASY_API tasy::entity engine::create_entity_with_motion()
-    {
-        tasy::entity new_entity = engine_ecs_system.create_entity();
-
-        emplace_component<tasy::position>(new_entity);
-        emplace_component<tasy::orientation>(new_entity);
-        emplace_component<tasy::scale>(new_entity);
-        emplace_component<tasy::velocity>(new_entity);
-        emplace_component<tasy::acceleration>(new_entity);
-        tasy::unimplemented_fail("DEAFULT VALUES! FORBIDDEN: at least use `make_*_default`");
-
-        // return new_entity;
     }
 
     TASY_API void engine::remove_collider_from_entity(const tasy::entity entity)
@@ -621,7 +609,7 @@ namespace tasy{
         return std::make_pair(std::ref(constructed_particle_generator), std::ref(constructed_node));
     }
 
-    
+
     TASY_API void engine::set_sky_dome(const std::string &png_path, float curvature, float tiling, float distance, bool draw_first)
     {
         engine_rendering_system.backend.set_sky_dome(png_path, curvature, tiling, distance, draw_first);
