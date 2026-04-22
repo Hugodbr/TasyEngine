@@ -158,7 +158,7 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
     //______________Light______________
     // Register the light (Proxy to the color, distance and type)
     struct Lua_Light_Proxy {
-        tasy::light::types type; // 0 -> LT_POINT
+        tasy::light::types type;
         tasy::vec3_f32 color;
         float distance;
     };
@@ -429,59 +429,8 @@ void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
                 data.visible,
                 data.center
             );
-            //tasy::panel pan = data["panel"];
-            //
-            //tasy::uitext uitxt{};
-            //uitxt.char_size = data["char_size"];
-            //uitxt.font_path = tasy::inplace_string<tasy::uitext::text_max_length>{ data["font_path"] };
-            //uitxt.text = tasy::inplace_string<tasy::uitext::text_max_length>{data["text"]};
-            //uitxt.text_colour = { data["text_color"] };
-            //uitxt.visible = data.get_or("visible", true);
-
-            ////ExtraParameters
-            //if (data["pos"].valid() && data["size"].valid()) {
-            //    tasy::vec2_f32 pos = data["pos"];
-            //    tasy::vec2_f32 size = data["size"];
-            //    bool center = data.get_or("center", false);
-
-
-            //    engine->add_component<tasy::uitext>(
-            //        ent,
-            //        pan,
-            //        uitxt,
-            //        pos,
-            //        size,
-            //        uitxt.visible,
-            //        center
-            //    );
-            //}
-            //else {
-            //    engine->add_component<tasy::uitext>(
-            //        ent,
-            //        pan,
-            //        uitxt,
-            //        uitxt.visible
-            //    );
-            //}
-
-
         }
     );
-
-    //______________Rect______________
-
-    //lua_state.value().new_usertype<tasy::rect>("Rect",
-    //    sol::constructors<tasy::rect(vec2_f32, vec2_f32, bool)>(),
-    //    "position", &tasy::rect::position,
-    //    "scale", &tasy::rect::scale,
-    //    "center", &tasy::rect::center
-    //);
-
-    //lua_component_registry.register_component_type<tasy::rect>("rect",
-    //    [engine](tasy::entity ent, tasy::rect data) {
-    //        engine->add_component<tasy::rect>(ent, data);
-    //    }
-    //);
 }
 
 void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
