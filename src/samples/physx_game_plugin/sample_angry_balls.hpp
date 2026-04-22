@@ -599,7 +599,7 @@ namespace angry
                     engine.add_torque(player, -up * force_mag/2.0f, tasy::force_mode::FORCE);
                 }
                 if (engine.get_key_down(tasy::input::E)) {
-                    engine.erase_component<tasy::rigidbody_dynamic>(player);
+                    engine.remove_all_physics_components_from_entity(player);
                 }
                 if (engine.get_key_down(tasy::input::G)) {
                     engine.set_gravity_active_for_dynamic(player, false);
@@ -615,8 +615,8 @@ namespace angry
                     init();
                 }
                 if (engine.get_key_down(tasy::input::C)) {
-                    engine.erase_component<tasy::collider_box>(player);
-                    engine.add_component<tasy::collider_box>(player,, tasy::make_collider_box_default());
+                    engine.remove_all_physics_components_from_entity(player);
+                    engine.add_component<tasy::collider_box>(player, tasy::make_collider_box_default());
                 }
                 if (engine.get_key_down(tasy::input::V)) {
                     auto& col = engine.find_component<tasy::collider_box>(player);
