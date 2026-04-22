@@ -138,33 +138,6 @@ namespace tasy {
         }
     }
 
-    void rendering_frontend::create_node(tasy::ecs& ecs, tasy::entity ent, bool visible)
-    {
-		ecs.add_component<tasy::node>(ent, tasy::node(backend.create_node(visible), visible));
-    }
-
-    void rendering_frontend::create_camera(tasy::ecs& ecs, tasy::entity ent, float fov, float near_plane_distance, float far_plane_distance)
-    {
-        if (!ecs.has_component<tasy::node>(ent)) {
-            create_node(ecs, ent);
-        }
-        tasy::camera cam_component{ 
-            backend.create_camera(
-                ecs.find<tasy::node>(
-                    
-                    ent
-                ).node_id,
-                fov, 
-                near_plane_distance, 
-                far_plane_distance
-            ), 
-            fov, 
-            near_plane_distance, 
-            far_plane_distance 
-        };
-        ecs.add_component<tasy::camera>(ent, cam_component);
-    }
-
     void rendering_frontend::create_light(tasy::ecs& ecs, tasy::entity ent, 
         tasy::light::types light_type, 
         vec3_f32 light_color, 
@@ -235,6 +208,22 @@ namespace tasy {
 
         backend.create_particle_generator(node.node_id, particle_gen_data);
         ecs.add_component<tasy::particle_generator>(ent_id, particle_gen_data);
+    }
+
+    auto rendering_frontend::create_component_node_visible(tasy::ecs &ecs, const tasy::entity ent) -> tasy::node & {
+        return ecs.emplace_component<tasy::node>(ent, tasy::node{backend.create_node(true), true});
+    }
+    auto rendering_frontend::create_component_node_invisible(tasy::ecs &ecs, const tasy::entity ent) -> tasy::node &{
+        return ecs.emplace_component<tasy::node>(ent, tasy::node{backend.create_node(false), false});
+    }
+
+    auto rendering_frontend::create_component_camera(tasy::ecs &ecs, const tasy::entity ent, const tasy::camera_descriptor &cam_desc, const tasy::node &node) -> tasy::camera & {
+        return ecs.emplace_component<tasy::camera>(ent, tasy::camera{
+            backend.create_camera(node.node_id, cam_desc.fov, cam_desc.near_plane_distance, cam_desc.far_plane_distance),
+            cam_desc.fov,
+            cam_desc.near_plane_distance,
+            cam_desc.far_plane_distance
+        });
     }
 
     void rendering_frontend::erase_node(tasy::ecs& ecs, tasy::entity ent)
@@ -416,7 +405,7 @@ namespace tasy {
         ecs.add_component<tasy::button>(ent, but);
     }
 
-    auto rendering_frontend::add_component_uitext(
+    auto rendering_frontend::create_component_uitext(
         tasy::ecs& ecs, tasy::entity entity, const panel scene_id, const uitext_descriptor& text, const rect& rect
     ) -> tasy::uitext& {
         auto text_result = backend.add_text(scene_id, text, rect);

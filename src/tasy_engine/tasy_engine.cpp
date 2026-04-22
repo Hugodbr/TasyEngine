@@ -212,41 +212,6 @@ namespace tasy{
         return engine_ecs_system.create_entity();
     }
 
-    TASY_API tasy::entity engine::create_entity_with_transform()
-    {
-        tasy::entity new_entity = engine_ecs_system.create_entity();
-        /**
-         * @note @ChichoRD quisiera que estas tres variables globales existieran ya de por si cada una en su unidad de tradducción
-         * accesibles desde todo el que enlace.
-         * Con la propuesta de @ChichoRD estas tres y todos los demas cmp_ids existirian siempre cuando se necesiten
-         * SIN NECESIDAD DE HACER OVERLOADS MAGICOS QUE DETECTEN QUE COMPONENTE HAS METIDO
-         * y quedaria el codigo de añadir todo igual como en el comentario de abajo.
-         * @Eric11195 mi mas sincero pesame por hacer 50 overlods a mano
-         */
-         // static const auto position_cmp_id = get_engine_cmp_id(tasy::ecs::POSITION_CMP_ID);
-         // static const auto orientation_cmp_id = get_engine_cmp_id(tasy::ecs::ORIENTATION_CMP_ID);
-         // static const auto scale_cmp_id = get_engine_cmp_id(tasy::ecs::SCALE_CMP_ID);
-
-         /**
-          * @note @ChichoRD: Se tiene que hacer en dos pasos,
-          * pegarse con el infierno de `Overload Resolution` de c++ para tener que
-          * escribir una línea menos de código como usuario no merece la pena
-          * @example
-          * ```c++
-          * // step 1.
-          * const auto complex_component = engine.create_complex_component(args...);
-          * // step 2.
-          * engine.add_component(cmp_id, ent_id, complex_component);
-          * ```
-          */
-
-        add_component<tasy::position>(new_entity, {0.0f, 0.0f, 0.0f});
-        add_component<tasy::orientation>(new_entity, {tasy::quaternion_f32::identity});
-        add_component<tasy::scale>(new_entity, {1.0f, 1.0f, 1.0f});
-        tasy::unimplemented_fail("DEAFULT VALUES! FORBIDDEN: at least use `make_*_default`");
-        // return new_entity;
-    }
-
     TASY_API tasy::entity engine::create_entity_with_motion()
     {
         tasy::entity new_entity = engine_ecs_system.create_entity();
@@ -572,15 +537,31 @@ namespace tasy{
 
 #pragma region Components
 
-    auto engine::add_component_text(const tasy::entity entity, const tasy::panel panel, const tasy::rect &rect, const tasy::uitext_descriptor &text) -> tasy::uitext& {
-        return engine_rendering_system.add_component_uitext(engine_ecs_system, entity, panel, text, rect);
+    auto engine::add_component_text(const tasy::entity entity, const tasy::panel panel, const tasy::uitext_descriptor &text, const tasy::rect &rect) -> tasy::uitext& {
+        return engine_rendering_system.create_component_uitext(engine_ecs_system, entity, panel, text, rect);
     }
     auto engine::add_component_bundle_text(
-        const tasy::entity entity, const tasy::panel panel, tasy::rect &&rect, const tasy::uitext_descriptor &text
+        const tasy::entity entity, const tasy::panel panel, const tasy::uitext_descriptor &text, tasy::rect &&rect
     ) -> std::pair<tasy::rect&, tasy::uitext&> {
         auto &constructed_rect = emplace_component<tasy::rect>(entity, std::move(rect));
-        auto &constructed_text = add_component_text(entity, panel, constructed_rect, text);
+        auto &constructed_text = add_component_text(entity, panel, text, constructed_rect);
         return std::make_pair(std::ref(constructed_rect), std::ref(constructed_text));
+    }
+
+    auto engine::add_component_node_visible(const tasy::entity entity) -> tasy::node & {
+        return engine_rendering_system.create_component_node_visible(engine_ecs_system, entity);
+    }
+    auto engine::add_component_node_invisible(const tasy::entity entity) -> tasy::node & {
+        return engine_rendering_system.create_component_node_invisible(engine_ecs_system, entity);
+    }
+
+    TASY_API auto engine::add_component_camera(const tasy::entity entity, const tasy::camera_descriptor &camera_desc, const tasy::node &node) -> tasy::camera & {
+        return engine_rendering_system.create_component_camera(engine_ecs_system, entity, camera_desc, node);
+    }
+    TASY_API auto engine::add_component_bundle_camera(const tasy::entity entity, const tasy::camera_descriptor &camera_desc) -> std::pair<tasy::camera &, tasy::node &> {
+        auto &constructed_node = add_component_node_visible(entity);
+        auto &constructed_camera = add_component_camera(entity, camera_desc, constructed_node);
+        return std::make_pair(std::ref(constructed_camera), std::ref(constructed_node));
     }
 
     TASY_API void engine::set_sky_dome(const std::string &png_path, float curvature, float tiling, float distance, bool draw_first)

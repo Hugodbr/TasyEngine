@@ -49,7 +49,13 @@ namespace game_physics_updated {
     void init_physics_test(tasy::engine* eng) {
         
         //// KINEMATIC
-        happy_cube_Kin = eng->create_entity_with_transform();
+        happy_cube_Kin = eng->create_entity();
+        eng->add_component_bundle_transform(
+            happy_cube_Kin,
+            tasy::vec3_f32{ 0,0,0 },
+            tasy::quaternion_f32::identity,
+            tasy::vec3_f32{ 1.0f,1.0f,1.0f }
+        );
         eng->emplace_component<tasy::rendering_entity>(happy_cube_Kin, "cube.mesh");
         auto rbk = tasy::rigidbody_kinematic();
         rbk.linear_damping_coef = 0.5;
@@ -109,15 +115,15 @@ namespace game_physics_updated {
 
         tasy::log("__Probando un sound__");
         //El core se añade automaticamente y se carga el sonido automaticamente justo despues
-        tasy::speaker spk("sound.wav"); // Construimos primero el objeto
+        tasy::speaker spk{
+            "sound.wav",
+            tasy::speaker::speaker_flags_none
+        }; // Construimos primero el objeto
+        tasy::speaker_core core{
+            0.5f
+        };
         spk.flags = tasy::speaker::speaker_flags_loop;
-        eng->add_component<tasy::speaker>
-            (spk_ent, spk);
-
-        //Si queremos cambiar el volumen por ejemplo:
-        auto* core = &eng->find_component<tasy::speaker_core>(spk_ent);
-
-        core->volume = 0.5;
+        eng->add_component_bundle_speaker(spk_ent, spk, core);
 
         tasy::log("__Probando bancos__");
 
@@ -305,7 +311,13 @@ namespace game_physics_updated {
     tasy::entity world_image_test_ent;
     //This will throw if the camera is not created previous to this call
     void prueba_world_image(tasy::engine* eng) {
-		world_image_test_ent = eng->create_entity_with_transform();
+		world_image_test_ent = eng->create_entity();
+        eng->add_component_bundle_transform(
+            world_image_test_ent,
+            tasy::vec3_f32{ 0,0,0 },
+            tasy::quaternion_f32::identity,
+            tasy::vec3_f32{ 1.0f,1.0f,1.0f }
+        );
 		eng->emplace_component<tasy::world_image>(world_image_test_ent, "assets/2D/stone_bricks.png");
 		eng->find_component<tasy::position>(world_image_test_ent).pos = tasy::vec3_f32{ 0,0,0 };
 		eng->look_towards_entity(world_image_test_ent, THE_CAMERA, tasy::vec3_f32{ 0,1,0 });
@@ -447,7 +459,13 @@ namespace game_physics_updated {
     bool playing_anim = false;
     tasy::entity ogre_animated_entity;
     void animation_test(tasy::engine* eng) {
-        ogre_animated_entity = eng->create_entity_with_transform();
+        ogre_animated_entity = eng->create_entity();
+        eng->add_component_bundle_transform(
+            ogre_animated_entity,
+            tasy::vec3_f32{ 0,0,0 },
+            tasy::quaternion_f32::identity,
+            tasy::vec3_f32{ 1.0f,1.0f,1.0f }
+        );
         eng->emplace_component<tasy::rendering_entity>(ogre_animated_entity, "assets/3D/Raccoon.mesh");
         eng->get_all_entity_animations(ogre_animated_entity);
         eng->play_animation(ogre_animated_entity, "Idle");
@@ -476,7 +494,7 @@ namespace game_physics_updated {
         };
         test_text_in_scene = eng->create_entity();
         
-        eng->add_component_bundle_text(test_text_in_scene, panel, {tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{0.5f,0.5f}, true}, text);
+        eng->add_component_bundle_text(test_text_in_scene, panel, text, {tasy::vec2_f32{ 0,0 }, tasy::vec2_f32{0.5f,0.5f}, true});
     }
 
     void text_update(tasy::engine* eng) {
@@ -515,9 +533,21 @@ namespace game_physics_updated {
             //    engine->play_sound(entity);
             //}
 
-            THE_CAMERA = eng->create_entity_with_transform();
-            eng->find_component<tasy::position>(THE_CAMERA).pos = tasy::vec3_f32{10,10,10};
-            eng->emplace_component<tasy::camera>(THE_CAMERA);
+            THE_CAMERA = eng->create_entity();
+            eng->add_component_bundle_transform(
+                THE_CAMERA,
+                tasy::vec3_f32{ 10,10,10 },
+                tasy::quaternion_f32::identity,
+                tasy::vec3_f32{ 1.0f,1.0f,1.0f }
+            );
+            eng->add_component_bundle_camera(
+                THE_CAMERA,
+                tasy::camera_descriptor{
+                    .fov = 90.0f,
+                    .near_plane_distance = 0.1f,
+                    .far_plane_distance = 1000.0f,
+                }
+            );
             eng->look_towards_point(THE_CAMERA, tasy::vec3_f32{ 0, 0, 0 });
             eng->set_as_main_camera(THE_CAMERA);
 

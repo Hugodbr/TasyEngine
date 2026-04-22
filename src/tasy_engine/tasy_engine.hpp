@@ -147,13 +147,6 @@ namespace tasy {
          * Creates an entity and returns its id.
          * The id is needed to add components, or erase it.
          * Return value: id of the new entity
-         * Adittionaly adds a position, scale and rotation component to the entity with default values
-         */
-        TASY_API tasy::entity create_entity_with_transform();
-        /**
-         * Creates an entity and returns its id.
-         * The id is needed to add components, or erase it.
-         * Return value: id of the new entity
          * Adittionaly adds a position, scale, orientation, velocity and acceleration component to the entity with default values
          */
         TASY_API tasy::entity create_entity_with_motion();
@@ -320,11 +313,44 @@ namespace tasy {
         template <> tasy::uitext& emplace_component<tasy::uitext, tasy::uitext&&>(tasy::entity entity, tasy::uitext &&text) = delete;
         template <> tasy::uitext& emplace_component<tasy::uitext, const tasy::uitext&>(tasy::entity entity, const tasy::uitext &text) = delete;
         TASY_API auto add_component_text(
-            const tasy::entity entity, const tasy::panel panel, const tasy::rect &rect, const tasy::uitext_descriptor &text
+            const tasy::entity entity, const tasy::panel panel, const tasy::uitext_descriptor &text, const tasy::rect &rect
         ) -> tasy::uitext&;
         TASY_API auto add_component_bundle_text(
-            const tasy::entity entity, const tasy::panel panel, tasy::rect &&rect, const tasy::uitext_descriptor &text
+            const tasy::entity entity, const tasy::panel panel, const tasy::uitext_descriptor &text, tasy::rect &&rect
         ) -> std::pair<tasy::rect&, tasy::uitext&>;
+
+
+        template <> void add_component<tasy::speaker>(tasy::entity entity, const tasy::speaker &speaker) = delete;
+        template <> void add_component<tasy::speaker>(tasy::entity entity, tasy::speaker &&speaker) = delete;
+        template <> tasy::speaker& emplace_component<tasy::speaker, tasy::speaker&&>(tasy::entity entity, tasy::speaker &&speaker) = delete;
+        template <> tasy::speaker& emplace_component<tasy::speaker, const tasy::speaker&>(tasy::entity entity, const tasy::speaker &speaker) = delete;
+        template <> void add_component<tasy::speaker_core>(tasy::entity entity, const tasy::speaker_core &speaker) = delete;
+        template <> void add_component<tasy::speaker_core>(tasy::entity entity, tasy::speaker_core &&speaker) = delete;
+        template <> tasy::speaker_core& emplace_component<tasy::speaker_core, tasy::speaker_core&&>(tasy::entity entity, tasy::speaker_core &&speaker) = delete;
+        template <> tasy::speaker_core& emplace_component<tasy::speaker_core, const tasy::speaker_core&>(tasy::entity entity, const tasy::speaker_core &speaker) = delete;
+        template <typename Speaker = tasy::speaker, typename SpeakerCore = tasy::speaker_core>
+        auto add_component_bundle_speaker(
+            const tasy::entity entity, Speaker &&speaker, SpeakerCore &&core
+        ) -> std::optional<std::reference_wrapper<tasy::speaker_spatial>>;
+
+        
+        template <typename Position = tasy::position, typename Orientation = tasy::orientation, typename Scale = tasy::scale>
+        auto add_component_bundle_transform(const tasy::entity entity, Position &&position, Orientation &&orientation, Scale &&scale) -> void;
+
+
+        template <> void add_component<tasy::node>(tasy::entity entity, const tasy::node &node) = delete;
+        template <> void add_component<tasy::node>(tasy::entity entity, tasy::node &&node) = delete;
+        template <> tasy::node& emplace_component<tasy::node, tasy::node&&>(tasy::entity entity, tasy::node &&node) = delete;
+        template <> tasy::node& emplace_component<tasy::node, const tasy::node&>(tasy::entity entity, const tasy::node &node) = delete;
+        TASY_API auto add_component_node_visible(const tasy::entity entity) -> tasy::node&;
+        TASY_API auto add_component_node_invisible(const tasy::entity entity) -> tasy::node&;
+        
+        template <> void add_component<tasy::camera>(tasy::entity entity, const tasy::camera &camera) = delete;
+        template <> void add_component<tasy::camera>(tasy::entity entity, tasy::camera &&camera) = delete;
+        template <> tasy::camera& emplace_component<tasy::camera, tasy::camera&&>(tasy::entity entity, tasy::camera &&camera) = delete;
+        template <> tasy::camera& emplace_component<tasy::camera, const tasy::camera&>(tasy::entity entity, const tasy::camera &camera) = delete;
+        TASY_API auto add_component_camera(const tasy::entity entity, const tasy::camera_descriptor &camera_desc, const tasy::node &node) -> tasy::camera&;
+        TASY_API auto add_component_bundle_camera(const tasy::entity entity, const tasy::camera_descriptor &camera_desc) -> std::pair<tasy::camera&, tasy::node&>;
 
 #pragma endregion
 
@@ -1149,4 +1175,29 @@ namespace tasy {
     }
 
 #pragma endregion
+    
+    template <typename Speaker, typename SpeakerCore>
+    inline auto engine::add_component_bundle_speaker(
+        const tasy::entity entity, Speaker &&speaker, SpeakerCore &&core
+    ) -> std::optional<std::reference_wrapper<tasy::speaker_spatial>> {
+        load(speaker, tasy::SOUND);
+        engine_ecs_system.add_component<tasy::speaker_core>(entity, core);
+        engine_ecs_system.add_component<tasy::speaker>(entity, speaker);
+        
+        if (speaker.flags & speaker::speaker_flags_three_dimensional) {
+            return std::ref(emplace_component<tasy::speaker_spatial>(
+                entity, 
+                std::numeric_limits<float>::signaling_NaN(),
+                std::numeric_limits<float>::signaling_NaN()
+            ));
+        } else {
+            return std::nullopt;
+        }
+    }
+    template <typename Position, typename Orientation, typename Scale>
+    inline auto engine::add_component_bundle_transform(const tasy::entity entity, Position &&position, Orientation &&orientation, Scale &&scale) -> void {
+        emplace_component<tasy::position>(entity, std::forward<Position>(position));
+        emplace_component<tasy::orientation>(entity, std::forward<Orientation>(orientation));
+        emplace_component<tasy::scale>(entity, std::forward<Scale>(scale));
+    }
 }

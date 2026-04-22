@@ -225,7 +225,13 @@ void tasy::lua_user::initialize_audio_component_lua(tasy::engine* engine) {
 
     lua_component_registry.register_component_type<tasy::speaker>("speaker",
         [engine](tasy::entity ent, tasy::speaker data) {
-            engine->add_component<tasy::speaker>(ent, data);
+            // engine->add_component<tasy::speaker>(ent, data);
+            (void)engine;
+            (void)ent;
+            (void)data;
+            tasy::unimplemented_fail(
+                "uimplemented: migration, adjust how to construct a speaker, call `add_component_bundle_speaker` instead of `add_component`, needs a speaker_core as second argument"
+            );
         }
     );
 
