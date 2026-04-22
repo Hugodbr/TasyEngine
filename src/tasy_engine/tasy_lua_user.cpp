@@ -293,45 +293,41 @@ void tasy::lua_user::initialize_audio_component_lua(tasy::engine* engine) {
 void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
 {
     //______________Button______________
-
-    lua_component_registry.register_component_type<sol::table>("button",
-        [engine](tasy::entity ent, sol::table data)
+    struct adding_button_text_struct {
+        tasy::panel pan;
+        std::string idle_image;
+        std::string hover_image;
+        std::string pressed_image;
+        bool visible;
+        bool center;
+        tasy::vec2_f32 pos;
+        tasy::vec2_f32 size;
+    };
+    lua_state.value().new_usertype<adding_button_text_struct>("Button",
+        sol::constructors<adding_button_text_struct()>(),
+        "panel", &adding_button_text_struct::pan,
+        "idle_image", &adding_button_text_struct::idle_image,
+        "hover_image", &adding_button_text_struct::hover_image,
+        "pressed_image", &adding_button_text_struct::pressed_image,
+        "visible", &adding_button_text_struct::visible,
+        "center", &adding_button_text_struct::center,
+        "pos", &adding_button_text_struct::pos,
+        "size", &adding_button_text_struct::size
+    );
+    lua_component_registry.register_component_type<adding_button_text_struct>("button",
+        [engine](tasy::entity ent, adding_button_text_struct data)
         {
-            tasy::panel scene_id = data["panel"];
-            std::string default_image = data["default_image"];
-            std::string hovering_image = data["hovering_image"];
-            std::string clicked_image = data["pressed_image"];
-            bool visible = data.get_or("visible", true);
-
-            //ExtraParameters
-            if (data["pos"].valid() && data["size"].valid()) {
-                tasy::vec2_f32 pos = data["pos"];
-                tasy::vec2_f32 size = data["size"];
-                bool center = data.get_or("center", false);
-
-                engine->add_component<tasy::button>(
-                    ent,
-                    scene_id,
-                    default_image,
-                    hovering_image,
-                    clicked_image,
-                    pos,
-                    size,
-                    visible,
-                    center
-                );
-            }
-            else {
-                engine->add_component<tasy::button>(
-                    ent,
-                    scene_id,
-                    default_image,
-                    hovering_image,
-                    clicked_image,
-                    visible
-                );
-            }
-
+            engine->add_component<tasy::button>(
+                ent,
+                data.pan,
+                data.idle_image,
+                data.hover_image,
+                data.pressed_image,
+                data.pos,
+                data.size,
+                data.visible,
+                data.center
+            );
         }
     );
 
