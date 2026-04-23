@@ -261,9 +261,18 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
 void tasy::lua_user::initialize_audio_component_lua(tasy::engine* engine) {
     //______________Speaker______________
     lua_state.value().new_usertype<tasy::speaker>("Speaker",
-        sol::constructors<decltype(tasy::make_speaker)>()
+        sol::constructors<decltype(tasy::make_speaker), decltype(tasy::make_speaker_default)>(),
+        //"sound_name", &tasy::speaker::sound_name,
+        //"flags", &tasy::speaker::flags,
+        "make_speaker", &tasy::make_speaker,
+        "make_speaker_default", &tasy::make_speaker_default
     );
-
+    lua_state.value().new_enum("SpeakerFlags",
+        "point", tasy::speaker::speaker_flags::speaker_flags_none,
+        "mute", tasy::speaker::speaker_flags::speaker_flags_mute,
+        "loop", tasy::speaker::speaker_flags::speaker_flags_loop,
+        "dimensional", tasy::speaker::speaker_flags::speaker_flags_three_dimensional
+    );
     lua_component_registry.register_component_type<tasy::speaker>("speaker",
         [engine](tasy::entity ent, tasy::speaker data) {
             engine->add_component<tasy::speaker>(ent, data);
