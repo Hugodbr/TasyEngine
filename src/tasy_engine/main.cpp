@@ -1,10 +1,16 @@
 #include "tasy_engine.hpp"
-#include <string>
-#include <iostream>
+#include "tasy_error.hpp"
+#include <cstdlib>
 
 int main() {
     auto& engine = tasy::engine::get_engine();
-    engine.init();
-    while(engine.update()){}
-    engine.cleanup();
+    try {
+        engine.init();
+        while (engine.update()) {}
+        engine.cleanup();
+    } catch (const tasy::tasy_fatal_error&) {
+        try { engine.cleanup(); } catch (...) {}
+        return EXIT_FAILURE;
+    }
+    return EXIT_SUCCESS;
 }

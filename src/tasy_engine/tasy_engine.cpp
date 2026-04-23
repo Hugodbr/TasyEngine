@@ -169,10 +169,11 @@ namespace tasy{
         // XXX: read <./tasy_lua_user.hpp:14>!
         engine_lua.destroy();
         //ENGINE
-        const BOOL freed = FreeLibrary(game_plugin);
-        if(!freed){
-            //TODO: ensure game plugin is unloaded
-            debugbreak_fail_message("Failed to free game_plugin.dll\n");
+        if (game_plugin != nullptr) {
+            const BOOL freed = FreeLibrary(game_plugin);
+            if (!freed) {
+                debugbreak_fail_message("Failed to free game_plugin.dll\n");
+            }
         }
 
         engine_physics_engine.cleanup();

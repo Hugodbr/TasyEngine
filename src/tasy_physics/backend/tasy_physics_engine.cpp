@@ -34,22 +34,14 @@ namespace tasy {
         m_fixed_delta_time = fixed_delta_time;
 
         gFoundation = PxCreateFoundation(PX_PHYSICS_VERSION, gAllocator, gErrorCallback);
-        if (!gFoundation) {
-            std::cerr << "PxCreateFoundation failed!" << std::endl;
-            m_initialized = false;
-            return;
-        }
-
+        tasy::debugbreak_fail_unless(gFoundation != nullptr, "[tasy_physics] PxCreateFoundation failed");
 
         // Custom createPhysics function to register additional PhysX modules if needed
         gPhysics = PxCreatePhysics(PX_PHYSICS_VERSION, *gFoundation, PxTolerancesScale(), true);
-
         if (!gPhysics) {
-            std::cerr << "PxCreateBasePhysics failed!" << std::endl;
-            // cleanup partial init
-            if (gFoundation) { gFoundation->release(); gFoundation = nullptr; }
-            m_initialized = false;
-            return;
+            gFoundation->release();
+            gFoundation = nullptr;
+            tasy::debugbreak_fail_message("[tasy_physics] PxCreatePhysics failed");
         }
 
         // Default material
