@@ -510,13 +510,13 @@ namespace tasy {
         return (S(1) - d) <= tolerance;
     }
     
-    inline constexpr quaternion_f32 quaternion_f32_from_axis_angle(tasy::vec3_f32 axis, float angle) {
+    inline quaternion_f32 quaternion_f32_from_axis_angle(tasy::vec3_f32 axis, float angle) {
         return quaternion_from_axis_angle(axis, angle);
     }
-    inline constexpr quaternion_f32 quaternion_f32_look_z_up_lh(tasy::vec3_f32 forward, tasy::vec3_f32 upwards) {
+    inline quaternion_f32 quaternion_f32_look_z_up_lh(tasy::vec3_f32 forward, tasy::vec3_f32 upwards) {
         return quaternion_look_z_up_lh(forward, upwards);
     }
-    inline constexpr quaternion_f32 quaternion_f32_look_z_up_rh(tasy::vec3_f32 forward, tasy::vec3_f32 upwards) {
+    inline quaternion_f32 quaternion_f32_look_z_up_rh(tasy::vec3_f32 forward, tasy::vec3_f32 upwards) {
         return quaternion_look_z_up_rh(forward, upwards);
     }
 }

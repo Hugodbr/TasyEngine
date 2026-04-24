@@ -28,10 +28,10 @@ nivel["CamaraPrincipal"] = {
     components = {
         tag_camera = TagCamera.new(),
         position = Position.new(Vec3.MakeVec3(12.0, 12.0, 12.0)),
-        orientation = Orientation.make_orientation_default(),
+        orientation = Orientation.new(Quaternion.MakeQuaternionIdentity()),
         scale = Scale.new(Vec3.MakeVec3(1.0, 1.0, 1.0)),
-        camera = Camera.make_camera_default(),
-        light = Light.make_light_default();
+        camera_descriptor = CameraDescriptor.new(90, 0.1, 1000.0),
+        light_descriptor = LightDescriptor.new(Vec3.MakeVec3(1,1,1), 100.0, LightTypes.directional);
         -- light = Light.new(0, Vec3.MakeVec3(1,1,1), 1000000.0)
     }
 }
@@ -52,13 +52,12 @@ nivel["MiJugador"] = {
         
         -- posicion, usa el Vec3 que le enseñamos
         position = Position.new(Vec3.MakeVec3(0.0, 0.0, 0.0)),
-        orientation = Orientation.make_orientation_default(),
+        orientation = Orientation.new(Quaternion.MakeQuaternionIdentity()),
         scale = Scale.new(Vec3.MakeVec3(1.0, 1.0, 1.0)),
         -- world_image = Image2d.new("assets/2D/stone_bricks.png"),
         -- prueba de audio
         -- speaker = Speaker.new("sound.wav")
-        rendering_entity = RenderingEntity.new("Sinbad.mesh")
-
+        rendering_entity_descriptor_aabb = RenderingEntityDescriptorAABB.MakeRenderingEntityDescriptor("Sinbad.mesh")
     }
 }
 return nivel
