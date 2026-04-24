@@ -619,7 +619,7 @@ namespace tasy{
         engine_rendering_system.backend.set_sky_plane(png_path, scale, tiling, distance, bow, draw_first, x_segments, y_segments);
     }
 
-    void engine::scale_proportionally_to_width(tasy::entity id, float measure)
+    TASY_API void engine::scale_proportionally_to_width(tasy::entity id, float measure)
     {
 		debugbreak_fail_if(!has_component<tasy::scale>(id), "This entity has no rendering_entity component");
         auto& scale = find_component<tasy::scale>(id);
@@ -627,7 +627,7 @@ namespace tasy{
         scale.scale = scale.scale * measure /size.x();
     }
 
-    void engine::scale_proportionally_to_height(tasy::entity id, float measure)
+    TASY_API void engine::scale_proportionally_to_height(tasy::entity id, float measure)
     {
         debugbreak_fail_if(!has_component<tasy::scale>(id), "This entity has no rendering_entity component");
         auto& scale = find_component<tasy::scale>(id);
@@ -635,7 +635,7 @@ namespace tasy{
         scale.scale = scale.scale * measure / size.y();
     }
 
-    void engine::scale_proportionally_to_depth(tasy::entity id, float measure)
+    TASY_API void engine::scale_proportionally_to_depth(tasy::entity id, float measure)
     {
         debugbreak_fail_if(!has_component<tasy::scale>(id), "This entity has no rendering_entity component");
         auto& scale = find_component<tasy::scale>(id);
