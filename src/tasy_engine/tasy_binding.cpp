@@ -42,11 +42,11 @@
 namespace tasy {
     static void register_engine_types_vector(tasy::lua_user &binder) {
        binder.register_usertype<tasy::vec2_f32>("Vec2",
+            // sol::constructors<vec2_f32(float, float)>(),
            // 1. FACTORY: teach how to build a Vec3 from Lua
            // sol::call_constructor,
-           sol::factories(
-               make_vec2_f32_zero, make_vec2_f32
-           ),
+           "MakeVec2Zero", sol::factories(make_vec2_f32_zero),
+           "MakeVec2", sol::factories(make_vec2_f32),
            // 2. PROPERTIES: We use lambdas to call the correct function x()
            "x", sol::property(
                [](const tasy::vec2_f32& v) -> float { return v.x(); }, // Getter
@@ -58,11 +58,11 @@ namespace tasy {
            )
        );
        binder.register_usertype<tasy::vec3_f32>("Vec3",
+            //   sol::constructors<vec3_f32(float, float, float)>(),
            // 1. FACTORY: teach how to build a Vec3 from Lua
            // sol::call_constructor,
-           sol::factories(
-               make_vec3_f32_zero, make_vec3_f32
-           ),
+           "MakeVec3Zero", sol::factories(make_vec3_f32_zero),
+           "MakeVec3", sol::factories(make_vec3_f32),
            // 2. PROPERTIES: We use lambdas to call the correct function x()
            "x", sol::property(
                [](const tasy::vec3_f32& v) -> float { return v.x(); }, // Getter
@@ -78,11 +78,11 @@ namespace tasy {
            )
        );
        binder.register_usertype<tasy::vec4_f32>("Vec4",
+                // sol::constructors<vec4_f32(float, float, float, float)>(),
            // 1. FACTORY: teach how to build a Vec4 from Lua
            // sol::call_constructor,
-           sol::factories(
-               make_vec4_f32_zero, make_vec4_f32
-           ),
+              "MakeVec4Zero", sol::factories(make_vec4_f32_zero),
+                "MakeVec4", sol::factories(make_vec4_f32),
            // 2. PROPERTIES: We use lambdas to call the correct function x()
            "x", sol::property(
                [](const tasy::vec4_f32& v) -> float { return v.x(); }, // Getter
@@ -104,12 +104,14 @@ namespace tasy {
     }
     static void register_engine_types_quaternion(tasy::lua_user &binder) {
        binder.register_usertype<tasy::quaternion_f32>("Quaternion",
+            //   sol::constructors<quaternion_f32(float, float, float, float)>(),
            // 1. FACTORY: teach how to build a Quaternion from Lua
            // sol::call_constructor,
-           sol::factories(
-               make_quaternion_f32_identity, make_quaternion_f32,
-               quaternion_f32_from_axis_angle, quaternion_f32_look_z_up_lh, quaternion_f32_look_z_up_rh
-           ),
+           "MakeQuaternionIdentity", sol::factories(make_quaternion_f32_identity),
+           "MakeQuaternion", sol::factories(make_quaternion_f32),
+           "FromAxisAngle", sol::factories(quaternion_f32_from_axis_angle),
+           "LookZUpLH", sol::factories(quaternion_f32_look_z_up_lh),
+           "LookZUpRH", sol::factories(quaternion_f32_look_z_up_rh),
            // 2. PROPERTIES: We use lambdas to call the correct function x()
            "i", sol::property(
                [](const tasy::quaternion_f32& q) -> float { return q.i; }, // Getter

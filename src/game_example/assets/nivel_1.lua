@@ -27,20 +27,20 @@ nivel["CamaraPrincipal"] = {
     -- prefab = "assets/prefabs/camera.lua"
     components = {
         tag_camera = TagCamera.new(),
-        position = Position.new(Vec3(12.0, 12.0, 12.0)),
+        position = Position.new(Vec3.new(12.0, 12.0, 12.0)),
         orientation = Orientation.make_orientation_default(),
-        scale = Scale.new(Vec3(1.0, 1.0, 1.0)),
+        scale = Scale.new(Vec3.new(1.0, 1.0, 1.0)),
         camera = Camera.make_camera_default(),
         light = Light.make_light_default();
-        -- light = Light.new(0, Vec3(1,1,1), 1000000.0)
+        -- light = Light.new(0, Vec3.new(1,1,1), 1000000.0)
     }
 }
 
 -- nivel["LuzPrincipal"] = {
 --     components = {
 --         -- tipo 0 (LT_POINT), color (0.35, 0.35, 0.55), distancia 1000.0
---         light = Light.new(0, Vec3(1,1,1), 1000000.0),
---         position = Position.new(Vec3(5.0, 5.0, 5.0))
+--         light = Light.new(0, Vec3.new(1,1,1), 1000000.0),
+--         position = Position.new(Vec3.new(5.0, 5.0, 5.0))
 --     }
 -- }
 
