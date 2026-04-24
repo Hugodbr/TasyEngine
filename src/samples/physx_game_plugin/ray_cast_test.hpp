@@ -16,7 +16,7 @@ namespace ray_cast_test
         cb.half_extends = { 0.5f, 0.5f, 0.5f };
         engine->add_component<tasy::collider_box>(ogre_ent, cb);
 
-        auto pos = engine->find_component_ok<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
+        auto pos = engine->find_component_ok<tasy::position>(ogre_ent);
         pos.value().get().pos.y() = 20.0f;
         pos.value().get().pos.x() = 1.0f;
 
@@ -32,10 +32,10 @@ namespace ray_cast_test
 
     void fixed_update_raycast_test(tasy::engine* engine)
     {
-        auto pos = engine->find_component_ok<tasy::position>(tasy::ecs::POSITION_CMP_ID, ogre_ent);
+        auto pos = engine->find_component_ok<tasy::position>(ogre_ent);
         std::cout << "y= " << pos.value().get().pos.y() << std::endl;
 
-        auto vel = engine->find_component_ok<tasy::velocity>(tasy::ecs::VELOCITY_CMP_ID, ogre_ent);
+        auto vel = engine->find_component_ok<tasy::velocity>(ogre_ent);
         std::cout << "Vy= " << vel.value().get().linear.y() << std::endl;
 
         auto& p = pos.value().get().pos;

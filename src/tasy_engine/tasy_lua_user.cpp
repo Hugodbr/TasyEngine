@@ -138,7 +138,13 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
     lua_component_registry.register_component_type<LuaRenderingProxy>("rendering_entity",
         [engine](tasy::entity ent, LuaRenderingProxy data) {
             // use de lua string to call the ogre function
-            engine->add_component<tasy::rendering_entity>(ent, data.mesh_name);
+            // engine->add_component<tasy::rendering_entity>(ent, data.mesh_name);
+            (void)engine;
+            (void)ent;
+            (void)data;
+            tasy::unimplemented_fail(
+                "uimplemented: missing mesh_id as first argument to rendering_entity constructor"
+            );
         }
     );
     struct LuaRenderingWorldImageProxy { std::string png_name; };
@@ -177,8 +183,17 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
     );
     lua_component_registry.register_component_type<Lua_Light_Proxy>("light",
         [engine](tasy::entity ent, Lua_Light_Proxy data) {
+            (void)engine;
+            (void)ent;
+            (void)data;
             // Cast the Lua int to an stric enum of C++
-            engine->add_component<tasy::light>(ent, data.type, data.color, data.distance);
+            tasy::unimplemented_fail(
+                "uimplemented: missing light_id as first argument to light constructor"
+            );
+            //engine->add_component<tasy::light>(
+            //    ent,
+            //    tasy::light_id_t{(std::numeric_limits<tasy::light_id_t>::max)()}, (tasy::light::types)data.type, data.color, data.distance
+            //);
         }
     );
 
@@ -230,8 +245,14 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
     // We register wirh a Lambda that call the engine
     lua_component_registry.register_component_type<tasy::particle_generator>("particle_generator",
         [engine](tasy::entity ent, tasy::particle_generator data) {
+            (void)engine;
+            (void)ent;
+            (void)data;
             // this call our function whith the special engine logic
-            engine->add_component<tasy::particle_generator>(ent, data);
+            // engine->add_component<tasy::particle_generator>(ent, data);
+            tasy::unimplemented_fail(
+                "uimplemented: missing particle_generator_id as first argument to particle_generator constructor"
+            );
         }
     );
 
@@ -252,7 +273,17 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
     );
     lua_component_registry.register_component_type<LuaCameraProxy>("camera",
         [engine](tasy::entity ent, LuaCameraProxy data) {
-            engine->add_component<tasy::camera>(ent, data.fov, data.near_plane_distance, data.far_plane_distance);
+            (void)engine;
+            (void)ent;
+            (void)data;
+            tasy::unimplemented_fail(
+                "uimplemented: missing camera_id as first argument to camera constructor"
+            );
+            //engine->add_component<tasy::camera>(
+            //    ent,
+            //    tasy::camera_id_t{(std::numeric_limits<tasy::camera_id_t>::max)()},
+            //    data.fov, data.near_plane_distance, data.far_plane_distance
+            //);
         }
     );
 
@@ -275,7 +306,13 @@ void tasy::lua_user::initialize_audio_component_lua(tasy::engine* engine) {
     );
     lua_component_registry.register_component_type<tasy::speaker>("speaker",
         [engine](tasy::entity ent, tasy::speaker data) {
-            engine->add_component<tasy::speaker>(ent, data);
+            // engine->add_component<tasy::speaker>(ent, data);
+            (void)engine;
+            (void)ent;
+            (void)data;
+            tasy::unimplemented_fail(
+                "uimplemented: migration, adjust how to construct a speaker, call `add_component_bundle_speaker` instead of `add_component`, needs a speaker_core as second argument"
+            );
         }
     );
 
@@ -290,7 +327,13 @@ void tasy::lua_user::initialize_audio_component_lua(tasy::engine* engine) {
 
     lua_component_registry.register_component_type<tasy::bank>("bank",
         [engine](tasy::entity ent, tasy::bank data) {
-            engine->add_component<tasy::bank>(ent, data);
+            // engine->add_component<tasy::bank>(ent, data);
+            (void)engine;
+            (void)ent;
+            (void)data;
+            tasy::unimplemented_fail(
+                "uimplemented: migration, adjust how to construct a bank, call `add_component_bank` instead of `add_component`"
+            );
         }
     );
 
@@ -346,17 +389,57 @@ void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
     lua_component_registry.register_component_type<adding_button_text_struct>("button",
         [engine](tasy::entity ent, adding_button_text_struct data)
         {
-            engine->add_component<tasy::button>(
-                ent,
-                data.pan,
-                data.idle_image,
-                data.hover_image,
-                data.pressed_image,
-                data.pos,
-                data.size,
-                data.visible,
-                data.center
+            (void)engine;
+            tasy::panel scene_id = data["scene_id"];
+            std::string default_image = data["default_image"];
+            std::string hovering_image = data["hovering_image"];
+            std::string clicked_image = data["clicked_image"];
+            bool visible = data.get_or("visible", true);
+            (void)ent;
+            (void)scene_id;
+            (void)default_image;
+            (void)hovering_image;
+            (void)clicked_image;
+            (void)visible;
+
+            //ExtraParameters
+            tasy::unimplemented_fail(
+                "uimplemented: migration, adjust how to construct a button"
             );
+            //if (data["pos"].valid() && data["size"].valid()) {
+            //    tasy::vec2_f32 pos = data["pos"];
+            //    tasy::vec2_f32 size = data["size"];
+            //    bool center = data.get_or("center", false);
+            //    (void)pos;
+            //    (void)size;
+            //    (void)center;
+
+            //    // FIXME: bring back, adjusted!
+            //    // engine->add_component<tasy::button>(
+            //    //     ent,
+            //    //     tasy::button_id_t{(std::numeric_limits<tasy::button_id_t>::max)()},
+            //    //     scene_id,
+            //    //     default_image,
+            //    //     hovering_image,
+            //    //     clicked_image,
+            //    //     pos,
+            //    //     size,
+            //    //     visible,
+            //    //     center
+            //    // );
+            //}
+            //else {
+            //    // FIXME: bring back, adjusted!
+            //    // engine->add_component<tasy::button>(
+            //    //     ent,
+            //    //     scene_id,
+            //    //     default_image,
+            //    //     hovering_image,
+            //    //     clicked_image,
+            //    //     visible
+            //    // );
+            //}
+
         }
     );
 
@@ -379,17 +462,53 @@ void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
         "size", &adding_image2d_text_struct::size
     );
 
-    lua_component_registry.register_component_type<adding_image2d_text_struct>("image2d",
-        [engine](tasy::entity ent, adding_image2d_text_struct data) {
-            engine->add_component<tasy::image2d>(
-                ent,
-                data.pan,
-                data.image_path,
-                data.pos,
-                data.size,
-                data.visible,
-                data.center
+    lua_state.value().new_usertype<tasy::image2d>("Image2d");
+
+
+    lua_component_registry.register_component_type<sol::table>("image2d",
+        [engine](tasy::entity ent, sol::table data) {
+            (void)engine;
+            tasy::panel scene_id = data["scene_id"];
+            std::string image_name = data["image_name"];
+
+            bool visible = data.get_or("visible", true);
+            (void)ent;
+            (void)scene_id;
+            (void)image_name;
+            (void)visible;
+
+            //ExtraParameters
+            tasy::unimplemented_fail(
+                "uimplemented: migration, adjust how to construct an image2d"
             );
+            //if (data["pos"].valid() && data["size"].valid()) {
+            //    tasy::vec2_f32 pos = data["pos"];
+            //    tasy::vec2_f32 size = data["size"];
+            //    bool center = data.get_or("center", false);
+            //    (void)pos;
+            //    (void)size;
+            //    (void)center;
+            //    
+            //    // engine->add_component<tasy::image2d>(
+            //    //     ent,
+            //    //     scene_id,
+            //    //     image_name,
+            //    //     pos,
+            //    //     size,
+            //    //     visible,
+            //    //     center
+            //    // );
+            //}
+            //else {
+            //    // engine->add_component<tasy::image2d>(
+            //    //     ent,
+            //    //     scene_id,
+            //    //     image_name,
+            //    //     visible
+            //    // );
+            //}
+
+
         }
     );
 
@@ -626,6 +745,42 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
     lua_component_registry.register_component_type<tasy::physics_material>("physics_material",
         [engine](tasy::entity ent, tasy::physics_material data) {
             engine->add_component<tasy::physics_material>(ent, data);
+        }
+    );
+
+    //______________AABB______________
+
+    lua_state.value().new_usertype<tasy::aabb>("AABB",
+        sol::constructors<tasy::aabb()>()
+    );
+
+    lua_component_registry.register_component_type<tasy::aabb>("aabb",
+        [engine](tasy::entity ent, tasy::aabb data) {
+            engine->add_component<tasy::aabb>(ent, data);
+        }
+    );
+
+    //______________Collider fit______________
+
+    lua_state.value().new_usertype<tasy::collider_autofit>("ColliderAuto",
+        sol::constructors<tasy::collider_autofit()>()
+    );
+
+    lua_component_registry.register_component_type<tasy::collider_autofit>("collider_auto",
+        [engine](tasy::entity ent, tasy::collider_autofit data) {
+            engine->add_component<tasy::collider_autofit>(ent, data);
+        }
+    );
+
+    //______________Sensor fit______________
+
+    lua_state.value().new_usertype<tasy::sensor_fit_with_offset>("SensorAuto",
+        sol::constructors<tasy::sensor_fit_with_offset()>()
+    );
+
+    lua_component_registry.register_component_type<tasy::sensor_fit_with_offset>("sensor_auto",
+        [engine](tasy::entity ent, tasy::sensor_fit_with_offset data) {
+            engine->add_component<tasy::sensor_fit_with_offset>(ent, data);
         }
     );
 }

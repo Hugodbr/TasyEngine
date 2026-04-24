@@ -52,7 +52,7 @@ struct scene_element_storage{
     /**
      * Returns pointer to the scene_node with given node_id in scene
      */
-    T get_elem(const rendering_scene_object_identifier node_id);
+    T get_elem(const rendering_scene_object_identifier node_id) const;
     inline size_t size() {
         return nodes_per_scene.size();
     }
@@ -60,7 +60,7 @@ private:
     /**
      * Returns the scene in which the given element lives
      */
-    scene_id_t find_node_scene(rendering_scene_object_identifier node);
+    scene_id_t find_node_scene(rendering_scene_object_identifier node) const;
 };
     template<typename T>
     rendering_scene_object_identifier scene_element_storage<T>::insert_element(T s, const scene_id_t scene_id){
@@ -89,7 +89,7 @@ private:
         return position_for_new_scene_node;
     }
     template<typename T>
-    T scene_element_storage<T>::get_elem(const rendering_scene_object_identifier node_id){
+    T scene_element_storage<T>::get_elem(const rendering_scene_object_identifier node_id) const {
         scene_id_t scene_id = find_node_scene(node_id);
         auto ogre_node = nodes_per_scene.at(scene_id).at(node_id.read_index());
         if(ogre_node==nullptr){
@@ -142,7 +142,7 @@ private:
         ogre_node = nullptr;
     }
     template <typename T>
-    scene_id_t scene_element_storage<T>::find_node_scene(rendering_scene_object_identifier node){
+    scene_id_t scene_element_storage<T>::find_node_scene(rendering_scene_object_identifier node) const{
         return (scene_id_t) node.read_meta<scene_id_trait>();
     }
 }

@@ -280,7 +280,7 @@ namespace tasy {
 
     bool audio::play_sound(const tasy::ecs &ecs, tasy::entity spk) {
 
-        auto& name = ecs.find<speaker>(ecs::SPEAKER_CMP_ID, spk);
+        auto& name = ecs.find<speaker>(spk);
         
         if (!system) tasy_unlikely {
             tasy::debugbreak_fail_message("fatal error: FMOD::System is null in call to tasy::audio::play_sound");
@@ -296,7 +296,7 @@ namespace tasy {
         FMOD::Channel* channel = nullptr;
         (void)channel;
 
-        auto& core = ecs.find<speaker_core>(ecs::SPEAKER_CORE_CMP_ID, spk);
+        auto& core = ecs.find<speaker_core>(spk);
 
         system->playSound(m_sounds[name.sound_name.data()].get(), nullptr, name.flags & speaker::speaker_flags_mute, &channel);
 
@@ -310,7 +310,7 @@ namespace tasy {
             //If the sound is 3D
             if (curr_mode & FMOD_3D) {
 
-                const auto ent_pos = ecs.find<const position>(ecs::POSITION_CMP_ID, spk);
+                const auto ent_pos = ecs.find<const position>(spk);
 
                 FMOD_VECTOR pos = vector_to_Fmod(ent_pos.pos);
                 channel->set3DAttributes(&pos, nullptr);
@@ -382,7 +382,7 @@ namespace tasy {
             tasy::debugbreak_fail_message("Channel does not exist");
         }
 
-        const auto ent_pos = ecs.find<const position>(ecs::POSITION_CMP_ID, ent_ID);
+        const auto ent_pos = ecs.find<const position>(ent_ID);
 
         FMOD_VECTOR pos = vector_to_Fmod(ent_pos.pos);
 
@@ -391,7 +391,7 @@ namespace tasy {
 
     void audio::set_channel_volume(const tasy::ecs &ecs, int num_channel_ID, int entID)
     {
-        const auto& spk = ecs.find<speaker_core>(ecs::SPEAKER_CORE_CMP_ID, entID);
+        const auto& spk = ecs.find<speaker_core>(entID);
 
         auto channel = m_channels.find(num_channel_ID);
 

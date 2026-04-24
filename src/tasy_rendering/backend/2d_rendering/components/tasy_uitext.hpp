@@ -6,14 +6,23 @@
 
 namespace tasy{
     using text_id = rendering_scene_object_identifier;
+    static inline constexpr std::size_t uitext_max_length = 31;
     struct uitext {
-        static constexpr int text_max_length = 32;
-        inplace_string<text_max_length> text;
-        inplace_string<text_max_length> font_path;
-        float char_size;
-        tasy::vec4_f32 text_colour;        
-        bool visible;
+        tasy::vec4_f32 color;
+        float font_size;
         //USO INTERNO, NO MODIFICAR
         text_id id;
+        inplace_string<uitext_max_length> text;
+        inplace_string<uitext_max_length> font_path;
+        
+        bool visible;
+    };
+
+    struct uitext_descriptor {
+        tasy::vec4_f32 color;
+        float font_size;
+        inplace_string<uitext_max_length> text;
+        inplace_string<uitext_max_length> font_path;
+        bool visible;
     };
 }

@@ -12,6 +12,8 @@ namespace tasy {
 
 	class physics_api {
 
+		//friend class engine;
+		//friend class physics_system;
 	public:
 		// Creates as physical world associated to a scene in the physics_worlds container
 		// If the scene already has a physical world does nothing
@@ -20,8 +22,8 @@ namespace tasy {
 		// Destoy physical world associated to a scene
 		static void destroy_world(physics_engine& physics_engine);
 
-		// Produces commands to perform these actions when its safe
-		static void mark_to_destroy_physical_entity(ecs& ecs, entity entity, physics_world& pw);
+		//
+		static void destroy_physical_entity(ecs& ecs, entity entity, physics_engine& physics_engine);
 		static void mark_to_remove_physical_entity_from_world(entity entity, physics_world& pw);
 		static void mark_to_add_physical_entity_to_world(entity entity, physics_world& pw);
 
@@ -30,41 +32,6 @@ namespace tasy {
 		//
 		static void update_now(ecs& ecs, physics_world& pw, physics_system& physics_system);
 
-		// --- RIGIDBODY ---
-		// User adds the rb component with default configuration and maybe configuring next after adding to the entity.
-		static void add_rb_cmp(ecs& ecs, entity ent, physics_world& pw, RigidBodyType rb_type);
-		// If the component is created and configured, and THEN passed as parameter when adding the rb component.
-		static void add_rb_static_cmp(ecs& ecs, entity ent, physics_world& pw, rigidbody_static& rs_cmp);
-		static void add_rb_dynamic_cmp(ecs& ecs, entity ent, physics_world& pw, rigidbody_dynamic& rd_cmp);
-		static void add_rb_kinematic_cmp(ecs& ecs, entity ent, physics_world& pw, rigidbody_kinematic& rk_cmp);
-
-		// AABB collider or sensor
-		static void add_collider_cmp(ecs& ecs, entity ent, physics_world& pw, geometry_type geo_type, vec3_f32 aabb, bool sensor = false);
-
-		// --- COLLIDERS ---
-		//Box shape
-		static void add_box_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_box cb_cmp);
-		//Sphere shape
-		static void add_sphere_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_sphere cs_cmp);
-		//Capsule shape
-		static void add_capsule_collider_cmp(ecs& ecs, entity ent, physics_world& pw, collider_capsule cc_cmp);
-		//Remove current collider shape
-		static void remove_collider_shape(entity ent, physics_engine& physics_engine);
-		//Remove current sensor shape
-		static void remove_sensor_shape(entity ent, physics_engine& physics_engine);
-
-		// --- SENSORS ---
-		//Box shape
-		static void add_box_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_box sb_cmp);
-		//Sphere shape
-		static void add_sphere_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_sphere ss_cmp);
-		//Capsule shape
-		static void add_capsule_sensor_cmp(ecs& ecs, entity ent, physics_world& pw, sensor_capsule sc_cmp);
-
-		// --- MATERIAL ---
-		static void add_default_material_cmp(ecs& ecs, entity ent, physics_world& pw);
-		static void add_material_cmp(ecs& ecs, entity ent, physics_world& pw, const physics_material& pm);
-		static void remove_material(entity ent, physics_engine& physics_engine);
 
 		// --- FORCES ---
 		static void add_force(entity ent, physics_world& pw, tasy::vec3<float> force, tasy::force_mode fm);
@@ -91,10 +58,6 @@ namespace tasy {
 
 		// --- SETTERS FOR DYNAMIC BODIES ---
 		static void set_mass(entity ent, physics_world& pw, float mass);
-		static void set_linear_damping(entity ent, physics_world& pw, float lDamping);
-		static void set_angular_damping(entity ent, physics_world& pw, float aDamping);
-		static void set_max_linear_velocity(entity ent, physics_world& pw, float maxLVel);
-		static void set_max_angular_velocity(entity ent, physics_world& pw, float MaxAVel);
 	};
 
 }

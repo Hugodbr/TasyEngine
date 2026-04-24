@@ -7,7 +7,7 @@
 
 namespace tasy {
     struct button {
-        static inline constexpr size_t texture_name_size = 32; 
+        static inline constexpr size_t texture_name_size = 31; 
 
         // Current State 
         enum ButtonState : std::uint8_t

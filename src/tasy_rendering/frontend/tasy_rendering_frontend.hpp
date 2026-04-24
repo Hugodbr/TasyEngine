@@ -30,27 +30,26 @@ namespace tasy {
 		void pause_update();
 		void resume_update();
 
-		//substitute with add_component<node>
-		//scene get_current_scene();
 
-		//scene create_and_push_scene();
-		//scene pop_scene();
-
-		//scene get_entity_scene(tasy::ecs& ecs, tasy::entity);
 		panel get_image_panel(tasy::ecs& ecs, tasy::entity);
 		panel get_image_panel(tasy::image2d node);
-		//scene get_node_scene(tasy::node node);
-		//scene get_camera_scene(tasy::camera cam);
-		//scene get_light_scene(tasy::light light);
-		//scene get_node_scene(rendering_scene_object_identifier node_id);
 
-		void create_node(tasy::ecs& ecs, tasy::entity ent, bool visible = true);
-		void create_camera(tasy::ecs& ecs, tasy::entity ent, float fov = 90, float near_plane_distance = 0.1f, float far_plane_distance = 100000.0f);
-		void create_light(tasy::ecs& ecs, tasy::entity ent, tasy::light::types light_type = tasy::light::LT_POINT, vec3_f32 light_color = vec3_f32{ 1,1,1 }, float range=1000);
-		void create_rendering_entity(tasy::ecs& ecs, tasy::entity ent_id, const std::string& mesh_name);
-		void create_world_image(tasy::ecs& ecs, tasy::entity ent_id, const std::string& texture_name);
-		void create_particle_generator(tasy::ecs& ecs, tasy::entity ent_id, particle_generator& particle_gen_data);
 	
+		auto create_component_node_visible(tasy::ecs& ecs, const tasy::entity ent) -> tasy::node&;
+		auto create_component_node_invisible(tasy::ecs& ecs, const tasy::entity ent) -> tasy::node&;
+		auto create_component_camera(tasy::ecs& ecs, const tasy::entity ent, const tasy::camera_descriptor& cam_desc, const tasy::node& node) -> tasy::camera&;
+		auto create_component_light(tasy::ecs& ecs, const tasy::entity ent, const tasy::light_descriptor& light_desc, const tasy::node& node) -> tasy::light&;
+		auto create_component_rendering_entity(
+			tasy::ecs& ecs, tasy::entity ent_id, const tasy::rendering_entity_descriptor& desc, const tasy::node& node
+		) -> tasy::rendering_entity&;
+		auto create_component_world_image(
+			tasy::ecs& ecs, tasy::entity ent_id, const tasy::world_image_descriptor& desc, const tasy::node& node
+		) -> tasy::world_image&;
+		auto create_component_particle_generator(
+			tasy::ecs& ecs, tasy::entity ent_id, const tasy::particle_generator_descriptor& desc, const tasy::node& node
+		) -> tasy::particle_generator&;
+
+
 		void erase_node(tasy::ecs& ecs, tasy::entity ent);
 		void erase_camera(tasy::ecs& ecs, tasy::entity ent);
 		void erase_light(tasy::ecs& ecs, tasy::entity ent);
@@ -64,26 +63,18 @@ namespace tasy {
 		int get_window_width();
 		int get_window_height();
 
+		auto bounding_box_size(const tasy::rendering_entity &entity) const -> tasy::vec3_f32; 
+
 		void set_as_main_camera(tasy::ecs& ecs, tasy::entity ent);
 
 		// UI-----------------------------------------
-		void add_image(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const std::string& image_name,
-			const bool visible=false);
-		void add_image(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const std::string& image_name,
-			const vec2_f32 pos, const vec2_f32 size, 
-			const bool visible = false, const bool center = false);
-		void add_button(tasy::ecs& ecs, tasy::entity ent, const panel scene_id,
-			const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image,
-			const bool visible=false);
-		void add_button(tasy::ecs& ecs, tasy::entity ent, const panel scene_id,
-			const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image,
-			const vec2_f32 pos, const vec2_f32 size,
-			const bool visible = false, const bool center = false);
-		void add_text(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, uitext& text,
-			const bool visible = false);
-		void add_text(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, uitext& text,
-			const vec2_f32 pos, const vec2_f32 size,
-			const bool visible = false, const bool center = false);
+		auto create_component_image_visible(
+			tasy::ecs& ecs, const tasy::entity entity, const panel scene, const tasy::image_descriptor &descriptor, const tasy::rect &rect
+		) -> tasy::image2d&;
+		auto create_component_image_invisible(
+			tasy::ecs& ecs, const tasy::entity entity, const panel scene, const tasy::image_descriptor &descriptor, const tasy::rect &rect
+		) -> tasy::image2d&;
+		auto create_component_uitext(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const uitext_descriptor& text, const rect& rect) -> tasy::uitext&;
 
 		//--------------------------------------------
 		std::pair<int,int> get_window_size();
