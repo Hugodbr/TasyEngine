@@ -28,12 +28,15 @@ namespace sky
 // PLAYER
 // ===========================================================================================
             player = engine.create_entity();
-            engine.add_component_bundle_transform(
+            engine.add_component_bundle_motion(
                 player,
                 tasy::vec3_f32{ 0,0,0 },
                 tasy::quaternion_f32::identity,
+                tasy::vec3_f32{ 1.0f,1.0f,1.0f },
+                tasy::vec3_f32{ 1.0f,1.0f,1.0f },
                 tasy::vec3_f32{ 1.0f,1.0f,1.0f }
             );
+
             //auto& render_player = engine.find_component<tasy::rendering_entity>(player);
             //engine.toggle_rendering_entity_visibility(player);
             engine.add_component_bundle_rendering_entity_aabb(player, {"assets/3D/plane.mesh"});
@@ -58,6 +61,7 @@ namespace sky
             // Collider box created without passing parameters creates box of AABB size * SCALE => current box size
             engine.add_component<tasy::collider_box>(player, tasy::make_collider_box_default());
             auto& coll_box_player = engine.find_component<tasy::collider_box>(player);
+            engine.emplace_component<tasy::collider_autofit>(player);
             std::cout << "player collider half: " << coll_box_player.half_extends << std::endl;
             std::cout << "player collider2x: " << coll_box_player.half_extends * 2 << std::endl;
 
@@ -78,17 +82,18 @@ namespace sky
                 tasy::quaternion_f32::identity,
                 tasy::vec3_f32{ 1.0f,1.0f,1.0f }
             );
-            engine.add_component_bundle_rendering_entity_aabb(floor, {"cube.mesh"});
+            auto [render, node, aabb_floor] = engine.add_component_bundle_rendering_entity_aabb(floor, {"cube.mesh"});
             auto& scale_floor = engine.find_component<tasy::scale>(floor);
-            auto aabb_floor = engine.get_AABB_size(floor);
-            std::cout << "aabb floor original: " << aabb_floor << std::endl;
-            scale_floor.scale /= aabb_floor.x(); // aabb.x() * 1 means normalizing all components to x size and then scaling by 1 => x = 1
+            //auto aabb_floor = engine.get_AABB_size(floor);
+            std::cout << "aabb floor original: " << aabb_floor.box << std::endl;
+            scale_floor.scale /= aabb_floor.box.x(); // aabb.x() * 1 means normalizing all components to x size and then scaling by 1 => x = 1
             std::cout << "floor: scale / float: = " << scale_floor.scale << std::endl;
             // Since a box has no defined proportions, we can put scale values directly:
             scale_floor.scale *= tasy::vec3_f32{ 100.0f, 1.0f, 100.0f };
-            std::cout << "floor current size: " << scale_floor.scale * aabb_floor << std::endl;
+            std::cout << "floor current size: " << scale_floor.scale * aabb_floor.box << std::endl;
             engine.add_component<tasy::rigidbody_static>(floor, tasy::make_rigidbody_static_default());
-            engine.add_component<tasy::collider_box>(floor, tasy::make_collider_box_default());
+
+            engine.add_component<tasy::collider_box>(floor,{ aabb_floor.box * scale_floor.scale / 2.0f });
             auto& coll_box_floor = engine.find_component<tasy::collider_box>(floor);
             std::cout << "floor static collider half: " << coll_box_floor.half_extends << std::endl;
             std::cout << "floor static collider2x: " << coll_box_floor.half_extends * 2 << std::endl;
@@ -102,6 +107,23 @@ namespace sky
 
         inline void fixed_update() {
             tasy::engine& engine = tasy::engine::get_engine();
+
+            std::cout << "---fu---" << std::endl;
+            auto aabb_player = engine.get_AABB_size(player);
+            std::cout << "aabb player: " << aabb_player << std::endl;
+            auto& scale_player = engine.find_component<tasy::scale>(player);
+            std::cout << "original scale player: " << scale_player.scale << std::endl;
+            auto& box_player = engine.find_component<tasy::collider_box>(player);
+            // If I want it to have height 1
+            // If scale.x = scale.y = scale.z the model has original proportions
+            // The following operation on scale (scale/scalar) implies conserved porportions:
+            std::cout << "aabb_player.x(): " << aabb_player.x() << std::endl;// aabb.x() * 2 means normalizing all components to x size and then scaling by 2 => x = 2
+            std::cout << "scale / float player: " << scale_player.scale << std::endl;
+            std::cout << "player box current size: " << scale_player.scale * aabb_player << std::endl;
+            std::cout << "player collider box: " << box_player.half_extends << std::endl;
+
+            std::cout << "---end---" << std::endl;
+
 
             // Gravity
             //auto& acc_player = engine.find_component<tasy::acceleration>(player);

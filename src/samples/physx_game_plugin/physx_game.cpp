@@ -13,17 +13,17 @@
 // DEScomenta esta linea de ABAJO que quieres probar
 
 // 1) Juego
-//#define SKY
-#define ANGRY
+#define SKY
+//#define ANGRY
 
 // 2) Tipo de físicas
-//#define KINEMATIC_VELOCITY
+#define KINEMATIC_VELOCITY
 //#define KINEMATIC_ACCELERATION
-#define DYNAMIC_FORCES // SOLO ANGRY
+//#define DYNAMIC_FORCES // SOLO ANGRY
 //#define DYNAMIC_VELOCITY // SOLO ANGRY
 
 // 3) Tipo de camera (default es static)
-//#define THIRD_PERSON_CAMERA 
+#define THIRD_PERSON_CAMERA 
 
 namespace game_physics_updated {
 
@@ -174,9 +174,7 @@ namespace game_physics_updated {
 #endif
 
 
-#if defined(THIRD_PERSON_CAMERA)
-            update_third_person_camera();
-#endif
+
         }
 
         __declspec(dllexport) void fixed_update_game() 
@@ -197,7 +195,9 @@ namespace game_physics_updated {
                 sky::dynamic::velocity::fixed_update();
     #endif
 #endif
-
+#if defined(THIRD_PERSON_CAMERA)
+                update_third_person_camera();
+#endif
         }
 
         __declspec(dllexport) void end_game()

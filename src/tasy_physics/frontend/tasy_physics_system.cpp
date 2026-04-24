@@ -142,9 +142,9 @@ namespace tasy
 
     void physics_system::consume_commands(physics_world &physical_world)
     {
-		consume_add_collider_commands(physical_world);
-		consume_add_sensor_commands(physical_world);
-		consume_add_material_commands(physical_world); // after collider
+		//consume_add_collider_commands(physical_world);
+		//consume_add_sensor_commands(physical_world);
+		//consume_add_material_commands(physical_world); // after collider
 
 		// consume commands that are not about adding a physics component, for example, adding a force
 		consume_clear_forces_commands(physical_world);
@@ -484,12 +484,12 @@ namespace tasy
 
     void physics_system::clear_world_cmd_buffers(physics_world &physical_world)
     {
-		physical_world.add_collider_cmd_buffer.clear();
-		physical_world.add_sensor_cmd_buffer.clear();
+		//physical_world.add_collider_cmd_buffer.clear();
+		//physical_world.add_sensor_cmd_buffer.clear();
 		physical_world.add_rb_static_cmd_buffer.clear();
 		physical_world.add_rb_dynamic_cmd_buffer.clear();
 		physical_world.add_rb_kinematic_cmd_buffer.clear();
-		physical_world.add_material_cmd_buffer.clear();
+		//physical_world.add_material_cmd_buffer.clear();
 
 		physical_world.position_change_cmd_buffer.clear();
 		physical_world.orientation_change_cmd_buffer.clear();
@@ -598,88 +598,88 @@ namespace tasy
 
 	// =================================================================================================
 	// Consume commands about adding components
-    void physics_system::consume_add_collider_commands(physics_world &physical_world)
-    {
-		for (auto& cmd : physical_world.add_collider_cmd_buffer) {
+ //   void physics_system::consume_add_collider_commands(physics_world &physical_world)
+ //   {
+	//	for (auto& cmd : physical_world.add_collider_cmd_buffer) {
 
-			switch (cmd.type) 
-			{
-			case geometry_type::BOX:
-			{
-				box_geometry bxg = box_geometry(cmd.cb.half_extends);
-				if (!bxg.is_valid())
-					std::cerr << "[physics_system::consume_add_collider_commands] Box geometry not valid!" << std::endl;
-				m_physics_engine->attach_shape(cmd.entity, bxg, false);
-				break;
-			}
-			case geometry_type::SPHERE:
-			{
-				sphere_geometry spg = sphere_geometry(cmd.cs.radius);
-				if (!spg.is_valid())
-					std::cerr << "[physics_system::consume_add_collider_commands] Sphere geometry not valid!" << std::endl;
-				m_physics_engine->attach_shape(cmd.entity, spg, false);
-				break;
-			}
-			case geometry_type::CAPSULE:
-			{
-				capsule_geometry cpg = capsule_geometry(cmd.cc.radius, cmd.cc.half_height);
-				if (!cpg.is_valid())
-					std::cerr << "[physics_system::consume_add_collider_commands] Capsule geometry not valid!" << std::endl;
-				m_physics_engine->attach_shape(cmd.entity, cpg, false);
-				break;
-			}
-			default:
-				tasy::debugbreak_unreachable("fatal error: invalid geometry type in add_collider_cmd_buffer");
-			}
-		}
+	//		switch (cmd.type) 
+	//		{
+	//		case geometry_type::BOX:
+	//		{
+	//			box_geometry bxg = box_geometry(cmd.cb.half_extends);
+	//			if (!bxg.is_valid())
+	//				std::cerr << "[physics_system::consume_add_collider_commands] Box geometry not valid!" << std::endl;
+	//			m_physics_engine->attach_shape(cmd.entity, bxg, false);
+	//			break;
+	//		}
+	//		case geometry_type::SPHERE:
+	//		{
+	//			sphere_geometry spg = sphere_geometry(cmd.cs.radius);
+	//			if (!spg.is_valid())
+	//				std::cerr << "[physics_system::consume_add_collider_commands] Sphere geometry not valid!" << std::endl;
+	//			m_physics_engine->attach_shape(cmd.entity, spg, false);
+	//			break;
+	//		}
+	//		case geometry_type::CAPSULE:
+	//		{
+	//			capsule_geometry cpg = capsule_geometry(cmd.cc.radius, cmd.cc.half_height);
+	//			if (!cpg.is_valid())
+	//				std::cerr << "[physics_system::consume_add_collider_commands] Capsule geometry not valid!" << std::endl;
+	//			m_physics_engine->attach_shape(cmd.entity, cpg, false);
+	//			break;
+	//		}
+	//		default:
+	//			tasy::debugbreak_unreachable("fatal error: invalid geometry type in add_collider_cmd_buffer");
+	//		}
+	//	}
 
-    }
+ //   }
 
-	void physics_system::consume_add_sensor_commands(physics_world& physical_world)
-	{
-		for (auto& cmd : physical_world.add_sensor_cmd_buffer) {
+	//void physics_system::consume_add_sensor_commands(physics_world& physical_world)
+	//{
+	//	for (auto& cmd : physical_world.add_sensor_cmd_buffer) {
 
-			switch (cmd.type)
-			{
-			case geometry_type::BOX:
-			{
-				box_geometry bxg = box_geometry(cmd.sb.half_extends);
-				if (!bxg.is_valid())
-					std::cerr << "[physics_system::consume_add_sensor_commands] Box geometry not valid!" << std::endl;
-				m_physics_engine->attach_shape(cmd.entity, bxg, true);
-				break;
-			}
-			case geometry_type::SPHERE:
-			{
-				sphere_geometry spg = sphere_geometry(cmd.ss.radius);
-				if (!spg.is_valid())
-					std::cerr << "[physics_system::consume_add_sensor_commands] Sphere geometry not valid!" << std::endl;
-				m_physics_engine->attach_shape(cmd.entity, spg, true);
-				break;
-			}
-			case geometry_type::CAPSULE:
-			{
-				capsule_geometry cpg = capsule_geometry(cmd.sc.radius, cmd.sc.half_height);
-				if (!cpg.is_valid())
-					std::cerr << "[physics_system::consume_add_sensor_commands] Capsule geometry not valid!" << std::endl;
-				m_physics_engine->attach_shape(cmd.entity, cpg, true);
-				break;
-			}
-			default:
-				tasy::unimplemented_fail("consume_add_sensor_commands: only BOX, SPHERE and CAPSULE sensors are supported for now");
-			}
-		}
-	}
+	//		switch (cmd.type)
+	//		{
+	//		case geometry_type::BOX:
+	//		{
+	//			box_geometry bxg = box_geometry(cmd.sb.half_extends);
+	//			if (!bxg.is_valid())
+	//				std::cerr << "[physics_system::consume_add_sensor_commands] Box geometry not valid!" << std::endl;
+	//			m_physics_engine->attach_shape(cmd.entity, bxg, true);
+	//			break;
+	//		}
+	//		case geometry_type::SPHERE:
+	//		{
+	//			sphere_geometry spg = sphere_geometry(cmd.ss.radius);
+	//			if (!spg.is_valid())
+	//				std::cerr << "[physics_system::consume_add_sensor_commands] Sphere geometry not valid!" << std::endl;
+	//			m_physics_engine->attach_shape(cmd.entity, spg, true);
+	//			break;
+	//		}
+	//		case geometry_type::CAPSULE:
+	//		{
+	//			capsule_geometry cpg = capsule_geometry(cmd.sc.radius, cmd.sc.half_height);
+	//			if (!cpg.is_valid())
+	//				std::cerr << "[physics_system::consume_add_sensor_commands] Capsule geometry not valid!" << std::endl;
+	//			m_physics_engine->attach_shape(cmd.entity, cpg, true);
+	//			break;
+	//		}
+	//		default:
+	//			tasy::unimplemented_fail("consume_add_sensor_commands: only BOX, SPHERE and CAPSULE sensors are supported for now");
+	//		}
+	//	}
+	//}
 
 
 
-	void physics_system::consume_add_material_commands(physics_world& physical_world)
-	{
-		for (auto& cmd : physical_world.add_material_cmd_buffer) {
-			material_change_cmd cmd2(cmd.entity, cmd.pm.static_friction, cmd.pm.dynamic_friction, cmd.pm.restitution);
-			physical_world.material_change_cmd_buffer.push_back(cmd2);
-		}
-	}
+	//void physics_system::consume_add_material_commands(physics_world& physical_world)
+	//{
+	//	for (auto& cmd : physical_world.add_material_cmd_buffer) {
+	//		material_change_cmd cmd2(cmd.entity, cmd.pm.static_friction, cmd.pm.dynamic_friction, cmd.pm.restitution);
+	//		physical_world.material_change_cmd_buffer.push_back(cmd2);
+	//	}
+	//}
 
 	// =================================================================================================
 	// Process dirty components to produce commands
@@ -946,7 +946,7 @@ namespace tasy
 	void physics_system::process_dirty_colliders(ecs& engine_ecs_system, physics_world& physical_world)
 	{
 		// BOX
-		for (auto [entity, col] : engine_ecs_system.iter<tasy::collider_box>())
+		for (auto [entity, col] : engine_ecs_system.iter<tasy::collider_box&>())
 		{
 			assert(m_physics_engine->entity_has_actor(entity) && "[process_dirty_colliders] Entity has no actor.");
 
@@ -970,18 +970,19 @@ namespace tasy
 					vec3_f32 half_extents = aabb_cmp.box * scale_cmp.scale / 2.0f;
 
 					collider_box cb_cmp = make_collider_box(half_extents);
-					add_collider_cmd cmd(entity, cb_cmp.type, cb_cmp);
-					physical_world.add_collider_cmd_buffer.push_back(cmd);
+					col = cb_cmp;
+					collider_change_cmd cmd(entity, cb_cmp.type, cb_cmp);
+					physical_world.collider_change_cmd_buffer.push_back(cmd);
 				}
 				else {
-					add_collider_cmd cmd(entity, col.type, col);
-					physical_world.add_collider_cmd_buffer.push_back(cmd);
+					collider_change_cmd cmd(entity, col.type, col);
+					physical_world.collider_change_cmd_buffer.push_back(cmd);
 				}
 			}
 		}
 
 		// SPHERE
-		for (auto [entity, col] : engine_ecs_system.iter<tasy::collider_sphere>()) 
+		for (auto [entity, col] : engine_ecs_system.iter<tasy::collider_sphere&>()) 
 		{
 			assert(m_physics_engine->entity_has_actor(entity) && "[process_dirty_colliders] Entity has no actor.");
 
@@ -1005,19 +1006,20 @@ namespace tasy
 					// Sphere takes height as reference to radius
 					float radius = aabb_cmp.box.y() * scale_cmp.scale.y() / 2.0f;
 
-					collider_sphere cs_cmp = make_collider_sphere(radius);					
-					add_collider_cmd cmd(entity, cs_cmp.type, cs_cmp);
-					physical_world.add_collider_cmd_buffer.push_back(cmd);
+					collider_sphere cs_cmp = make_collider_sphere(radius);
+					col = cs_cmp;
+					collider_change_cmd cmd(entity, cs_cmp.type, cs_cmp);
+					physical_world.collider_change_cmd_buffer.push_back(cmd);
 				}
 				else {
-					add_collider_cmd cmd(entity, col.type, col);
-					physical_world.add_collider_cmd_buffer.push_back(cmd);
+					collider_change_cmd cmd(entity, col.type, col);
+					physical_world.collider_change_cmd_buffer.push_back(cmd);
 				}
 			}
 		}
 
 		// CAPSULE
-		for (auto [entity, col] : engine_ecs_system.iter<tasy::collider_capsule>()) 
+		for (auto [entity, col] : engine_ecs_system.iter<tasy::collider_capsule&>()) 
 		{
 			assert(m_physics_engine->entity_has_actor(entity) && "[process_dirty_colliders] Entity has no actor.");
 
@@ -1043,12 +1045,13 @@ namespace tasy
 					float half_height = real_size.y() - 2 * radius;
 
 					collider_capsule cc_cmp = make_collider_capsule(radius, half_height);
-					add_collider_cmd cmd(entity, cc_cmp.type, cc_cmp);
-					physical_world.add_collider_cmd_buffer.push_back(cmd);
+					col = cc_cmp;
+					collider_change_cmd cmd(entity, cc_cmp.type, cc_cmp);
+					physical_world.collider_change_cmd_buffer.push_back(cmd);
 				}
 				else {
-					add_collider_cmd cmd(entity, col.type, col);
-					physical_world.add_collider_cmd_buffer.push_back(cmd);
+					collider_change_cmd cmd(entity, col.type, col);
+					physical_world.collider_change_cmd_buffer.push_back(cmd);
 				}
 			}
 		}
@@ -1058,7 +1061,7 @@ namespace tasy
 	{
 
 		// BOX
-		for (auto [entity, sen] : engine_ecs_system.iter<tasy::sensor_box>()) 
+		for (auto [entity, sen] : engine_ecs_system.iter<tasy::sensor_box&>()) 
 		{
 			assert(m_physics_engine->entity_has_actor(entity) && "[process_dirty_sensors] Entity has no actor.");
 
@@ -1083,18 +1086,19 @@ namespace tasy
 					vec3_f32 half_extents = aabb_cmp.box * scale_cmp.scale / 2.0f;
 
 					sensor_box cb_cmp = make_sensor_box(half_extents, offset);
-					add_sensor_cmd cmd(entity, cb_cmp.type, cb_cmp);
-					physical_world.add_sensor_cmd_buffer.push_back(cmd);
+					sen = cb_cmp;
+					sensor_change_cmd cmd(entity, cb_cmp.type, cb_cmp);
+					physical_world.sensor_change_cmd_buffer.push_back(cmd);
 				}
 				else {
-					add_sensor_cmd cmd(entity, sen.type, sen);
-					physical_world.add_sensor_cmd_buffer.push_back(cmd);
+					sensor_change_cmd cmd(entity, sen.type, sen);
+					physical_world.sensor_change_cmd_buffer.push_back(cmd);
 				}
 			}
 		}
 
 		// SPHERE
-		for (auto [entity, sen] : engine_ecs_system.iter<tasy::sensor_sphere>())
+		for (auto [entity, sen] : engine_ecs_system.iter<tasy::sensor_sphere&>())
 		{
 			assert(m_physics_engine->entity_has_actor(entity) && "[process_dirty_sensors] Entity has no actor.");
 
@@ -1112,7 +1116,7 @@ namespace tasy
 					float offset = sensor_fit_cmp.offset;
 					engine_ecs_system.erase<sensor_fit_with_offset>(entity);
 
-					assert(engine_ecs_system.has_component<aabb>(entity) && "[physics_system::process_dirty_colliders] Trying to autofit a collider but the entity has no AABB component.");
+					assert(engine_ecs_system.has_component<aabb>(entity) && "[physics_system::process_dirty_sensors] Trying to autofit a collider but the entity has no AABB component.");
 
 					const auto& scale_cmp = engine_ecs_system.find<tasy::scale>(entity);
 					const auto& aabb_cmp = engine_ecs_system.find<tasy::aabb>(entity);
@@ -1121,18 +1125,19 @@ namespace tasy
 					float radius = aabb_cmp.box.y() * scale_cmp.scale.y() / 2.0f;
 
 					sensor_sphere cs_cmp = make_sensor_sphere(radius, offset);
-					add_sensor_cmd cmd(entity, cs_cmp.type, cs_cmp);
-					physical_world.add_sensor_cmd_buffer.push_back(cmd);
+					sen = cs_cmp;
+					sensor_change_cmd cmd(entity, cs_cmp.type, cs_cmp);
+					physical_world.sensor_change_cmd_buffer.push_back(cmd);
 				}
 				else {
-					add_sensor_cmd cmd(entity, sen.type, sen);
-					physical_world.add_sensor_cmd_buffer.push_back(cmd);
+					sensor_change_cmd cmd(entity, sen.type, sen);
+					physical_world.sensor_change_cmd_buffer.push_back(cmd);
 				}
 			}
 		}
 
-		// SPHERE
-		for (auto [entity, sen] : engine_ecs_system.iter<tasy::sensor_capsule>())
+		// CAPSULE
+		for (auto [entity, sen] : engine_ecs_system.iter<tasy::sensor_capsule&>())
 		{
 			assert(m_physics_engine->entity_has_actor(entity) && "[process_dirty_sensors] Entity has no actor.");
 
@@ -1150,7 +1155,7 @@ namespace tasy
 					float offset = sensor_fit_cmp.offset;
 					engine_ecs_system.erase<sensor_fit_with_offset>(entity);
 
-					assert(engine_ecs_system.has_component<aabb>(entity) && "[physics_system::process_dirty_colliders] Trying to autofit a collider but the entity has no AABB component.");
+					assert(engine_ecs_system.has_component<aabb>(entity) && "[physics_system::process_dirty_sensors] Trying to autofit a collider but the entity has no AABB component.");
 
 					const auto& scale_cmp = engine_ecs_system.find<tasy::scale>(entity);
 					const auto& aabb_cmp = engine_ecs_system.find<tasy::aabb>(entity);
@@ -1160,12 +1165,13 @@ namespace tasy
 					float half_height = real_size.y() - 2 * radius;
 
 					sensor_capsule sc_cmp = make_sensor_capsule(radius, half_height, offset);
-					add_sensor_cmd cmd(entity, sc_cmp.type, sc_cmp);
-					physical_world.add_sensor_cmd_buffer.push_back(cmd);
+					sen = sc_cmp;
+					sensor_change_cmd cmd(entity, sc_cmp.type, sc_cmp);
+					physical_world.sensor_change_cmd_buffer.push_back(cmd);
 				}
 				else {
-					add_sensor_cmd cmd(entity, sen.type, sen);
-					physical_world.add_sensor_cmd_buffer.push_back(cmd);
+					sensor_change_cmd cmd(entity, sen.type, sen);
+					physical_world.sensor_change_cmd_buffer.push_back(cmd);
 				}
 			}
 		}
