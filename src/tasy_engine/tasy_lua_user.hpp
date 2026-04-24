@@ -23,14 +23,6 @@ namespace tasy {
 		// Do you need a pointer?
 		// Would you accept a nullptr to be passed to this function?
 		// If the answer to the previous question is no, then you should use a reference 
-		void initialize_general_component_lua(tasy::engine* engine);
-
-		void initialize_audio_component_lua(tasy::engine* engine);
-
-		void initialize_UI_component_lua(tasy::engine* engine);
-
-		void initialize_physics_component_lua(tasy::engine* engine);
-
 	public:
 		void init(tasy::engine* engine);
 
