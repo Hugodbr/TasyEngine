@@ -11,6 +11,7 @@
 #include <frontend/components/tasy_physics_sensors.hpp>
 
 #include "tasy_api.hpp"
+#include "tasy_binding.hpp"
 #include "tasy_lua_user.hpp"
 
 #include <windows.h>
@@ -761,7 +762,7 @@ namespace tasy {
 
     template <typename T>
     inline tasy::component engine::register_component() {
-        return engine_ecs_system.register_component<T>();
+        return tasy::register_component<T>(engine_ecs_system);
     }
     template <typename T, typename AddFunctor, typename ...Bindings>
     inline tasy::component engine::register_component_with_scripting(
@@ -770,10 +771,14 @@ namespace tasy {
         AddFunctor &&add_functor,
         Bindings&&... bindings
     ) {
-        const tasy::component component = register_component<T>();     
-        engine_lua.register_usertype<T>(lua_name, bindings...);
-        engine_lua.insert_component_creation_functor<T>(registry_name, std::forward<AddFunctor>(add_functor));
-        return component;
+        return tasy::register_component_with_scripting<T>(
+            engine_ecs_system,
+            engine_lua,
+            lua_name,
+            registry_name,
+            std::forward<AddFunctor>(add_functor),
+            std::forward<Bindings>(bindings)...
+        );
     }
 
 

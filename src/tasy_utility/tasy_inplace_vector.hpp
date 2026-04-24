@@ -194,6 +194,8 @@ namespace tasy {
 
         inline constexpr T& at_mut(std::size_t idx) noexcept;
         inline constexpr const T& at(std::size_t idx) const noexcept;
+        inline constexpr T& operator[](std::size_t idx) noexcept;
+        inline constexpr const T& operator[](std::size_t idx) const noexcept;
 
         inline constexpr void reserve_exact(const capacity_type additional_capacity);
         inline constexpr void reserve(const capacity_type additional_capacity);
@@ -396,6 +398,14 @@ namespace tasy {
         return storage().at(idx);
     }
 
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr T &inplace_vector<T, Capacity, Alignment>::operator[](std::size_t idx) noexcept {
+        return storage_mut().at_mut(idx);
+    }
+    template <typename T, std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr const T &inplace_vector<T, Capacity, Alignment>::operator[](std::size_t idx) const noexcept {
+        return storage().at(idx);
+    }
 
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
     inline constexpr void inplace_vector<T, Capacity, Alignment>::reserve_exact(const capacity_type additional_capacity) {
