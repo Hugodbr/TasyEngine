@@ -2,37 +2,8 @@
 
 namespace tasy {
 
-
+    /*
     void ComponentRegistry::parse_lua_components(sol::table lua_components, tasy::entity ent) {
-        static const std::vector<std::string> ordered_components = {
-            "position",
-            "orientation",
-            "velocity",
-            "node",
-            "rendering_entity",
-            "scale",
-            "light",
-            "particle_generator",
-            "camera",
-            "speaker",
-            "bank",
-            "event",
-            "listener",
-            "rect",
-            "image2d",
-            "button",
-            "rigidbody_static",
-            "rigidbody_dynamic",
-            "rigidbody_kinematic",
-            "collider_box",
-            "collider_sphere",
-            "collider_capsule",
-            "collider_plane",
-            "sensor_box",
-            "sensor_sphere",
-            "sensor_capsule",
-            "collision"
-        };
 
         for (const auto& comp_name : ordered_components) {
             sol::object comp_data = lua_components[comp_name];
@@ -60,11 +31,12 @@ namespace tasy {
             }
         }
     }
+    */
 
 
-    /*// Iteramos por todos los componentes que traiga la tabla para esa entidad
+    // Iteramos por todos los componentes que traiga la tabla para esa entidad
     void ComponentRegistry::parse_lua_components(sol::table lua_components, tasy::entity ent) {
-        lua_components.
+        //lua_components.
         for (auto& pair : lua_components) {
             // Obtenemos el nombre que el diseñador ha escrito en Lua (ej: "position")
             std::string comp_name = pair.first.as<std::string>();
@@ -83,7 +55,7 @@ namespace tasy {
                 std::cout << "ATENCION: Componente '" + comp_name + "' no esta registrado en el C++ del motor.";
             }
         }
-    }*/
+    }
 
     void ComponentRegistry::destroy() {
         parsers.clear();

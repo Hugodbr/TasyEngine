@@ -2,6 +2,7 @@
 #include <optional>
 #include <sol/sol.hpp>
 #include <tasy_lua_component_registry.hpp>
+#include <string_view>
 
 namespace tasy {
 
@@ -23,18 +24,25 @@ namespace tasy {
 		// Do you need a pointer?
 		// Would you accept a nullptr to be passed to this function?
 		// If the answer to the previous question is no, then you should use a reference 
-		void initialize_general_component_lua(tasy::engine* engine);
-
-		void initialize_audio_component_lua(tasy::engine* engine);
-
-		void initialize_UI_component_lua(tasy::engine* engine);
-
-		void initialize_physics_component_lua(tasy::engine* engine);
-
 	public:
 		void init(tasy::engine* engine);
 
 		void initialize_engine_component_lua(tasy::engine* engine);
+
+		template <typename T, typename... Args>
+		inline void register_usertype(const std::string_view name, Args&&... args) {
+			lua_state.value().new_usertype<T>(name, std::forward<Args>(args)...);
+		}
+		template <typename ...Args>
+		inline void register_enum_readonly(const std::string_view name, Args&&... args) {
+			lua_state.value().new_enum(name, std::forward<Args>(args)...);
+		}
+
+
+		template <typename T, typename AddFunctor>
+		inline void insert_component_creation_functor(const std::string_view registry_name, AddFunctor&& add_functor) {
+			lua_component_registry.register_component_type<T>(registry_name, std::forward<AddFunctor>(add_functor));
+		}
 
 		void instantiate(tasy::engine* engine, const std::string& path);
 

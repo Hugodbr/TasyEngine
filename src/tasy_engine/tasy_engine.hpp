@@ -24,6 +24,7 @@
 #include <tasy_scale.hpp>
 #include <tasy_aabb.hpp>
 #include <cassert>
+#include <string_view>
 
 namespace tasy {
     
@@ -184,9 +185,13 @@ namespace tasy {
          * Several componentes may have the same underlying type. Different components are only differenced by its id
          * Return value: id of the new component type
          */
-        template <typename T>
-        tasy::component register_component_with_scripting(const std::string& lua_name, const std::string& registry_name, auto lua_usertype);
-
+        template <typename T, typename AddFunctor, typename ...Bindings>
+        inline tasy::component register_component_with_scripting(
+            const std::string_view lua_name,
+            const std::string_view registry_name,
+            AddFunctor &&add_functor,
+            Bindings&&... bindings
+        );
         /**
          * Adds a component of cmp_id type to ent_id entity.
          * If the entity did not have a component of that type, the component will be initialized with the data given in component_value.
@@ -758,22 +763,19 @@ namespace tasy {
     inline tasy::component engine::register_component() {
         return engine_ecs_system.register_component<T>();
     }
-    template <typename T>
-    inline tasy::component engine::register_component_with_scripting(const std::string &lua_name, const std::string &registry_name, auto lua_usertype) {
+    template <typename T, typename AddFunctor, typename ...Bindings>
+    inline tasy::component engine::register_component_with_scripting(
+        const std::string_view lua_name,
+        const std::string_view registry_name,
+        AddFunctor &&add_functor,
+        Bindings&&... bindings
+    ) {
         const tasy::component component = register_component<T>();     
-        auto usertype = engine_lua.get_lua_state().new_usertype<T>(lua_name,
-            sol::default_constructor
-        );
-
-        lua_usertype(usertype);     
-        engine_lua.get_lua_component_registry().register_component_type<T>(registry_name,
-            // XXX: THIS CAPTURE REQUIRES THAT ENGINE DOES NOT MOVE IN MEMORY
-            [this](tasy::entity ent, T data) {
-                this->add_component<T>(ent, data);
-            }
-        );      
+        engine_lua.register_usertype<T>(lua_name, bindings...);
+        engine_lua.insert_component_creation_functor<T>(registry_name, std::forward<AddFunctor>(add_functor));
         return component;
     }
+
 
     template <typename T>
     void engine::add_component(tasy::entity ent_id, T &&component_value) {

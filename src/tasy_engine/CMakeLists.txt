@@ -59,6 +59,7 @@ project(tasy_engine)
         PRIVATE
             main.cpp
             tasy_engine.cpp
+            tasy_component.cpp
             tasy_game_api.cpp
             tasy_lua_user.cpp
         PUBLIC
