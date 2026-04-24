@@ -16,6 +16,11 @@ namespace tasy {
 	struct rendering_entity_descriptor {
 		inplace_string<rendering_entity_max_name_size> mesh_name;
 	};
+	inline constexpr rendering_entity_descriptor make_rendering_entity_descriptor(const std::string_view mesh_name) {
+		return rendering_entity_descriptor{
+			.mesh_name = inplace_string<rendering_entity_max_name_size>{mesh_name}
+		};
+	};
 
 	inline constexpr rendering_entity make_rendering_entity_default() {
 		return rendering_entity{

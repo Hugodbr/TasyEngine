@@ -328,9 +328,13 @@ namespace tasy {
         template <> tasy::speaker_core& emplace_component<tasy::speaker_core, tasy::speaker_core&&>(tasy::entity entity, tasy::speaker_core &&speaker) = delete;
         template <> tasy::speaker_core& emplace_component<tasy::speaker_core, const tasy::speaker_core&>(tasy::entity entity, const tasy::speaker_core &speaker) = delete;
         template <typename Speaker = tasy::speaker, typename SpeakerCore = tasy::speaker_core>
-        auto add_component_bundle_speaker(
+        auto add_component_bundle_speaker_flat(
             const tasy::entity entity, Speaker &&speaker, SpeakerCore &&core
-        ) -> std::optional<std::reference_wrapper<tasy::speaker_spatial>>;
+        ) -> void;
+        template <typename Speaker = tasy::speaker, typename SpeakerCore = tasy::speaker_core, typename SpeakerSpatial = tasy::speaker_spatial>
+        auto add_component_bundle_speaker_threedimensional(
+            const tasy::entity entity, Speaker &&speaker, SpeakerCore &&core, SpeakerSpatial &&spatial
+        ) -> void;
 
         template <> void add_component<tasy::bank>(tasy::entity entity, const tasy::bank &soundbank) = delete;
         template <> void add_component<tasy::bank>(tasy::entity entity, tasy::bank &&soundbank) = delete;
@@ -1026,23 +1030,31 @@ namespace tasy {
 #pragma endregion
     
     template <typename Speaker, typename SpeakerCore>
-    inline auto engine::add_component_bundle_speaker(
+    inline auto engine::add_component_bundle_speaker_flat(
         const tasy::entity entity, Speaker &&speaker, SpeakerCore &&core
-    ) -> std::optional<std::reference_wrapper<tasy::speaker_spatial>> {
+    ) -> void {
+        tasy::debugbreak_fail_if(
+            speaker.flags & speaker::speaker_flags_three_dimensional,
+            "Speaker has three dimensional flag, use add_component_bundle_speaker_threedimensional instead"
+        );
         load(speaker, tasy::SOUND);
         engine_ecs_system.add_component<tasy::speaker_core>(entity, core);
         engine_ecs_system.add_component<tasy::speaker>(entity, speaker);
-        
-        if (speaker.flags & speaker::speaker_flags_three_dimensional) {
-            return std::ref(emplace_component<tasy::speaker_spatial>(
-                entity, 
-                std::numeric_limits<float>::signaling_NaN(),
-                std::numeric_limits<float>::signaling_NaN()
-            ));
-        } else {
-            return std::nullopt;
-        }
     }
+    template <typename Speaker, typename SpeakerCore, typename SpeakerSpatial>
+    inline auto engine::add_component_bundle_speaker_threedimensional(
+        const tasy::entity entity, Speaker &&speaker, SpeakerCore &&core, SpeakerSpatial &&spatial
+    ) -> void {
+        tasy::debugbreak_fail_unless(
+            speaker.flags & speaker::speaker_flags_three_dimensional,
+            "Speaker does not have three dimensional flag, use add_component_bundle_speaker_flat instead"
+        );
+        load(speaker, tasy::SOUND);
+        engine_ecs_system.add_component<tasy::speaker_core>(entity, core);
+        engine_ecs_system.add_component<tasy::speaker>(entity, speaker);
+        emplace_component<tasy::speaker_spatial>(entity, std::forward<SpeakerSpatial>(spatial));
+    }
+    
     template <typename Bank>
     inline auto engine::add_component_bank(const tasy::entity entity, Bank &&bank) -> void {
         load(bank, tasy::BANK);

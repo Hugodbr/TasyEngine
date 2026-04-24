@@ -37,6 +37,7 @@
 
 #include <tasy_engine.hpp>
 #include <functional>
+#include "tasy_bundle.hpp"
 
 namespace tasy {
     static void register_engine_types_vector(tasy::lua_user &binder) {
@@ -164,10 +165,66 @@ namespace tasy {
        register_engine_types_enum(binder);
     }
 
-    void register_engine_descriptors(tasy::engine &engine, tasy::ecs &ecs, tasy::lua_user &binder) {
-        (void)engine;
-        (void)ecs;
-        (void)binder;
+    void register_engine_descriptors(tasy::engine &engine, tasy::lua_user &binder) {
+        tasy::register_scripting_type<speaker_bundle_flat>(binder, "SpeakerBundleFlat", "speaker_bundle_flat",
+            [&engine](tasy::entity entity, speaker_bundle_flat &&component) {
+                engine.add_component_bundle_speaker_flat(
+                    entity,
+                    component.speaker,
+                    component.core
+                );
+            },
+            "MakeSpeakerBundleFlat", sol::factories(make_speaker_bundle_flat)
+        );
+        tasy::register_scripting_type<speaker_bundle_threedimensional>(binder, "SpeakerBundleThreeDimensional", "speaker_bundle_threedimensional",
+            [&engine](tasy::entity entity, speaker_bundle_threedimensional &&component) {
+                engine.add_component_bundle_speaker_threedimensional(
+                    entity,
+                    component.speaker,
+                    component.core,
+                    component.spatial
+                );
+            },
+            "MakeSpeakerBundleThreeDimensional", sol::factories(make_speaker_bundle_threedimensional)
+        );
+
+
+        tasy::register_scripting_type<rendering_entity_descriptor>(binder, "RenderingEntityDescriptor", "rendering_entity_descriptor",
+            [&engine](tasy::entity entity, rendering_entity_descriptor &&component) {
+                auto node = engine.find_component_ok<tasy::node>(entity);
+                if (node.has_value()) {
+                    engine.add_component_rendering_entity(entity, std::forward<rendering_entity_descriptor>(component), node.value().get());
+                } else {
+                    engine.add_component_bundle_rendering_entity(entity, std::forward<rendering_entity_descriptor>(component));
+                }
+            },
+            "MakeRenderingEntityDescriptor", sol::factories(make_rendering_entity_descriptor),
+            "mesh_name", &rendering_entity_descriptor::mesh_name
+        );
+        tasy::register_scripting_type<rendering_entity_descriptor_aabb>(binder, "RenderingEntityDescriptorAABB", "rendering_entity_descriptor_aabb",
+            [&engine](tasy::entity entity, rendering_entity_descriptor_aabb &&component) {
+                auto node = engine.find_component_ok<tasy::node>(entity);
+                if (node.has_value()) {
+                    engine.add_component_rendering_entity(entity, component.descriptor, node.value().get());
+                } else {
+                    engine.add_component_bundle_rendering_entity_aabb(entity, component.descriptor);
+                }
+            },
+            "MakeRenderingEntityDescriptor", sol::factories(make_rendering_entity_descriptor),
+            "mesh_name", &rendering_entity_descriptor::mesh_name
+        );
+
+
+        // tasy::register_component<world_image>(ecs);
+        // tasy::register_component<camera>(ecs);
+        // tasy::register_component<light>(ecs);
+        // tasy::register_component<particle_generator>(ecs);
+        // tasy::register_component<node>(ecs);
+
+        // tasy::register_component<button>(ecs);
+        // tasy::register_component<image2d>(ecs);
+        // tasy::register_component<uitext>(ecs);
+
     }
 
     void register_engine_components(tasy::engine &engine, tasy::ecs &ecs, tasy::lua_user &binder) {
@@ -187,18 +244,22 @@ namespace tasy {
             "value", &scale::scale
         );
 
-        // tasy::register_component<rendering_entity>(ecs);
-        // tasy::register_component<aabb>(ecs);
+        tasy::register_component<rendering_entity>(ecs);
+        tasy::register_component_with_scripting<aabb>(ecs, binder, "AABB", "aabb",
+            std::bind_front(&tasy::engine::emplace_component<aabb, aabb>, &engine),
+            sol::constructors<aabb(vec3_f32)>(),
+            "box", &aabb::box
+        );
 
-        // tasy::register_component<world_image>(ecs);
-        // tasy::register_component<camera>(ecs);
-        // tasy::register_component<light>(ecs);
-        // tasy::register_component<particle_generator>(ecs);
-        // tasy::register_component<node>(ecs);
+        tasy::register_component<world_image>(ecs);
+        tasy::register_component<camera>(ecs);
+        tasy::register_component<light>(ecs);
+        tasy::register_component<particle_generator>(ecs);
+        tasy::register_component<node>(ecs);
 
-        // tasy::register_component<button>(ecs);
-        // tasy::register_component<image2d>(ecs);
-        // tasy::register_component<uitext>(ecs);
+        tasy::register_component<button>(ecs);
+        tasy::register_component<image2d>(ecs);
+        tasy::register_component<uitext>(ecs);
         tasy::register_component_with_scripting<rect>(ecs, binder, "Rect", "rect",
             std::bind_front(&tasy::engine::emplace_component<rect, rect>, &engine),
             "MakeRectCentered", sol::factories(make_rect_centered),
@@ -208,8 +269,8 @@ namespace tasy {
             "center", &rect::center
         );
 
-        // tasy::register_component<speaker>(ecs);
-        // tasy::register_component<speaker_core>(ecs);
+        tasy::register_component<speaker>(ecs);
+        tasy::register_component<speaker_core>(ecs);
         tasy::register_component_with_scripting<speaker_spatial>(ecs, binder, "SpeakerSpatial", "speaker_spatial",
             std::bind_front(&tasy::engine::emplace_component<speaker_spatial, speaker_spatial>, &engine),
             sol::constructors<speaker_spatial(float, float)>()

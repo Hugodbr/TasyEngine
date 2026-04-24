@@ -44,7 +44,7 @@ namespace tasy {
             // Guardamos la funcion lambda directamente en esa "palabra" del mapa
             parsers[std::move(lua_name)] = [functor = std::forward<AddFunc>(add_func)](const sol::object& lua_obj, tasy::entity ent) -> bool {
                 if (lua_obj.is<T>()) {
-                    T component = lua_obj.as<T&&>();
+                    T component = lua_obj.as<T>();
                     // Llamamos a la función que nos han pasado por parámetro
                     // Esta función será la encargada de llamar al motor.
                     std::invoke(functor, ent, std::move(component));

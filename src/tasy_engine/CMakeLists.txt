@@ -69,6 +69,7 @@ project(tasy_engine)
             FILES
                 tasy_engine.hpp
                 tasy_api.hpp
+                tasy_bundle.hpp
                 tasy_binding.hpp
                 tasy_game_api.hpp
                 tasy_lua_user.hpp
