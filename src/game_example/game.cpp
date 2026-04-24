@@ -195,18 +195,17 @@ namespace game_physics_updated {
     }
 
     void init_lua(tasy::engine* eng) {
+        (void)eng;
 
-        //(void)eng;
-
-        tag_camera_id = eng->register_component_with_scripting<tag_camera>("TagCamera", "tag_camera",
-            []([[maybe_unused]]auto& usertype) {});
+        // tag_camera_id = eng->register_component_with_scripting<tag_camera>("TagCamera", "tag_camera",
+        //     []([[maybe_unused]]auto& usertype) {});
 
 
-        //____COMPONENTE PROPIO____
-        tag_player_id = eng->register_component_with_scripting<tag_player>("TagPlayer", "tag_player",
-            [](auto& usertype) {
-            usertype["player_id"] = &tag_player::player_id;
-            }); 
+        // //____COMPONENTE PROPIO____
+        // tag_player_id = eng->register_component_with_scripting<tag_player>("TagPlayer", "tag_player",
+        //     [](auto& usertype) {
+        //     usertype["player_id"] = &tag_player::player_id;
+        //     }); 
     }
 
     void update_lua_macro_test(tasy::engine* eng) {

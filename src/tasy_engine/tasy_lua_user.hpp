@@ -41,7 +41,7 @@ namespace tasy {
 
 		template <typename T, typename AddFunctor>
 		inline void insert_component_creation_functor(const std::string_view registry_name, AddFunctor&& add_functor) {
-			lua_component_registry.register_component_type<T>(registry_name, std::forward<AddFunctor>(add_functor));
+			lua_component_registry.register_component_type<T>(std::string{registry_name}, std::forward<AddFunctor>(add_functor));
 		}
 
 		void instantiate(tasy::engine* engine, const std::string& path);

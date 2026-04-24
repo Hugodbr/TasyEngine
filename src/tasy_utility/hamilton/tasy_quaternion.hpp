@@ -353,16 +353,16 @@ namespace tasy {
     }
 
 
-    inline constexpr quaternion_f32 make_quaternion_identity() {
+    inline constexpr quaternion_f32 make_quaternion_f32_identity() {
         return quaternion_f32::identity;
     }
-    inline constexpr quaternion_f32 make_quaternion(float i, float j, float k, float r) {
+    inline constexpr quaternion_f32 make_quaternion_f32(float i, float j, float k, float r) {
         return quaternion_f32{i, j, k, r};
     }
-    inline constexpr versor_f32 make_versor_identity() {
+    inline constexpr versor_f32 make_versor_f32_identity() {
         return versor_f32::identity;
     }
-    inline versor_f32 make_versor(float i, float j, float k, float r) {
+    inline versor_f32 make_versor_f32(float i, float j, float k, float r) {
         return versor_f32{i, j, k, r};
     }
 }

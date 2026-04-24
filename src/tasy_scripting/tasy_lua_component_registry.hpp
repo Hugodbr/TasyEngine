@@ -33,7 +33,7 @@ namespace tasy {
 
         // Recibimos el nombre y la función Lambda que tiene las instrucciones
         template<typename T, typename AddFunc>
-        void register_component_type(const std::string& lua_name, AddFunc&& add_func) {
+        void register_component_type(std::string lua_name, AddFunc&& add_func) {
 
             static_assert(std::is_invocable_v<AddFunc&, tasy::entity, T>,
                 "register_component_type requires a callable with signature void(entity, T)");
@@ -42,7 +42,7 @@ namespace tasy {
             if (parsers.find(lua_name) != parsers.end()) return; // MEJOR LANZAR ERROR TASY::ERROR
 
             // Guardamos la funcion lambda directamente en esa "palabra" del mapa
-            parsers[lua_name] = [
+            parsers[std::move(lua_name)] = [
                 add_component_func = std::forward<AddFunc>(add_func)
                 // add_component_func = std::move(add_func)
             ](const sol::object& lua_obj, tasy::entity ent) -> bool {
