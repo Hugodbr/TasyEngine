@@ -557,7 +557,7 @@ namespace tasy
 					&& engine_ecs_system.has_component<scale>(entity)
 					&& engine_ecs_system.has_component<orientation>(entity)
 					&& engine_ecs_system.has_component<position>(entity)
-					&& "[process_dirty_rigidbodies] Physical entities should have velocity and acceleration components. Use engine::create_entity_with_motion()");
+					&& "[process_dirty_rigidbodies:rigidbody_static] Static rb entities should have only transform components. Use engine::create_entity_with_motion()");
 
 				add_rb_static_cmd cmd;
 				cmd.entity = entity;
@@ -953,7 +953,7 @@ namespace tasy
 			if (m_physics_engine->entity_has_collision_shape(entity)) {
 				tasy::collider_box cb = m_physics_engine->get_box_collider_dim(entity);
 				if (!almost_equal(cb.half_extends, col.half_extends, tolerance)) {
-					//std::cout << "[process_dirty_colliders] not almost equal. Phsyx=" << cb.half_extends << " . Component=" << col.half_extends << std::endl;
+					// std::cout << "[process_dirty_colliders] not almost equal. Phsyx=" << cb.half_extends << " . Component=" << col.half_extends << std::endl;
 					collider_change_cmd cmd(entity, geometry_type::BOX, col);
 					physical_world.collider_change_cmd_buffer.push_back(cmd);
 				}
@@ -1341,26 +1341,22 @@ namespace tasy
 			{
 			case geometry_type::BOX:
 			{
-				//std::cout << "Collider change being consumedddddddddddd." << cmd.cb.half_extends << std::endl;
 				box_geometry bxg = box_geometry(cmd.cb.half_extends);
-				if (!bxg.is_valid())
-					std::cerr << "[physics_system::consume_collider_change_commands] Box geometry not valid!" << std::endl;
+				assert(bxg.is_valid() && "[physics_system::consume_collider_change_commands] Box geometry not valid!");
 				m_physics_engine->attach_shape(cmd.entity, bxg, false);
 				break;
 			}
 			case geometry_type::SPHERE:
 			{
 				sphere_geometry spg = sphere_geometry(cmd.cs.radius);
-				if (!spg.is_valid())
-					std::cerr << "[physics_system::consume_collider_change_commands] Sphere geometry not valid!" << std::endl;
+				assert(spg.is_valid() && "[physics_system::consume_collider_change_commands] Sphere geometry not valid!");
 				m_physics_engine->attach_shape(cmd.entity, spg, false);
 				break;
 			}
 			case geometry_type::CAPSULE:
 			{
 				capsule_geometry cpg = capsule_geometry(cmd.cc.radius, cmd.cc.half_height);
-				if (!cpg.is_valid())
-					std::cerr << "[physics_system::consume_collider_change_commands] Capsule geometry not valid!" << std::endl;
+				assert(cpg.is_valid() && "[physics_system::consume_collider_change_commands] Capsule geometry not valid!");
 				m_physics_engine->attach_shape(cmd.entity, cpg, false);
 				break;
 			}
@@ -1383,25 +1379,22 @@ namespace tasy
 			case geometry_type::BOX:
 			{
 				box_geometry bxg = box_geometry(cmd.cb.half_extends);
-				if (!bxg.is_valid())
-					std::cerr << "[physics_system::consume_sensor_change_commands] Box geometry not valid!" << std::endl;
-				m_physics_engine->attach_shape(cmd.entity, bxg, false);
+				assert(bxg.is_valid() && "[physics_system::consume_sensor_change_commands] Box geometry not valid!");
+				m_physics_engine->attach_shape(cmd.entity, bxg, true);
 				break;
 			}
 			case geometry_type::SPHERE:
 			{
 				sphere_geometry spg = sphere_geometry(cmd.cs.radius);
-				if (!spg.is_valid())
-					std::cerr << "[physics_system::consume_sensor_change_commands] Sphere geometry not valid!" << std::endl;
-				m_physics_engine->attach_shape(cmd.entity, spg, false);
+				assert(spg.is_valid() && "[physics_system::consume_sensor_change_commands] Sphere geometry not valid!");
+				m_physics_engine->attach_shape(cmd.entity, spg, true);
 				break;
 			}
 			case geometry_type::CAPSULE:
 			{
 				capsule_geometry cpg = capsule_geometry(cmd.cc.radius, cmd.cc.half_height);
-				if (!cpg.is_valid())
-					std::cerr << "[physics_system::consume_sensor_change_commands] Capsule geometry not valid!" << std::endl;
-				m_physics_engine->attach_shape(cmd.entity, cpg, false);
+				assert(cpg.is_valid() && "[physics_system::consume_sensor_change_commands] Capsule geometry not valid!");
+				m_physics_engine->attach_shape(cmd.entity, cpg, true);
 				break;
 			}
 			default:
