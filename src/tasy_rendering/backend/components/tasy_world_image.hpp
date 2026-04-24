@@ -16,6 +16,11 @@ namespace tasy {
 	struct world_image_descriptor {
 		inplace_string<world_image_max_name_size> image_name;
 	};
+	inline constexpr world_image_descriptor make_world_image_descriptor(const std::string_view image_name) {
+		return world_image_descriptor{
+			.image_name = inplace_string<world_image_max_name_size>{image_name}
+		};
+	};
     inline constexpr world_image make_world_image_default() {
 		return world_image{
 			.image_name = inplace_string<world_image_max_name_size>{},

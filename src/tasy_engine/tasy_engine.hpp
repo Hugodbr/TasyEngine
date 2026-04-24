@@ -181,6 +181,13 @@ namespace tasy {
 
         template <typename T>
         tasy::component register_component();
+        template <typename T, typename AddFunctor, typename ...Bindings>
+        void register_scripting_type(
+            const std::string_view lua_name,
+            const std::string_view registry_name,
+            AddFunctor &&add_functor,
+            Bindings&&... bindings
+        );
         /**
          * Before being able to attach any component to an entity its nedeed to register that type of component
          * Several componentes may have the same underlying type. Different components are only differenced by its id
@@ -768,13 +775,28 @@ namespace tasy {
     inline tasy::component engine::register_component() {
         return tasy::register_component<T>(engine_ecs_system);
     }
-    template <typename T, typename AddFunctor, typename ...Bindings>
+    template <typename T, typename AddFunctor, typename... Bindings>
+    inline void engine::register_scripting_type(
+        const std::string_view lua_name,
+        const std::string_view registry_name,
+        AddFunctor &&add_functor,
+        Bindings &&...bindings
+    ) {
+        tasy::register_scripting_type<T>(
+            engine_lua,
+            lua_name,
+            registry_name,
+            std::forward<AddFunctor>(add_functor),
+            std::forward<Bindings>(bindings)...
+        );
+    }
+    template <typename T, typename AddFunctor, typename... Bindings>
     inline tasy::component engine::register_component_with_scripting(
         const std::string_view lua_name,
         const std::string_view registry_name,
         AddFunctor &&add_functor,
-        Bindings&&... bindings
-    ) {
+        Bindings &&...bindings)
+    {
         return tasy::register_component_with_scripting<T>(
             engine_ecs_system,
             engine_lua,
@@ -784,7 +806,6 @@ namespace tasy {
             std::forward<Bindings>(bindings)...
         );
     }
-
 
     template <typename T>
     void engine::add_component(tasy::entity ent_id, T &&component_value) {

@@ -6,15 +6,13 @@
 #include <hamilton/tasy_spatial.hpp>
 
 #include <string>
-
+#include <functional>
 
 namespace game_physics_updated {
 
     // Nuestro componente de juego personalizado
-    struct tag_player {
-        int player_id;
-    };
-    struct tag_camera {};
+    struct tag_player { };
+    struct tag_camera { };
 
     // Variables globales
     tasy::component tag_player_id;
@@ -129,7 +127,7 @@ namespace game_physics_updated {
             0.5f
         };
         spk.flags = tasy::speaker::speaker_flags_loop;
-        eng->add_component_bundle_speaker(spk_ent, spk, core);
+        eng->add_component_bundle_speaker_flat(spk_ent, spk, core);
 
         tasy::log("__Probando bancos__");
 
@@ -195,17 +193,12 @@ namespace game_physics_updated {
     }
 
     void init_lua(tasy::engine* eng) {
-        (void)eng;
-
-        // tag_camera_id = eng->register_component_with_scripting<tag_camera>("TagCamera", "tag_camera",
-        //     []([[maybe_unused]]auto& usertype) {});
-
-
-        // //____COMPONENTE PROPIO____
-        // tag_player_id = eng->register_component_with_scripting<tag_player>("TagPlayer", "tag_player",
-        //     [](auto& usertype) {
-        //     usertype["player_id"] = &tag_player::player_id;
-        //     }); 
+        eng->register_component_with_scripting<tag_camera>("TagCamera", "tag_camera",
+            std::bind_front(&tasy::engine::emplace_component<tag_camera, tag_camera>, eng)
+        );
+        eng->register_component_with_scripting<tag_player>("TagPlayer", "tag_player",
+            std::bind_front(&tasy::engine::emplace_component<tag_player, tag_player>, eng)
+        );
     }
 
     void update_lua_macro_test(tasy::engine* eng) {

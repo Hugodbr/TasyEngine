@@ -5,7 +5,7 @@
 #include <tasy_speaker_core.hpp>
 #include <tasy_speaker_spatial.hpp>
 
-#include 
+#include <components/tasy_rendering_entity.hpp>
 
 namespace tasy {
     struct speaker_bundle_flat {

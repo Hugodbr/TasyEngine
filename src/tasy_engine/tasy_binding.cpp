@@ -211,20 +211,90 @@ namespace tasy {
                 }
             },
             "MakeRenderingEntityDescriptor", sol::factories(make_rendering_entity_descriptor),
-            "mesh_name", &rendering_entity_descriptor::mesh_name
+            "descriptor", &rendering_entity_descriptor_aabb::descriptor
         );
 
 
-        // tasy::register_component<world_image>(ecs);
-        // tasy::register_component<camera>(ecs);
-        // tasy::register_component<light>(ecs);
-        // tasy::register_component<particle_generator>(ecs);
-        // tasy::register_component<node>(ecs);
+        tasy::register_scripting_type<world_image_descriptor>(binder, "WorldImageDescriptor", "world_image_descriptor",
+            [&engine](tasy::entity entity, world_image_descriptor &&component) {
+                auto node = engine.find_component_ok<tasy::node>(entity);
+                if (node.has_value()) {
+                    engine.add_component_world_image(entity, std::forward<world_image_descriptor>(component), node.value().get());
+                } else {
+                    engine.add_component_bundle_world_image(entity, std::forward<world_image_descriptor>(component));
+                }
+            },
+            "MakeWorldImageDescriptor", sol::factories(make_world_image_descriptor),
+            "image_name", &world_image_descriptor::image_name
+        );
+        tasy::register_scripting_type<camera_descriptor>(binder, "CameraDescriptor", "camera_descriptor",
+            [&engine](tasy::entity entity, camera_descriptor &&component) {
+                auto node = engine.find_component_ok<tasy::node>(entity);
+                if (node.has_value()) {
+                    engine.add_component_camera(entity, std::forward<camera_descriptor>(component), node.value().get());
+                } else {
+                    engine.add_component_bundle_camera(entity, std::forward<camera_descriptor>(component));
+                }
+            },
+            sol::constructors<camera_descriptor(float, float, float)>(),
+            "fov", &camera_descriptor::fov,
+            "near_plane_distance", &camera_descriptor::near_plane_distance,
+            "far_plane_distance", &camera_descriptor::far_plane_distance
+        );
+        tasy::register_scripting_type<light_descriptor>(binder, "LightDescriptor", "light_descriptor",
+            [&engine](tasy::entity entity, light_descriptor &&component) {
+                auto node = engine.find_component_ok<tasy::node>(entity);
+                if (node.has_value()) {
+                    engine.add_component_light(entity, std::forward<light_descriptor>(component), node.value().get());
+                } else {
+                    engine.add_component_bundle_light(entity, std::forward<light_descriptor>(component));
+                }
+            },
+            sol::constructors<light_descriptor(vec3_f32, float, light::types)>(),
+            "color", &light_descriptor::color,
+            "range", &light_descriptor::range,
+            "light_type", &light_descriptor::light_type
+        );
+        tasy::register_scripting_type<particle_generator_descriptor>(binder, "ParticleGeneratorDescriptor", "particle_generator_descriptor",
+            [&engine](tasy::entity entity, particle_generator_descriptor &&component) {
+                auto node = engine.find_component_ok<tasy::node>(entity);
+                if (node.has_value()) {
+                    engine.add_component_particle_generator(entity, std::forward<particle_generator_descriptor>(component), node.value().get());
+                } else {
+                    engine.add_component_bundle_particle_generator(entity, std::forward<particle_generator_descriptor>(component));
+                }
+            },
+            // sol::constructors<particle_generator_descriptor()>(),
+            "MakeParticleGeneratorDescriptorDefault", sol::factories(make_particle_generator_descriptor_default),
+            "type_emitter", &particle_generator_descriptor::type_emitter,
+            "type_particle", &particle_generator_descriptor::type_particle,
+            // static_assert(false, "// TODO"),
+            "active", &particle_generator_descriptor::active,
+            "quota", &particle_generator_descriptor::quota,
+            "particle_size", &particle_generator_descriptor::particle_size,
+            "emission_direction", &particle_generator_descriptor::emision_direction,
+            "particles_initial_velocity", &particle_generator_descriptor::particles_initial_velocity,
+            "angle", &particle_generator_descriptor::angle,
+            "particles_per_second", &particle_generator_descriptor::particles_per_second,
+            "time_to_live", &particle_generator_descriptor::time_to_live,
+            "start_spectrum_initial_color", &particle_generator_descriptor::start_spectrum_initial_color,
+            "end_spectrum_initial_color", &particle_generator_descriptor::end_spectrum_initial_color,
+            "force_for_particles_per_second", &particle_generator_descriptor::force_for_particles_per_second,
+            "colour_change_per_second", &particle_generator_descriptor::colour_change_per_second,
+            "particle_min_initial_size", &particle_generator_descriptor::particle_min_initial_size,
+            "particle_max_initial_size", &particle_generator_descriptor::particle_max_initial_size,
+            "particle_scale_per_second", &particle_generator_descriptor::particle_scale_per_second,
+            "particle_min_rotation_speed", &particle_generator_descriptor::particle_min_rotation_speed,
+            "particle_max_rotation_speed", &particle_generator_descriptor::particle_max_rotation_speed,
+            "particle_generates_with_random_rotation", &particle_generator_descriptor::particle_generates_with_random_rotation
+        );
+        
+        // XXX: not needed because all components that depend on node auto-add it
+        // tasy::register_scripting_type<node>(ecs);
 
-        // tasy::register_component<button>(ecs);
-        // tasy::register_component<image2d>(ecs);
-        // tasy::register_component<uitext>(ecs);
-
+        // FIXME: missing descriptors for image and uitext
+        // tasy::register_scripting_type<image_descriptor>(ecs);
+        // tasy::register_scripting_type<uitext_descriptor>(ecs);
     }
 
     void register_engine_components(tasy::engine &engine, tasy::ecs &ecs, tasy::lua_user &binder) {
@@ -257,9 +327,20 @@ namespace tasy {
         tasy::register_component<particle_generator>(ecs);
         tasy::register_component<node>(ecs);
 
-        tasy::register_component<button>(ecs);
-        tasy::register_component<image2d>(ecs);
-        tasy::register_component<uitext>(ecs);
+        tasy::register_component_with_scripting<button>(ecs, binder, "Button", "button",
+            std::bind_front(&tasy::engine::emplace_component<button, button>, &engine),
+            "MakeButton", sol::factories(make_button),
+            "state", &button::state,
+            "idle_texture", &button::idle_texture,
+            "hover_texture", &button::hover_texture,
+            "pressed_texture", &button::pressed_texture
+        );
+
+#pragma message("[tasy_binding.cpp] warning: missing scripting for image2d and uitext components")
+        // tasy::register_component<image2d>(ecs);
+        // tasy::register_component<uitext>(ecs);
+
+
         tasy::register_component_with_scripting<rect>(ecs, binder, "Rect", "rect",
             std::bind_front(&tasy::engine::emplace_component<rect, rect>, &engine),
             "MakeRectCentered", sol::factories(make_rect_centered),
