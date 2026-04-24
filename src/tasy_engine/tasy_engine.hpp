@@ -186,7 +186,7 @@ namespace tasy {
          * Return value: id of the new component type
          */
         template <typename T, typename AddFunctor, typename ...Bindings>
-        inline tasy::component engine::register_component_with_scripting(
+        inline tasy::component register_component_with_scripting(
             const std::string_view lua_name,
             const std::string_view registry_name,
             AddFunctor &&add_functor,

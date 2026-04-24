@@ -69,29 +69,29 @@ namespace tasy {
         );
     }
     static void register_engine_types_quaternion(tasy::lua_user &binder) {
-        binder.register_usertype<tasy::quaternion>("Quaternion",
+        binder.register_usertype<tasy::quaternion_f32>("Quaternion",
             // 1. FACTORY: teach how to build a Quaternion from Lua
             // sol::call_constructor,
             sol::factories(
                 make_quaternion_identity, make_quaternion,
-                quaternion_from_axis_angle, quaternion_look_z_up_lh, quaternion_look_z_up_rh,
+                quaternion_from_axis_angle, quaternion_look_z_up_lh, quaternion_look_z_up_rh
             ),
             // 2. PROPERTIES: We use lambdas to call the correct function x()
-            "x", sol::property(
-                [](const tasy::quaternion& q) -> float { return q.x(); }, // Getter
-                [](tasy::quaternion& q, float val) { q.x() = val; } // Setter
+            "i", sol::property(
+                [](const tasy::quaternion_f32& q) -> float { return q.i; }, // Getter
+                [](tasy::quaternion_f32& q, float val) { q.i = val; } // Setter
             ),
-            "y", sol::property(
-                [](const tasy::quaternion& q) -> float { return q.y(); },
-                [](tasy::quaternion& q, float val) { q.y() = val; }
+            "j", sol::property(
+                [](const tasy::quaternion_f32& q) -> float { return q.j; },
+                [](tasy::quaternion_f32& q, float val) { q.j = val; }
             ),
-            "z", sol::property(
-                [](const tasy::quaternion& q) -> float { return q.z(); },
-                [](tasy::quaternion& q, float val) { q.z() = val; }
+            "k", sol::property(
+                [](const tasy::quaternion_f32& q) -> float { return q.k; },
+                [](tasy::quaternion_f32& q, float val) { q.k = val; }
             ),
-            "w", sol::property(
-                [](const tasy::quaternion& q) -> float { return q.w(); },
-                [](tasy::quaternion& q, float val) { q.w() = val; }
+            "r", sol::property(
+                [](const tasy::quaternion_f32& q) -> float { return q.r; },
+                [](tasy::quaternion_f32& q, float val) { q.r = val; }
             )
         );
     }
