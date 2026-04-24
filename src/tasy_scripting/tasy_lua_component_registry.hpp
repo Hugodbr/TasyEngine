@@ -35,23 +35,19 @@ namespace tasy {
         template<typename T, typename AddFunc>
         void register_component_type(std::string lua_name, AddFunc&& add_func) {
 
-            static_assert(std::is_invocable_v<AddFunc&, tasy::entity, T>,
-                "register_component_type requires a callable with signature void(entity, T)");
+            static_assert(std::is_invocable_v<AddFunc&, tasy::entity, T&&>,
+                "register_component_type requires a callable with signature void(entity, T&&)");
 
             // Si ya existe ese nombre en el mapa, no hacemos nada
             if (parsers.find(lua_name) != parsers.end()) return; // MEJOR LANZAR ERROR TASY::ERROR
 
             // Guardamos la funcion lambda directamente en esa "palabra" del mapa
-            parsers[std::move(lua_name)] = [
-                add_component_func = std::forward<AddFunc>(add_func)
-                // add_component_func = std::move(add_func)
-            ](const sol::object& lua_obj, tasy::entity ent) -> bool {
+            parsers[std::move(lua_name)] = [functor = std::forward<AddFunc>(add_func)](const sol::object& lua_obj, tasy::entity ent) -> bool {
                 if (lua_obj.is<T>()) {
-                    T data = lua_obj.as<T>();
-
+                    T component = lua_obj.as<T&&>();
                     // Llamamos a la función que nos han pasado por parámetro
                     // Esta función será la encargada de llamar al motor.
-                    add_component_func(ent, data);
+                    std::invoke(functor, ent, std::move(component));
                     return true;
                 }
                 return false;

@@ -26,7 +26,8 @@ namespace tasy{
 
         //Initialize all the modules and systems
         register_engine_types(engine_lua);
-        register_engine_components(engine_ecs_system, engine_lua);
+        register_engine_descriptors(*this, engine_ecs_system, engine_lua);
+        register_engine_components(*this, engine_ecs_system, engine_lua);
         engine_rendering_system.init(engine_ecs_system);
 
         //// TODO: Inicializamos el OverlaySystem (esto es lo que estaba en ogre_main_loop)

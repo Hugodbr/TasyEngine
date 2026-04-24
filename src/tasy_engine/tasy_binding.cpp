@@ -35,6 +35,8 @@
 #include <frontend/components/tasy_physics_rigidbodies.hpp>
 #include <frontend/components/tasy_physics_collision_data.hpp>
 
+#include <tasy_engine.hpp>
+#include <functional>
 
 namespace tasy {
     static void register_engine_types_vector(tasy::lua_user &binder) {
@@ -162,51 +164,110 @@ namespace tasy {
        register_engine_types_enum(binder);
     }
 
-    void register_engine_components(tasy::ecs &ecs, tasy::lua_user &binder) {
+    void register_engine_descriptors(tasy::engine &engine, tasy::ecs &ecs, tasy::lua_user &binder) {
+        (void)engine;
+        (void)ecs;
         (void)binder;
-        tasy::register_component<position>(ecs);
-        tasy::register_component<orientation>(ecs);
-        tasy::register_component<scale>(ecs);
+    }
 
-        tasy::register_component<rendering_entity>(ecs);
-        tasy::register_component<aabb>(ecs);
+    void register_engine_components(tasy::engine &engine, tasy::ecs &ecs, tasy::lua_user &binder) {
+        tasy::register_component_with_scripting<position>(ecs, binder, "Position", "position",
+            std::bind_front(&tasy::engine::emplace_component<position, position>, &engine),
+            sol::constructors<position(vec3_f32)>(),
+            "value", &position::pos
+        );
+        tasy::register_component_with_scripting<orientation>(ecs, binder, "Orientation", "orientation",
+            std::bind_front(&tasy::engine::emplace_component<orientation, orientation>, &engine),
+            sol::constructors<orientation(quaternion_f32)>(),
+            "value", &orientation::ori
+        );
+        tasy::register_component_with_scripting<scale>(ecs, binder, "Scale", "scale",
+            std::bind_front(&tasy::engine::emplace_component<scale, scale>, &engine),
+            sol::constructors<scale(vec3_f32)>(),
+            "value", &scale::scale
+        );
 
-        tasy::register_component<world_image>(ecs);
-        tasy::register_component<camera>(ecs);
-        tasy::register_component<light>(ecs);
-        tasy::register_component<particle_generator>(ecs);
-        tasy::register_component<node>(ecs);
+        // tasy::register_component<rendering_entity>(ecs);
+        // tasy::register_component<aabb>(ecs);
 
-        tasy::register_component<button>(ecs);
-        tasy::register_component<image2d>(ecs);
-        tasy::register_component<uitext>(ecs);
-        tasy::register_component<rect>(ecs);
+        // tasy::register_component<world_image>(ecs);
+        // tasy::register_component<camera>(ecs);
+        // tasy::register_component<light>(ecs);
+        // tasy::register_component<particle_generator>(ecs);
+        // tasy::register_component<node>(ecs);
 
-        tasy::register_component<speaker>(ecs);
-        tasy::register_component<speaker_core>(ecs);
-        tasy::register_component<speaker_spatial>(ecs);
-        tasy::register_component<bank>(ecs);
+        // tasy::register_component<button>(ecs);
+        // tasy::register_component<image2d>(ecs);
+        // tasy::register_component<uitext>(ecs);
+        tasy::register_component_with_scripting<rect>(ecs, binder, "Rect", "rect",
+            std::bind_front(&tasy::engine::emplace_component<rect, rect>, &engine),
+            "MakeRectCentered", sol::factories(make_rect_centered),
+            "MakeRectCorner", sol::factories(make_rect_corner),
+            "position", &rect::position,
+            "scale", &rect::scale,
+            "center", &rect::center
+        );
+
+        // tasy::register_component<speaker>(ecs);
+        // tasy::register_component<speaker_core>(ecs);
+        tasy::register_component_with_scripting<speaker_spatial>(ecs, binder, "SpeakerSpatial", "speaker_spatial",
+            std::bind_front(&tasy::engine::emplace_component<speaker_spatial, speaker_spatial>, &engine),
+            sol::constructors<speaker_spatial(float, float)>()
+        );
+        tasy::register_component_with_scripting<bank>(ecs, binder, "Bank", "bank",
+            std::bind_front(&tasy::engine::emplace_component<bank, bank>, &engine),
+            // sol::no_constructor,
+            "MakeBank", sol::factories(make_bank),
+            "flag", &bank::bank_flag,
+            "name", &bank::bank_name
+        );
         tasy::register_component<event>(ecs);
-        tasy::register_component<listener>(ecs);
+        tasy::register_component_with_scripting<listener>(ecs, binder, "Listener", "listener",
+            std::bind_front(&tasy::engine::emplace_component<listener, listener>, &engine)
+        );
 
-        tasy::register_component<velocity>(ecs);
-        tasy::register_component<acceleration>(ecs);
+        tasy::register_component_with_scripting<velocity>(ecs, binder, "Velocity", "velocity",
+            std::bind_front(&tasy::engine::emplace_component<velocity, velocity>, &engine),
+            sol::constructors<velocity(vec3_f32, vec3_f32, vec3_f32)>(),
+            "linear", &velocity::linear,
+            "angular_body", &velocity::angular_body,
+            "angular_world", &velocity::angular_world
+        );
+        tasy::register_component_with_scripting<acceleration>(ecs, binder, "Acceleration", "acceleration",
+            std::bind_front(&tasy::engine::emplace_component<acceleration, acceleration>, &engine),
+            sol::constructors<acceleration(vec3_f32, vec3_f32, vec3_f32)>(),
+            "linear", &acceleration::linear,
+            "angular_body", &acceleration::angular_body,
+            "angular_world", &acceleration::angular_world
+        );
 
-        tasy::register_component<rigidbody_static>(ecs);
-        tasy::register_component<rigidbody_dynamic>(ecs);
-        tasy::register_component<rigidbody_kinematic>(ecs);
+        // tasy::register_component<rigidbody_static>(ecs);
+        // tasy::register_component<rigidbody_dynamic>(ecs);
+        // tasy::register_component<rigidbody_kinematic>(ecs);
 
-        tasy::register_component<physics_material>(ecs);
+        tasy::register_component_with_scripting<physics_material>(ecs, binder, "PhysicsMaterial", "physics_material",
+            std::bind_front(&tasy::engine::emplace_component<physics_material, physics_material>, &engine),
+            sol::constructors<physics_material(float, float, float)>(),
+            "static_friction", &physics_material::static_friction,
+            "dynamic_friction", &physics_material::dynamic_friction,
+            "restitution", &physics_material::restitution
+        );
 
-        tasy::register_component<collider_autofit>(ecs);
-        tasy::register_component<collider_box>(ecs);
-        tasy::register_component<collider_sphere>(ecs);
-        tasy::register_component<collider_capsule>(ecs);
+        tasy::register_component_with_scripting<collider_autofit>(ecs, binder, "ColliderAutofit", "collider_autofit",
+            std::bind_front(&tasy::engine::emplace_component<collider_autofit, collider_autofit>, &engine)
+        );
+        // tasy::register_component<collider_box>(ecs);
+        // tasy::register_component<collider_sphere>(ecs);
+        // tasy::register_component<collider_capsule>(ecs);
 
-        tasy::register_component<sensor_fit_with_offset>(ecs);
-        tasy::register_component<sensor_box>(ecs);
-        tasy::register_component<sensor_sphere>(ecs);
-        tasy::register_component<sensor_capsule>(ecs);
-        tasy::register_component<collision>(ecs);
+        tasy::register_component_with_scripting<sensor_fit_with_offset>(ecs, binder, "SensorFitWithOffset", "sensor_fit_with_offset",
+            std::bind_front(&tasy::engine::emplace_component<sensor_fit_with_offset, sensor_fit_with_offset>, &engine),
+            sol::constructors<sensor_fit_with_offset(float)>(),
+            "offset", &sensor_fit_with_offset::offset
+        );
+        // tasy::register_component<sensor_box>(ecs);
+        // tasy::register_component<sensor_sphere>(ecs);
+        // tasy::register_component<sensor_capsule>(ecs);
+        // tasy::register_component<collision>(ecs);
     }
 }
