@@ -2,6 +2,7 @@
 #include <optional>
 #include <sol/sol.hpp>
 #include <tasy_lua_component_registry.hpp>
+#include <string_view>
 
 namespace tasy {
 
@@ -27,6 +28,15 @@ namespace tasy {
 		void init(tasy::engine* engine);
 
 		void initialize_engine_component_lua(tasy::engine* engine);
+
+		template <typename T, typename... Args>
+		void register_usertype(const std::string_view name, Args&&... args) {
+			lua_state.value().new_usertype<T>(name, std::forward<Args>(args)...);
+		}
+		template <typename ...Args>
+		void register_enum_readonly(const std::string_view name, Args&&... args) {
+			lua_state.value().new_enum(name, std::forward<Args>(args)...);
+		}
 
 		void instantiate(tasy::engine* engine, const std::string& path);
 

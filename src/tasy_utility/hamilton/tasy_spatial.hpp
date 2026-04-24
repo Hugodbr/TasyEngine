@@ -509,7 +509,7 @@ namespace tasy {
         S d = std::abs(a.i * b.i + a.j * b.j + a.k * b.k + a.r * b.r);
         return (S(1) - d) <= tolerance;
     }
-
+    
 }
 
 #endif
