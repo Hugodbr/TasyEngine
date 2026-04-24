@@ -62,11 +62,18 @@ namespace tasy {
 			//,.offset = vec3_f32::zero
 		};
 	}
+
 	inline constexpr sensor_capsule make_sensor_capsule(float radius_, float half_height_, float offset_) {
 		return sensor_capsule{
 			.radius = radius_ + offset_,
 			.half_height = half_height_ + offset_
 			//,.offset = vec3_f32::zero
+		};
+	}
+
+	inline constexpr sensor_fit_with_offset make_sensor_fit_with_offset(float offset_) {
+		return sensor_fit_with_offset{
+			.offset = offset_
 		};
 	}
 
