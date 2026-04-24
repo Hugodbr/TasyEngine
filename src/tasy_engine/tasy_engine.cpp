@@ -23,9 +23,11 @@ namespace tasy{
         return s_instance;
     }
     extern void register_engine_components(tasy::engine &engine);
+    extern void register_engine_types(tasy::lua_user &binder);
     void engine::init() {
 
         //Initialize all the modules and systems
+        register_engine_types(engine_lua);
         register_engine_components(*this);
         engine_rendering_system.init(engine_ecs_system);
 
