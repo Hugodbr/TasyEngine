@@ -25,4 +25,15 @@ namespace tasy{
         inplace_string<uitext_max_length> font_path;
         bool visible;
     };
+    inline constexpr uitext_descriptor make_uitext_descriptor(
+        const tasy::vec4_f32 &color, float font_size, const std::string_view text, const std::string_view font_path, bool visible
+    ) {
+        return uitext_descriptor{
+            .color = color,
+            .font_size = font_size,
+            .text = text,
+            .font_path = font_path,
+            .visible = visible
+        };
+    }
 }

@@ -100,6 +100,33 @@ namespace tasy {
             .panel = panel
         };
     }
-}
 
+
+    struct uitext_descriptor_rect_bundle {
+        tasy::uitext_descriptor descriptor;
+        tasy::rect rect;
+    };
+    struct uitext_descriptor_rect_panel_bundle {
+        tasy::uitext_descriptor descriptor;
+        tasy::rect rect;
+        tasy::panel_auto panel;
+    };
+    inline constexpr uitext_descriptor_rect_bundle make_uitext_descriptor_rect_bundle(
+        const tasy::uitext_descriptor &descriptor, const tasy::rect &rect
+    ) {
+        return uitext_descriptor_rect_bundle{
+            .descriptor = descriptor,
+            .rect = rect
+        };
+    }
+    inline constexpr uitext_descriptor_rect_panel_bundle make_uitext_descriptor_rect_panel_bundle(
+        const tasy::uitext_descriptor &descriptor, const tasy::rect &rect, const tasy::panel_auto &panel
+    ) {
+        return uitext_descriptor_rect_panel_bundle{
+            .descriptor = descriptor,
+            .rect = rect,
+            .panel = panel
+        };
+    }
+}
 #endif

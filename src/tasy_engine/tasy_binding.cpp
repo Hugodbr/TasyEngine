@@ -295,7 +295,7 @@ namespace tasy {
         // XXX: not needed because all components that depend on node auto-add it
         // tasy::register_scripting_type<node>(ecs);
 
-        
+
         tasy::register_scripting_type<panel_auto>(binder, "PanelAuto", "panel_auto",
             [&engine](tasy::entity entity, panel_auto &&component) {
                 if (!engine.find_component_ok<tasy::panel_identifier>(entity)) {
@@ -371,7 +371,60 @@ namespace tasy {
             "rect", &image_descriptor_rect_panel_bundle::rect,
             "panel", &image_descriptor_rect_panel_bundle::panel
         );
-        // tasy::register_scripting_type<uitext_descriptor>(ecs);
+        
+        tasy::register_scripting_type<uitext_descriptor>(binder, "UITextDescriptor", "uitext_descriptor",
+            [&engine](tasy::entity entity, uitext_descriptor &&component) {
+                (void)engine; (void)entity; (void)component;
+                tasy::debugbreak_fail_message(
+                    "error: cannot add a uitext_descriptor directly to an entity, it must be added through a bundle that also adds a rect and optionally a panel"
+                );
+            },
+            "MakeUITextDescriptor", sol::factories(make_uitext_descriptor),
+            "color", &uitext_descriptor::color,
+            "font_size", &uitext_descriptor::font_size,
+            "text", &uitext_descriptor::text,
+            "font_path", &uitext_descriptor::font_path,
+            "visible", &uitext_descriptor::visible
+        );
+        tasy::register_scripting_type<uitext_descriptor_rect_bundle>(binder, "UITextDescriptorRectBundle", "uitext_descriptor_rect_bundle",
+            [&engine](tasy::entity entity, uitext_descriptor_rect_bundle &&component) {
+                auto stored_panel = engine.find_component<panel_identifier>(entity);
+                auto stored_rect = engine.find_component_ok<rect>(entity);
+                if (stored_rect.has_value()) {
+                    engine.add_component_text(entity, stored_panel.id, component.descriptor, stored_rect.value().get());
+                } else {
+                    engine.add_component_bundle_text(entity, stored_panel.id, component.descriptor, std::move(component.rect));
+                }
+            },
+            "MakeUITextDescriptorRectBundle", sol::factories(make_uitext_descriptor_rect_bundle),
+            "descriptor", &uitext_descriptor_rect_bundle::descriptor,
+            "rect", &uitext_descriptor_rect_bundle::rect
+        );
+        tasy::register_scripting_type<uitext_descriptor_rect_panel_bundle>(binder, "UITextDescriptorRectPanelBundle", "uitext_descriptor_rect_panel_bundle",
+            [&engine](tasy::entity entity, uitext_descriptor_rect_panel_bundle &&component) {
+                auto stored_panel = engine.find_component_ok<panel_identifier>(entity);
+                auto stored_rect = engine.find_component_ok<rect>(entity);
+                if (stored_panel.has_value()) {
+                    if (stored_rect.has_value()) {
+                        engine.add_component_text(entity, stored_panel.value().get().id, component.descriptor, stored_rect.value().get());
+                    } else {
+                        engine.add_component_bundle_text(entity, stored_panel.value().get().id, component.descriptor, std::move(component.rect));
+                    }
+                } else {
+                    auto my_panel = engine.add_new_panel(component.panel.visible);
+                    if (stored_rect.has_value()) {
+                        engine.add_component_text(entity, my_panel, component.descriptor, stored_rect.value().get());
+                    } else {
+                        engine.add_component_bundle_text(entity, my_panel, component.descriptor, std::move(component.rect));
+                    }
+                    engine.emplace_component<panel_identifier>(entity, my_panel);
+                }
+            },
+            "MakeUITextDescriptorRectPanelBundle", sol::factories(make_uitext_descriptor_rect_panel_bundle),
+            "descriptor", &uitext_descriptor_rect_panel_bundle::descriptor,
+            "rect", &uitext_descriptor_rect_panel_bundle::rect,
+            "panel", &uitext_descriptor_rect_panel_bundle::panel
+        );
     }
 
     void register_engine_components(tasy::engine &engine, tasy::ecs &ecs, tasy::lua_user &binder) {
@@ -419,7 +472,7 @@ namespace tasy {
             "pressed_texture", &button::pressed_texture
         );
 
-#pragma message("[tasy_binding.cpp] warning: missing scripting for image2d and uitext components")
+// #pragma message("[tasy_binding.cpp] warning: missing scripting for image2d and uitext components")
         tasy::register_component<image2d>(ecs);
         tasy::register_component<uitext>(ecs);
 
