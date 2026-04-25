@@ -179,11 +179,13 @@ namespace tasy{
 
     TASY_API void engine::remove_collider_from_entity(const tasy::entity entity)
     {
+        physics_api::remove_collider_from_entity(engine_ecs_system, entity);
         engine_physics_engine.detach_shape(entity, false);
     }
 
     TASY_API void engine::remove_sensor_from_entity(const tasy::entity entity)
     {
+        physics_api::remove_sensor_from_entity(engine_ecs_system, entity);
         engine_physics_engine.detach_shape(entity, true);
     }
 

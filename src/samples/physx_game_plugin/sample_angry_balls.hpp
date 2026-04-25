@@ -607,6 +607,12 @@ namespace angry
                     auto& col = engine.find_component<tasy::collider_box>(player);
                     col.half_extends *= 2.0f;
                 }
+                if (engine.get_key_down(tasy::input::O)) {
+                    engine.remove_collider_from_entity(player);
+                }
+                if (engine.get_key_down(tasy::input::P)) {
+                    engine.remove_sensor_from_entity(player);
+                }
                 
             
             }

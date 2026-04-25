@@ -728,7 +728,8 @@ namespace tasy
 	{
 		auto materials = engine_ecs_system.iter<physics_material>();
 		for (auto [entity, material] : materials) {
-			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
+			assert(m_physics_engine->entity_has_actor(entity) && "[physics_system::process_dirty_materials] Entity has not actor!");
+			if (m_physics_engine->entity_has_collision_shape(entity)) // checks only for entities that have actor representation in physx
 			{
 				bool has_changed = false;
 

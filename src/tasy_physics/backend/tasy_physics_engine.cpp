@@ -415,8 +415,6 @@ namespace tasy {
 
         auto it = m_entity_actor_map.find(entity);
         assert(it != m_entity_actor_map.end() && "[physics_engine::dettach_collider] Entity is not in the map!");
-        if (it == m_entity_actor_map.end())
-            return false;
 
         physx::PxRigidActor* rigidactor = it->second->rigid_actor.get();
         assert(rigidactor && "[physics_engine::dettach_collider] Something went wrong. Entity actor doesn't have an actor!");
