@@ -21,6 +21,7 @@
 #include <components/tasy_node.hpp>
 #include <2d_rendering/components/tasy_uitext.hpp>
 #include <2d_rendering/components/tasy_image2d.hpp>
+#include <2d_rendering/components/tasy_panel.hpp>
 
 #include <tasy_bank.hpp>
 #include <tasy_speaker_core.hpp>
@@ -294,8 +295,82 @@ namespace tasy {
         // XXX: not needed because all components that depend on node auto-add it
         // tasy::register_scripting_type<node>(ecs);
 
-        // FIXME: missing descriptors for image and uitext
-        // tasy::register_scripting_type<image_descriptor>(ecs);
+        
+        tasy::register_scripting_type<panel_auto>(binder, "PanelAuto", "panel_auto",
+            [&engine](tasy::entity entity, panel_auto &&component) {
+                if (!engine.find_component_ok<tasy::panel_identifier>(entity)) {
+                    auto my_panel = engine.add_new_panel(component.visible);
+                    engine.emplace_component<panel_identifier>(entity, my_panel);
+                }
+            },
+            "visible", &panel_auto::visible
+        );
+
+        tasy::register_scripting_type<image_descriptor_rect_bundle>(binder, "ImageDescriptorRectBundle", "image_descriptor_rect_bundle",
+            [&engine](tasy::entity entity, image_descriptor_rect_bundle &&component) {
+                auto stored_panel = engine.find_component<panel_identifier>(entity);
+                auto stored_rect = engine.find_component_ok<rect>(entity);
+                if (stored_rect.has_value()) {
+                    if (component.descriptor.visible) {
+                        engine.add_component_image_visible(entity, stored_panel.id, component.descriptor, stored_rect.value().get());
+                    } else {
+                        engine.add_component_image_invisible(entity, stored_panel.id, component.descriptor, stored_rect.value().get());
+                    }
+                } else {
+                    if (component.descriptor.visible) {
+                        engine.add_component_bundle_image_visible(entity, stored_panel.id, component.descriptor, std::move(component.rect));
+                    } else {
+                        engine.add_component_bundle_image_invisible(entity, stored_panel.id, component.descriptor, std::move(component.rect));
+                    }
+                }
+            },
+            "MakeImageDescriptorRectBundleVisible", sol::factories(make_image_descriptor_rect_bundle_visible),
+            "MakeImageDescriptorRectBundleInvisible", sol::factories(make_image_descriptor_rect_bundle_invisible),
+            "descriptor", &image_descriptor_rect_bundle::descriptor,
+            "rect", &image_descriptor_rect_bundle::rect
+        );
+        tasy::register_scripting_type<image_descriptor_rect_panel_bundle>(binder, "ImageDescriptorRectPanelBundle", "image_descriptor_rect_panel_bundle",
+            [&engine](tasy::entity entity, image_descriptor_rect_panel_bundle &&component) {
+                auto stored_panel = engine.find_component_ok<panel_identifier>(entity);
+                auto stored_rect = engine.find_component_ok<rect>(entity);
+                if (stored_panel.has_value()) {
+                    if (stored_rect.has_value()) {
+                        if (component.descriptor.visible) {
+                            engine.add_component_image_visible(entity, stored_panel.value().get().id, component.descriptor, stored_rect.value().get());
+                        } else {
+                            engine.add_component_image_invisible(entity, stored_panel.value().get().id, component.descriptor, stored_rect.value().get());
+                        }
+                    } else {
+                        if (component.descriptor.visible) {
+                            engine.add_component_bundle_image_visible(entity, stored_panel.value().get().id, component.descriptor, std::move(component.rect));
+                        } else {
+                            engine.add_component_bundle_image_invisible(entity, stored_panel.value().get().id, component.descriptor, std::move(component.rect));
+                        }
+                    }
+                } else {
+                    auto my_panel = engine.add_new_panel(component.panel.visible);
+                    if (stored_rect.has_value()) {
+                        if (component.descriptor.visible) {
+                            engine.add_component_image_visible(entity, my_panel, component.descriptor, stored_rect.value().get());
+                        } else {
+                            engine.add_component_image_invisible(entity, my_panel, component.descriptor, stored_rect.value().get());
+                        }
+                    } else {
+                        if (component.descriptor.visible) {
+                            engine.add_component_bundle_image_visible(entity, my_panel, component.descriptor, std::move(component.rect));
+                        } else {
+                            engine.add_component_bundle_image_invisible(entity, my_panel, component.descriptor, std::move(component.rect));
+                        }
+                    }
+                    engine.emplace_component<panel_identifier>(entity, my_panel);
+                }
+            },
+            "MakeImageDescriptorRectPanelBundleVisible", sol::factories(make_image_descriptor_rect_panel_bundle_visible),
+            "MakeImageDescriptorRectPanelBundleInvisible", sol::factories(make_image_descriptor_rect_panel_bundle_invisible),
+            "descriptor", &image_descriptor_rect_panel_bundle::descriptor,
+            "rect", &image_descriptor_rect_panel_bundle::rect,
+            "panel", &image_descriptor_rect_panel_bundle::panel
+        );
         // tasy::register_scripting_type<uitext_descriptor>(ecs);
     }
 
@@ -328,7 +403,13 @@ namespace tasy {
         tasy::register_component<light>(ecs);
         tasy::register_component<particle_generator>(ecs);
         tasy::register_component<node>(ecs);
-
+        tasy::register_component_with_scripting<panel_identifier>(ecs, binder, "PanelIdentifier", "panel_identifier",
+            std::bind_front(&tasy::engine::emplace_component<panel_identifier, panel_identifier>, &engine),
+            // sol::constructors<panel_identifier(tasy::panel)>(),
+            "MakePanelIdentifier", sol::factories(make_panel_identifier),
+            "id", &panel_identifier::id
+        );
+       
         tasy::register_component_with_scripting<button>(ecs, binder, "Button", "button",
             std::bind_front(&tasy::engine::emplace_component<button, button>, &engine),
             "MakeButton", sol::factories(make_button),
@@ -339,8 +420,8 @@ namespace tasy {
         );
 
 #pragma message("[tasy_binding.cpp] warning: missing scripting for image2d and uitext components")
-        // tasy::register_component<image2d>(ecs);
-        // tasy::register_component<uitext>(ecs);
+        tasy::register_component<image2d>(ecs);
+        tasy::register_component<uitext>(ecs);
 
 
         tasy::register_component_with_scripting<rect>(ecs, binder, "Rect", "rect",

@@ -18,7 +18,20 @@ namespace tasy {
 
     struct image_descriptor {
         tasy::inplace_string<image_name_capacity> image_path;
+        bool visible;
     };
+    inline constexpr image_descriptor make_image_descriptor_visible(const std::string_view image_path) {
+        return image_descriptor{
+            .image_path = tasy::inplace_string<image_name_capacity>{image_path},
+            .visible = true
+        };
+    }
+    inline constexpr image_descriptor make_image_descriptor_invisible(const std::string_view image_path) {
+        return image_descriptor{
+            .image_path = tasy::inplace_string<image_name_capacity>{image_path},
+            .visible = false
+        };
+    }
 }
 
 #endif

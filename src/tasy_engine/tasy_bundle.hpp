@@ -54,6 +54,52 @@ namespace tasy {
             .descriptor = make_rendering_entity_descriptor(mesh_name)
         };
     }
+
+
+    struct image_descriptor_rect_bundle {
+        tasy::image_descriptor descriptor;
+        tasy::rect rect;
+    };
+    struct image_descriptor_rect_panel_bundle {
+        tasy::image_descriptor descriptor;
+        tasy::rect rect;
+        tasy::panel_auto panel;
+    };
+
+    inline constexpr image_descriptor_rect_bundle make_image_descriptor_rect_bundle_visible(
+        const std::string_view image_path, const tasy::rect &rect
+    ) {
+        return image_descriptor_rect_bundle{
+            .descriptor = make_image_descriptor_visible(image_path),
+            .rect = rect
+        };
+    }
+    inline constexpr image_descriptor_rect_bundle make_image_descriptor_rect_bundle_invisible(
+        const std::string_view image_path, const tasy::rect &rect
+    ) {
+        return image_descriptor_rect_bundle{
+            .descriptor = make_image_descriptor_invisible(image_path),
+            .rect = rect
+        };
+    }
+    inline constexpr image_descriptor_rect_panel_bundle make_image_descriptor_rect_panel_bundle_visible(
+        const std::string_view image_path, const tasy::rect &rect, const tasy::panel_auto &panel
+    ) {
+        return image_descriptor_rect_panel_bundle{
+            .descriptor = make_image_descriptor_visible(image_path),
+            .rect = rect,
+            .panel = panel
+        };
+    }
+    inline constexpr image_descriptor_rect_panel_bundle make_image_descriptor_rect_panel_bundle_invisible(
+        const std::string_view image_path, const tasy::rect &rect, const tasy::panel_auto &panel
+    ) {
+        return image_descriptor_rect_panel_bundle{
+            .descriptor = make_image_descriptor_invisible(image_path),
+            .rect = rect,
+            .panel = panel
+        };
+    }
 }
 
 #endif
