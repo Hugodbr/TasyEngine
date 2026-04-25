@@ -599,10 +599,6 @@ namespace angry
                 if (engine.get_key_down(tasy::input::L)) {
                     init();
                 }
-                if (engine.get_key_down(tasy::input::C)) {
-                    engine.remove_all_physics_components_from_entity(player);
-                    engine.add_component<tasy::collider_box>(player, tasy::make_collider_box_default());
-                }
                 if (engine.get_key_down(tasy::input::V)) {
                     auto& col = engine.find_component<tasy::collider_box>(player);
                     col.half_extends /= 2.0f;

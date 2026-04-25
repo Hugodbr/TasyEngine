@@ -271,8 +271,6 @@ namespace tasy {
     {
         auto it = m_entity_actor_map.find(entity);
         assert(it != m_entity_actor_map.end() && "[physics_engine::destroy_entity_actor] Entity is not in the map!");
-        //if (it == m_entity_actor_map.end())
-        //    return false;
 
         physx::PxRigidActor* rigidactor = it->second->rigid_actor.get();
         assert(rigidactor && "[physics_engine::destroy_entity_actor] Something went wrong. Entity actor being destroyed but it doesn't have an actor!");
@@ -1290,11 +1288,8 @@ namespace tasy {
 
     bool physics_engine::create_pxrigidactor(tasy::entity entity, RigidBodyType rbType)
     {
-        if (m_entity_actor_map.contains(entity)) {
-            std::cout << "[physics_engine::create_pxrigidactor] Entity "
-                << entity << " already has rigidbody!" << std::endl;
-            return false;
-        }
+        assert(m_entity_actor_map.find(entity) == m_entity_actor_map.end() 
+        && "[physics_engine::create_pxrigidactor] Entity already has rigidbody!");
 
         PxRigidActorPtr ra(nullptr);
         physx::PxTransform t(physx::PxIdentity);
