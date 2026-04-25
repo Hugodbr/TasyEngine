@@ -15,14 +15,33 @@
 #include <backend/components/tasy_node.hpp>
 #include <tasy_speaker.hpp>
 
+
 namespace tasy{
 
+engine* engine::_singleton = nullptr;
+
     engine& engine::get_engine() {
-        static engine s_instance {};
-        return s_instance;
+        assert(_singleton);
+        return *_singleton;
     }
 
-    void engine::init() {
+    bool engine::init() {
+        assert(!_singleton);
+        _singleton = new engine();
+        if (!_singleton->initPriv()) {
+            release();
+            return false;
+        }
+        return true;
+    }
+
+    void engine::release() {
+        assert(_singleton);
+        _singleton->cleanup();
+        delete _singleton;
+    }
+
+    bool engine::initPriv() {
 
         //Initialize all the modules and systems
         engine_ecs_system.init<
@@ -101,6 +120,8 @@ namespace tasy{
         }
 
         last_frame_time_stamp = std::chrono::steady_clock::now();
+
+        return true;
     }
 
     bool engine::update(){

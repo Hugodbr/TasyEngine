@@ -3,13 +3,17 @@
 #include <cstdlib>
 
 int main() {
+    if (!tasy::engine::init()) {
+        std::cerr << "Esto ha petao tio que tonto eres";
+        return 1;
+    }
+
     auto& engine = tasy::engine::get_engine();
     try {
-        engine.init();
         while (engine.update()) {}
-        engine.cleanup();
+        tasy::engine::release();
     } catch (const tasy::tasy_fatal_error&) {
-        try { engine.cleanup(); } catch (...) {}
+        try { tasy::engine::release(); } catch (...) {}
         return EXIT_FAILURE;
     }
     return EXIT_SUCCESS;
