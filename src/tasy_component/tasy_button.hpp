@@ -55,6 +55,9 @@ namespace tasy {
             .pressed_texture = tasy::inplace_string<button::texture_name_size>{pressed_texture}
         };
     }
+    inline button make_button_idle(const std::string_view idle_texture, const std::string_view hover_texture, const std::string_view pressed_texture) {
+        return make_button(button::Idle, idle_texture, hover_texture, pressed_texture);
+    }
 }
 
 #endif

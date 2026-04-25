@@ -303,6 +303,7 @@ namespace tasy {
                     engine.emplace_component<panel_identifier>(entity, my_panel);
                 }
             },
+            sol::constructors<panel_auto(bool)>(),
             "visible", &panel_auto::visible
         );
 
@@ -465,7 +466,7 @@ namespace tasy {
        
         tasy::register_component_with_scripting<button>(ecs, binder, "Button", "button",
             std::bind_front(&tasy::engine::emplace_component<button, button>, &engine),
-            "MakeButton", sol::factories(make_button),
+            "MakeButton", sol::factories(make_button_idle),
             "state", &button::state,
             "idle_texture", &button::idle_texture,
             "hover_texture", &button::hover_texture,
