@@ -44,16 +44,7 @@ namespace angry
             engine.add_component_bundle_rendering_entity_aabb(player, { "Sinbad.mesh" });
 
 // SCALING MODEL
-            auto& scale_player = engine.find_component<tasy::scale>(player);
-            auto& aabb_player = engine.find_component<tasy::aabb>(player);
-            std::cout << "aabb player original: " << aabb_player.box << std::endl;
-            // If I want it to have height 1
-            // If scale.x = scale.y = scale.z the model has original proportions
-            // The following operation on scale (scale/scalar) implies conserved porportions:
-            std::cout << "Player height aabb_player.y() = " << aabb_player.box.y() << std::endl;
-            scale_player.scale = (scale_player.scale / aabb_player.box.y()) * final_height; // aabb_player.box.y() * final_height means normalizing all components to y(height) size
-            std::cout << "scale / float = player scaled: " << scale_player.scale << std::endl;
-            std::cout << "Player box current real size: " << scale_player.scale * aabb_player.box << std::endl;
+            engine.scale_proportionally_to_height(player, 1.0f);
 
 // RIGIDBODY KINEMATIC
             // Set rb parameters and add cmp
@@ -331,16 +322,7 @@ namespace angry
             engine.add_component_bundle_rendering_entity_aabb(player, { "Sinbad.mesh" });
 
 // SCALING MODEL
-            auto& scale_player = engine.find_component<tasy::scale>(player);
-            auto& aabb_player = engine.find_component<tasy::aabb>(player);
-            std::cout << "aabb player original: " << aabb_player.box << std::endl;
-            // If I want it to have height 1
-            // If scale.x = scale.y = scale.z the model has original proportions
-            // The following operation on scale (scale/scalar) implies conserved porportions:
-            std::cout << "Player height aabb_player.y() = " << aabb_player.box.y() << std::endl;
-            scale_player.scale = (scale_player.scale / aabb_player.box.y()) * final_height; // aabb_player.box.y() * final_height means normalizing all components to y(height) size
-            std::cout << "scale / float = player scaled: " << scale_player.scale << std::endl;
-            std::cout << "Player box current real size: " << scale_player.scale * aabb_player.box << std::endl;
+            engine.scale_proportionally_to_height(player, 1.0f);
 
 // RIGIDBODY DYNAMIC
             auto rb_dynamic = tasy::make_rigidbody_dynamic_default();
@@ -617,10 +599,6 @@ namespace angry
                 if (engine.get_key_down(tasy::input::L)) {
                     init();
                 }
-                if (engine.get_key_down(tasy::input::C)) {
-                    engine.remove_all_physics_components_from_entity(player);
-                    engine.add_component<tasy::collider_box>(player, tasy::make_collider_box_default());
-                }
                 if (engine.get_key_down(tasy::input::V)) {
                     auto& col = engine.find_component<tasy::collider_box>(player);
                     col.half_extends /= 2.0f;
@@ -628,6 +606,12 @@ namespace angry
                 if (engine.get_key_down(tasy::input::B)) {
                     auto& col = engine.find_component<tasy::collider_box>(player);
                     col.half_extends *= 2.0f;
+                }
+                if (engine.get_key_down(tasy::input::O)) {
+                    engine.remove_collider_from_entity(player);
+                }
+                if (engine.get_key_down(tasy::input::P)) {
+                    engine.remove_sensor_from_entity(player);
                 }
                 
             

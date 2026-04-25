@@ -459,11 +459,11 @@ namespace tasy {
 
 
 		//After this call, width of the entity will be measure, the rest of the dimensions will be scaled proportionally
-        void scale_proportionally_to_width(tasy::entity id, float measure);
+        TASY_API void scale_proportionally_to_width(tasy::entity id, float measure);
         //After this call, width of the entity will be measure, the rest of the dimensions will be scaled proportionally
-        void scale_proportionally_to_height(tasy::entity id, float measure);
+        TASY_API void scale_proportionally_to_height(tasy::entity id, float measure);
         //After this call, width of the entity will be measure, the rest of the dimensions will be scaled proportionally
-        void scale_proportionally_to_depth(tasy::entity id, float measure);
+        TASY_API void scale_proportionally_to_depth(tasy::entity id, float measure);
 
 
 #pragma region UI

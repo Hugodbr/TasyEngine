@@ -20,46 +20,40 @@ namespace tasy {
 	void physics_api::destroy_physical_entity(ecs& ecs, entity entity, physics_engine& physics_engine)
 	{
 #ifdef _DEBUG
-		std::cout << "Destroy physical entity" << std::endl;
+		std::cout << "Destroying physical entity..." << std::endl;
 #endif // _DEBUG
-		physics_engine.destroy_entity_actor(entity);
 
-		ecs.erase_ok<tasy::collider_box>(entity);
-#ifdef _DEBUG
-		std::cout << "Box collider component erased? " << (!ecs.has_component<tasy::collider_box>(entity) ? "Yes" : "No") << std::endl;
-#endif // _DEBUG
-		ecs.erase_ok<tasy::collider_capsule>(entity);
-#ifdef _DEBUG
-		std::cout << "Capsule collider component erased? " << (!ecs.has_component<tasy::collider_capsule>(entity) ? "Yes" : "No") << std::endl;
-#endif // _DEBUG
-		ecs.erase_ok<tasy::collider_sphere>(entity);
-#ifdef _DEBUG
-		std::cout << "Sphere collider component erased? " << (!ecs.has_component<tasy::collider_sphere>(entity) ? "Yes" : "No") << std::endl;
-#endif // _DEBUG
-		ecs.erase_ok<tasy::sensor_box>(entity);
-#ifdef _DEBUG
-		std::cout << "Box sensor component erased? " << (!ecs.has_component<tasy::sensor_box>(entity) ? "Yes" : "No") << std::endl;
-#endif // _DEBUG
-		ecs.erase_ok<tasy::sensor_capsule>(entity);
-#ifdef _DEBUG
-		std::cout << "Capsule sensor component erased? " << (!ecs.has_component<tasy::sensor_capsule>(entity) ? "Yes" : "No") << std::endl;
-#endif // _DEBUG
-		ecs.erase_ok<tasy::sensor_sphere>(entity);
-#ifdef _DEBUG
-		std::cout << "Sphere sensor component erased? " << (!ecs.has_component<tasy::sensor_sphere>(entity) ? "Yes" : "No") << std::endl;
-#endif // _DEBUG
 		if (ecs.has_component<tasy::physics_material>(entity)) {
 			physics_engine.delete_material(entity);
 			ecs.erase<tasy::physics_material>(entity);
 #ifdef _DEBUG
-		std::cout << "Material component erased? " << (!ecs.has_component<tasy::physics_material>(entity) ? "Yes" : "No") << std::endl;
+			std::cout << "Material component present? " << (ecs.has_component<tasy::physics_material>(entity) ? "Yes" : "No") << std::endl;
 #endif // _DEBUG
 		}
+
+		remove_collider_from_entity(ecs, entity);
+		remove_sensor_from_entity(ecs, entity);
+
 		ecs.erase_ok<tasy::collision>(entity);
 #ifdef _DEBUG
-		std::cout << "Collision component erased? " << (!ecs.has_component<tasy::collision>(entity) ? "Yes" : "No") << std::endl;
+		std::cout << "Collision component present? " << (ecs.has_component<tasy::collision>(entity) ? "Yes" : "No") << std::endl;
 #endif // _DEBUG
 
+		ecs.erase_ok<tasy::rigidbody_dynamic>(entity);
+#ifdef _DEBUG
+		std::cout << "RBD component present? " << (ecs.has_component<tasy::rigidbody_dynamic>(entity) ? "Yes" : "No") << std::endl;
+#endif // _DEBUG
+		ecs.erase_ok<tasy::rigidbody_kinematic>(entity);
+#ifdef _DEBUG
+		std::cout << "RBK component present? " << (ecs.has_component<tasy::rigidbody_kinematic>(entity) ? "Yes" : "No") << std::endl;
+#endif // _DEBUG
+		ecs.erase_ok<tasy::rigidbody_static>(entity);
+#ifdef _DEBUG
+		std::cout << "RBS component present? " << (ecs.has_component<tasy::rigidbody_static>(entity) ? "Yes" : "No") << std::endl;
+#endif // _DEBUG
+
+
+		physics_engine.destroy_entity_actor(entity);
 	}
 
 	void physics_api::mark_to_remove_physical_entity_from_world(entity entity, physics_world& pw)
@@ -86,6 +80,38 @@ namespace tasy {
 	void physics_api::update_now(ecs& ecs, physics_world& pw, physics_system& physics_system)
 	{
 		physics_system.force_update(ecs, pw);
+	}
+
+	void physics_api::remove_collider_from_entity(ecs& ecs, entity entity)
+	{
+		ecs.erase_ok<tasy::collider_box>(entity);
+#ifdef _DEBUG
+		std::cout << "Box collider component present? " << (ecs.has_component<tasy::collider_box>(entity) ? "Yes" : "No") << std::endl;
+#endif // _DEBUG
+		ecs.erase_ok<tasy::collider_capsule>(entity);
+#ifdef _DEBUG
+		std::cout << "Capsule collider component present? " << (ecs.has_component<tasy::collider_capsule>(entity) ? "Yes" : "No") << std::endl;
+#endif // _DEBUG
+		ecs.erase_ok<tasy::collider_sphere>(entity);
+#ifdef _DEBUG
+		std::cout << "Sphere collider component present? " << (ecs.has_component<tasy::collider_sphere>(entity) ? "Yes" : "No") << std::endl;
+#endif // _DEBUG
+	}
+
+	void physics_api::remove_sensor_from_entity(ecs & ecs, entity entity)
+	{
+		ecs.erase_ok<tasy::sensor_box>(entity);
+#ifdef _DEBUG
+		std::cout << "Box sensor component present? " << (ecs.has_component<tasy::sensor_box>(entity) ? "Yes" : "No") << std::endl;
+#endif // _DEBUG
+		ecs.erase_ok<tasy::sensor_capsule>(entity);
+#ifdef _DEBUG
+		std::cout << "Capsule sensor component present? " << (ecs.has_component<tasy::sensor_capsule>(entity) ? "Yes" : "No") << std::endl;
+#endif // _DEBUG
+		ecs.erase_ok<tasy::sensor_sphere>(entity);
+#ifdef _DEBUG
+		std::cout << "Sphere sensor component present? " << (ecs.has_component<tasy::sensor_sphere>(entity) ? "Yes" : "No") << std::endl;
+#endif // _DEBUG
 	}
 
 	void physics_api::add_force(entity ent, physics_world& pw, tasy::vec3<float> force, tasy::force_mode fm)

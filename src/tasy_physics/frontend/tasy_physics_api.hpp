@@ -32,6 +32,8 @@ namespace tasy {
 		//
 		static void update_now(ecs& ecs, physics_world& pw, physics_system& physics_system);
 
+		static void remove_collider_from_entity(ecs& ecs, entity entity);
+		static void remove_sensor_from_entity(ecs& ecs, entity entity);
 
 		// --- FORCES ---
 		static void add_force(entity ent, physics_world& pw, tasy::vec3<float> force, tasy::force_mode fm);
