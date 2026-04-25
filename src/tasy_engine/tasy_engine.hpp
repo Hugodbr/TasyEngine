@@ -976,7 +976,7 @@ namespace tasy {
         //     static_assert(tasy::always_false_v<T>, "This overload of add_component is only meant to be used for the components of the engine.");
         // }
         tasy::unimplemented_fail(
-            "unimplemented: migrating ecs methods"
+            "unimplemented: provide destruction logic too for other backend systems like rendering and physics, if needed"
         );
     }
 
@@ -984,13 +984,16 @@ namespace tasy {
     inline bool engine::erase_component_ok(tasy::entity ent_id) {
         (void)ent_id;
         tasy::unimplemented_fail(
-            "unimplemented: migrating ecs methods"
+            "unimplemented: provide destruction logic too for other backend systems like rendering and physics, if needed"
         );
     }
 
     template <typename T>
     inline void engine::unregister_component() {
         engine_ecs_system.unregister_component<T>();
+        tasy::unimplemented_fail(
+            "unimplemented: provide destruction logic too for other backend systems like rendering and physics, if needed"
+        );
     }
 
     template <typename... Ts>

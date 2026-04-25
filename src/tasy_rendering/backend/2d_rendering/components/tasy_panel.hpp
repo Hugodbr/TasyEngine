@@ -13,7 +13,7 @@ namespace tasy
     };
 
     inline constexpr panel_identifier make_panel_identifier(const tasy::panel::value_type index) {
-        return panel_identifier{ .id = index };
+        return panel_identifier{ .id = tasy::make_identifier_from_valid<panel>(index) };
     }
 } // namespace tasy
 
