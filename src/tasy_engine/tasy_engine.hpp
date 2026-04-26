@@ -36,12 +36,20 @@ namespace tasy {
         BANK, // Music
     };
     struct engine {
-
+        /**
+         * 
+         */
+        static bool init();
+        /**
+        * 
+        */
+        static void release();
+    private:
         /**
          * Called once at the the start of the engine main
          */
-        bool init();
-
+        bool initPriv();
+    public:
         /**
          * Called once each frame until the game is ordered to stop
          */
@@ -52,6 +60,9 @@ namespace tasy {
          */
         void fixed_update();
 
+        /**
+         * Returns 
+         */
         TASY_API static engine& get_engine();
 
         // Prevent copying and assignment
@@ -565,6 +576,7 @@ namespace tasy {
         inline double get_t() const { return t; }
     private:
         engine() = default; // Constructor privado por defecto para el singleton
+        static engine* _singleton;
 
         std::chrono::steady_clock::time_point last_frame_time_stamp;
 

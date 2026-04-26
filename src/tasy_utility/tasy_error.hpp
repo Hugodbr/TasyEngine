@@ -31,7 +31,6 @@
 namespace tasy {
 
 
-
 #ifndef TASY_COMPILER_NONE
 #define TASY_COMPILER_NONE 0
 #endif

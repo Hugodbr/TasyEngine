@@ -15,14 +15,33 @@
 #include <backend/components/tasy_node.hpp>
 #include <tasy_speaker.hpp>
 
+
 namespace tasy{
 
+engine* engine::_singleton = nullptr;
+
     engine& engine::get_engine() {
-        static engine s_instance {};
-        return s_instance;
+        assert(_singleton);
+        return *_singleton;
     }
 
     bool engine::init() {
+        assert(!_singleton);
+        _singleton = new engine();
+        if (!_singleton->initPriv()) {
+            release();
+            return false;
+        }
+        return true;
+    }
+
+    void engine::release() {
+        assert(_singleton);
+        _singleton->cleanup();
+        delete _singleton;
+    }
+
+    bool engine::initPriv() {
 
         //Initialize all the modules and systems
         engine_ecs_system.init<
@@ -89,6 +108,7 @@ namespace tasy{
         if(game_plugin==NULL){
             //TODO: ensure game plugin is loaded
             //return debugbreak_fail_message("A game plugin could not be loaded");
+            std:cerr("A game plugin could not be loaded");
             return false;
         }else{
             init_game = (game_function*)GetProcAddress(game_plugin, "init_game");
@@ -175,6 +195,7 @@ namespace tasy{
             const BOOL freed = FreeLibrary(game_plugin);
             if (!freed) {
                 //return debugbreak_fail_message("Failed to free game_plugin.dll\n");
+                std::cerr("Failed to free game_plugin.dll\n");
                 return false;
             }
         }
