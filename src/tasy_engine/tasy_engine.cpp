@@ -108,7 +108,7 @@ engine* engine::_singleton = nullptr;
         if(game_plugin==NULL){
             //TODO: ensure game plugin is loaded
             //return debugbreak_fail_message("A game plugin could not be loaded");
-            std:cerr("A game plugin could not be loaded");
+            std::cerr << "A game plugin could not be loaded\n";
             return false;
         }else{
             init_game = (game_function*)GetProcAddress(game_plugin, "init_game");
@@ -195,7 +195,7 @@ engine* engine::_singleton = nullptr;
             const BOOL freed = FreeLibrary(game_plugin);
             if (!freed) {
                 //return debugbreak_fail_message("Failed to free game_plugin.dll\n");
-                std::cerr("Failed to free game_plugin.dll\n");
+                std::cerr << "Failed to free game_plugin.dll\n";
                 return false;
             }
         }

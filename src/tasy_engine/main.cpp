@@ -5,10 +5,9 @@
 int main() {
     if (!tasy::engine::init()) {
         std::cerr << "No se ha podido inicializar TasyEngine";
-        engine.cleanup();
         return EXIT_FAILURE;
     }
 
-    while (engine.update()) {}
-    return engine.cleanup() ? EXIT_SUCCESS : EXIT_FAILURE;
+    while (tasy::engine::get_engine().update()) {}
+    return tasy::engine::get_engine().cleanup() ? EXIT_SUCCESS : EXIT_FAILURE;
 }
