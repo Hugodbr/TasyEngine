@@ -44,29 +44,29 @@ namespace tasy {
     /**
      * Exits the program with return value 1
      */
-    tasy_noreturn extern inline constexpr void exit_failure(void) noexcept;
+    extern inline constexpr bool exit_failure(void);
     /**
      * Calls exit_failure
      */
-    tasy_noreturn extern inline constexpr void debugbreak_fail(void) noexcept;
+    extern inline constexpr bool debugbreak_fail(void);
     /**
      * Calls exit_failure, printing an error message first
      */
-    tasy_noreturn extern inline constexpr void debugbreak_fail_message(const std::string_view message) noexcept;
+    extern inline constexpr bool debugbreak_fail_message(const std::string_view message);
     /**
      * If condition is true, the program will halt. Use this to throw errors.
      * Consider using debugbreak_fail_message or debugbreak_fail_unless to be able to print a message
      */
-    extern inline constexpr void debugbreak_fail_if(const bool condition, const std::string_view message) noexcept;
+    extern inline constexpr bool debugbreak_fail_if(const bool condition, const std::string_view message);
     /**
      * If contidition if false, the program will halt. Use this to throw errors.
      * Consider adding an explicative message to be able to understand and fix what caused this function to be called.
      */
-    extern inline constexpr void debugbreak_fail_unless(const bool condition, const std::string_view message) noexcept;
+    extern inline constexpr bool debugbreak_fail_unless(const bool condition, const std::string_view message);
 
     /**
      * Use this function in access to functions that are yet to be implemented instead of leaving them empty.
      * This way when they are called an error will happen. And it will be noticed that it should be adressed now.
      */
-    tasy_noreturn extern inline constexpr void unimplemented_fail(const std::string_view message) noexcept;
+    extern inline constexpr bool unimplemented_fail(const std::string_view message);
 }

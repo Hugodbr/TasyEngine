@@ -22,7 +22,7 @@ namespace tasy{
         return s_instance;
     }
 
-    void engine::init() {
+    bool engine::init() {
 
         //Initialize all the modules and systems
         engine_ecs_system.init<
@@ -88,7 +88,8 @@ namespace tasy{
         );
         if(game_plugin==NULL){
             //TODO: ensure game plugin is loaded
-            debugbreak_fail_message("A game plugin could not be loaded");
+            //return debugbreak_fail_message("A game plugin could not be loaded");
+            return false;
         }else{
             init_game = (game_function*)GetProcAddress(game_plugin, "init_game");
             update_game = (game_function*)GetProcAddress(game_plugin, "update_game");
@@ -101,6 +102,7 @@ namespace tasy{
         }
 
         last_frame_time_stamp = std::chrono::steady_clock::now();
+        return true;
     }
 
     bool engine::update(){
@@ -162,17 +164,19 @@ namespace tasy{
         time_between_fixed_updates = 1000/fps;
     }
 
-    void engine::cleanup(){
+    bool engine::cleanup(){
         //GAME
         if(end_game) end_game(this);
         
         // XXX: read <./tasy_lua_user.hpp:14>!
         engine_lua.destroy();
         //ENGINE
-        const BOOL freed = FreeLibrary(game_plugin);
-        if(!freed){
-            //TODO: ensure game plugin is unloaded
-            debugbreak_fail_message("Failed to free game_plugin.dll\n");
+        if (game_plugin != nullptr) {
+            const BOOL freed = FreeLibrary(game_plugin);
+            if (!freed) {
+                //return debugbreak_fail_message("Failed to free game_plugin.dll\n");
+                return false;
+            }
         }
 
         engine_physics_engine.cleanup();
@@ -181,6 +185,7 @@ namespace tasy{
         engine_audio.close();
 
         engine_ecs_system.destroy_raw();
+        return true;
     }
 
     TASY_API void engine::set_as_main_camera(tasy::entity ent)

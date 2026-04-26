@@ -40,7 +40,7 @@ namespace tasy {
         /**
          * Called once at the the start of the engine main
          */
-        void init();
+        bool init();
 
         /**
          * Called once each frame until the game is ordered to stop
@@ -62,7 +62,7 @@ namespace tasy {
 
         void set_target_fps(int fps);
 
-        void cleanup();
+        bool cleanup();
 
 #pragma region resources
 
