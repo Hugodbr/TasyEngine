@@ -65,16 +65,16 @@ namespace tasy {
 
 #ifndef tasy_noreturn
 #if defined(__cplusplus) && (__cplusplus  >= 201103L)
-/// @brief Marks a function as not returning to the caller.
-/// This is a standard C++11 attribute that indicates that the function will not return control to the caller,
-/// allowing for optimizations and better code generation by the compiler.
-/// @todo Move to tasy_attribute.hpp
+    /// @brief Marks a function as not returning to the caller.
+    /// This is a standard C++11 attribute that indicates that the function will not return control to the caller,
+    /// allowing for optimizations and better code generation by the compiler.
+    /// @todo Move to tasy_attribute.hpp
 #define tasy_noreturn [[noreturn]]
 #else
-/// @brief Marks a function as not returning to the caller.
-/// If the compiler does not support [[noreturn]], defines tasy_noreturn as
-/// empty, effectively disabling the attribute.
-/// This allows code to compile without errors on older compilers while sacrificing the potential optimizations from the [[noreturn]] attribute.
+    /// @brief Marks a function as not returning to the caller.
+    /// If the compiler does not support [[noreturn]], defines tasy_noreturn as
+    /// empty, effectively disabling the attribute.
+    /// This allows code to compile without errors on older compilers while sacrificing the potential optimizations from the [[noreturn]] attribute.
 #define tasy_noreturn
 #endif
 #endif
@@ -116,9 +116,10 @@ namespace tasy {
 )
 #endif
 #else
-        throw "[tasy] fatal error: unreachable code reached in a constant evaluated context";
+            throw "[tasy] fatal error: unreachable code reached in a constant evaluated context";
 #endif
-        } else {
+        }
+        else {
 #if TASY_COMPILER == TASY_COMPILER_CLANG
             __builtin_unreachable();
 #elif TASY_COMPILER == TASY_COMPILER_GCC
@@ -205,7 +206,8 @@ namespace tasy {
 #else
             throw "[tasy] fatal error: exit_success called in a constant evaluated context";
 #endif
-        } else {
+        }
+        else {
             std::exit(EXIT_SUCCESS);
         }
     }
@@ -224,12 +226,15 @@ namespace tasy {
 )
 #endif
 #else
-        throw "[tasy] fatal error: exit_failure called in a constant evaluated context";
+            throw "[tasy] fatal error: exit_failure called in a constant evaluated context";
 #endif
-        } else {
+        }
+        else {
             std::exit(EXIT_FAILURE);
         }
     }
+
+
     /// @brief Exits the program with a failure status code if the condition evaluates to true. If called in a constant evaluated context, it will throw an exception instead to abort compilation.
     /// Before that, in debug builds, it will call assert with a false condition to force an interrupt for debuggers and stop the program with an error message.
     /// @param void This function takes no parameters.
@@ -259,7 +264,7 @@ namespace tasy {
     /// @param condition The condition to check. If this condition evaluates to true, the program will exit with a failure status code and trigger an interrupt in debug builds.
     /// @param message The error message to print to stderr if the program is exiting due to a failure. This can provide more context about the error and help with debugging.
     inline constexpr void debugbreak_fail_if(const bool condition, const std::string_view message) noexcept {
-        if (expect_not(condition)) tasy_unlikely {
+        if (expect_not(condition)) tasy_unlikely{
             debugbreak_fail_message(message);
         }
         expect_never(condition);
@@ -269,7 +274,7 @@ namespace tasy {
     /// @param condition The condition to check. If this condition evaluates to false, the program will exit with a failure status code and trigger an interrupt in debug builds.
     /// @param message The error message to print to stderr if the program is exiting due to a failure. This can provide more context about the error and help with debugging.
     inline constexpr void debugbreak_fail_unless(const bool condition, const std::string_view message) noexcept {
-        if (expect_not(!condition)) tasy_unlikely {
+        if (expect_not(!condition)) tasy_unlikely{
             debugbreak_fail_message(message);
         }
         expect_always(condition);

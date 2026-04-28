@@ -14,68 +14,71 @@
 //Componentes que incluimos a Lua:
 #include <backend/components/tasy_node.hpp>
 #include <tasy_speaker.hpp>
+// #include "tasy_lua_binder.hpp"
+
 
 namespace tasy{
 
+engine* engine::_singleton = nullptr;
+
     engine& engine::get_engine() {
-        static engine s_instance {};
-        return s_instance;
+        assert(_singleton);
+        return *_singleton;
     }
 
-    void register_engine_components(tasy::engine& engine) {
-        engine.register_component<position>();
-        engine.register_component<orientation>();
-        engine.register_component<scale>();
-        engine.register_component<rendering_entity>();
-        engine.register_component<world_image>();
-        engine.register_component<camera>();
-        engine.register_component<light>();
-        engine.register_component<particle_generator>();
-        engine.register_component<node>();
-        engine.register_component<button>();
-        engine.register_component<image2d>();
-        engine.register_component<uitext>();
-        engine.register_component<rect>();
-        engine.register_component<speaker>();
-        engine.register_component<speaker_core>();
-        engine.register_component<speaker_spatial>();
-        engine.register_component<bank>();
-        engine.register_component<event>();
-        engine.register_component<listener>();
-        engine.register_component<velocity>();
-        engine.register_component<acceleration>();
-        engine.register_component<rigidbody_static>();
-        engine.register_component<rigidbody_dynamic>();
-        engine.register_component<rigidbody_kinematic>();
-        engine.register_component<physics_material>();
-        engine.register_component<collider_box>();
-        engine.register_component<collider_sphere>();
-        engine.register_component<collider_capsule>();
-        engine.register_component<sensor_box>();
-        engine.register_component<sensor_sphere>();
-        engine.register_component<sensor_capsule>();
-        engine.register_component<collision>();
+    bool engine::init() {
+        assert(!_singleton);
+        _singleton = new engine();
+        if (!_singleton->initPriv()) {
+            release();
+            return false;
+        }
+        return true;
     }
 
-    void engine::init() {
+    void engine::release() {
+        assert(_singleton);
+        _singleton->cleanup();
+        delete _singleton;
+    }
 
-        //Initialize all the modules and systems
-        register_engine_components(*this);
-        engine_rendering_system.init(engine_ecs_system);
+    bool engine::initPriv() {
+        // tasy::register
+        if (!engine_rendering_system.init(engine_ecs_system)) {
+            std::cerr << "No se ha podido inicializar el sistema de renderizado\n";
+            return false;
+        }
 
         //// TODO: Inicializamos el OverlaySystem (esto es lo que estaba en ogre_main_loop)
         //auto overlay_system = std::make_unique<Ogre::OverlaySystem>();
         //scene_manager->addRenderQueueListener(overlay_system.get());
 
-        engine_audio.init();
-        engine_input.init(engine_rendering_system.get_window());
+        if (!engine_audio.init()) {
+            std::cerr << "No se ha podido inicializar el sistema de audio\n";
+            return false;
+        }
+
+        if (!engine_input.init(engine_rendering_system.get_window())) {
+            std::cerr << "No se ha podido inicializar el sistema de Input\n";
+            return false;
+        }
+        
 
         // Physics
-        engine_physics_engine.init(time_between_fixed_updates);
-        engine_physics_system.init(&engine_physics_engine);
+        if (!engine_physics_engine.init(time_between_fixed_updates)) {
+            std::cerr << "No se ha podido inicializar las fisicas\n";
+            return false;
+        }
+        if (!engine_physics_system.init(&engine_physics_engine)) {
+            std::cerr << "No se ha podido inicializar el sistema de fisicas\n";
+            return false;
+        }
 
         // - PHYSX TEST. DO NOT ERASE
-        engine_physics_engine.create_scene();
+        if (!engine_physics_engine.create_scene()) {
+            std::cerr << "No se ha podido inicializar la escena de fisicas\n";
+            return false;
+        }
         //engine_physics_engine.create_rigid_dynamic(1);
         //engine_physics_engine.attach_collider(1, box_geometry(10.0f, 10.0f, 10.0f));
         //engine_physics_engine.set_position(1, { 0.0f, 40.0f, 0.0f });
@@ -90,7 +93,10 @@ namespace tasy{
 
 
         // LUA
-        engine_lua.init(this);
+        if (!engine_lua.init(this)) {
+            std::cerr << "No se ha podido inicializar el sistema de Lua\n";
+            return false;
+        }
 
         //LOAD GAME
         // FIXME: define these (this conditional logic) in helper module
@@ -103,19 +109,40 @@ namespace tasy{
         );
         if(game_plugin==NULL){
             //TODO: ensure game plugin is loaded
-            debugbreak_fail_message("A game plugin could not be loaded");
-        }else{
-            init_game = (game_function*)GetProcAddress(game_plugin, "init_game");
-            update_game = (game_function*)GetProcAddress(game_plugin, "update_game");
-            end_game = (game_function*)GetProcAddress(game_plugin, "end_game");
-            fixed_update_game = (game_function*)GetProcAddress(game_plugin, "fixed_update_game");
+            //return debugbreak_fail_message("A game plugin could not be loaded");
+            std::cerr << "A game plugin could not be loaded\n";
+            return false;
         }
-        if(init_game) 
-        {   
-            init_game(this);
+
+        init_game = (game_function*)GetProcAddress(game_plugin, "init_game");
+        update_game = (game_function*)GetProcAddress(game_plugin, "update_game");
+        end_game = (game_function*)GetProcAddress(game_plugin, "end_game");
+        fixed_update_game = (game_function*)GetProcAddress(game_plugin, "fixed_update_game");
+        
+        if (!init_game) {
+            std::cerr << "No se encontró 'init_game' en el plugin\n";         
+            return false;
+        }
+        if (!update_game) {
+            std::cerr << "No se encontró 'update_game' en el plugin\n";
+            return false;
+        }
+        if (!end_game) {
+            std::cerr << "No se encontró 'end_game' en el plugin\n";
+            return false;
+        }
+        if (!fixed_update_game) {
+            std::cerr << "No se encontró 'fixed_update_game' en el plugin\n";
+            return false;
+        }
+
+        if (!init_game(this)) {
+            std::cerr << "init_game falló durante la inicialización\n";
+            return false;
         }
 
         last_frame_time_stamp = std::chrono::steady_clock::now();
+        return true;
     }
 
     bool engine::update(){
@@ -177,17 +204,20 @@ namespace tasy{
         time_between_fixed_updates = 1000/fps;
     }
 
-    void engine::cleanup(){
+    bool engine::cleanup(){
         //GAME
         if(end_game) end_game(this);
         
         // XXX: read <./tasy_lua_user.hpp:14>!
         engine_lua.destroy();
         //ENGINE
-        const BOOL freed = FreeLibrary(game_plugin);
-        if(!freed){
-            //TODO: ensure game plugin is unloaded
-            debugbreak_fail_message("Failed to free game_plugin.dll\n");
+        if (game_plugin != nullptr) {
+            const BOOL freed = FreeLibrary(game_plugin);
+            if (!freed) {
+                //return debugbreak_fail_message("Failed to free game_plugin.dll\n");
+                std::cerr << "Failed to free game_plugin.dll\n";
+                return false;
+            }
         }
 
         engine_physics_engine.cleanup();
@@ -196,6 +226,7 @@ namespace tasy{
         engine_audio.close();
 
         engine_ecs_system.destroy_raw();
+        return true;
     }
 
     TASY_API void engine::set_as_main_camera(tasy::entity ent)

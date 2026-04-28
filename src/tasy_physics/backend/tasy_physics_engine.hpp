@@ -129,7 +129,7 @@ namespace tasy
         physics_engine(Configuration config = {});
         ~physics_engine() = default;
 
-        void init(double fixed_delta_time);
+        bool init(double fixed_delta_time);
         void step_simulation();
         void cleanup();
 
@@ -139,7 +139,7 @@ namespace tasy
 
         // Scene
         //
-        void create_scene();
+        bool create_scene();
         void destroy_scene();
         bool has_scene();
 

@@ -113,11 +113,11 @@ namespace tasy {
         /**
          * Initializes input with external window
         */
-        void init(HWND hwnd);
+        bool init(HWND hwnd);
         /**
         * Initializes input with a window created internally by SDL
         */
-        void init();
+        bool init();
 
         /**
         * Takes a window created externally and sets it for use of tasy_input

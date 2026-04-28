@@ -13,7 +13,7 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
 
         // 1. FACTORY: teach how to build a Vec3 from Lua
         sol::call_constructor, sol::factories(
-            []() { return tasy::vec3_f32{}; },
+            []() { return tasy::vec3_f32{0,0,0}; },
             [](float x, float y, float z) { return tasy::vec3_f32{ x, y, z }; }
         ),
 
@@ -31,11 +31,37 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
             [](tasy::vec3_f32& v, float val) { v.z() = val; }
         )
     );
+    lua_state.value().new_usertype<tasy::vec4_f32>("Vec4",
+
+        // 1. FACTORY: teach how to build a Vec3 from Lua
+        sol::call_constructor, sol::factories(
+            []() { return tasy::vec4_f32{0,0,0,0}; },
+            [](float x, float y, float z, float w) { return tasy::vec4_f32{ x, y, z, w }; }
+        ),
+
+        // 2. PROPERTIES: We use lambdas to call the correct function x()
+        "x", sol::property(
+            [](const tasy::vec4_f32& v) -> float { return v.x(); }, // Getter
+            [](tasy::vec4_f32& v, float val) { v.x() = val; } // Setter
+        ),
+        "y", sol::property(
+            [](const tasy::vec4_f32& v) -> float { return v.y(); },
+            [](tasy::vec4_f32& v, float val) { v.y() = val; }
+        ),
+        "z", sol::property(
+            [](const tasy::vec4_f32& v) -> float { return v.z(); },
+            [](tasy::vec4_f32& v, float val) { v.z() = val; }
+        ),
+        "w", sol::property(
+            [](const tasy::vec4_f32& v) -> float { return v.w(); },
+            [](tasy::vec4_f32& v, float val) { v.w() = val; }
+        )
+    );
     lua_state.value().new_usertype<tasy::vec2_f32>("Vec2",
 
         // 1. FACTORY: teach how to build a Vec3 from Lua
         sol::call_constructor, sol::factories(
-            []() { return tasy::vec2_f32{}; },
+            []() { return tasy::vec2_f32{0,0}; },
             [](float x, float y) { return tasy::vec2_f32{ x, y }; }
         ),
 
@@ -47,6 +73,12 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
         "y", sol::property(
             [](const tasy::vec2_f32& v) -> float { return v.y(); },
             [](tasy::vec2_f32& v, float val) { v.y() = val; }
+        )
+    );
+    lua_state.value().new_usertype<tasy::panel>("Panel",
+        sol::call_constructor, sol::factories(
+            [engine]() {return engine->add_new_panel(); },
+            [engine](bool visible) { return engine->add_new_panel(visible); }
         )
     );
     //______________Position______________
@@ -109,16 +141,35 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
             engine->add_component<tasy::rendering_entity>(ent, data.mesh_name);
         }
     );
+    struct LuaRenderingWorldImageProxy { std::string png_name; };
+
+    lua_state.value().new_usertype<LuaRenderingWorldImageProxy>("WorldImage",
+        sol::constructors<LuaRenderingWorldImageProxy(std::string)>(),
+        "mesh_name", &LuaRenderingWorldImageProxy::png_name
+    );
+
+    lua_component_registry.register_component_type<LuaRenderingWorldImageProxy>("world_image",
+        [engine](tasy::entity ent, LuaRenderingWorldImageProxy data) {
+            // use de lua string to call the ogre function
+            engine->add_component<tasy::world_image>(ent, data.png_name);
+        }
+    );
 
     //______________Light______________
     // Register the light (Proxy to the color, distance and type)
     struct Lua_Light_Proxy {
-        int type; // 0 -> LT_POINT
+        tasy::light::types type;
         tasy::vec3_f32 color;
         float distance;
     };
+    lua_state.value().new_enum("LightTypes",
+        "point", tasy::light::types::LT_POINT,
+        "directional", tasy::light::types::LT_DIRECTIONAL,
+        "spotlight", tasy::light::types::LT_SPOTLIGHT,
+        "rectlight", tasy::light::types::LT_RECLIGHT
+    );
     lua_state.value().new_usertype<Lua_Light_Proxy>("Light",
-        sol::constructors<decltype(tasy::make_light_default),Lua_Light_Proxy(int, tasy::vec3_f32, float)>(),
+        sol::constructors<decltype(tasy::make_light_default),Lua_Light_Proxy(tasy::light::types, tasy::vec3_f32, float)>(),
         "make_light_default", &tasy::make_light_default,
         "type", &Lua_Light_Proxy::type,
         "color", &Lua_Light_Proxy::color,
@@ -139,11 +190,26 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
 
 
     //______________Particle_Generator______________
-
+    lua_state.value().new_enum("EmitterType",
+        "point", tasy::particle_generator::emitter_type::et_point,
+        "box", tasy::particle_generator::emitter_type::et_box,
+        "cylinder", tasy::particle_generator::emitter_type::et_cylinder,
+        "ellipsoid", tasy::particle_generator::emitter_type::et_ellipsoid,
+        "hollow_ellipsoid", tasy::particle_generator::emitter_type::et_hollow_ellipsoid,
+        "ring", tasy::particle_generator::emitter_type::et_ring
+    );
+    lua_state.value().new_enum("ParticleType",
+        "soft_circle", tasy::particle_generator::particle_type::PT_SOFT_CIRCLE,
+        "hard_circle", tasy::particle_generator::particle_type::PT_HARD_CIRCLE,
+        "star", tasy::particle_generator::particle_type::PT_STAR,
+        "square", tasy::particle_generator::particle_type::PT_SQUARE,
+        "smoke", tasy::particle_generator::particle_type::PT_SMOKE
+    );
 
     // We registry th orientation
-    lua_state.value().new_usertype<tasy::particle_generator>("Particle_generator",
+    lua_state.value().new_usertype<tasy::particle_generator>("ParticleGenerator",
         sol::constructors<decltype(tasy::make_particle_generator_default)>(),
+        "make_particle_generator_default", &tasy::make_particle_generator_default,
         "emitter_type", &tasy::particle_generator::type,
         "particle_type", &tasy::particle_generator::particle_type,
         "active", &tasy::particle_generator::active,
@@ -208,9 +274,18 @@ void tasy::lua_user::initialize_general_component_lua(tasy::engine* engine) {
 void tasy::lua_user::initialize_audio_component_lua(tasy::engine* engine) {
     //______________Speaker______________
     lua_state.value().new_usertype<tasy::speaker>("Speaker",
-        sol::constructors<decltype(tasy::make_speaker)>()
+        sol::constructors<decltype(tasy::make_speaker), decltype(tasy::make_speaker_default)>(),
+        //"sound_name", &tasy::speaker::sound_name,
+        //"flags", &tasy::speaker::flags,
+        "make_speaker", &tasy::make_speaker,
+        "make_speaker_default", &tasy::make_speaker_default
     );
-
+    lua_state.value().new_enum("SpeakerFlags",
+        "point", tasy::speaker::speaker_flags::speaker_flags_none,
+        "mute", tasy::speaker::speaker_flags::speaker_flags_mute,
+        "loop", tasy::speaker::speaker_flags::speaker_flags_loop,
+        "dimensional", tasy::speaker::speaker_flags::speaker_flags_three_dimensional
+    );
     lua_component_registry.register_component_type<tasy::speaker>("speaker",
         [engine](tasy::entity ent, tasy::speaker data) {
             engine->add_component<tasy::speaker>(ent, data);
@@ -260,11 +335,29 @@ void tasy::lua_user::initialize_audio_component_lua(tasy::engine* engine) {
 void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
 {
     //______________Button______________
-
-    lua_state.value().new_usertype<tasy::button>("Button");
-
-    lua_component_registry.register_component_type<sol::table>("button",
-        [engine](tasy::entity ent, sol::table data)
+    struct adding_button_text_struct {
+        tasy::panel pan;
+        std::string idle_image;
+        std::string hover_image;
+        std::string pressed_image;
+        bool visible;
+        bool center;
+        tasy::vec2_f32 pos;
+        tasy::vec2_f32 size;
+    };
+    lua_state.value().new_usertype<adding_button_text_struct>("Button",
+        sol::constructors<adding_button_text_struct()>(),
+        "panel", &adding_button_text_struct::pan,
+        "idle_image", &adding_button_text_struct::idle_image,
+        "hover_image", &adding_button_text_struct::hover_image,
+        "pressed_image", &adding_button_text_struct::pressed_image,
+        "visible", &adding_button_text_struct::visible,
+        "center", &adding_button_text_struct::center,
+        "pos", &adding_button_text_struct::pos,
+        "size", &adding_button_text_struct::size
+    );
+    lua_component_registry.register_component_type<adding_button_text_struct>("button",
+        [engine](tasy::entity ent, adding_button_text_struct data)
         {
             (void)engine;
             tasy::panel scene_id = data["scene_id"];
@@ -321,6 +414,23 @@ void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
     );
 
     //______________Image2D______________
+    struct adding_image2d_text_struct {
+        tasy::panel pan;
+        std::string image_path;
+        bool visible;
+        bool center;
+        tasy::vec2_f32 pos;
+        tasy::vec2_f32 size;
+    };
+    lua_state.value().new_usertype<adding_image2d_text_struct>("Image2D",
+        sol::constructors<adding_image2d_text_struct()>(),
+        "panel", &adding_image2d_text_struct::pan,
+        "image_path", &adding_image2d_text_struct::image_path,
+        "visible", &adding_image2d_text_struct::visible,
+        "center", &adding_image2d_text_struct::center,
+        "pos", &adding_image2d_text_struct::pos,
+        "size", &adding_image2d_text_struct::size
+    );
 
     lua_state.value().new_usertype<tasy::image2d>("Image2d");
 
@@ -372,20 +482,53 @@ void tasy::lua_user::initialize_UI_component_lua(tasy::engine* engine)
         }
     );
 
-    //______________Rect______________
+    struct adding_ui_text_struct {
+        tasy::panel pan;
+        float char_height;
+        std::string text;
+        std::string font_path;
+        tasy::vec4_f32 color;
+        bool visible;
+        bool center;
+        tasy::vec2_f32 pos;
+        tasy::vec2_f32 size;
+    };
 
-    //lua_state.value().new_usertype<tasy::rect>("Rect",
-    //    sol::constructors<tasy::rect(vec2_f32, vec2_f32, bool)>(),
-    //    "position", &tasy::rect::position,
-    //    "scale", &tasy::rect::scale,
-    //    "center", &tasy::rect::center
-    //);
+    lua_state.value().new_usertype<adding_ui_text_struct>("UIText",
+        sol::constructors<adding_ui_text_struct()>(),
+        "panel", &adding_ui_text_struct::pan,
+        "char_height", &adding_ui_text_struct::char_height,
+        "text", &adding_ui_text_struct::text,
+        "font_path", &adding_ui_text_struct::font_path,
+        "color", &adding_ui_text_struct::color,
+        "visible", &adding_ui_text_struct::visible,
+        "center", &adding_ui_text_struct::center,
+        "pos", &adding_ui_text_struct::pos,
+        "size", &adding_ui_text_struct::size
+    );
 
-    //lua_component_registry.register_component_type<tasy::rect>("rect",
-    //    [engine](tasy::entity ent, tasy::rect data) {
-    //        engine->add_component<tasy::rect>(ent, data);
-    //    }
-    //);
+    lua_component_registry.register_component_type<adding_ui_text_struct>("uitext",
+        [engine](tasy::entity ent, adding_ui_text_struct data) {
+
+            tasy::uitext uitxt = tasy::uitext{
+                    data.text,
+                    data.font_path,
+                    data.char_height,
+                    data.color,
+                    data.visible
+            };
+
+            engine->add_component<tasy::uitext>(
+                ent,
+                data.pan,
+                uitxt,
+                data.pos,
+                data.size,
+                data.visible,
+                data.center
+            );
+        }
+    );
 }
 
 void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
@@ -576,10 +719,12 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
     );
 }
 
-void tasy::lua_user::init(tasy::engine* engine) {
-    tasy::LuaBinder::init_lua(lua_state.value());
+bool tasy::lua_user::init(tasy::engine* engine) {
+    if (!tasy::LuaBinder::init_lua(lua_state.value()))
+        return false;
 
     initialize_engine_component_lua(engine);
+    return true;
 }
 
 void tasy::lua_user::initialize_engine_component_lua(tasy::engine* engine)

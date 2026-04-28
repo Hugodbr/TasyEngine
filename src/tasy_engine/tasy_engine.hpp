@@ -36,12 +36,20 @@ namespace tasy {
         BANK, // Music
     };
     struct engine {
-
+        /**
+         * 
+         */
+        static bool init();
+        /**
+        * 
+        */
+        static void release();
+    private:
         /**
          * Called once at the the start of the engine main
          */
-        void init();
-
+        bool initPriv();
+    public:
         /**
          * Called once each frame until the game is ordered to stop
          */
@@ -52,6 +60,9 @@ namespace tasy {
          */
         void fixed_update();
 
+        /**
+         * Returns 
+         */
         TASY_API static engine& get_engine();
 
         // Prevent copying and assignment
@@ -62,7 +73,7 @@ namespace tasy {
 
         void set_target_fps(int fps);
 
-        void cleanup();
+        bool cleanup();
 
 #pragma region resources
 
@@ -533,6 +544,7 @@ namespace tasy {
         inline double get_t() const { return t; }
     private:
         engine() = default; // Constructor privado por defecto para el singleton
+        static engine* _singleton;
 
         std::chrono::steady_clock::time_point last_frame_time_stamp;
 
@@ -559,7 +571,7 @@ namespace tasy {
         bool game_should_continue = true;
         HMODULE game_plugin;
         //Type definition of all the functions the engine will call from the game
-        typedef void game_function(tasy::engine*);
+        typedef bool game_function(tasy::engine*);
         game_function* init_game=nullptr;
         game_function* update_game=nullptr;
         game_function* end_game=nullptr;

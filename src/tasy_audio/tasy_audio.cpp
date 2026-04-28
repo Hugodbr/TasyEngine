@@ -7,31 +7,35 @@
 
 namespace tasy {
 
-    void audio::init() {
+    bool audio::init() {
         FMOD::System *fmod{nullptr};
-        if (FMOD::System_Create(&fmod) != FMOD_OK) tasy_unlikely {
-            tasy::debugbreak_fail_message("[tasy_audio] FMOD::System_Create failed");
+        if (FMOD::System_Create(&fmod) != FMOD_OK) {
+            std::cerr << "[tasy_audio] FMOD::System_Create failed\n";
+            return false;
         }
         system.reset(fmod);
 
         if (fmod->init(512, FMOD_INIT_NORMAL, nullptr) != FMOD_OK) {
-            tasy::debugbreak_fail_message("[tasy_audio] fmod->init failed");
+            std::cerr << "[tasy_audio] fmod->init failed\n";
+            return false;
         }
 
         FMOD::Studio::System *studio{nullptr};
         if (FMOD::Studio::System::create(&studio) != FMOD_OK) {
-            tasy::debugbreak_fail_message("[tasy_audio] FMOD::System::create failed");
+            
+            return false;
         }
-
-
         S_system.reset(studio);
+
         S_system->getCoreSystem(&fmod);
         system.reset(fmod);
         if (S_system->initialize(32, FMOD_STUDIO_INIT_LIVEUPDATE, FMOD_INIT_PROFILE_ENABLE, NULL) != FMOD_OK) {
-            tasy::debugbreak_fail_message("[tasy_audio] S_system->initialize failed");
+            std::cerr << "[tasy_audio] S_system->initialize failed\n";
+            return false;
         }
 
         root = "assets/Sound/";
+        return true;
     }
     
     void audio::close() {

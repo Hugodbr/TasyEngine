@@ -41,14 +41,14 @@ namespace tasy
 	{
 		bool success = false;
 
-		if (m_initialized) {
-			std::cout << "Already initialized physics system" << std::endl;
-		}
-		else {
-			m_physics_engine = physics_engine;
-			m_initialized = true;
-			success = true;
-		}
+		//Solo se puede llamar una vez a esta funcion
+		//Si ya esta a true es un error de programacion se ha llamado a la funcion 2 veces
+		assert(!m_initialized);
+		
+		m_physics_engine = physics_engine;
+		m_initialized = true;
+		success = true;
+
 		return success;
 	}
 

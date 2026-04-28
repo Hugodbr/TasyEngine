@@ -8,9 +8,9 @@ namespace tasy {
     /**
      * It is not recommended to use this function manually in most cases, see expect or debugbreak instead. Most of tasy_error functions call it underneath
      * This function should only be used if calling this function means an error has ocurred. And if you need this, it is recommended to call debugbreak_unreachable instead.
-     * 
+     *
      * This informs the compiler this path should not be taken, and allows it to optimize accordingly
-     * 
+     *
      * An implementation may use this to optimize impossible code branches away (typically, in optimized builds) or to trap them to prevent further execution (typically, in debug builds).
      */
     extern inline constexpr void unreachable(void) noexcept;
