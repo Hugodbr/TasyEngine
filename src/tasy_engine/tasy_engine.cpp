@@ -16,7 +16,7 @@
 #include <backend/components/tasy_node.hpp>
 #include <tasy_speaker.hpp>
 // #include "tasy_lua_binder.hpp"
-
+#include <filesystem>
 
 namespace tasy{
 
@@ -729,6 +729,11 @@ engine* engine::_singleton = nullptr;
         return sound_played;
     }
 
+    TASY_API void engine::play_sound_expect(const tasy::entity entID) {
+        bool sound_played = play_sound(entID);
+        tasy::debugbreak_fail_unless(sound_played, "Failed to play sound. This can be caused by multiple reasons, such as the entity not having a speaker component, or the audio file not being found. Check previous logs for more details.");
+    }
+
     TASY_API void engine::play_event(tasy::entity entID)
     {
         auto& evt = engine_ecs_system.find<tasy::event>(entID);
@@ -743,11 +748,22 @@ engine* engine::_singleton = nullptr;
         return parameter_changed;
     }
 
+    TASY_API void engine::set_event_parameter_expect(tasy::entity entID, const std::string &parameter_name, float f_value) {
+        const bool parameter_changed = set_event_parameter(entID, parameter_name, f_value);
+        tasy::debugbreak_fail_unless(parameter_changed, "Failed to set event parameter. This can be caused by multiple reasons, such as the entity not having an event component, the event not being loaded, or the parameter name being incorrect. Check previous logs for more details.");
+    }
+
     TASY_API bool engine::get_event_parameter(tasy::entity entID, const std::string& parameter_name, float &f_value) {
 
         auto& evt = engine_ecs_system.find<tasy::event>(entID);
         bool parameter_changed = engine_audio.get_event_parameter(audio::event_handle{ evt.instance }, parameter_name, f_value);
         return parameter_changed;
+    }
+    TASY_API float engine::get_event_parameter_expect(tasy::entity entID, const std::string& parameter_name) {
+        float f_value;
+        const bool parameter_changed = get_event_parameter(entID, parameter_name, f_value);
+        tasy::debugbreak_fail_unless(parameter_changed, "Failed to get event parameter. This can be caused by multiple reasons, such as the entity not having an event component, the event not being loaded, or the parameter name being incorrect. Check previous logs for more details.");
+        return f_value;
     }
 
     TASY_API void engine::audio_update()
@@ -895,6 +911,15 @@ engine* engine::_singleton = nullptr;
         engine_lua.load_level(this, level);
     }
 
+    TASY_API bool engine::load_level_ok(const std::string &level) {
+        if (std::filesystem::exists(level)) {
+            load_level(level);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     void engine::unload_level()
     {
         engine_lua.unload_level(this);
@@ -903,6 +928,15 @@ engine* engine::_singleton = nullptr;
     void engine::instantiate(const std::string& path)
     {
         engine_lua.instantiate(this, path);
+    }
+
+    TASY_API bool engine::instantiate_ok(const std::string &path) {
+        if (std::filesystem::exists(path)) {
+            instantiate(path);
+            return true;
+        } else {
+            return false;
+        }
     }
 
 #pragma endregion
