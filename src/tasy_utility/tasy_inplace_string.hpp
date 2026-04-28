@@ -82,6 +82,8 @@ namespace tasy {
 
         inline constexpr char_type& at_mut(size_type idx) noexcept;
         inline constexpr const char_type& at(size_type idx) const noexcept;
+        inline constexpr auto operator[](size_type idx) noexcept -> char_type&;
+        inline constexpr auto operator[](size_type idx) const noexcept -> const char_type&;
 
         inline constexpr void push(char_type value);
         inline constexpr void pop();
@@ -204,6 +206,15 @@ namespace tasy {
     inline constexpr const typename inplace_string<Capacity, Alignment>::char_type&
     inplace_string<Capacity, Alignment>::at(size_type idx) const noexcept {
         return buffer.at(idx);
+    }
+
+    template <std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr auto inplace_string<Capacity, Alignment>::operator[](size_type idx) noexcept -> char_type& {
+        return buffer[idx];
+    }
+    template <std::size_t Capacity, std::align_val_t Alignment>
+    inline constexpr auto inplace_string<Capacity, Alignment>::operator[](size_type idx) const noexcept -> const char_type& {
+        return buffer[idx];
     }
 
     template <std::size_t Capacity, std::align_val_t Alignment>

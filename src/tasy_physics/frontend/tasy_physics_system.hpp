@@ -4,11 +4,6 @@
 #include "frontend/world/tasy_physics_worlds.hpp"
 #include <tasy_ecs.hpp>
 
-/**
-* TODO LIST:
-* - damping, mass, max velocity changes
-*/
-
 namespace tasy {
 
 	// Physics system only stores a physics_engine pointer as data
@@ -16,14 +11,16 @@ namespace tasy {
 
 	class physics_system {
 
-	private:
+		friend struct engine;
+		friend class physics_api;
+
 		physics_engine* m_physics_engine = nullptr;
 		bool m_initialized = false;
 		
 		// Tolerance within which values are considered equal. Used for dirty check
 		static constexpr float tolerance = 0.01f;
 
-	public:
+
 		physics_system();
 		~physics_system();
 
@@ -34,14 +31,11 @@ namespace tasy {
 
 		std::pair<vec3_f32, quaternion_f32> get_next_kinematic_transform(entity entity, double delta_time, tasy::position pos_cmp, tasy::velocity vel_cmp, tasy::orientation ori_cmp, tasy::acceleration acc_cmp, tasy::rigidbody_kinematic rb_kin_cmp);
 
-	private:
+
 		// =======================================================================================================
-		// METHODS
-		// =======================================================================================================
-		// Consumes all add physics components commands
-		// ! IMPORTANT: the add component command is not about adding the tasy::component, its purpose is calling the physics engine to create the physx actor at the backend! The component as ECS sees is already added.
-		// Has submethods
-		void consume_add_components_commands(physics_world &physical_world);
+		
+		// Create actors for entities that don't have it yet.
+		void resolve_dirty_bodies(ecs& engine_ecs_system, physics_world& physical_world);
 
 		// Checks all dirty components through ECS queries in each of its submethods and produces commands.
 		// NOTE: only entities with a physical component (rigidbody, collider) should be checked
@@ -53,8 +47,10 @@ namespace tasy {
 		// Has submethods
 		void consume_commands(physics_world &physical_world);
 
+		// 
+		void resolve_dirty_materials(ecs& engine_ecs_system, physics_world& physical_world);
+
 		//
-		
 		void integrate_kinematic_bodies(ecs& engine_ecs_system);
 
 		// Clear all debug data
@@ -80,11 +76,13 @@ namespace tasy {
 		// =======================================================================================================
 		// SUBMETHODS
 		// =======================================================================================================
+		
+		// Verifies entities with rigidbody component that have no actor representation
+		void process_dirty_rigidbodies(ecs& engine_ecs_system, physics_world& physical_world);
+
 		// Consume add component commands
 		void consume_add_rigidbody_commands(physics_world &physical_world);
-		void consume_add_material_commands(physics_world &physical_world);
-		void consume_add_sensor_commands(physics_world &physical_world);
-		void consume_add_collider_commands(physics_world &physical_world);
+
 
 		// Process dirty Components TO PRODUCE commands
 		//
@@ -92,16 +90,23 @@ namespace tasy {
 		void process_dirty_velocities(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_accelerations(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_orientation(ecs& engine_ecs_system, physics_world &physical_world);
-		void process_dirty_materials(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_max_velocities(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_damping(ecs& engine_ecs_system, physics_world &physical_world);
 		// TODO: Scale change must be explicit through an API. That API produces the command.
 		//void process_dirty_scale(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_colliders(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_sensors(ecs& engine_ecs_system, physics_world &physical_world);
+		void process_dirty_materials(ecs& engine_ecs_system, physics_world &physical_world);
+
 
 		// Consume commands
 		//
+		//void consume_add_material_commands(physics_world& physical_world);
+		//void consume_add_sensor_commands(physics_world& physical_world);
+		//void consume_add_collider_commands(physics_world& physical_world);
+		//
+		void consume_clear_forces_commands(physics_world &physical_world);
+		void consume_clear_torques_commands(physics_world &physical_world);
 		void consume_add_force_commands(physics_world &physical_world);
 		void consume_add_torque_commands(physics_world &physical_world);
 		void consume_position_change_commands(physics_world &physical_world);
@@ -113,9 +118,9 @@ namespace tasy {
 		void consume_mass_change_commands(physics_world& pw);
 		void consume_damping_change_commands(physics_world& pw);
 		void consume_max_velocity_change_commands(physics_world& pw);
-		void consume_material_change_commands(physics_world& pw);
 		void consume_collider_change_commands(physics_world& pw);
 		void consume_sensor_change_commands(physics_world& pw);
+		void consume_material_change_commands(physics_world& pw);
 		void consume_entity_change_commands(physics_world &physical_world);
 
 	};

@@ -352,6 +352,19 @@ namespace tasy {
         return os;
     }
 
+
+    inline constexpr quaternion_f32 make_quaternion_f32_identity() {
+        return quaternion_f32::identity;
+    }
+    inline constexpr quaternion_f32 make_quaternion_f32(float i, float j, float k, float r) {
+        return quaternion_f32{i, j, k, r};
+    }
+    inline constexpr versor_f32 make_versor_f32_identity() {
+        return versor_f32::identity;
+    }
+    inline versor_f32 make_versor_f32(float i, float j, float k, float r) {
+        return versor_f32{i, j, k, r};
+    }
 }
 
 #endif

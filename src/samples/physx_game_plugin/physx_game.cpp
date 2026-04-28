@@ -49,10 +49,10 @@ namespace game_physics_updated {
 
         for (int i = 0; i < 4; ++i) {
             auto ent = engine.create_entity();
-            engine.add_component<tasy::rendering_entity>(ent, "cube.mesh");
+            engine.add_component_bundle_rendering_entity_aabb(ent, {"cube.mesh"});
             tasy::vec3_f32 my_vec{ (i == 0) * 1.5f, (i == 1) * 1.5f, (i == 2) * 1.5f };
-            engine.add_component<tasy::position>(ent, my_vec);
-            engine.add_component<tasy::scale>(ent, tasy::vec3_f32{ 1.0f,1.0f,1.0f });
+            engine.emplace_component<tasy::position>(ent, my_vec);
+            engine.emplace_component<tasy::scale>(ent, tasy::vec3_f32{ 1.0f,1.0f,1.0f });
         }
     }
 
@@ -122,7 +122,14 @@ namespace game_physics_updated {
 
             
             //CREATE CAMARA
-            engine.add_component<tasy::camera>(THE_CAMERA = engine.create_entity_with_transform());
+            THE_CAMERA = engine.create_entity();
+            engine.add_component_bundle_transform(
+                THE_CAMERA,
+                tasy::vec3_f32{ 0,0,0 },
+                tasy::quaternion_f32::identity,
+                tasy::vec3_f32{ 1.0f,1.0f,1.0f }
+            );
+            auto [cam, node] = engine.add_component_bundle_camera(THE_CAMERA, {45.0f, 0.1f, 1000.0f});
 
             auto& cam_d = engine.find_component<tasy::camera>(THE_CAMERA);
             cam_d.fov = 45.0f;
@@ -134,7 +141,7 @@ namespace game_physics_updated {
 
             //==============================================================================================
             //CREATE LIGHT
-            engine.add_component<tasy::light>(THE_CAMERA, tasy::light::LT_POINT, tasy::vec3_f32{ 1.0f,1.0f,1.0f }, 10000.0f);
+            engine.add_component_light(THE_CAMERA, {tasy::vec3_f32{ 1.0f,1.0f,1.0f }, 10000.0f, tasy::light::LT_POINT}, node);
 
             //engine.set_sky_dome("assets/2D/towers.jpg", 10, 1);
             //engine.look_towards_direction(THE_CAMERA, { 1,1,1 });
@@ -167,9 +174,7 @@ namespace game_physics_updated {
 #endif
 
 
-#if defined(THIRD_PERSON_CAMERA)
-            update_third_person_camera();
-#endif
+
         }
 
         __declspec(dllexport) void fixed_update_game() 
@@ -190,7 +195,9 @@ namespace game_physics_updated {
                 sky::dynamic::velocity::fixed_update();
     #endif
 #endif
-
+#if defined(THIRD_PERSON_CAMERA)
+                update_third_person_camera();
+#endif
         }
 
         __declspec(dllexport) void end_game()

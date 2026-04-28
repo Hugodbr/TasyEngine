@@ -22,9 +22,9 @@ namespace tasy
 		// Command buffers
 		// ========================================================================
 		// components
-		std::vector<add_collider_cmd> add_collider_cmd_buffer {};
-		std::vector<add_sensor_cmd> add_sensor_cmd_buffer {};
-		std::vector<add_material_cmd> add_material_cmd_buffer {};
+		//std::vector<add_collider_cmd> add_collider_cmd_buffer {};
+		//std::vector<add_sensor_cmd> add_sensor_cmd_buffer {};
+		//std::vector<add_material_cmd> add_material_cmd_buffer {};
 
 		std::vector<add_rb_static_cmd> add_rb_static_cmd_buffer {};
 		std::vector<add_rb_dynamic_cmd> add_rb_dynamic_cmd_buffer {};

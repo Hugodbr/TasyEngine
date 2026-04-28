@@ -2,6 +2,7 @@
 #include <tasy_position.hpp>
 #include <tasy_orientation.hpp>
 #include <tasy_scale.hpp>
+#include <tasy_aabb.hpp>
 #include <tasy_rect.hpp>
 #include <tasy_button.hpp>
 
@@ -137,93 +138,55 @@ namespace tasy {
         }
     }
 
-    void rendering_frontend::create_node(tasy::ecs& ecs, tasy::entity ent, bool visible)
-    {
-		ecs.add_component<tasy::node>(ent, tasy::node(backend.create_node(visible), visible));
+
+    auto rendering_frontend::create_component_node_visible(tasy::ecs &ecs, const tasy::entity ent) -> tasy::node & {
+        return ecs.emplace_component<tasy::node>(ent, tasy::node{backend.create_node(true), true});
+    }
+    auto rendering_frontend::create_component_node_invisible(tasy::ecs &ecs, const tasy::entity ent) -> tasy::node &{
+        return ecs.emplace_component<tasy::node>(ent, tasy::node{backend.create_node(false), false});
     }
 
-    void rendering_frontend::create_camera(tasy::ecs& ecs, tasy::entity ent, float fov, float near_plane_distance, float far_plane_distance)
-    {
-        if (!ecs.has_component<tasy::node>(ent)) {
-            create_node(ecs, ent);
-        }
-        tasy::camera cam_component{ 
-            backend.create_camera(
-                ecs.find<tasy::node>(
-                    
-                    ent
-                ).node_id,
-                fov, 
-                near_plane_distance, 
-                far_plane_distance
-            ), 
-            fov, 
-            near_plane_distance, 
-            far_plane_distance 
-        };
-        ecs.add_component<tasy::camera>(ent, cam_component);
+    auto rendering_frontend::create_component_camera(tasy::ecs &ecs, const tasy::entity ent, const tasy::camera_descriptor &cam_desc, const tasy::node &node) -> tasy::camera & {
+        return ecs.emplace_component<tasy::camera>(ent, tasy::camera{
+            backend.create_camera(node.node_id, cam_desc.fov, cam_desc.near_plane_distance, cam_desc.far_plane_distance),
+            cam_desc.fov,
+            cam_desc.near_plane_distance,
+            cam_desc.far_plane_distance
+        });
     }
-
-    void rendering_frontend::create_light(tasy::ecs& ecs, tasy::entity ent, 
-        tasy::light::types light_type, 
-        vec3_f32 light_color, 
-        float range)
-    {
-        if (!ecs.has_component<tasy::node>(ent)) {
-            create_node(ecs, ent);
-        }
-
-        light light_component{ backend.create_light(
-                ecs.find<tasy::node>(
-                    
-                    ent
-                ).node_id,
-                light_type,
-                light_color,
-                range
-			), light_type, light_color, range };
-
-        ecs.add_component<tasy::light>(ent, light_component);
+    auto rendering_frontend::create_component_light(
+        tasy::ecs &ecs, const tasy::entity ent, const tasy::light_descriptor &light_desc, const tasy::node &node
+    ) -> tasy::light & {
+        return ecs.emplace_component<tasy::light>(ent, tasy::light{
+            backend.create_light(node.node_id, light_desc.light_type, light_desc.color, light_desc.range),
+            light_desc.color,
+            light_desc.range,
+            light_desc.light_type
+        });
     }
-
-    void rendering_frontend::create_rendering_entity(tasy::ecs& ecs, tasy::entity ent, const std::string& mesh_name)
-    {
-        if (!ecs.has_component<tasy::node>(ent)) {
-            create_node(ecs, ent);
-        }
-		tasy::node& node = ecs.find<tasy::node>(ent);
-
-        if (mesh_name.size() > tasy::rendering_entity::max_name_size) {
-            tasy::debugbreak_fail_message("El nombre de la malla sobrepasa el límite de caracteres establecido por tasy::rendering_entity::max_mesh_name_size");
-        }
-
-        rendering_entity render_entity = backend.create_entity(node.node_id, mesh_name);
-        ecs.add_component<tasy::rendering_entity>(ent, render_entity);
+    auto rendering_frontend::create_component_rendering_entity(
+        tasy::ecs &ecs, tasy::entity ent_id, const tasy::rendering_entity_descriptor &desc, const tasy::node &node
+    ) -> tasy::rendering_entity & {
+        return ecs.emplace_component<tasy::rendering_entity>(
+            ent_id,
+            backend.create_entity(node.node_id, tasy::make_string(desc.mesh_name))
+        );
     }
-
-    void rendering_frontend::create_world_image(tasy::ecs& ecs, tasy::entity ent_id, const std::string& texture_name)
-    {
-        if (!ecs.has_component<tasy::node>(ent_id)) {
-            create_node(ecs, ent_id);
-        }
-        tasy::node& node = ecs.find<tasy::node>(ent_id);
-
-        if (texture_name.size() > tasy::world_image::max_name_size) {
-            tasy::debugbreak_fail_message("El nombre de la malla sobrepasa el límite de caracteres establecido por tasy::rendering_entity::max_mesh_name_size");
-        }
-        ecs.add_component<tasy::world_image>(ent_id, backend.create_world_image(node.node_id, texture_name));
+    auto rendering_frontend::create_component_world_image(
+        tasy::ecs &ecs, tasy::entity ent_id, const tasy::world_image_descriptor &desc, const tasy::node &node
+    ) -> tasy::world_image & {
+        return ecs.emplace_component<tasy::world_image>(
+            ent_id,
+            backend.create_world_image(node.node_id, tasy::make_string(desc.image_name))
+        );
     }
-
-
-    void rendering_frontend::create_particle_generator(tasy::ecs& ecs, tasy::entity ent_id, particle_generator& particle_gen_data)
-    {
-        if (!ecs.has_component<tasy::node>(ent_id)) {
-            create_node(ecs, ent_id);
-        }
-        tasy::node& node = ecs.find<tasy::node>(ent_id);
-
-        backend.create_particle_generator(node.node_id, particle_gen_data);
-        ecs.add_component<tasy::particle_generator>(ent_id, particle_gen_data);
+    auto rendering_frontend::create_component_particle_generator(
+        tasy::ecs &ecs, tasy::entity ent_id, const tasy::particle_generator_descriptor &desc, const tasy::node &node
+    ) -> tasy::particle_generator & {
+        return ecs.emplace_component<tasy::particle_generator>(
+            ent_id,
+            backend.create_particle_generator(node.node_id, desc)
+        );
     }
 
     void rendering_frontend::erase_node(tasy::ecs& ecs, tasy::entity ent)
@@ -330,6 +293,10 @@ namespace tasy {
         return window_height;
     }
 
+    auto rendering_frontend::bounding_box_size(const tasy::rendering_entity &entity) const -> tasy::vec3_f32 {
+        return backend.get_bounding_box_size(entity.rendering_entity_id);
+    }
+
     void rendering_frontend::set_as_main_camera(tasy::ecs& ecs, tasy::entity ent)
     {
         debugbreak_fail_if(!ecs.has_component<tasy::camera>(ent), "Esta entidad no tiene una camara");
@@ -338,98 +305,27 @@ namespace tasy {
         
     }
 
-    void rendering_frontend::add_image(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const std::string& image_name, const bool visible)
-    {
-        tasy::debugbreak_fail_if(!ecs.has_component<tasy::rect>(ent), "Intentando añadir imagen a una entidad sin un componente tasy::rect");
-        tasy::rect& rect = ecs.find<tasy::rect>(ent);
-
-        debugbreak_fail_if(image_name.size() >= 32, "El nombre de la imagen es demasiado largo, puede ser como mucho de 32 caracteres");
-
-        ecs.add_component<tasy::image2d>(
-            
-            ent,
-            backend.add_image(scene_id, image_name, rect, visible)
+    auto rendering_frontend::create_component_image_visible(
+        tasy::ecs &ecs, const tasy::entity entity, const panel scene, const tasy::image_descriptor &descriptor, const tasy::rect &rect
+    ) -> tasy::image2d & {
+        return ecs.emplace_component<tasy::image2d>(
+            entity,
+            backend.add_image(scene, tasy::make_string(descriptor.image_path), rect, true)
+        );
+    }
+    auto rendering_frontend::create_component_image_invisible(
+        tasy::ecs &ecs, const tasy::entity entity, const panel scene, const tasy::image_descriptor &descriptor, const tasy::rect &rect
+    ) -> tasy::image2d & {
+        return ecs.emplace_component<tasy::image2d>(
+            entity,
+            backend.add_image(scene, tasy::make_string(descriptor.image_path), rect, false)
         );
     }
 
-    void rendering_frontend::add_image(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const std::string& image_name, const vec2_f32 pos, const vec2_f32 size, const bool visible, const bool center)
+    auto rendering_frontend::create_component_uitext(
+        tasy::ecs &ecs, tasy::entity entity, const panel scene_id, const uitext_descriptor &text, const rect &rect) -> tasy::uitext &
     {
-        if (!ecs.has_component<tasy::rect>(ent)) {
-            ecs.add_component<tasy::rect>(ent, pos, size, center);
-        }
-        else {
-            tasy::rect& rect = ecs.find<tasy::rect>(ent);
-            rect.center = center;
-            rect.position = pos;
-            rect.scale = size;
-        }
-        add_image(ecs, ent, scene_id, image_name, visible);
-    }
-    void rendering_frontend::add_button(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image, bool visible)
-    {
-        if (!ecs.has_component<tasy::image2d>(ent)) {
-            add_image(ecs,ent,scene_id, default_image, visible);
-        }
-        else {
-            tasy::image2d& img = ecs.find<tasy::image2d>(ent);
-            img.name = default_image;
-            img.visible = visible;
-        }
-        
-        tasy::button but = tasy::button{};
-        but.idle_texture = default_image;
-        but.hover_texture = hovering_image;
-        but.pressed_texture = clicked_image;
-        ecs.add_component<tasy::button>(ent, but);
-    }
-    void rendering_frontend::add_button(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, const std::string& default_image, const std::string& hovering_image, const std::string& clicked_image, const vec2_f32 pos, const vec2_f32 size, const bool visible, const bool center)
-    {
-        if (!ecs.has_component<tasy::rect>(ent)) {
-            add_image(ecs, ent, scene_id, default_image, pos,size,visible,center);
-        }
-        else {
-            tasy::rect& rect = ecs.find<tasy::rect>(ent);
-            rect.center = center;
-            rect.position = pos;
-            rect.scale = size;
-
-            tasy::image2d& img = ecs.find<tasy::image2d>(ent);
-            img.name = default_image;
-            img.visible = visible;
-        }
-
-        tasy::button but = tasy::button{};
-        but.idle_texture = default_image;
-        but.hover_texture = hovering_image;
-        but.pressed_texture = clicked_image;
-        ecs.add_component<tasy::button>(ent, but);
-    }
-    void rendering_frontend::add_text(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, uitext& text, const bool visible)
-    {
-        tasy::debugbreak_fail_if(!ecs.has_component<tasy::rect>(ent), "Intentando añadir imagen a una entidad sin un componente tasy::rect");
-        tasy::rect& rect = ecs.find<tasy::rect>(ent);
-
-        debugbreak_fail_if(text.text.size() >= tasy::uitext::text_max_length, "El nombre de la imagen es demasiado largo, puede ser como mucho de 32 caracteres");
-
-        backend.add_text(scene_id, text, rect, visible);
-
-        ecs.add_component<tasy::uitext>(
-            
-            ent,
-            text
-        );
-    }
-    void rendering_frontend::add_text(tasy::ecs& ecs, tasy::entity ent, const panel scene_id, uitext& text, const vec2_f32 pos, const vec2_f32 size, const bool visible, const bool center)
-    {
-        if (!ecs.has_component<tasy::rect>(ent)) {
-            ecs.add_component<tasy::rect>(ent, pos, size, center);
-        }
-        else {
-            tasy::rect& rect = ecs.find<tasy::rect>(ent);
-            rect.center = center;
-            rect.position = pos;
-            rect.scale = size;
-        }
-        add_text(ecs, ent, scene_id, text, visible);
+        auto text_result = backend.add_text(scene_id, text, rect);
+        return ecs.emplace_component<tasy::uitext>(entity, std::move(text_result));
     }
 }
