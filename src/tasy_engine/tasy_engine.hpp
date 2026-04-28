@@ -76,6 +76,7 @@ namespace tasy {
 
         void set_target_fps(int fps);
 
+        // TODO: Use RAII
         bool cleanup();
 
 #pragma region resources
@@ -134,12 +135,14 @@ namespace tasy {
                 }
             }
             else{
-                tasy::debugbreak_fail_message("resource_type in call to load is not a valid TASY_RESOURCE_TYPE");
+                tasy::unimplemented_fail("resource_type in call to load is not a valid TASY_RESOURCE_TYPE");
             }
-
-            if (!load_result) tasy::debugbreak_fail_message("Failed to load resource named \"" + std::string("en proceso") + "\"");
-
             return load_result;
+        }
+        template <typename T>
+        void load_expect(const T& component, TASY_RESOURCE_TYPE resource_type) {
+            const bool result = load<T>(component, resource_type);
+            tasy::debugbreak_fail_if(!result, "Failed to load resource. Check the resource name and type, and check if the resource exists in the expected path");
         }
 
 #pragma endregion
