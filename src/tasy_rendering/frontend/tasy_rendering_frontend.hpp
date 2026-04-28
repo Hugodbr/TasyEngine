@@ -18,7 +18,7 @@ namespace tasy {
 	struct rendering_frontend {
 		//friend struct engine;
 
-		void init(tasy::ecs& ecs);
+		bool init(tasy::ecs& ecs);
 		void update(tasy::ecs& ecs, double delta_time);
 		void cleanup(tasy::ecs& ecs);
 

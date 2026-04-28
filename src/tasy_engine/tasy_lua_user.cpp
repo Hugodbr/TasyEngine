@@ -630,10 +630,12 @@ void tasy::lua_user::initialize_physics_component_lua(tasy::engine* engine)
     );
 }
 
-void tasy::lua_user::init(tasy::engine* engine) {
-    tasy::LuaBinder::init_lua(lua_state.value());
+bool tasy::lua_user::init(tasy::engine* engine) {
+    if (!tasy::LuaBinder::init_lua(lua_state.value()))
+        return false;
 
     initialize_engine_component_lua(engine);
+    return true;
 }
 
 void tasy::lua_user::initialize_engine_component_lua(tasy::engine* engine)

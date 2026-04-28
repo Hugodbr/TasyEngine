@@ -47,12 +47,19 @@ namespace tasy{
         return CallWindowProc(data->previous_procedure, hwnd, msg, wparam, lparam);
     */
     }
-    void rendering_backend_ogre::init_ogre(){
+    bool rendering_backend_ogre::init_ogre(){
         std::cout << "Ogre Root: " << static_cast<const void*>(&root) << std::endl;
         // set up resources
         // Load resource paths from config file
         Ogre::ConfigFile configuration_file{};
-        configuration_file.load("resources.cfg");
+
+        try {
+            configuration_file.load("resources.cfg");
+        }
+        catch (const std::exception& ) {
+            std::cerr << "Error cargando resources.cfg:\n";
+            return false;
+        }
 
         // Go through all sections & settings in the file
         const Ogre::ConfigFile::SettingsBySection_ &grouped_settings = configuration_file.getSettingsBySection();
@@ -84,9 +91,14 @@ namespace tasy{
             tasy::debugbreak_fail_message(
                 "Error: OpenGL 3+ Rendering Subsystem not found among available renderers in call to rendering_backend_ogre::init_ogre"
             );
+            return false;
         }
         root.setRenderSystem(*renderer);
         window = root.initialise(true);
+        if (!window) {
+            std::cerr << "Error: no se pudo inicializar la ventana de Ogre\n";
+            return false;
+        }
         std::cout << "Ogre Render Window: " << static_cast<const void*>(window) << std::endl;
         
     #ifdef OGRE_BUILD_COMPONENT_RTSHADERSYSTEM
@@ -98,19 +110,32 @@ namespace tasy{
             tasy::debugbreak_fail_message(
                 "Fatal error: Could not initialize Runtime Shader Generator."
 			);
+            return false;
         }
     #endif
 
 
         window_handler = nullptr;
         window->getCustomAttribute("WINDOW", &window_handler);
+        if (!window_handler) {
+            std::cerr << "Error: no se pudo obtener el WNDPROC original\n";
+            return false;
+        }
+
         data = window_procedure_userdata{
             reinterpret_cast<WNDPROC>(GetWindowLongPtr(window_handler, GWLP_WNDPROC)),
             false,
             this
         };
-        SetWindowLongPtr(window_handler, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&data));
-        SetWindowLongPtr(window_handler, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(window_procedure));
+
+        if (!SetWindowLongPtr(window_handler, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&data))) {
+            std::cerr << "Error: no se pudo asignar GWLP_USERDATA\n";
+            return false;
+        }
+        if (!SetWindowLongPtr(window_handler, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(window_procedure))) {
+            std::cerr << "Error: no se pudo reemplazar el WNDPROC\n";
+            return false;
+        }
         Ogre::ResourceGroupManager::getSingleton().initialiseAllResourceGroups();
 
         //UI----------------------------------------------------
@@ -121,8 +146,15 @@ namespace tasy{
         //------------------------------------------------------
 
         //Initialize storages
-        scene_storage.push_back(root.createSceneManager());
+        auto* raw_scene = root.createSceneManager();
+        if (!raw_scene) {
+            std::cerr << "Error: no se pudo crear el SceneManager de Ogre\n";
+            return false;
+        }
+
+        scene_storage.push_back(raw_scene);
         auto new_scene = scene_storage.at(0);
+
         new_scene->addRenderQueueListener(overlay_system);
         Ogre::RTShader::ShaderGenerator::getSingleton().addSceneManager(new_scene);
 
@@ -133,10 +165,22 @@ namespace tasy{
         entity_storage.push_back_scene();
 		world_image_storage.push_back_scene();
 
-        gizmo_node = scene_storage.at(0)->getRootSceneNode()->createChildSceneNode();
+        auto* root_node = scene_storage.at(0)->getRootSceneNode();
+        if (!root_node) {
+            std::cerr << "Error: no se pudo obtener el nodo raíz de la escena\n";
+            return false;
+        }
+
+        gizmo_node = root_node->createChildSceneNode();
+        if (!gizmo_node) {
+            std::cerr << "Error: no se pudo crear el gizmo node\n";
+            return false;
+        }
         
 		load_default_resources();
         create_base_plane_mesh();
+
+        return true;
     }
 
     void rendering_backend_ogre::update(){

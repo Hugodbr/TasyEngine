@@ -91,7 +91,7 @@ namespace tasy{
          * Constructor vacio, crea el nodo root de ogre
          */
         rendering_backend_ogre();
-        void init_ogre();
+        bool init_ogre();
         void update();
         void end_ogre();
 

@@ -32,7 +32,7 @@ namespace tasy {
 		void initialize_physics_component_lua(tasy::engine* engine);
 
 	public:
-		void init(tasy::engine* engine);
+		bool init(tasy::engine* engine);
 
 		void initialize_engine_component_lua(tasy::engine* engine);
 

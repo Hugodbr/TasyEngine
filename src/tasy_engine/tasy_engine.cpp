@@ -65,21 +65,42 @@ engine* engine::_singleton = nullptr;
                 ecs::COLLISION_ID
             }
         );
-        engine_rendering_system.init(engine_ecs_system);
+        
+        if (!engine_rendering_system.init(engine_ecs_system)) {
+            std::cerr << "No se ha podido inicializar el sistema de renderizado\n";
+            return false;
+        }
 
         //// TODO: Inicializamos el OverlaySystem (esto es lo que estaba en ogre_main_loop)
         //auto overlay_system = std::make_unique<Ogre::OverlaySystem>();
         //scene_manager->addRenderQueueListener(overlay_system.get());
 
-        engine_audio.init();
-        engine_input.init(engine_rendering_system.get_window());
+        if (!engine_audio.init()) {
+            std::cerr << "No se ha podido inicializar el sistema de audio\n";
+            return false;
+        }
+
+        if (!engine_input.init(engine_rendering_system.get_window())) {
+            std::cerr << "No se ha podido inicializar el sistema de Input\n";
+            return false;
+        }
+        
 
         // Physics
-        engine_physics_engine.init(time_between_fixed_updates);
-        engine_physics_system.init(&engine_physics_engine);
+        if (!engine_physics_engine.init(time_between_fixed_updates)) {
+            std::cerr << "No se ha podido inicializar las fisicas\n";
+            return false;
+        }
+        if (!engine_physics_system.init(&engine_physics_engine)) {
+            std::cerr << "No se ha podido inicializar el sistema de fisicas\n";
+            return false;
+        }
 
         // - PHYSX TEST. DO NOT ERASE
-        engine_physics_engine.create_scene();
+        if (!engine_physics_engine.create_scene()) {
+            std::cerr << "No se ha podido inicializar la escena de fisicas\n";
+            return false;
+        }
         //engine_physics_engine.create_rigid_dynamic(1);
         //engine_physics_engine.attach_collider(1, box_geometry(10.0f, 10.0f, 10.0f));
         //engine_physics_engine.set_position(1, { 0.0f, 40.0f, 0.0f });
@@ -94,7 +115,10 @@ engine* engine::_singleton = nullptr;
 
 
         // LUA
-        engine_lua.init(this);
+        if (!engine_lua.init(this)) {
+            std::cerr << "No se ha podido inicializar el sistema de Lua\n";
+            return false;
+        }
 
         //LOAD GAME
         // FIXME: define these (this conditional logic) in helper module
@@ -110,15 +134,33 @@ engine* engine::_singleton = nullptr;
             //return debugbreak_fail_message("A game plugin could not be loaded");
             std::cerr << "A game plugin could not be loaded\n";
             return false;
-        }else{
-            init_game = (game_function*)GetProcAddress(game_plugin, "init_game");
-            update_game = (game_function*)GetProcAddress(game_plugin, "update_game");
-            end_game = (game_function*)GetProcAddress(game_plugin, "end_game");
-            fixed_update_game = (game_function*)GetProcAddress(game_plugin, "fixed_update_game");
         }
-        if(init_game) 
-        {   
-            init_game(this);
+
+        init_game = (game_function*)GetProcAddress(game_plugin, "init_game");
+        update_game = (game_function*)GetProcAddress(game_plugin, "update_game");
+        end_game = (game_function*)GetProcAddress(game_plugin, "end_game");
+        fixed_update_game = (game_function*)GetProcAddress(game_plugin, "fixed_update_game");
+        
+        if (!init_game) {
+            std::cerr << "No se encontró 'init_game' en el plugin\n";         
+            return false;
+        }
+        if (!update_game) {
+            std::cerr << "No se encontró 'update_game' en el plugin\n";
+            return false;
+        }
+        if (!end_game) {
+            std::cerr << "No se encontró 'end_game' en el plugin\n";
+            return false;
+        }
+        if (!fixed_update_game) {
+            std::cerr << "No se encontró 'fixed_update_game' en el plugin\n";
+            return false;
+        }
+
+        if (!init_game(this)) {
+            std::cerr << "init_game falló durante la inicialización\n";
+            return false;
         }
 
         last_frame_time_stamp = std::chrono::steady_clock::now();

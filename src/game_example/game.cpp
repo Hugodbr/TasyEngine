@@ -483,7 +483,7 @@ namespace game_physics_updated {
     }
 
     extern "C" {
-        __declspec(dllexport) void init_game(tasy::engine* eng) {
+        __declspec(dllexport) bool init_game(tasy::engine* eng) {
             //init_text_ui_test(eng);
             init_lua_macro_test(eng);
   //          load_level(engine);
@@ -523,8 +523,10 @@ namespace game_physics_updated {
 			//prueba_world_image(engine);
 
             animation_test(eng);
+
+            return true;
         }
-        __declspec(dllexport) void update_game(tasy::engine* eng) {
+        __declspec(dllexport) bool update_game(tasy::engine* eng) {
             (void)eng;
 
             //PLEASE PUT YOUR EXAMPLES IN A FUNCTION BELOW=================================================
@@ -537,13 +539,16 @@ namespace game_physics_updated {
 
 
             //tasy::log(std::to_string(engine->get_dt()));
+            return true;
         }
-        __declspec(dllexport) void end_game(tasy::engine* eng) {
+        __declspec(dllexport) bool end_game(tasy::engine* eng) {
             (void)eng;
             tasy::log("Goodbye from the game!");
+            return true;
         }
-        __declspec(dllexport) void fixed_update_game(tasy::engine* eng) {
+        __declspec(dllexport) bool fixed_update_game(tasy::engine* eng) {
             update_physics_test(eng);
+            return true;
         }
 	}
 }

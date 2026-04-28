@@ -7,9 +7,9 @@
 
 namespace tasy {
 
-    void rendering_frontend::init(tasy::ecs& ecs) {
+    bool rendering_frontend::init(tasy::ecs& ecs) {
         (void)ecs;
-		backend.init_ogre();
+		return backend.init_ogre();
     }
     void rendering_frontend::update(tasy::ecs& ecs, double delta_time) {
         if (update_animations_n_particle_systems) {

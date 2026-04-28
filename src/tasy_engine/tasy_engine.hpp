@@ -603,7 +603,7 @@ namespace tasy {
         bool game_should_continue = true;
         HMODULE game_plugin;
         //Type definition of all the functions the engine will call from the game
-        typedef void game_function(tasy::engine*);
+        typedef bool game_function(tasy::engine*);
         game_function* init_game=nullptr;
         game_function* update_game=nullptr;
         game_function* end_game=nullptr;
