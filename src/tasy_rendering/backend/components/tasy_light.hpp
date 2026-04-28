@@ -17,20 +17,25 @@ struct light{
      * Stores the unique identifier of the camera this entity holds. 
      */
     light_id_t light_id;
+    
+    vec3_f32 color;
+    /**
+     * This is the range in which light has its maximum intensity
+     * After changing this parameter tasy will convey it to the render system at the end of the frame
+     */
+    float range;
     /**
      * Stores which tipe of light this is. 
      * Cannot be changed after construction. 
      * Light types are found on tasy::light::types
      */
     types light_type;
-
-	vec3_f32 color;
-    /**
-     * This is the range in which light has its maximum intensity
-     * After changing this parameter tasy will convey it to the render system at the end of the frame
-     */
-    float range;
 };
+    struct light_descriptor {
+        vec3_f32 color;
+        float range;
+        light::types light_type;
+    };
 
     inline constexpr light make_light_default() {
         light l;

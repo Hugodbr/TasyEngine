@@ -270,7 +270,7 @@ namespace tasy
     void input::update_all_buttons(tasy::ecs& ecs, int screen_w, int screen_h)
     {
         
-        auto buttons_view = ecs.iter_leading<tasy::button&, const tasy::rect&>(ecs::BUTTON_CMP_ID, ecs::RECT_CMP_ID);
+        auto buttons_view = ecs.iter_leading<tasy::button&, const tasy::rect&>();
         for (auto [entity_id, button, rect] : buttons_view) {
             update_button(button, rect, screen_w, screen_h);
         }

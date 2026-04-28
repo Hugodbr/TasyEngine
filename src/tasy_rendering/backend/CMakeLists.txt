@@ -91,6 +91,7 @@ project(tasy_rendering_ogre)
                 2d_rendering/tasy_ui.hpp
                 2d_rendering/components/tasy_image2d.hpp
                 2d_rendering/components/tasy_uitext.hpp
+                2d_rendering/components/tasy_panel.hpp
 
                 utils/tasy_rendering_ogre_path_loading.hpp
                 utils/tasy_gizmos.hpp

@@ -9,10 +9,13 @@ namespace tasy {
 	struct speaker_core {
 		speaker_volume volume;
 	};
-	inline constexpr speaker_core make_speaker_core_default() {
+	inline constexpr speaker_core make_speaker_core(const speaker_volume volume) {
 		return speaker_core{
-			.volume = 1.0f
+			.volume = volume
 		};
+	};
+	inline constexpr speaker_core make_speaker_core_default() {
+		return make_speaker_core(1.0f);
 	}
 }
 

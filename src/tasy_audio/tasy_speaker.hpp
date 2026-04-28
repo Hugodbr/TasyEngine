@@ -17,7 +17,7 @@ namespace tasy {
 			speaker_flags_three_dimensional = 1 << 2
 		};
 
-		inline static constexpr std::size_t sound_name_capacity{32};
+		inline static constexpr std::size_t sound_name_capacity{31};
 		tasy::inplace_string<sound_name_capacity> sound_name;
 		speaker_flags flags;
 	};
@@ -28,7 +28,7 @@ namespace tasy {
 			.flags = speaker::speaker_flags_none
 		};
 	}
-	inline constexpr speaker make_speaker(const std::string_view sound_name, speaker::speaker_flags flags) {
+	inline constexpr speaker make_speaker(const std::string_view sound_name, const speaker::speaker_flags flags) {
 		return speaker{
 			.sound_name{sound_name},
 			.flags = flags

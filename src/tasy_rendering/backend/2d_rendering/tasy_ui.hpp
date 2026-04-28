@@ -54,9 +54,9 @@ namespace tasy {
         void update_image_pos_n_scale(image2d, vec2_f32 pos, vec2_f32 scale, bool center);
 
         void load_font(std::string font_path);
-        void add_text(const panel pan, tasy::uitext& text_cmp, const float x, const float y, const float width, const float height, const bool visible = false, const bool center = false);
+        tasy::uitext add_text(const panel pan, const tasy::uitext_descriptor& text, const float x, const float y, const float width, const float height, const bool center = false);
         void erase_text(uitext);
-        void update_text_pos_n_scale(tasy::uitext& text_cmp, vec2_f32 pos, vec2_f32 scale, bool center);
+        void update_text_pos_n_scale(const tasy::uitext& text_cmp, vec2_f32 pos, vec2_f32 scale, bool center);
 
         void change_image(image2d img, const std::string& new_texture_name);
         void change_image(image2d img);
