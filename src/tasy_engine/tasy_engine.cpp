@@ -48,7 +48,11 @@ engine* engine::_singleton = nullptr;
         register_engine_types(engine_lua);
         register_engine_descriptors(*this, engine_lua);
         register_engine_components(*this, engine_ecs_system, engine_lua);
-        engine_rendering_system.init(engine_ecs_system);
+
+        if (!engine_rendering_system.init(engine_ecs_system)){
+            std::cerr << "No se ha podido inicializar el sistema de renderizado\n";
+            return false;
+        }
 
         //// TODO: Inicializamos el OverlaySystem (esto es lo que estaba en ogre_main_loop)
         //auto overlay_system = std::make_unique<Ogre::OverlaySystem>();
@@ -67,9 +71,20 @@ engine* engine::_singleton = nullptr;
 
         // Physics
         // NOT after init game
-        engine_physics_engine.init(time_between_fixed_updates);
-        engine_physics_system.init(&engine_physics_engine);
-        engine_physics_engine.create_scene();
+        if (!engine_physics_engine.init(time_between_fixed_updates)) {
+            std::cerr << "No se ha podido inicializar las fisica\n";
+            return false;
+        }
+        
+        if (!engine_physics_system.init(&engine_physics_engine)) {
+            std::cerr << "No se ha podido inicializar el sistema de fisica\n";
+            return false;
+        }
+
+        if (!engine_physics_engine.create_scene()) {
+            std::cerr << "No se ha podido crear la escena fisica\n";
+            return false;
+        }
 
 
         // LUA

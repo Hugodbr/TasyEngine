@@ -22,7 +22,7 @@ namespace tasy {
 
         FMOD::Studio::System *studio{nullptr};
         if (FMOD::Studio::System::create(&studio) != FMOD_OK) {
-            
+            std::cerr << "[tasy_audio] S_system->initialize failed\n";
             return false;
         }
         S_system.reset(studio);

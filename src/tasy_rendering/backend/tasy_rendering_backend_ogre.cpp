@@ -53,13 +53,12 @@ namespace tasy{
         // Load resource paths from config file
         Ogre::ConfigFile configuration_file{};
 
-        try {
-            configuration_file.load("resources.cfg");
-        }
-        catch (const std::exception& ) {
+        if (!std::filesystem::exists("resources.cfg")) {
             std::cerr << "Error cargando resources.cfg:\n";
             return false;
         }
+
+        configuration_file.load("resources.cfg");
 
         // Go through all sections & settings in the file
         const Ogre::ConfigFile::SettingsBySection_ &grouped_settings = configuration_file.getSettingsBySection();

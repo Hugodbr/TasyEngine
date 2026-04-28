@@ -38,6 +38,15 @@ namespace tasy {
         SOUND, // Sound
         BANK, // Music
     };
+
+    enum TASY_ENGINE_INIT_ERROR {
+        NONE,
+        FAILURE_TASY_RENDERING,
+        FAILURE_TASY_AUDIO,
+        FAILURE_TASY_INPUT,
+
+    };
+
     struct engine {
         /**
          * 
