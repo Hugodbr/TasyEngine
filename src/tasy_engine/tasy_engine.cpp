@@ -27,14 +27,14 @@ engine* engine::_singleton = nullptr;
         return *_singleton;
     }
 
-    bool engine::init() {
+    tasy::TASY_ENGINE_INIT_ERROR engine::init() {
         assert(!_singleton);
         _singleton = new engine();
-        if (!_singleton->initPriv()) {
+        tasy::TASY_ENGINE_INIT_ERROR diagnosis = _singleton->initPriv();
+        if (diagnosis != tasy::TASY_ENGINE_INIT_ERROR::NONE) {
             release();
-            return false;
         }
-        return true;
+        return diagnosis;
     }
 
     void engine::release() {

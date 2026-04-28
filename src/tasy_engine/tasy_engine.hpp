@@ -61,7 +61,7 @@ namespace tasy {
         /**
          * 
          */
-        static bool init();
+        static tasy::TASY_ENGINE_INIT_ERROR init();
         /**
         * 
         */

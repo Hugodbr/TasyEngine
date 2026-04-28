@@ -3,8 +3,8 @@
 #include <cstdlib>
 
 int main() {
-
-    switch (tasy::engine::init()) {
+    auto init_return = tasy::engine::init();
+    switch (init_return) {
     case tasy::NONE:
         break;
 
@@ -65,7 +65,7 @@ int main() {
 
     }
 
-    if (!tasy::engine::init()) {
+    if (init_return) {
         std::cerr << "No se ha podido inicializar TasyEngine";
         return EXIT_FAILURE;
     }
