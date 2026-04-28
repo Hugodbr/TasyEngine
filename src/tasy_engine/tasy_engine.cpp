@@ -43,55 +43,36 @@ engine* engine::_singleton = nullptr;
         delete _singleton;
     }
 
-    bool engine::initPriv() {
+    TASY_ENGINE_INIT_ERROR engine::initPriv() {
         //Initialize all the modules and systems
         register_engine_types(engine_lua);
         register_engine_descriptors(*this, engine_lua);
         register_engine_components(*this, engine_ecs_system, engine_lua);
 
-        if (!engine_rendering_system.init(engine_ecs_system)){
-            std::cerr << "No se ha podido inicializar el sistema de renderizado\n";
-            return false;
-        }
+        if (!engine_rendering_system.init(engine_ecs_system))
+            return FAILURE_TASY_RENDERING;
 
-        //// TODO: Inicializamos el OverlaySystem (esto es lo que estaba en ogre_main_loop)
-        //auto overlay_system = std::make_unique<Ogre::OverlaySystem>();
-        //scene_manager->addRenderQueueListener(overlay_system.get());
+        if (!engine_audio.init()) 
+            return FAILURE_TASY_AUDIO;
 
-        if (!engine_audio.init()) {
-            std::cerr << "No se ha podido inicializar el sistema de audio\n";
-            return false;
-        }
-
-        if (!engine_input.init(engine_rendering_system.get_window())) {
-            std::cerr << "No se ha podido inicializar el sistema de Input\n";
-            return false;
-        }
-        
+        if (!engine_input.init(engine_rendering_system.get_window()))
+            return FAILURE_TASY_INPUT;
 
         // Physics
         // NOT after init game
-        if (!engine_physics_engine.init(time_between_fixed_updates)) {
-            std::cerr << "No se ha podido inicializar las fisica\n";
-            return false;
-        }
+        if (!engine_physics_engine.init(time_between_fixed_updates))
+            return FAILURE_TASY_PHYSICS_ENGINE;
         
-        if (!engine_physics_system.init(&engine_physics_engine)) {
-            std::cerr << "No se ha podido inicializar el sistema de fisica\n";
-            return false;
-        }
+        if (!engine_physics_system.init(&engine_physics_engine))
+            return FAILURE_TASY_PHYSICS_SYSTEM;
 
-        if (!engine_physics_engine.create_scene()) {
-            std::cerr << "No se ha podido crear la escena fisica\n";
-            return false;
-        }
+        if (!engine_physics_engine.create_scene())
+            return FAILURE_CREATE_SCENE;
 
 
         // LUA
-        if (!engine_lua.init(this)) {
-            std::cerr << "No se ha podido inicializar el sistema de Lua\n";
-            return false;
-        }
+        if (!engine_lua.init(this)) 
+            return FAILURE_TASY_LUA;
 
         //LOAD GAME
         // FIXME: define these (this conditional logic) in helper module
@@ -102,43 +83,31 @@ engine* engine::_singleton = nullptr;
             "game_plugin_d.dll"
 #endif
         );
-        if(game_plugin==NULL){
-            //TODO: ensure game plugin is loaded
-            //return debugbreak_fail_message("A game plugin could not be loaded");
-            std::cerr << "A game plugin could not be loaded\n";
-            return false;
-        }
+
+        if(game_plugin==NULL)
+            return FAILURE_LOAD_GAMEPLUGIN;
 
         init_game = (game_function*)GetProcAddress(game_plugin, "init_game");
         update_game = (game_function*)GetProcAddress(game_plugin, "update_game");
         end_game = (game_function*)GetProcAddress(game_plugin, "end_game");
         fixed_update_game = (game_function*)GetProcAddress(game_plugin, "fixed_update_game");
         
-        if (!init_game) {
-            std::cerr << "No se encontró 'init_game' en el plugin\n";         
-            return false;
-        }
-        if (!update_game) {
-            std::cerr << "No se encontró 'update_game' en el plugin\n";
-            return false;
-        }
-        if (!end_game) {
-            std::cerr << "No se encontró 'end_game' en el plugin\n";
-            return false;
-        }
+        if (!init_game)
+            return FAILURE_SEARCH_INIT_GAME;
+        if (!update_game)
+            return FAILURE_SEARCH_UPDATE_GAME;
+        if (!end_game)
+            return FAILURE_SEARCH_END_GAME;
         if (!fixed_update_game) {
-            std::cerr << "No se encontró 'fixed_update_game' en el plugin\n";
-            return false;
+            return FAILURE_SEARCH_FIXED_UPDATE_GAME;
         }
 
-        if (!init_game(this)) {
-            std::cerr << "init_game falló durante la inicialización\n";
-            return false;
-        }
+        if (!init_game(this))
+            return FAILURE_LOAD_INIT_GAME;
 
 
         last_frame_time_stamp = std::chrono::steady_clock::now();
-        return true;
+        return NONE;
     }
 
     bool engine::update()

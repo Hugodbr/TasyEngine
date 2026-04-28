@@ -44,6 +44,16 @@ namespace tasy {
         FAILURE_TASY_RENDERING,
         FAILURE_TASY_AUDIO,
         FAILURE_TASY_INPUT,
+        FAILURE_TASY_PHYSICS_ENGINE,
+        FAILURE_TASY_PHYSICS_SYSTEM,
+        FAILURE_CREATE_SCENE,
+        FAILURE_TASY_LUA,
+        FAILURE_LOAD_GAMEPLUGIN,
+        FAILURE_SEARCH_INIT_GAME,
+        FAILURE_SEARCH_UPDATE_GAME,
+        FAILURE_SEARCH_END_GAME,
+        FAILURE_SEARCH_FIXED_UPDATE_GAME,
+        FAILURE_LOAD_INIT_GAME,
 
     };
 
@@ -60,7 +70,7 @@ namespace tasy {
         /**
          * Called once at the the start of the engine main
          */
-        bool initPriv();
+        TASY_ENGINE_INIT_ERROR initPriv();
     public:
         /**
          * Called once each frame until the game is ordered to stop
