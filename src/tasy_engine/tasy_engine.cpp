@@ -26,8 +26,24 @@ engine* engine::_singleton = nullptr;
         assert(_singleton);
         return *_singleton;
     }
-    void engine::init() {
 
+    bool engine::init() {
+        assert(!_singleton);
+        _singleton = new engine();
+        if (!_singleton->initPriv()) {
+            release();
+            return false;
+        }
+        return true;
+    }
+
+    void engine::release() {
+        assert(_singleton);
+        _singleton->cleanup();
+        delete _singleton;
+    }
+
+    bool engine::initPriv() {
         //Initialize all the modules and systems
         register_engine_types(engine_lua);
         register_engine_descriptors(*this, engine_lua);
@@ -110,7 +126,8 @@ engine* engine::_singleton = nullptr;
         return true;
     }
 
-    bool engine::update(){
+    bool engine::update()
+    {
         //ENGINE--------------------------
         auto this_frame_timestamp = std::chrono::steady_clock::now();
         auto frame_dt = std::chrono::duration<double>(this_frame_timestamp - last_frame_time_stamp).count();
