@@ -95,6 +95,7 @@ namespace tasy {
 
         void set_target_fps(int fps);
 
+        // TODO: Use RAII
         bool cleanup();
 
 #pragma region resources
@@ -153,12 +154,14 @@ namespace tasy {
                 }
             }
             else{
-                tasy::debugbreak_fail_message("resource_type in call to load is not a valid TASY_RESOURCE_TYPE");
+                tasy::unimplemented_fail("resource_type in call to load is not a valid TASY_RESOURCE_TYPE");
             }
-
-            if (!load_result) tasy::debugbreak_fail_message("Failed to load resource named \"" + std::string("en proceso") + "\"");
-
             return load_result;
+        }
+        template <typename T>
+        void load_expect(const T& component, TASY_RESOURCE_TYPE resource_type) {
+            const bool result = load<T>(component, resource_type);
+            tasy::debugbreak_fail_if(!result, "Failed to load resource. Check the resource name and type, and check if the resource exists in the expected path");
         }
 
 #pragma endregion
@@ -590,6 +593,7 @@ namespace tasy {
         * @param loop Whether the sound will play again upon playback completion or not.
         */
         TASY_API bool play_sound(const tasy::entity entID);
+        TASY_API void play_sound_expect(const tasy::entity entID);
 
         /*
         * Plays a previously created Event.
@@ -604,6 +608,7 @@ namespace tasy {
         * @param f_value is the new value that we want to change the parameter
         */
         TASY_API bool set_event_parameter(tasy::entity entID, const std::string& parameter_name, float f_value);
+        TASY_API void set_event_parameter_expect(tasy::entity entID, const std::string& parameter_name, float f_value);
         /*
         * Get a event parameter.
         * @param event_name is the name of the event
@@ -611,6 +616,7 @@ namespace tasy {
         * @param f_value is the new value that we want to change the parameter
         */
         TASY_API bool get_event_parameter(tasy::entity entID, const std::string& parameter_name, float& f_value);
+        TASY_API float get_event_parameter_expect(tasy::entity entID, const std::string& parameter_name);
 
         TASY_API void audio_update();
 
@@ -752,8 +758,10 @@ namespace tasy {
 #pragma region Lua
         
         TASY_API void load_level(const std::string& level);
+        TASY_API bool load_level_ok(const std::string& level);
         TASY_API void unload_level();
         TASY_API void instantiate(const std::string& path);
+        TASY_API bool instantiate_ok(const std::string& path);
 
 #pragma endregion
 

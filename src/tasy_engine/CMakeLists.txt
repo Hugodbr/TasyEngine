@@ -76,7 +76,7 @@ project(tasy_engine)
     )
 
     if(MSVC)
-    target_compile_options(tasy_engine PRIVATE /bigobj)
+        target_compile_options(tasy_engine PUBLIC /bigobj)
     endif()
 
     
