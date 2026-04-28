@@ -128,6 +128,10 @@ namespace tasy{
             this
         };
 
+        SetWindowLongPtr(window_handler, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&data));
+        SetWindowLongPtr(window_handler, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(window_procedure));
+
+        /*
         if (!SetWindowLongPtr(window_handler, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&data))) {
             std::cerr << "Error: no se pudo asignar GWLP_USERDATA\n";
             return false;
@@ -136,6 +140,7 @@ namespace tasy{
             std::cerr << "Error: no se pudo reemplazar el WNDPROC\n";
             return false;
         }
+        */
         Ogre::ResourceGroupManager::getSingleton().initialiseAllResourceGroups();
 
         //UI----------------------------------------------------

@@ -47,7 +47,7 @@ namespace tasy {
             gFoundation = nullptr;
             std::cerr << "[tasy_physics] PxCreatePhysics failed\n";
             return false;
-            tasy::debugbreak_fail_message("[tasy_physics] PxCreatePhysics failed");
+           // tasy::debugbreak_fail_message("[tasy_physics] PxCreatePhysics failed");
         }
 
         // Default material
