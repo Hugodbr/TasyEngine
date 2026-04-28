@@ -13,11 +13,11 @@ namespace tasy {
      *
      * An implementation may use this to optimize impossible code branches away (typically, in optimized builds) or to trap them to prevent further execution (typically, in debug builds).
      */
-    extern inline constexpr void unreachable(void) noexcept;
+    tasy_noreturn extern inline constexpr void unreachable(void) noexcept;
     /**
      * See tasy::unreachable, this accomplishes the same but will allow you to print a message in the process.
      */
-    extern inline constexpr void debugbreak_unreachable(const std::string_view message) noexcept;
+    tasy_noreturn extern inline constexpr void debugbreak_unreachable(const std::string_view message) noexcept;
 
     /**
      * Optimization function, do not call it if you are unsure it will greatly improve performance

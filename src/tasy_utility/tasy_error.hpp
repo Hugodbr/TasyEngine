@@ -105,7 +105,7 @@ namespace tasy {
     /// @brief Invokes undefined behaviour if the code path is reached. This can be used in places where the code should never reach,
     /// such as the default case of a switch statement that should be exhaustive.
     /// @param void This function takes no parameters. 
-    inline constexpr void unreachable(void) noexcept {
+    tasy_noreturn inline constexpr void unreachable(void) noexcept {
         if (std::is_constant_evaluated()) {
 #if TASY_COMPILER == TASY_COMPILER_MSVC
 #if !TASY_ERROR_SILENCE_CONSTEVAL_WARNING_MSVC
@@ -133,7 +133,7 @@ namespace tasy {
     /// @brief Invokes undefined behaviour if the code path is reached, and prints an error message to stderr if possible.
     /// This can be used in places where the code should never reach,
     /// @param message The error message to print to stderr if the code path is reached. This can provide more context about the error and help with debugging. 
-    inline constexpr void debugbreak_unreachable(const std::string_view message) noexcept {
+    tasy_noreturn inline constexpr void debugbreak_unreachable(const std::string_view message) noexcept {
 #if !NDEBUG || TASY_ERROR_PRINTS_STDERR
         if (!std::is_constant_evaluated()) {
             std::cerr << "\x1B[31m""[tasy] error:""\x1B[0m" " " << message << '\n';
