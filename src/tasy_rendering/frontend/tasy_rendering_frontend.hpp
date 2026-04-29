@@ -18,6 +18,10 @@ namespace tasy {
 	struct rendering_frontend {
 		//friend struct engine;
 
+		void erase_all_rendering_components_from_entity(tasy::ecs& ecs, tasy::entity ent);
+		void erase_all_3D_components_from_entity(tasy::ecs& ecs, tasy::entity ent);
+		void erase_all_2D_components_from_entity(tasy::ecs& ecs, tasy::entity ent);
+
 		bool init(tasy::ecs& ecs);
 		void update(tasy::ecs& ecs, double delta_time);
 		void cleanup(tasy::ecs& ecs);

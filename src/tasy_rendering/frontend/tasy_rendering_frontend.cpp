@@ -7,7 +7,41 @@
 #include <tasy_button.hpp>
 
 namespace tasy {
-
+    void rendering_frontend::erase_all_3D_components_from_entity(tasy::ecs& ecs, tasy::entity ent)
+    {
+        if (ecs.has_component<rendering_entity>(ent)) {
+            erase_rendering_entity(ecs,ent);
+        }
+        if (ecs.has_component<world_image>(ent)) {
+            erase_world_image(ecs, ent);
+        }
+        if (ecs.has_component<camera>(ent)) {
+            erase_camera(ecs, ent);
+        }
+        if (ecs.has_component<light>(ent)) {
+            erase_light(ecs, ent);
+        }
+        if (ecs.has_component<particle_generator>(ent)) {
+            erase_particle_generator(ecs, ent);
+        }
+        if (ecs.has_component<node>(ent)) {
+            erase_node(ecs,ent);
+        }
+    }
+    void rendering_frontend::erase_all_2D_components_from_entity(tasy::ecs& ecs, tasy::entity ent)
+    {
+        if (ecs.has_component<uitext>(ent)) {
+            erase_text(ecs, ent);
+        }
+        if (ecs.has_component<image2d>(ent)) {
+            erase_image(ecs, ent);
+        }
+    }
+    void rendering_frontend::erase_all_rendering_components_from_entity(tasy::ecs& ecs, tasy::entity ent)
+    {
+        erase_all_3D_components_from_entity(ecs, ent);
+        erase_all_2D_components_from_entity(ecs, ent);
+    }
     bool rendering_frontend::init(tasy::ecs& ecs) {
         (void)ecs;
 		return backend.init_ogre();

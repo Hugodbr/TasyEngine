@@ -235,14 +235,27 @@ engine* engine::_singleton = nullptr;
         physics_api::destroy_physical_entity(engine_ecs_system, entity, engine_physics_engine);
     }
 
+    TASY_API void engine::remove_all_3D_rendering_components_from_entity(const tasy::entity ent)
+    {
+        engine_rendering_system.erase_all_3D_components_from_entity(engine_ecs_system, ent);
+    }
+
+    TASY_API void engine::remove_all_2D_rendering_components_from_entity(const tasy::entity ent)
+    {
+        engine_rendering_system.erase_all_2D_components_from_entity(engine_ecs_system, ent);
+    }
+    TASY_API void engine::remove_all_rendering_components_from_entity(const tasy::entity ent) {
+        remove_all_3D_rendering_components_from_entity(ent);
+        remove_all_2D_rendering_components_from_entity(ent);
+    }
+
     void engine::erase_entity(const tasy::entity entity_id) {
         erase_components_with_extra_steps_needed(entity_id);
 
         if (engine_physics_engine.entity_has_actor(entity_id)) {
             remove_all_physics_components_from_entity(entity_id);
         }
-
-        
+        remove_all_rendering_components_from_entity(entity_id);
 
         engine_ecs_system.erase_entity(entity_id);
     }

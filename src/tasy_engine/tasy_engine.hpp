@@ -195,6 +195,10 @@ namespace tasy {
          * Motion components (velocity & acceleration) are not removed
          */
         TASY_API void remove_all_physics_components_from_entity(const tasy::entity);
+
+        TASY_API void remove_all_3D_rendering_components_from_entity(const tasy::entity);
+        TASY_API void remove_all_2D_rendering_components_from_entity(const tasy::entity);
+        TASY_API void remove_all_rendering_components_from_entity(const tasy::entity);
         /**-
          * Erases the entity with the given id
 		 * Erasing an entity with components will leave dangling components in memory, so make sure to erase all components of the entity before erasing the entity itself
@@ -302,6 +306,23 @@ namespace tasy {
         void erase_component<tasy::sensor_sphere>(tasy::entity ent_id) = delete;
         template<>
         void erase_component<tasy::sensor_capsule>(tasy::entity ent_id) = delete;
+        //RENDERING
+        template<>
+        void erase_component<tasy::rendering_entity>(tasy::entity ent_id) = delete;
+        template<>
+        void erase_component<tasy::uitext>(tasy::entity ent_id) = delete;
+        template<>
+        void erase_component<tasy::image2d>(tasy::entity ent_id) = delete;
+        template<>
+        void erase_component<tasy::node>(tasy::entity ent_id) = delete;
+        template<>
+        void erase_component<tasy::world_image>(tasy::entity ent_id) = delete;
+        template<>
+        void erase_component<tasy::light>(tasy::entity ent_id) = delete;
+        template<>
+        void erase_component<tasy::camera>(tasy::entity ent_id) = delete;
+        template<>
+        void erase_component<tasy::particle_generator>(tasy::entity ent_id) = delete;
 
         /**
          * Erases the component of cmp_id type of the ent_id entity
@@ -327,6 +348,23 @@ namespace tasy {
         bool erase_component_ok<tasy::sensor_sphere>(tasy::entity ent_id) = delete;
         template<>
         bool erase_component_ok<tasy::sensor_capsule>(tasy::entity ent_id) = delete;
+        //RENDERING
+        template<>
+        bool erase_component_ok<tasy::rendering_entity>(tasy::entity ent_id) = delete;
+        template<>
+        bool erase_component_ok<tasy::uitext>(tasy::entity ent_id) = delete;
+        template<>
+        bool erase_component_ok<tasy::image2d>(tasy::entity ent_id) = delete;
+        template<>
+        bool erase_component_ok<tasy::node>(tasy::entity ent_id) = delete;
+        template<>
+        bool erase_component_ok<tasy::world_image>(tasy::entity ent_id) = delete;
+        template<>
+        bool erase_component_ok<tasy::light>(tasy::entity ent_id) = delete;
+        template<>
+        bool erase_component_ok<tasy::camera>(tasy::entity ent_id) = delete;
+        template<>
+        bool erase_component_ok<tasy::particle_generator>(tasy::entity ent_id) = delete;
 
         /**
          * Use this function when cmp_id component type is no longer needed.
