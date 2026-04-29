@@ -208,7 +208,8 @@ namespace tasy {
             [&engine](tasy::entity entity, rendering_entity_descriptor_aabb &&component) {
                 auto node = engine.find_component_ok<tasy::node>(entity);
                 if (node.has_value()) {
-                    engine.add_component_rendering_entity(entity, component.descriptor, node.value().get());
+                    engine.add_component_rendering_entity_aabb(entity, component.descriptor, node.value().get());
+                    //engine.add_component_rendering_entity(entity, component.descriptor, node.value().get());
                 } else {
                     engine.add_component_bundle_rendering_entity_aabb(entity, component.descriptor);
                 }

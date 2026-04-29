@@ -605,6 +605,16 @@ engine* engine::_singleton = nullptr;
         auto &constructed_rendering_entity = add_component_rendering_entity(entity, desc, constructed_node);
         return std::make_pair(std::ref(constructed_rendering_entity), std::ref(constructed_node));
     }
+    TASY_API auto engine::add_component_rendering_entity_AABB(
+        const tasy::entity entity, const tasy::rendering_entity_descriptor& desc, const tasy::node& node
+    ) -> std::pair<tasy::rendering_entity&, tasy::aabb&> {
+        auto& rendering_entity = add_component_rendering_entity(entity, desc, node);
+        auto& aabb = emplace_component<tasy::aabb>(
+            entity,
+            engine_rendering_system.bounding_box_size(rendering_entity)
+        );
+        return std::make_pair(std::ref(rendering_entity), std::ref(aabb));
+    }
     TASY_API auto engine::add_component_bundle_rendering_entity_aabb(
         const tasy::entity entity, const tasy::rendering_entity_descriptor &desc
     ) -> std::tuple<tasy::rendering_entity &, tasy::node &, tasy::aabb &> {

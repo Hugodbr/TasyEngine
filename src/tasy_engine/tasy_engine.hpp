@@ -476,6 +476,9 @@ namespace tasy {
         TASY_API auto add_component_bundle_rendering_entity(
             const tasy::entity entity, const tasy::rendering_entity_descriptor &desc
         ) -> std::pair<tasy::rendering_entity&, tasy::node&>;
+        TASY_API auto add_component_rendering_entity_aabb(
+            const tasy::entity entity, const tasy::rendering_entity_descriptor& desc, const tasy::node& node
+        ) -> std::pair<tasy::rendering_entity&, tasy::aabb&>;
         TASY_API auto add_component_bundle_rendering_entity_aabb(
             const tasy::entity entity, const tasy::rendering_entity_descriptor &desc
         ) -> std::tuple<tasy::rendering_entity&, tasy::node&, tasy::aabb&>;
