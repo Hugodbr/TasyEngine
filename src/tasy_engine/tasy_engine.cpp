@@ -27,7 +27,7 @@ engine* engine::_singleton = nullptr;
         return *_singleton;
     }
 
-    tasy::TASY_ENGINE_INIT_ERROR engine::init() {
+    TASY_ENGINE_INIT_ERROR engine::init() {
         assert(!_singleton);
         _singleton = new engine();
         tasy::TASY_ENGINE_INIT_ERROR diagnosis = _singleton->initPriv();
@@ -71,7 +71,7 @@ engine* engine::_singleton = nullptr;
 
 
         // LUA
-        if (!engine_lua.init(this)) 
+        if (!engine_lua.init()) 
             return FAILURE_TASY_LUA;
 
         //LOAD GAME

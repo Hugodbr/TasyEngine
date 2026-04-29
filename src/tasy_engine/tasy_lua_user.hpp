@@ -25,9 +25,7 @@ namespace tasy {
 		// Would you accept a nullptr to be passed to this function?
 		// If the answer to the previous question is no, then you should use a reference 
 	public:
-		bool init(tasy::engine* engine);
-
-		void initialize_engine_component_lua(tasy::engine* engine);
+		bool init();
 
 		template <typename T, typename... Args>
 		inline void register_usertype(const std::string_view name, Args&&... args) {
