@@ -260,7 +260,7 @@ engine* engine::_singleton = nullptr;
     }
 
     void engine::erase_entity(const tasy::entity entity_id) {
-        erase_components_with_extra_steps_needed(entity_id);
+        //erase_components_with_extra_steps_needed(entity_id);
 
         if (engine_physics_engine.entity_has_actor(entity_id)) {
             remove_all_physics_components_from_entity(entity_id);
