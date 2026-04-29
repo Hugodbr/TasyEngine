@@ -60,7 +60,16 @@ namespace tasy {
 
         TASY_API std::pair<int,int> get_screen_size();
 
-        void set_target_fps(int fps);
+        TASY_API void set_target_fixed_fps(int fps);
+
+        /**
+         * Delta time between this frame and the last
+         */
+        TASY_API float get_current_delta_time() const;
+        /**
+         * Get fixed delta time
+         */
+        TASY_API float get_fixed_delta_time() const;
 
         void cleanup();
 

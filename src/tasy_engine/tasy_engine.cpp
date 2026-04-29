@@ -157,9 +157,19 @@ namespace tasy{
         return engine_rendering_system.get_window_size();
     }
 
-    void engine::set_target_fps(int fps)
+    TASY_API void engine::set_target_fixed_fps(int fps)
     {
-        time_between_fixed_updates = 1000/fps;
+        time_between_fixed_updates = 1000.0/fps;
+    }
+
+    TASY_API float engine::get_current_delta_time() const
+    {
+        return static_cast<float>(dt);
+    }
+
+    TASY_API float engine::get_fixed_delta_time() const
+    {
+        return static_cast<float>(time_between_fixed_updates);
     }
 
     void engine::cleanup(){
