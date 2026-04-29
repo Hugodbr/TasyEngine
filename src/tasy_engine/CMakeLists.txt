@@ -59,6 +59,7 @@ project(tasy_engine)
         PRIVATE
             main.cpp
             tasy_engine.cpp
+            tasy_binding.cpp
             tasy_game_api.cpp
             tasy_lua_user.cpp
         PUBLIC
@@ -68,12 +69,14 @@ project(tasy_engine)
             FILES
                 tasy_engine.hpp
                 tasy_api.hpp
+                tasy_bundle.hpp
+                tasy_binding.hpp
                 tasy_game_api.hpp
                 tasy_lua_user.hpp
     )
 
     if(MSVC)
-    target_compile_options(tasy_engine PRIVATE /bigobj)
+        target_compile_options(tasy_engine PUBLIC /bigobj)
     endif()
 
     

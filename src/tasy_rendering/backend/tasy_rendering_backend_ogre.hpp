@@ -91,7 +91,7 @@ namespace tasy{
          * Constructor vacio, crea el nodo root de ogre
          */
         rendering_backend_ogre();
-        void init_ogre();
+        bool init_ogre();
         void update();
         void end_ogre();
 
@@ -152,7 +152,7 @@ namespace tasy{
         light_id_t create_light(const node_id_t node_id, const tasy::light::types type, const vec3_f32 light_color, const float range);
 		void destroy_light(const node_id_t node_id, const light_id_t light_id);
 
-		void create_particle_generator(const node_id_t node_id, particle_generator& generator);
+		particle_generator create_particle_generator(const node_id_t node_id, const particle_generator_descriptor& generator);
         /**
          * This function destroys the current viewport and creates another one with the camera given. 
          */
@@ -213,14 +213,14 @@ namespace tasy{
         void update_image_pos(const tasy::image2d&, const tasy::rect&);
 
         void erase_text(uitext text_cmp);
-        void add_text(const panel image_scene, uitext& text_cmp, const tasy::rect&, const bool visible);
+        tasy::uitext add_text(const panel image_scene, const tasy::uitext_descriptor& text, const tasy::rect&);
         void update_text_pos(tasy::uitext&, const tasy::rect&);
         //-------------------------------------
         void update_particle_generator_data(particle_generator& component_data);
         void update_camera_data(const camera& cam);
 
-		tasy::vec3_f32 get_bounding_box_size(const tasy::rendering_entity_id_t& render_ent_id);
-        tasy::vec3_f32 get_bounding_box_size(const Ogre::Entity* render_ent);
+		tasy::vec3_f32 get_bounding_box_size(const tasy::rendering_entity_id_t& render_ent_id) const;
+        tasy::vec3_f32 get_bounding_box_size(const Ogre::Entity* render_ent) const;
 
         void render_gizmos(const physics_debug_data&);
 
@@ -232,7 +232,8 @@ namespace tasy{
         inline Ogre::Vector3 tasy_to_ogre_vector(tasy::vec3_f32 v) {
             return Ogre::Vector3(v.x(), v.y(), v.z());
         }
-        inline tasy::vec3_f32 ogre_to_tasy_vector(Ogre::Vector3 v) {
+        // WHYYYYY ISA THISSS A MEMBAAA FUNCTIONNN?!
+        inline tasy::vec3_f32 ogre_to_tasy_vector(Ogre::Vector3 v) const {
             return tasy::vec3_f32{float(v.x), float(v.y), float(v.z)};
 		}
         inline Ogre::Quaternion tasy_to_ogre_quaternion(tasy::quaternion_f32 q) {

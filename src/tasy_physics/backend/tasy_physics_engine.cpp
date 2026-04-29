@@ -25,31 +25,29 @@ namespace tasy {
     {
     }
 
-    void physics_engine::init(double fixed_delta_time)
+    bool physics_engine::init(double fixed_delta_time)
     {
-        if (m_initialized) {
-            return; // already initialized
-        }
+        //Si se llama 2 veces es un error de programacion
+        //Eso nunca deberia ocurrir.
+        assert(!m_initialized);
 
         m_fixed_delta_time = fixed_delta_time;
 
         gFoundation = PxCreateFoundation(PX_PHYSICS_VERSION, gAllocator, gErrorCallback);
-        if (!gFoundation) {
-            std::cerr << "PxCreateFoundation failed!" << std::endl;
-            m_initialized = false;
-            return;
+        tasy::debugbreak_fail_unless(gFoundation != nullptr, "[tasy_physics] PxCreateFoundation failed");
+        if (gFoundation == nullptr) {
+            std::cerr << "[tasy_physics] PxCreateFoundation failed\n";
+            return false;
         }
-
 
         // Custom createPhysics function to register additional PhysX modules if needed
         gPhysics = PxCreatePhysics(PX_PHYSICS_VERSION, *gFoundation, PxTolerancesScale(), true);
-
         if (!gPhysics) {
-            std::cerr << "PxCreateBasePhysics failed!" << std::endl;
-            // cleanup partial init
-            if (gFoundation) { gFoundation->release(); gFoundation = nullptr; }
-            m_initialized = false;
-            return;
+            gFoundation->release();
+            gFoundation = nullptr;
+            std::cerr << "[tasy_physics] PxCreatePhysics failed\n";
+            return false;
+           // tasy::debugbreak_fail_message("[tasy_physics] PxCreatePhysics failed");
         }
 
         // Default material
@@ -59,6 +57,9 @@ namespace tasy {
 #ifdef _DEBUG
         std::cout << "Physics Engine initialized." << std::endl; 
 #endif // DEBUG
+
+        m_initialized = true;
+        return true;
     }
 
     void physics_engine::step_simulation()
@@ -115,18 +116,28 @@ namespace tasy {
         return m_fixed_delta_time;
     }
 
-    void physics_engine::create_scene()
+    bool physics_engine::create_scene()
     {
         if (gScene != nullptr) {
             destroy_scene();
         }
         gMaterial = gPhysics->createMaterial(0.5f, 0.5f, 0.6f);
 
+        if (!gMaterial) {
+            std::cerr << "Error: no se pudo crear el material de PhysX\n";
+            return false;
+        }
+
         PxSceneDesc sceneDesc(gPhysics->getTolerancesScale());
         sceneDesc.gravity = m_config.gravity;
         gDispatcher = PxDefaultCpuDispatcherCreate(2);
+
+        if (!gDispatcher) {
+            std::cerr << "Error: no se pudo crear el CPU dispatcher de PhysX\n";
+            return false;
+        }
+
         sceneDesc.cpuDispatcher = gDispatcher;
-        sceneDesc.filterShader = PxDefaultSimulationFilterShader;
 
         //// Custom filter shader for contact reports. Implementation in callbacks.cpp
         sceneDesc.filterShader = contactReportFilterShader;
@@ -134,12 +145,19 @@ namespace tasy {
         sceneDesc.simulationEventCallback = &gContactReportCallback;
         gScene = gPhysics->createScene(sceneDesc);
 
+        if (!gScene) {
+            std::cerr << "Error: no se pudo crear la escena de PhysX\n";
+            return false;
+        }
+
         gScene->setVisualizationParameter(PxVisualizationParameter::eSCALE, 1.0f);
         gScene->setVisualizationParameter(PxVisualizationParameter::eCOLLISION_SHAPES, 1.0f);
         gScene->setVisualizationParameter(PxVisualizationParameter::eCONTACT_POINT, 1.0f);
         gScene->setVisualizationParameter(PxVisualizationParameter::eCONTACT_NORMAL, 1.0f);
         gScene->setVisualizationParameter(PxVisualizationParameter::eBODY_AXES, 1.0f);
         gScene->setVisualizationParameter(PxVisualizationParameter::eBODY_LIN_VELOCITY, 1.0f);
+
+        return true;
     }
 
     void physics_engine::destroy_scene()
@@ -219,12 +237,31 @@ namespace tasy {
     bool physics_engine::entity_rb_is_of_type(entity entity, RigidBodyType type)
     {
         auto it = m_entity_actor_map.find(entity);
-        if (it == m_entity_actor_map.end())
-            return false;
+        assert(it != m_entity_actor_map.end() && "[physics_engine::entity_rb_is_of_type] Entity is not in the map!");
 
         const actor* a_actor = it->second.get();
 
         return a_actor->rb_type == type;
+    }
+
+    bool physics_engine::entity_has_collision_shape(entity entity)
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::entity_rb_is_of_type] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        return a_actor->collision_shape;
+    }
+
+    bool physics_engine::entity_has_trigger_shape(entity entity)
+    {
+        auto it = m_entity_actor_map.find(entity);
+        assert(it != m_entity_actor_map.end() && "[physics_engine::entity_has_trigger_shape] Entity is not in the map!");
+
+        const actor* a_actor = it->second.get();
+
+        return a_actor->trigger_shape;
     }
 
     void physics_engine::set_gravity_active_for_rb_dynamic(entity ent, bool active)
@@ -252,8 +289,6 @@ namespace tasy {
     {
         auto it = m_entity_actor_map.find(entity);
         assert(it != m_entity_actor_map.end() && "[physics_engine::destroy_entity_actor] Entity is not in the map!");
-        if (it == m_entity_actor_map.end())
-            return false;
 
         physx::PxRigidActor* rigidactor = it->second->rigid_actor.get();
         assert(rigidactor && "[physics_engine::destroy_entity_actor] Something went wrong. Entity actor being destroyed but it doesn't have an actor!");
@@ -398,8 +433,6 @@ namespace tasy {
 
         auto it = m_entity_actor_map.find(entity);
         assert(it != m_entity_actor_map.end() && "[physics_engine::dettach_collider] Entity is not in the map!");
-        if (it == m_entity_actor_map.end())
-            return false;
 
         physx::PxRigidActor* rigidactor = it->second->rigid_actor.get();
         assert(rigidactor && "[physics_engine::dettach_collider] Something went wrong. Entity actor doesn't have an actor!");
@@ -1271,11 +1304,8 @@ namespace tasy {
 
     bool physics_engine::create_pxrigidactor(tasy::entity entity, RigidBodyType rbType)
     {
-        if (m_entity_actor_map.contains(entity)) {
-            std::cout << "[physics_engine::create_pxrigidactor] Entity "
-                << entity << " already has rigidbody!" << std::endl;
-            return false;
-        }
+        assert(m_entity_actor_map.find(entity) == m_entity_actor_map.end() 
+        && "[physics_engine::create_pxrigidactor] Entity already has rigidbody!");
 
         PxRigidActorPtr ra(nullptr);
         physx::PxTransform t(physx::PxIdentity);

@@ -7,7 +7,7 @@
 
 namespace tasy {
     struct button {
-        static inline constexpr size_t texture_name_size = 32; 
+        static inline constexpr size_t texture_name_size = 31; 
 
         // Current State 
         enum ButtonState : std::uint8_t
@@ -46,6 +46,18 @@ namespace tasy {
     inline bool is_button_idle(const button& b) {
         return b.state == button::Idle;
 	}
+
+    inline button make_button(button::ButtonState state, const std::string_view idle_texture, const std::string_view hover_texture, const std::string_view pressed_texture) {
+        return button{
+            .state = static_cast<std::underlying_type_t<button::ButtonState>>(state),
+            .idle_texture = tasy::inplace_string<button::texture_name_size>{idle_texture},
+            .hover_texture = tasy::inplace_string<button::texture_name_size>{hover_texture},
+            .pressed_texture = tasy::inplace_string<button::texture_name_size>{pressed_texture}
+        };
+    }
+    inline button make_button_idle(const std::string_view idle_texture, const std::string_view hover_texture, const std::string_view pressed_texture) {
+        return make_button(button::Idle, idle_texture, hover_texture, pressed_texture);
+    }
 }
 
 #endif

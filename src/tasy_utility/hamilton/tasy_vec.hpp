@@ -1358,6 +1358,26 @@ namespace tasy {
         os << ')';
         return os;
     }
+
+
+    inline constexpr vec2_f32 make_vec2_f32_zero() {
+        return vec2_f32::zero;
+    }
+    inline constexpr vec2_f32 make_vec2_f32(const float x, const float y) {
+        return vec2_f32{x, y};
+    }
+    inline constexpr vec3_f32 make_vec3_f32_zero() {
+        return vec3_f32::zero;
+    }
+    inline constexpr vec3_f32 make_vec3_f32(const float x, const float y, const float z) {
+        return vec3_f32{x, y, z};
+    }
+    inline constexpr vec4_f32 make_vec4_f32_zero() {
+        return vec4_f32::zero;
+    }
+    inline constexpr vec4_f32 make_vec4_f32(const float x, const float y, const float z, const float w) {
+        return vec4_f32{x, y, z, w};
+    }
 }
 
 #endif

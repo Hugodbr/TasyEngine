@@ -69,10 +69,10 @@ using namespace physx;
 
 namespace tasy 
 {
+    struct engine;
+    class physics_api;
+
     struct Configuration {
-        // TODO
-        // define substeps and stuff
-        // PxVec3 gravity = PxVec3(0.0f, 0.0f, 0.0f);
         PxVec3 gravity = PxVec3(0.0f, -9.8f, 0.0f);
     };
 
@@ -82,7 +82,11 @@ namespace tasy
 
     class physics_engine
     {
-    private:
+        friend struct engine;
+        friend class physics_system;
+        friend class physics_api;
+        friend class ContactReportCallback;
+
         bool m_initialized;
 
         double m_fixed_delta_time;
@@ -125,11 +129,13 @@ namespace tasy
         // Entity map: what entity is what actor in physx
         std::unordered_map<tasy::entity, std::unique_ptr<tasy::actor>> m_entity_actor_map;
 
-    public:
+        //////////////////////////////////////////////////////////////////////////////////////
+        //////////////////////////////////////////////////////////////////////////////////////
+
         physics_engine(Configuration config = {});
         ~physics_engine() = default;
 
-        void init(double fixed_delta_time);
+        bool init(double fixed_delta_time);
         void step_simulation();
         void cleanup();
 
@@ -139,7 +145,7 @@ namespace tasy
 
         // Scene
         //
-        void create_scene();
+        bool create_scene();
         void destroy_scene();
         bool has_scene();
 
@@ -153,6 +159,9 @@ namespace tasy
         bool entity_has_actor(entity entity);
         // Returns whether a rb is the in param type
         bool entity_rb_is_of_type(entity entity, RigidBodyType type);
+
+        bool entity_has_collision_shape(entity entity);
+        bool entity_has_trigger_shape(entity entity);
 
         // Activate or deactivate dynamic actor gravity
         void set_gravity_active_for_rb_dynamic(entity ent, bool active);
@@ -287,7 +296,6 @@ namespace tasy
 
         void lock_axis(entity ent, bool state, Axis_Lock lock);
 
-    private:
         /**
         \brief Creates a PxRigidActor for an entity.
         \return True if operation is successful.

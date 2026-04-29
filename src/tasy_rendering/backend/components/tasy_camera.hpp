@@ -19,6 +19,12 @@ namespace tasy{
 		//Total angle of view of the camera, in degrees. This is the angle between the left and right planes of the camera's frustum.
     };
 
+    struct camera_descriptor {
+        float fov;
+        float near_plane_distance;
+        float far_plane_distance;
+    };
+
     inline constexpr camera make_camera_default() {
         camera cam{};
         cam.far_plane_distance = 100000;

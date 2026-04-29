@@ -47,11 +47,17 @@ namespace tasy{
         return CallWindowProc(data->previous_procedure, hwnd, msg, wparam, lparam);
     */
     }
-    void rendering_backend_ogre::init_ogre(){
+    bool rendering_backend_ogre::init_ogre(){
         std::cout << "Ogre Root: " << static_cast<const void*>(&root) << std::endl;
         // set up resources
         // Load resource paths from config file
         Ogre::ConfigFile configuration_file{};
+
+        if (!std::filesystem::exists("resources.cfg")) {
+            std::cerr << "Error cargando resources.cfg:\n";
+            return false;
+        }
+
         configuration_file.load("resources.cfg");
 
         // Go through all sections & settings in the file
@@ -84,9 +90,14 @@ namespace tasy{
             tasy::debugbreak_fail_message(
                 "Error: OpenGL 3+ Rendering Subsystem not found among available renderers in call to rendering_backend_ogre::init_ogre"
             );
+            return false;
         }
         root.setRenderSystem(*renderer);
         window = root.initialise(true);
+        if (!window) {
+            std::cerr << "Error: no se pudo inicializar la ventana de Ogre\n";
+            return false;
+        }
         std::cout << "Ogre Render Window: " << static_cast<const void*>(window) << std::endl;
         
     #ifdef OGRE_BUILD_COMPONENT_RTSHADERSYSTEM
@@ -98,19 +109,37 @@ namespace tasy{
             tasy::debugbreak_fail_message(
                 "Fatal error: Could not initialize Runtime Shader Generator."
 			);
+            return false;
         }
     #endif
 
 
         window_handler = nullptr;
         window->getCustomAttribute("WINDOW", &window_handler);
+        if (!window_handler) {
+            std::cerr << "Error: no se pudo obtener el WNDPROC original\n";
+            return false;
+        }
+
         data = window_procedure_userdata{
             reinterpret_cast<WNDPROC>(GetWindowLongPtr(window_handler, GWLP_WNDPROC)),
             false,
             this
         };
+
         SetWindowLongPtr(window_handler, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&data));
         SetWindowLongPtr(window_handler, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(window_procedure));
+
+        /*
+        if (!SetWindowLongPtr(window_handler, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&data))) {
+            std::cerr << "Error: no se pudo asignar GWLP_USERDATA\n";
+            return false;
+        }
+        if (!SetWindowLongPtr(window_handler, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(window_procedure))) {
+            std::cerr << "Error: no se pudo reemplazar el WNDPROC\n";
+            return false;
+        }
+        */
         Ogre::ResourceGroupManager::getSingleton().initialiseAllResourceGroups();
 
         //UI----------------------------------------------------
@@ -121,8 +150,15 @@ namespace tasy{
         //------------------------------------------------------
 
         //Initialize storages
-        scene_storage.push_back(root.createSceneManager());
+        auto* raw_scene = root.createSceneManager();
+        if (!raw_scene) {
+            std::cerr << "Error: no se pudo crear el SceneManager de Ogre\n";
+            return false;
+        }
+
+        scene_storage.push_back(raw_scene);
         auto new_scene = scene_storage.at(0);
+
         new_scene->addRenderQueueListener(overlay_system);
         Ogre::RTShader::ShaderGenerator::getSingleton().addSceneManager(new_scene);
 
@@ -133,10 +169,22 @@ namespace tasy{
         entity_storage.push_back_scene();
 		world_image_storage.push_back_scene();
 
-        gizmo_node = scene_storage.at(0)->getRootSceneNode()->createChildSceneNode();
+        auto* root_node = scene_storage.at(0)->getRootSceneNode();
+        if (!root_node) {
+            std::cerr << "Error: no se pudo obtener el nodo raíz de la escena\n";
+            return false;
+        }
+
+        gizmo_node = root_node->createChildSceneNode();
+        if (!gizmo_node) {
+            std::cerr << "Error: no se pudo crear el gizmo node\n";
+            return false;
+        }
         
 		load_default_resources();
         create_base_plane_mesh();
+
+        return true;
     }
 
     void rendering_backend_ogre::update(){
@@ -485,8 +533,7 @@ namespace tasy{
             scene->destroyLight(my_light);
 			light_storage.erase_elem(light_id);
         }
-        void rendering_backend_ogre::create_particle_generator(const node_id_t node_id, particle_generator& generator)
-        {
+        tasy::particle_generator rendering_backend_ogre::create_particle_generator(const node_id_t node_id, const particle_generator_descriptor& generator) {
             scene_id_t scene_id = find_node_scene(node_id);
             if (scene_id >= scene_storage.size()) {
                 assert(false && "Error: Trying to create a node in an scene with id greater than the number of actual scenes in call to rendering_backend_ogre::create_node");
@@ -494,7 +541,7 @@ namespace tasy{
             }
 
             Ogre::MaterialPtr mat =
-                Ogre::MaterialManager::getSingleton().getByName(tasy::particle_generator::particle_type_name[generator.particle_type], default_tasy_ogre_grp);
+                Ogre::MaterialManager::getSingleton().getByName(tasy::particle_generator::particle_type_name[generator.type_particle], default_tasy_ogre_grp);
             if (!mat && mat->isLoaded())
                 debugbreak_fail_message("Error: could not be loaded the material for this particle generator");
 			mat->getTechnique(0)->getPass(0)->setVertexColourTracking(Ogre::TVC_DIFFUSE);
@@ -508,7 +555,7 @@ namespace tasy{
 			pgdata->ogre_particle_system->setMaterialName(mat->getName());
             //pgdata->ogre_particle_system->
 
-            pgdata->ogre_emitter = pgdata->ogre_particle_system->addEmitter(particle_generator::emitter_type_name[generator.type]);
+            pgdata->ogre_emitter = pgdata->ogre_particle_system->addEmitter(particle_generator::emitter_type_name[generator.type_emitter]);
             pgdata->ogre_emitter->setPosition(Ogre::Vector3(0, 0, 0));
 
 			pgdata->color_affector = pgdata->ogre_particle_system->addAffector("ColourFader");
@@ -523,8 +570,32 @@ namespace tasy{
 
             node_storage.get_elem(node_id)->attachObject(pgdata->ogre_particle_system);
             
-            generator.particle_generator_id = particle_generator_storage.insert_element(pgdata, scene_id);
-            update_particle_generator_data(generator);
+            tasy::particle_generator result = {
+                .type = generator.type_emitter,
+                .particle_type = generator.type_particle,
+                .active = generator.active,
+                .quota = generator.quota,
+                .particle_size = generator.particle_size,
+                .emision_direction = generator.emision_direction,
+                .particles_initial_velocity = generator.particles_initial_velocity,
+                .angle = generator.angle,
+                .particles_per_second = generator.particles_per_second,
+                .time_to_live = generator.time_to_live,
+                .start_spectrum_initial_color = generator.start_spectrum_initial_color,
+                .end_spectrum_initial_color = generator.end_spectrum_initial_color,
+                .force_for_particles_per_second = generator.force_for_particles_per_second,
+                .colour_change_per_second = generator.colour_change_per_second,
+                .particle_min_initial_size = generator.particle_min_initial_size,
+                .particle_max_initial_size = generator.particle_max_initial_size,
+                .particle_scale_per_second = generator.particle_scale_per_second,
+                .particle_min_rotation_speed = generator.particle_min_rotation_speed,
+                .particle_max_rotation_speed = generator.particle_max_rotation_speed,
+                .particle_generates_with_random_rotation = generator.particle_generates_with_random_rotation,
+                .particle_generator_id{particle_generator_storage.insert_element(pgdata, scene_id)},
+                .last_frame_active = true
+            };
+            update_particle_generator_data(result);
+            return result;
         }
         void rendering_backend_ogre::set_as_main_camera(const camera_id_t cam_id){
             window->removeAllViewports();
@@ -627,10 +698,10 @@ namespace tasy{
             tasy_ui.erase_text(text_cmp);
         }
 
-        void rendering_backend_ogre::add_text(const panel image_scene, uitext& text_cmp, const tasy::rect& r, const bool visible) {
-            add_path_to_ogre_resource_loading(make_string(text_cmp.font_path));
-            tasy_ui.load_font(tasy::make_string(text_cmp.font_path));
-            return tasy_ui.add_text(image_scene, text_cmp, r.position.x(), r.position.y(), r.scale.x(), r.scale.y(), visible, r.center);
+        tasy::uitext rendering_backend_ogre::add_text(const panel image_scene, const uitext_descriptor& text, const tasy::rect& r) {
+            add_path_to_ogre_resource_loading(make_string(text.font_path));
+            tasy_ui.load_font(tasy::make_string(text.font_path));
+            return tasy_ui.add_text(image_scene, text, r.position.x(), r.position.y(), r.scale.x(), r.scale.y(), r.center);
         }
 
         void rendering_backend_ogre::update_text_pos(tasy::uitext& text, const tasy::rect& the_rect)
@@ -657,12 +728,11 @@ namespace tasy{
 			ogre_cam->setFarClipDistance(cam.far_plane_distance);
             ogre_cam->setFOVy(Ogre::Radian(Ogre::Degree(cam.fov)));   
         }
-        tasy::vec3_f32 rendering_backend_ogre::get_bounding_box_size(const tasy::rendering_entity_id_t& render_ent_id)
-        {
+        tasy::vec3_f32 rendering_backend_ogre::get_bounding_box_size(const tasy::rendering_entity_id_t& render_ent_id) const {
 			auto ent = entity_storage.get_elem(render_ent_id);
             return get_bounding_box_size(ent);
         }
-        tasy::vec3_f32 rendering_backend_ogre::get_bounding_box_size(const Ogre::Entity* ent)
+        tasy::vec3_f32 rendering_backend_ogre::get_bounding_box_size(const Ogre::Entity* ent) const
         {
             const Ogre::AxisAlignedBox& box = ent->getBoundingBox();
             return ogre_to_tasy_vector(box.getSize());

@@ -32,4 +32,5 @@ project(tasy_component)
                 tasy_velocity.hpp
                 tasy_acceleration.hpp
                 tasy_button.hpp
+                tasy_aabb.hpp
     )

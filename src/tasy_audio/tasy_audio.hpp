@@ -82,7 +82,7 @@ namespace tasy {
             void* instance = nullptr;
         };
 
-        void init();    // Create and init the system
+        bool init();    // Create and init the system
        
         void close();   // Close and free the system
         void update();
