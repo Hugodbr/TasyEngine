@@ -11,30 +11,38 @@ namespace tasy {
     {
         if (ecs.has_component<rendering_entity>(ent)) {
             erase_rendering_entity(ecs,ent);
+            ecs.erase<rendering_entity>(ent);
         }
         if (ecs.has_component<world_image>(ent)) {
             erase_world_image(ecs, ent);
+            ecs.erase<world_image>(ent);
         }
         if (ecs.has_component<camera>(ent)) {
             erase_camera(ecs, ent);
+            ecs.erase<camera>(ent);
         }
         if (ecs.has_component<light>(ent)) {
             erase_light(ecs, ent);
+            ecs.erase<light>(ent);
         }
         if (ecs.has_component<particle_generator>(ent)) {
             erase_particle_generator(ecs, ent);
+            ecs.erase<particle_generator>(ent);
         }
         if (ecs.has_component<node>(ent)) {
             erase_node(ecs,ent);
+            ecs.erase<node>(ent);
         }
     }
     void rendering_frontend::erase_all_2D_components_from_entity(tasy::ecs& ecs, tasy::entity ent)
     {
         if (ecs.has_component<uitext>(ent)) {
             erase_text(ecs, ent);
+            ecs.erase<uitext>(ent);
         }
         if (ecs.has_component<image2d>(ent)) {
             erase_image(ecs, ent);
+            ecs.erase<image2d>(ent);
         }
     }
     void rendering_frontend::erase_all_rendering_components_from_entity(tasy::ecs& ecs, tasy::entity ent)
