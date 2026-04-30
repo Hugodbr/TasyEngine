@@ -48,6 +48,8 @@ namespace tasy {
         void add_component(tasy::entity ent_id, const T& component_value);
         template<typename T, typename ...Params>
         T &emplace_component(tasy::entity ent_id, Params&&...p);
+        template<typename T>
+        void set_component(tasy::entity ent_id, T component_value);
 
         //ENTITIES
         tasy::entity create_entity();
@@ -134,6 +136,16 @@ namespace tasy {
     inline T &ecs::emplace_component(tasy::entity ent_id, Params&& ...p)
     {
 		return zawarudo.emplace<T>(get_component<T>(), ent_id, std::forward<Params>(p)...);
+    }
+
+    template<typename T>
+    inline void ecs::set_component(tasy::entity ent_id, T component_value) {
+        if (has_component<T>(ent_id)) {
+            find<T>(ent_id) = std::move(component_value);
+        }
+        else {
+            emplace_component<T>(ent_id, std::move(component_value));
+        }
     }
 
     template<typename ...Ts>

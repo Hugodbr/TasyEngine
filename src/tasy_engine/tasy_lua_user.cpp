@@ -38,20 +38,23 @@ void tasy::lua_user::load_level(tasy::engine* engine, const std::string& level)
 
         sol::table entry = entry_obj.as<sol::table>();
 
+        tasy::entity entity;
+
         // prefab
         sol::object prefab = entry["prefab"];
         if (prefab.valid() && prefab.is<std::string>()) {
-            instantiate(engine, prefab.as<std::string>());
+            entity = instantiate(engine, prefab.as<std::string>());
         }
-        // componentes inline
         else {
-            sol::table components_lua = entry["components"];
-            if (components_lua.valid()) {
-                tasy::entity nueva_entidad = engine->create_entity();
-                lua_component_registry.parse_lua_components(components_lua, nueva_entidad);
-                current_level_entities.push_back(nueva_entidad);
-            }
+            entity = engine->create_entity();
         }
+
+        // componentes inline
+        sol::table components_lua = entry["components"];
+        if (components_lua.valid()) {
+            lua_component_registry.parse_lua_components(components_lua, entity);
+        }
+        current_level_entities.push_back(entity);
     }
 }
 
@@ -108,13 +111,13 @@ void tasy::lua_user::destroy() {
     lua_state.reset();
 }
 
-void tasy::lua_user::instantiate(tasy::engine* engine, const std::string& path)
+tasy::entity tasy::lua_user::instantiate(tasy::engine* engine, const std::string& path)
 {
     sol::table prefab = lua_state.value().script_file(path);
     tasy::entity entity = engine->create_entity();
 
     lua_component_registry.parse_lua_components(prefab, entity);
 
-    current_level_entities.push_back(entity);
+    return entity;
 }
 

@@ -431,24 +431,24 @@ namespace tasy {
 
     void register_engine_components(tasy::engine &engine, tasy::ecs &ecs, tasy::lua_user &binder) {
         tasy::register_component_with_scripting<position>(ecs, binder, "Position", "position",
-            std::bind_front(&tasy::engine::emplace_component<position, position>, &engine),
+            std::bind_front(&tasy::engine::set_component<position>, &engine),
             sol::constructors<position(vec3_f32)>(),
             "value", &position::pos
         );
         tasy::register_component_with_scripting<orientation>(ecs, binder, "Orientation", "orientation",
-            std::bind_front(&tasy::engine::emplace_component<orientation, orientation>, &engine),
+            std::bind_front(&tasy::engine::set_component<orientation>, &engine),
             sol::constructors<orientation(quaternion_f32)>(),
             "value", &orientation::ori
         );
         tasy::register_component_with_scripting<scale>(ecs, binder, "Scale", "scale",
-            std::bind_front(&tasy::engine::emplace_component<scale, scale>, &engine),
+            std::bind_front(&tasy::engine::set_component<scale>, &engine),
             sol::constructors<scale(vec3_f32)>(),
             "value", &scale::scale
         );
 
         tasy::register_component<rendering_entity>(ecs);
         tasy::register_component_with_scripting<aabb>(ecs, binder, "AABB", "aabb",
-            std::bind_front(&tasy::engine::emplace_component<aabb, aabb>, &engine),
+            std::bind_front(&tasy::engine::set_component<aabb>, &engine),
             sol::constructors<aabb(vec3_f32)>(),
             "box", &aabb::box
         );
@@ -459,7 +459,7 @@ namespace tasy {
         tasy::register_component<particle_generator>(ecs);
         tasy::register_component<node>(ecs);
         tasy::register_component_with_scripting<panel_identifier>(ecs, binder, "PanelIdentifier", "panel_identifier",
-            std::bind_front(&tasy::engine::emplace_component<panel_identifier, panel_identifier>, &engine),
+            std::bind_front(&tasy::engine::set_component<panel_identifier>, &engine),
             // sol::constructors<panel_identifier(tasy::panel)>(),
             "MakePanelIdentifier", sol::factories(make_panel_identifier),
             "id", &panel_identifier::id
@@ -480,7 +480,7 @@ namespace tasy {
 
 
         tasy::register_component_with_scripting<rect>(ecs, binder, "Rect", "rect",
-            std::bind_front(&tasy::engine::emplace_component<rect, rect>, &engine),
+            std::bind_front(&tasy::engine::set_component<rect>, &engine),
             "MakeRectCentered", sol::factories(make_rect_centered),
             "MakeRectCorner", sol::factories(make_rect_corner),
             "position", &rect::position,
@@ -495,7 +495,7 @@ namespace tasy {
             sol::constructors<speaker_spatial(float, float)>()
         );
         tasy::register_component_with_scripting<bank>(ecs, binder, "Bank", "bank",
-            std::bind_front(&tasy::engine::emplace_component<bank, bank>, &engine),
+            std::bind_front(&tasy::engine::set_component<bank>, &engine),
             // sol::no_constructor,
             "MakeBank", sol::factories(make_bank),
             "flag", &bank::bank_flag,
@@ -503,18 +503,18 @@ namespace tasy {
         );
         tasy::register_component<event>(ecs);
         tasy::register_component_with_scripting<listener>(ecs, binder, "Listener", "listener",
-            std::bind_front(&tasy::engine::emplace_component<listener, listener>, &engine)
+            std::bind_front(&tasy::engine::set_component<listener>, &engine)
         );
 
         tasy::register_component_with_scripting<velocity>(ecs, binder, "Velocity", "velocity",
-            std::bind_front(&tasy::engine::emplace_component<velocity, velocity>, &engine),
+            std::bind_front(&tasy::engine::set_component<velocity>, &engine),
             sol::constructors<velocity(vec3_f32, vec3_f32, vec3_f32)>(),
             "linear", &velocity::linear,
             "angular_body", &velocity::angular_body,
             "angular_world", &velocity::angular_world
         );
         tasy::register_component_with_scripting<acceleration>(ecs, binder, "Acceleration", "acceleration",
-            std::bind_front(&tasy::engine::emplace_component<acceleration, acceleration>, &engine),
+            std::bind_front(&tasy::engine::set_component<acceleration>, &engine),
             sol::constructors<acceleration(vec3_f32, vec3_f32, vec3_f32)>(),
             "linear", &acceleration::linear,
             "angular_body", &acceleration::angular_body,
@@ -522,10 +522,10 @@ namespace tasy {
         );
 
         tasy::register_component_with_scripting<rigidbody_static>(ecs, binder, "RigidbodyStatic", "rigidbody_static",
-            std::bind_front(&tasy::engine::emplace_component<rigidbody_static, rigidbody_static>, &engine)
+            std::bind_front(&tasy::engine::set_component<rigidbody_static>, &engine)
         );
         tasy::register_component_with_scripting<rigidbody_dynamic>(ecs, binder, "RigidbodyDynamic", "rigidbody_dynamic",
-            std::bind_front(&tasy::engine::emplace_component<rigidbody_dynamic, rigidbody_dynamic>, &engine),
+            std::bind_front(&tasy::engine::set_component<rigidbody_dynamic>, &engine),
             sol::constructors<rigidbody_dynamic(float, float, float, float, float)>(),
             "MakeRigidbodyDynamicDefault", sol::factories(make_rigidbody_dynamic_default),
             "mass", &rigidbody_dynamic::mass,
@@ -535,7 +535,7 @@ namespace tasy {
             "max_angular_velocity", &rigidbody_dynamic::max_angular_velocity
         );
         tasy::register_component_with_scripting<rigidbody_kinematic>(ecs, binder, "RigidbodyKinematic", "rigidbody_kinematic",
-            std::bind_front(&tasy::engine::emplace_component<rigidbody_kinematic, rigidbody_kinematic>, &engine),
+            std::bind_front(&tasy::engine::set_component<rigidbody_kinematic>, &engine),
             sol::constructors<rigidbody_kinematic(float, float, float, float)>(),
             "MakeRigidbodyKinematicDefault", sol::factories(make_rigidbody_kinematic_default),
             "linear_damping_coef", &rigidbody_kinematic::linear_damping_coef,
@@ -545,7 +545,7 @@ namespace tasy {
         );
 
         tasy::register_component_with_scripting<physics_material>(ecs, binder, "PhysicsMaterial", "physics_material",
-            std::bind_front(&tasy::engine::emplace_component<physics_material, physics_material>, &engine),
+            std::bind_front(&tasy::engine::set_component<physics_material>, &engine),
             sol::constructors<physics_material(float, float, float)>(),
             "static_friction", &physics_material::static_friction,
             "dynamic_friction", &physics_material::dynamic_friction,
@@ -553,42 +553,42 @@ namespace tasy {
         );
 
         tasy::register_component_with_scripting<collider_autofit>(ecs, binder, "ColliderAutofit", "collider_autofit",
-            std::bind_front(&tasy::engine::emplace_component<collider_autofit, collider_autofit>, &engine)
+            std::bind_front(&tasy::engine::set_component<collider_autofit>, &engine)
         );
         tasy::register_component_with_scripting<collider_box>(ecs, binder, "ColliderBox", "collider_box",
-            std::bind_front(&tasy::engine::emplace_component<collider_box, collider_box>, &engine),
+            std::bind_front(&tasy::engine::set_component<collider_box>, &engine),
             sol::constructors<collider_box(vec3_f32)>(),
             "half_extends", &collider_box::half_extends
         );
         tasy::register_component_with_scripting<collider_sphere>(ecs, binder, "ColliderSphere", "collider_sphere",
-            std::bind_front(&tasy::engine::emplace_component<collider_sphere, collider_sphere>, &engine),
+            std::bind_front(&tasy::engine::set_component<collider_sphere>, &engine),
             sol::constructors<collider_sphere(float)>(),
             "radius", &collider_sphere::radius
         );
         tasy::register_component_with_scripting<collider_capsule>(ecs, binder, "ColliderCapsule", "collider_capsule",
-            std::bind_front(&tasy::engine::emplace_component<collider_capsule, collider_capsule>, &engine),
+            std::bind_front(&tasy::engine::set_component<collider_capsule>, &engine),
             sol::constructors<collider_capsule(float, float)>(),
             "radius", &collider_capsule::radius,
             "half_height", &collider_capsule::half_height
         );
 
         tasy::register_component_with_scripting<sensor_fit_with_offset>(ecs, binder, "SensorFitWithOffset", "sensor_fit_with_offset",
-            std::bind_front(&tasy::engine::emplace_component<sensor_fit_with_offset, sensor_fit_with_offset>, &engine),
+            std::bind_front(&tasy::engine::set_component<sensor_fit_with_offset>, &engine),
             sol::constructors<sensor_fit_with_offset(float)>(),
             "offset", &sensor_fit_with_offset::offset
         );
         tasy::register_component_with_scripting<sensor_box>(ecs, binder, "SensorBox", "sensor_box",
-            std::bind_front(&tasy::engine::emplace_component<sensor_box, sensor_box>, &engine),
+            std::bind_front(&tasy::engine::set_component<sensor_box>, &engine),
             sol::constructors<sensor_box(vec3_f32)>(),
             "half_extends", &sensor_box::half_extends
         );
         tasy::register_component_with_scripting<sensor_sphere>(ecs, binder, "SensorSphere", "sensor_sphere",
-            std::bind_front(&tasy::engine::emplace_component<sensor_sphere, sensor_sphere>, &engine),
+            std::bind_front(&tasy::engine::set_component<sensor_sphere>, &engine),
             sol::constructors<sensor_sphere(float)>(),
             "radius", &sensor_sphere::radius
         );
         tasy::register_component_with_scripting<sensor_capsule>(ecs, binder, "SensorCapsule", "sensor_capsule",
-            std::bind_front(&tasy::engine::emplace_component<sensor_capsule, sensor_capsule>, &engine),
+            std::bind_front(&tasy::engine::set_component<sensor_capsule>, &engine),
             sol::constructors<sensor_capsule(float, float)>(),
             "radius", &sensor_capsule::radius,
             "half_height", &sensor_capsule::half_height
