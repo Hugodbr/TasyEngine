@@ -56,13 +56,9 @@ namespace tasy {
         std::unique_ptr<FMOD::Studio::System, decltype(fmod_studio_system_deleter)> S_system{ nullptr, fmod_studio_system_deleter };
 
 #pragma endregion
-
-        using channel_ID = int16_t;
-
-        channel_ID next_channel_ID{ (std::numeric_limits<channel_ID>::max)() };
     
         using sound_map = std::unordered_map <std::string, std::unique_ptr<FMOD::Sound, decltype(fmod_sound_deleter)>>;
-        using channel_map = std::unordered_map <int, std::unique_ptr<FMOD::Channel, decltype(fmod_channel_deleter)>>;
+        using channel_map = std::unordered_map <std::string, std::unique_ptr<FMOD::Channel, decltype(fmod_channel_deleter)>>;
         using event_map = std::unordered_map <std::string, std::unique_ptr<FMOD::Studio::EventInstance, decltype(fmod_studio_event_deleter)>>;
         using bank_map = std::unordered_map <std::string, std::unique_ptr<FMOD::Studio::Bank, decltype(fmod_studio_bank_deleter)>>;
 
@@ -133,13 +129,13 @@ namespace tasy {
 
 #pragma region Channels
 
-    void stop_channel(int num_channel_ID);
+    bool stop_channel(const tasy::ecs& ecs, tasy::entity entID);
 
     void stop_all_channels();
 
-    void set_channel_3d_position(const tasy::ecs &ecs, int num_channel_ID, const int &ent_ID);
+    void set_channel_3d_position(const tasy::ecs &ecs, std::string channel_ID, const int &ent_ID);
 
-    void set_channel_volume(const tasy::ecs &ecs, int num_channel_ID, int entID);
+    void set_channel_volume(const tasy::ecs &ecs, std::string channel_ID, int entID);
 
 #pragma endregion
 

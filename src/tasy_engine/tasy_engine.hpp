@@ -648,6 +648,13 @@ namespace tasy {
         TASY_API void play_sound_expect(const tasy::entity entID);
 
         /*
+        * Stops a previously played sound effect.
+        * @param tasy::entity entID Entity with the speaker component that have the sound.
+        */
+        TASY_API bool stop_sound(const tasy::entity entID);
+        TASY_API void stop_sound_expect(const tasy::entity entID);
+
+        /*
         * Plays a previously created Event.
         * @param event_name is the name of the event that we want to play
         */

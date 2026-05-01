@@ -736,6 +736,18 @@ engine* engine::_singleton = nullptr;
         tasy::debugbreak_fail_unless(sound_played, "Failed to play sound. This can be caused by multiple reasons, such as the entity not having a speaker component, or the audio file not being found. Check previous logs for more details.");
     }
 
+    TASY_API bool engine::stop_sound(const tasy::entity entID)
+    {
+        bool sound_stopped = engine_audio.stop_channel(engine_ecs_system, entID);
+        return sound_stopped;
+    }
+
+    TASY_API void engine::stop_sound_expect(const tasy::entity entID)
+    {
+        bool sound_played = play_sound(entID);
+        tasy::debugbreak_fail_unless(sound_played, "Failed to play sound. This can be caused by multiple reasons, such as the entity not having a speaker component, or the audio file not being found. Check previous logs for more details.");
+    }
+
     TASY_API void engine::play_event(tasy::entity entID)
     {
         auto& evt = engine_ecs_system.find<tasy::event>(entID);

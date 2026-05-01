@@ -282,25 +282,25 @@ namespace tasy {
         m_sounds.erase(sound_to_free);
     }
 
-    bool audio::play_sound(const tasy::ecs &ecs, tasy::entity spk) {
+    bool audio::play_sound(const tasy::ecs &ecs, tasy::entity entID) {
 
-        auto& name = ecs.find<speaker>(spk);
-        
-        if (!system) tasy_unlikely {
+        auto& name = ecs.find<speaker>(entID);
+
+        if (!system) tasy_unlikely{
             tasy::debugbreak_fail_message("fatal error: FMOD::System is null in call to tasy::audio::play_sound");
         }
         auto sound = m_sounds.find(name.sound_name.data());
 
         if (sound == m_sounds.end()) {  //Sound not finded
 
-            std::cerr << "Sound " + std::string (name.sound_name.data()) + " not saved\n";
+            std::cerr << "Sound " + std::string(name.sound_name.data()) + " not saved\n";
             return false;
         }
 
         FMOD::Channel* channel = nullptr;
-        (void)channel;
+        (void*)channel;
 
-        auto& core = ecs.find<speaker_core>(spk);
+        auto& core = ecs.find<speaker_core>(entID);
 
         system->playSound(m_sounds[name.sound_name.data()].get(), nullptr, name.flags & speaker::speaker_flags_mute, &channel);
 
@@ -314,18 +314,17 @@ namespace tasy {
             //If the sound is 3D
             if (curr_mode & FMOD_3D) {
 
-                const auto ent_pos = ecs.find<const position>(spk);
+                const auto ent_pos = ecs.find<const position>(entID);
 
                 FMOD_VECTOR pos = vector_to_Fmod(ent_pos.pos);
                 channel->set3DAttributes(&pos, nullptr);
 
                 channel->setVolume(db_to_volume(core.volume));
                 channel->setPaused(false);
-
-                m_channels[next_channel_ID++].reset(channel);
-                
             }
         }
+
+        m_channels[name.sound_name.data()].reset(channel);
 
         return true;
     }
@@ -343,27 +342,37 @@ namespace tasy {
 
 #pragma region Channels
 
-    void audio::stop_channel(int num_channel_ID)
+    bool audio::stop_channel(const tasy::ecs& ecs, tasy::entity entID)
     {
-        auto channel = m_channels.find(num_channel_ID);
+        auto& name = ecs.find<speaker>(entID);
+
+        if (!system) tasy_unlikely{
+            tasy::debugbreak_fail_message("fatal error: FMOD::System is null in call to tasy::audio::play_sound");
+        }
+
+        auto channel = m_channels.find(name.sound_name.data());
 
         // SEE: <./tasy_audio.cpp:164>
-        if (channel == m_channels.end()) tasy_unlikely {
-            tasy::debugbreak_fail_message("Channel does not exist");
+        if (channel == m_channels.end()) tasy_unlikely{
+            std::cerr << "Channel " + std::string(name.sound_name.data()) + " does not exist\n";
+            return false;
         }
 
         bool playing = false;
 
-        if (channel->second) tasy_likely {
+        if (channel->second) tasy_likely{
             channel->second->isPlaying(&playing);
 
             if (playing)
                 channel->second->stop();
-        } else {
+        }
+        else {
             tasy::debugbreak_fail_message("fatal error: stored channel mismatch. A null channel was registered inside the map.");
         }
 
         m_channels.erase(channel);
+        return true;
+        
     }
 
     void audio::stop_all_channels()
@@ -377,9 +386,9 @@ namespace tasy {
         m_channels.clear();
     }
 
-    void audio::set_channel_3d_position(const tasy::ecs& ecs, int num_channel_ID, const int &ent_ID)
+    void audio::set_channel_3d_position(const tasy::ecs& ecs, std::string channel_ID, const int &ent_ID)
     {
-        auto channel = m_channels.find(num_channel_ID);
+        auto channel = m_channels.find(channel_ID);
 
         // SEE: <./tasy_audio.cpp:164>
         if (channel == m_channels.end()) {
@@ -393,11 +402,11 @@ namespace tasy {
         channel->second->set3DAttributes(&pos, NULL);
     }
 
-    void audio::set_channel_volume(const tasy::ecs &ecs, int num_channel_ID, int entID)
+    void audio::set_channel_volume(const tasy::ecs &ecs, std::string channel_ID, int entID)
     {
         const auto& spk = ecs.find<speaker_core>(entID);
 
-        auto channel = m_channels.find(num_channel_ID);
+        auto channel = m_channels.find(channel_ID);
 
         if (channel == m_channels.end())    //The channel dont exist
             return;
