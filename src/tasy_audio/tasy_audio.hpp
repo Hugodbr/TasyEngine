@@ -81,7 +81,7 @@ namespace tasy {
         bool init();    // Create and init the system
        
         void close();   // Close and free the system
-        void update();
+        void update(const tasy::ecs& ecs);
 
 #pragma region Events
 
@@ -139,7 +139,7 @@ namespace tasy {
 
 #pragma endregion
 
-    void set_3d_listener_and_orientation();
+    void set_3d_listener_and_orientation(const tasy::ecs& ecs, tasy::entity listenerID);
 
     float db_to_volume(float db);
 

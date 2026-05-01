@@ -1,6 +1,7 @@
 #include "tasy_audio.hpp"
 #include <tasy_error.hpp>
 #include <tasy_position.hpp>
+#include <tasy_orientation.hpp>
 #include <iostream>
 #include <vector>
 #include <filesystem>
@@ -54,8 +55,12 @@ namespace tasy {
         }
     }
 
-    void audio::update()
+    void audio::update(const tasy::ecs& ecs)
     {
+        for (auto [listener, comp1] : ecs.iter_leading<tasy::listener>()) {
+            set_3d_listener_and_orientation(ecs, listener);
+        }
+
         S_system->update();
         std::vector<channel_map::iterator> channels_stopped;
 
@@ -416,9 +421,37 @@ namespace tasy {
     
 #pragma endregion
 
-    void audio::set_3d_listener_and_orientation()
+    void audio::set_3d_listener_and_orientation(const tasy::ecs& ecs, tasy::entity listenerID)
     {
-        tasy::unimplemented_fail("tasy_audio set_3d_listener_and_orientation not implemented");
+        if (!system) tasy_unlikely{
+        tasy::debugbreak_fail_message("fatal error: FMOD::System is null in set_3d_listener_and_orientation");
+        }
+
+        const auto& pos = ecs.find<const position>(listenerID);
+        const auto& ori = ecs.find<const tasy::orientation>(listenerID);
+
+        // Posición del listener
+        FMOD_VECTOR fmod_pos = vector_to_Fmod(pos.pos);
+
+        // Velocidad (0 si no tienes velocity en el listener)
+        FMOD_VECTOR fmod_vel = { 0.0f, 0.0f, 0.0f };
+
+        // Rotamos forward (0,0,-1) y up (0,1,0) con el quaternion
+        // Formula: v' = q * v * q^-1
+        // Como v es un vector puro (r=0): q * {i=vx, j=vy, k=vz, r=0} * q.conjugate()
+        auto rotate_vec = [](const tasy::quaternion_f32& q, float vx, float vy, float vz) -> std::tuple<float, float, float> {
+            tasy::quaternion_f32 v{ vx, vy, vz, 0.0f };
+            tasy::quaternion_f32 result = q * v * q.conjugate();
+            return { result.i, result.j, result.k };
+            };
+
+        auto [fx, fy, fz] = rotate_vec(ori.ori, 0.0f, 0.0f, -1.0f);  // forward
+        auto [ux, uy, uz] = rotate_vec(ori.ori, 0.0f, 1.0f, 0.0f);  // up
+
+        FMOD_VECTOR fmod_forward = { fx, fy, fz };
+        FMOD_VECTOR fmod_up = { ux, uy, uz };
+
+        system->set3DListenerAttributes(0, &fmod_pos, &fmod_vel, &fmod_forward, &fmod_up);
     }
 
     float audio::db_to_volume(float db)

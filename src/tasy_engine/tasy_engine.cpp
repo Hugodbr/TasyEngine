@@ -133,7 +133,7 @@ engine* engine::_singleton = nullptr;
         if(update_game) 
             update_game(this);
 
-		engine_audio.update();
+		engine_audio.update(engine_ecs_system);
 
 		while (time_since_last_fixed_update >= time_between_fixed_updates) {
             fixed_update();
@@ -782,7 +782,7 @@ engine* engine::_singleton = nullptr;
 
     TASY_API void engine::audio_update()
     {
-        engine_audio.update();
+        engine_audio.update(engine_ecs_system);
     }
 
 #pragma endregion
