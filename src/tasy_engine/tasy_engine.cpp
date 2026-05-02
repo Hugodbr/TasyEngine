@@ -150,14 +150,13 @@ engine* engine::_singleton = nullptr;
 
     void engine::fixed_update()
     {
-        if (fixed_update_game)
-            fixed_update_game(this);
-
         if (physics_enabled) {
             engine_physics_system.fixed_update(engine_ecs_system, physical_world);
 #ifdef _DEBUG
             engine_rendering_system.render_gizmos(physical_world.debug_data_buffer);
 #endif
+        if (fixed_update_game)
+            fixed_update_game(this);
         }
     }
 
