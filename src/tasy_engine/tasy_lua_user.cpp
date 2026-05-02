@@ -35,24 +35,30 @@ void tasy::lua_user::load_level(tasy::engine* engine, const std::string& level)
     for (int i = 1; i <= (int)nivel_data.size(); i++) {
         sol::object entry_obj = nivel_data[i];
         if (!entry_obj.valid() || !entry_obj.is<sol::table>()) continue;
+        std::cout << "Loading Entity: " << i << '\n';
 
         sol::table entry = entry_obj.as<sol::table>();
 
         tasy::entity entity;
 
         // prefab
-        sol::object prefab = entry["prefab"];
+        sol::object prefab = entry.get<sol::object>("prefab");
         if (prefab.valid() && prefab.is<std::string>()) {
-            entity = instantiate(engine, prefab.as<std::string>());
+            entity = instantiate(engine, prefab.as<std::string>(), 1);
         }
         else {
             entity = engine->create_entity();
         }
 
         // componentes inline
-        sol::table components_lua = entry["components"];
-        if (components_lua.valid()) {
-            lua_component_registry.parse_lua_components(components_lua, entity);
+        //sol::table components_lua = entry["components"];
+        sol::table components_lua = entry.get<sol::table>("components");
+        if (!components_lua.valid()) {
+            // key does not exist
+            std::cout << "    WARNING: This entity has no components key. If this entity has no components, or they are all given by a prefab you may ignore this. Otherwise check if all your entities have components={comp1,comp2...}, and not only {comp1,comp2...}\n";
+        }
+        else {
+            lua_component_registry.parse_lua_components(components_lua, entity, 1);
         }
         current_level_entities.push_back(entity);
     }
@@ -111,12 +117,16 @@ void tasy::lua_user::destroy() {
     lua_state.reset();
 }
 
-tasy::entity tasy::lua_user::instantiate(tasy::engine* engine, const std::string& path)
+tasy::entity tasy::lua_user::instantiate(tasy::engine* engine, const std::string& path, int level)
 {
+    for (int i = 0; i < level; ++i) {
+        std::cout << "    ";
+    }
+    std::cout << "Loading prefab : \n";
     sol::table prefab = lua_state.value().script_file(path);
     tasy::entity entity = engine->create_entity();
 
-    lua_component_registry.parse_lua_components(prefab, entity);
+    lua_component_registry.parse_lua_components(prefab, entity, level+1);
 
     return entity;
 }

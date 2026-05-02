@@ -35,12 +35,15 @@ namespace tasy {
 
 
     // Iteramos por todos los componentes que traiga la tabla para esa entidad
-    void ComponentRegistry::parse_lua_components(sol::table lua_components, tasy::entity ent) {
+    void ComponentRegistry::parse_lua_components(sol::table lua_components, tasy::entity ent, int level) {
         //lua_components.
         for (auto& pair : lua_components) {
             // Obtenemos el nombre que el diseñador ha escrito en Lua (ej: "position")
             std::string comp_name = pair.first.as<std::string>();
             sol::object comp_data = pair.second;
+            for (int i = 0; i < level; ++i) {
+                std::cout << "    ";
+            }
             std::cout << "comp_name: " + comp_name + "\n";
 
             // Lo buscamos directamente en el mapa O(1)

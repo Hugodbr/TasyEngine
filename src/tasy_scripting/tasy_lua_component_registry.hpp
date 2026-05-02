@@ -55,7 +55,7 @@ namespace tasy {
         }
 
         // HACER UNA GENERICA QUE LO HAGA DE TODAS LAS ENTIDADES (llama a parse_lua_componetes)
-        void parse_lua_components(sol::table lua_components, tasy::entity ent);
+        void parse_lua_components(sol::table lua_components, tasy::entity ent, int level = 0);
 
         void destroy();
     };
