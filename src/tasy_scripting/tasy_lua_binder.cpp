@@ -1,4 +1,5 @@
 #include "tasy_lua_binder.hpp"
+#include <iostream>
 // #include <lstate.h>
 
 namespace tasy {

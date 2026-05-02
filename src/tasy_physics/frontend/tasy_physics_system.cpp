@@ -176,8 +176,10 @@ namespace tasy
 
 	std::pair<vec3_f32, quaternion_f32> physics_system::get_next_kinematic_transform(entity entity, double delta_time, tasy::position pos_cmp, tasy::velocity vel_cmp, tasy::orientation ori_cmp, tasy::acceleration acc_cmp, tasy::rigidbody_kinematic rb_cmp)
 	{
+		
 		assert(m_physics_engine->entity_has_actor(entity) && "[physics_system::get_next_kinematic_transform] Entity has no actor.");
-
+		(void)entity;
+		
 		float dt_f = static_cast<float>(delta_time);
 
 		// Linear -----------------------------------------------------

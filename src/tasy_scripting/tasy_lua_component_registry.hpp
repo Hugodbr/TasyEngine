@@ -48,7 +48,7 @@ namespace tasy {
                     // Llamamos a la función que nos han pasado por parámetro
                     // Esta función será la encargada de llamar al motor.
                     std::invoke(functor, ent, std::move(component));
-                    return true;
+                    //return true; // unreachable code
                 }
                 return false;
                 };
