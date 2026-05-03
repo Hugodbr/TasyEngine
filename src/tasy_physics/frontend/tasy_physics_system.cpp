@@ -436,8 +436,9 @@ namespace tasy
 			if (collision_cmp.data.size() < collision_cmp.data.capacity())
 				collision_cmp.data.push(data);
 #ifdef _DEBUG
-			else
+			else {
 				std::cout << "[physics_system::add_collision_components_and_data] collision::MAX_CAPACITY not suficient. Consider enlarging it." << std::endl;
+			}
 #endif 
 		}
 
@@ -1338,7 +1339,7 @@ namespace tasy
 		for (auto& cmd : pw.collider_change_cmd_buffer) 
 		{
 #ifdef _DEBUG
-			std::cout << "Collider change being consumed." << std::endl;
+			// std::cout << "Collider change being consumed." << std::endl;
 #endif // _DEBUG
 			switch (cmd.type)
 			{
@@ -1374,7 +1375,7 @@ namespace tasy
 		for (auto& cmd : pw.sensor_change_cmd_buffer) 
 		{
 #ifdef _DEBUG
-			std::cout << "Sensor change being consumed." << std::endl;
+			// std::cout << "Sensor change being consumed." << std::endl;
 #endif // _DEBUG
 
 			switch (cmd.type)
