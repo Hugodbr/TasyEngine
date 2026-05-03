@@ -27,7 +27,7 @@ void tasy::lua_user::load_level(tasy::engine* engine, const std::string& level)
         );
     }
 
-    sol::object config = nivel_data["Configuracion"];
+    sol::object config = nivel_data["Environment"];
     if (config.valid() && config.is<sol::table>()) {
         load_lua_configuration(engine, config.as<sol::table>());
     }
