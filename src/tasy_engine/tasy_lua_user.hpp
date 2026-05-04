@@ -3,6 +3,7 @@
 #include <sol/sol.hpp>
 #include <tasy_lua_component_registry.hpp>
 #include <string_view>
+#include <stack>
 
 namespace tasy {
 
@@ -12,7 +13,7 @@ namespace tasy {
 	{
 	private:
 
-		std::vector<tasy::entity> current_level_entities;
+		std::stack<std::vector<tasy::entity>> current_level_entities;
 
 		// FIXME: investigate which parts of Lua are getting 'stuck'/'stored' in the .dll memory space,
 		// making us not able to let the "normal" RAII of sol::state work, and forcing us to use an optional and reset it manually

@@ -14,8 +14,7 @@ bool tasy::lua_user::init() {
 
 void tasy::lua_user::load_level(tasy::engine* engine, const std::string& level)
 {
-    unload_level(engine);
-
+    std::vector<tasy::entity> li;
     sol::table nivel_data;
     try {
         nivel_data = lua_state.value().script_file(level);
@@ -54,16 +53,19 @@ void tasy::lua_user::load_level(tasy::engine* engine, const std::string& level)
         if (components_lua.valid()) {
             lua_component_registry.parse_lua_components(components_lua, entity);
         }
-        current_level_entities.push_back(entity);
+        li.push_back(entity);
     }
+
+    current_level_entities.push(li);
 }
 
 void tasy::lua_user::unload_level(tasy::engine* engine)
 {
-    for (tasy::entity ent : current_level_entities) {
+    for (tasy::entity ent : current_level_entities.top()) {
         engine->erase_entity(ent);
     }
-    current_level_entities.clear();
+    current_level_entities.top().clear();
+    current_level_entities.pop();
 }
 
 void tasy::lua_user::load_lua_configuration(tasy::engine* engine, sol::table config_data) {
