@@ -176,8 +176,10 @@ namespace tasy
 
 	std::pair<vec3_f32, quaternion_f32> physics_system::get_next_kinematic_transform(entity entity, double delta_time, tasy::position pos_cmp, tasy::velocity vel_cmp, tasy::orientation ori_cmp, tasy::acceleration acc_cmp, tasy::rigidbody_kinematic rb_cmp)
 	{
+		
 		assert(m_physics_engine->entity_has_actor(entity) && "[physics_system::get_next_kinematic_transform] Entity has no actor.");
-
+		(void)entity;
+		
 		float dt_f = static_cast<float>(delta_time);
 
 		// Linear -----------------------------------------------------
@@ -434,8 +436,9 @@ namespace tasy
 			if (collision_cmp.data.size() < collision_cmp.data.capacity())
 				collision_cmp.data.push(data);
 #ifdef _DEBUG
-			else
+			else {
 				std::cout << "[physics_system::add_collision_components_and_data] collision::MAX_CAPACITY not suficient. Consider enlarging it." << std::endl;
+			}
 #endif 
 		}
 
@@ -1336,7 +1339,7 @@ namespace tasy
 		for (auto& cmd : pw.collider_change_cmd_buffer) 
 		{
 #ifdef _DEBUG
-			std::cout << "Collider change being consumed." << std::endl;
+			// std::cout << "Collider change being consumed." << std::endl;
 #endif // _DEBUG
 			switch (cmd.type)
 			{
@@ -1372,7 +1375,7 @@ namespace tasy
 		for (auto& cmd : pw.sensor_change_cmd_buffer) 
 		{
 #ifdef _DEBUG
-			std::cout << "Sensor change being consumed." << std::endl;
+			// std::cout << "Sensor change being consumed." << std::endl;
 #endif // _DEBUG
 
 			switch (cmd.type)

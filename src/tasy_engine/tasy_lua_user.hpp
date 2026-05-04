@@ -43,7 +43,7 @@ namespace tasy {
 			lua_component_registry.register_component_type<T>(std::string{registry_name}, std::forward<AddFunctor>(add_functor));
 		}
 
-		tasy::entity instantiate(tasy::engine* engine, const std::string& path);
+		tasy::entity instantiate(tasy::engine* engine, const std::string& path, int level=0);
 
 		void load_level(tasy::engine* engine, const std::string& level);
 

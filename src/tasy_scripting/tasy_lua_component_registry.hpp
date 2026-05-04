@@ -48,14 +48,14 @@ namespace tasy {
                     // Llamamos a la función que nos han pasado por parámetro
                     // Esta función será la encargada de llamar al motor.
                     std::invoke(functor, ent, std::move(component));
-                    return true;
+                    //return true; // unreachable code
                 }
                 return false;
                 };
         }
 
         // HACER UNA GENERICA QUE LO HAGA DE TODAS LAS ENTIDADES (llama a parse_lua_componetes)
-        void parse_lua_components(sol::table lua_components, tasy::entity ent);
+        void parse_lua_components(sol::table lua_components, tasy::entity ent, int level = 0);
 
         void destroy();
     };
