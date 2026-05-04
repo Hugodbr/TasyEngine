@@ -65,13 +65,27 @@ void tasy::lua_user::load_level(tasy::engine* engine, const std::string& level)
     current_level_entities.push(li);
 }
 
+void tasy::lua_user::unload_all_levels(tasy::engine* engine)
+{
+    while (unload_level_ok(engine));
+}
+
 void tasy::lua_user::unload_level(tasy::engine* engine)
 {
-    for (tasy::entity ent : current_level_entities.top()) {
-        engine->erase_entity(ent);
+    tasy::debugbreak_fail_if(!unload_level_ok(engine), "Scene could not be unloaded, because there was none to begin with");
+}
+
+bool tasy::lua_user::unload_level_ok(tasy::engine* engine)
+{
+    if (!current_level_entities.empty()) {
+        for (tasy::entity ent : current_level_entities.top()) {
+            engine->erase_entity(ent);
+        }
+        current_level_entities.top().clear();
+        current_level_entities.pop();
+        return true;
     }
-    current_level_entities.top().clear();
-    current_level_entities.pop();
+    return false;
 }
 
 void tasy::lua_user::load_lua_configuration(tasy::engine* engine, sol::table config_data) {

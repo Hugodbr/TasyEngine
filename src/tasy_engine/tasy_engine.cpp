@@ -918,7 +918,10 @@ engine* engine::_singleton = nullptr;
 #pragma endregion
 
 #pragma region Lua
-
+    TASY_API void engine::load_level_n_unload_prior(const std::string& level) {
+        unload_level_ok();
+        load_level(level);
+    }
     void engine::load_level(const std::string& level)
     {
         engine_lua.load_level(this, level);
@@ -936,6 +939,12 @@ engine* engine::_singleton = nullptr;
     void engine::unload_level()
     {
         engine_lua.unload_level(this);
+    }
+    bool engine::unload_level_ok() {
+        return engine_lua.unload_level_ok(this);
+    }
+    TASY_API void engine::unload_all_levels() {
+        engine_lua.unload_all_levels(this);
     }
 
     void engine::instantiate(const std::string& path)

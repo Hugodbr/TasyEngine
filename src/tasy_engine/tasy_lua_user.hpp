@@ -47,7 +47,9 @@ namespace tasy {
 
 		void load_level(tasy::engine* engine, const std::string& level);
 
+		void unload_all_levels(tasy::engine* engine);
 		void unload_level(tasy::engine* engine);
+		bool unload_level_ok(tasy::engine* engine);
 
 		void load_lua_configuration(tasy::engine* engine, sol::table config_data);
 
