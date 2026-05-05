@@ -277,7 +277,7 @@ namespace tasy
         // Contact
         // 
         // Notification methods called by ContactReportCallback
-        void notifyContact(physx::PxActor* actor1, physx::PxActor* actor2);
+        void notifyContact(physx::PxActor* actor1, physx::PxActor* actor2, vec3_f32 normal);
         void notifyContact_between_entities(entity ent1, entity ent2);
         void notifyTriggerEnter(physx::PxTriggerPair* pairs, physx::PxU32 count);
         void notifyTriggerExit(physx::PxTriggerPair* pairs, physx::PxU32 count);

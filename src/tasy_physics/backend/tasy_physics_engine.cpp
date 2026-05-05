@@ -738,7 +738,10 @@ namespace tasy {
             //Protection just in case. A negative damping can cause errors
             damp_coef = std::max(0.0f, damp_coef);
 
+            // std::cout << "setting linear damping" << std::endl;
             a_dynamic->setLinearDamping(damp_coef);
+            // std::cout << "IS linear damping" << get_linear_damping(entity) << std::endl;
+
             break;
         }
         case RigidBodyType::KINEMATIC:
@@ -1418,7 +1421,7 @@ namespace tasy {
         return report;
     }
 
-    void physics_engine::notifyContact(physx::PxActor* actor1, physx::PxActor* actor2)
+    void physics_engine::notifyContact(physx::PxActor* actor1, physx::PxActor* actor2, vec3_f32 normal)
     {
         auto* ud1 = static_cast<physx_user_data*>(actor1->userData);
         auto* ud2 = static_cast<physx_user_data*>(actor2->userData);
@@ -1427,11 +1430,14 @@ namespace tasy {
         if (!ud1 || !ud2) 
             return;
 
-        m_collision_report.data.push_back({ ud1->entity, ud2->entity, ContactType::CONTACT });
-        m_collision_report.data.push_back({ ud2->entity, ud1->entity, ContactType::CONTACT });
-#ifdef _DEBUG
-        //   std::cout << "NOTIFY CONTACT COLLISION: en1 " << ud1->entity << " ent2 " << ud2->entity <<" \n";
-#endif //_DEBUG
+        m_collision_report.data.push_back({ ud1->entity, ud2->entity, ContactType::CONTACT, normal });
+        m_collision_report.data.push_back({ ud2->entity, ud1->entity, ContactType::CONTACT, -normal });
+//#ifdef _DEBUG
+           //std::cout << "NOTIFY CONTACT COLLISION: en1 " << ud1->entity << " ent2 " << ud2->entity <<" \n";
+           //std::cout << "NOTIFY CONTACT COLLISION: en1 " << normal <<" \n";
+           //std::cout << "NOTIFY CONTACT COLLISION: en2 " << -normal <<" \n";
+           //std::cout << "-end notify-" << std::endl;
+//#endif //_DEBUG
     }
 
     void physics_engine::notifyContact_between_entities(entity ent1, entity ent2)
@@ -1448,7 +1454,7 @@ namespace tasy {
         physx::PxRigidActor* rigidactor1 = it1->second->rigid_actor.get();
         physx::PxRigidActor* rigidactor2 = it2->second->rigid_actor.get();
 
-        notifyContact(rigidactor1, rigidactor2);
+        notifyContact(rigidactor1, rigidactor2, {});
     }
 
     void physics_engine::notifyTriggerEnter(physx::PxTriggerPair* pairs, physx::PxU32 count)

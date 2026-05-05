@@ -20,6 +20,7 @@ namespace tasy {
         entity this_entity;
         entity other_entity;
         ContactType contact_type;
+        vec3_f32 normal;
         // more data
 	};
     /**
