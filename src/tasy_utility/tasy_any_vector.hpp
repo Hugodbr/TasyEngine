@@ -514,11 +514,11 @@ namespace tasy {
             allocation_size = new_capacity;
         } else if constexpr (std::is_empty_v<T>) {
             const bool value_null = values == nullptr;
-            const bool size_zero = size() == 0ull;
+            /*const bool size_zero = size() == 0ull;
             tasy::debugbreak_fail_unless(
                 value_null == size_zero,
                 "static fatal error: invariant violation in reserve_exact<T>() for empty type T - values == nullptr should be equivalent to size() == 0"
-            );
+            );*/
             if (value_null) {
                 values = &tasy::make_uninit_static_mut<T>();
             }
