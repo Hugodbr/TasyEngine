@@ -457,26 +457,26 @@ namespace tasy {
         );
     }
 
-    constexpr vec3_f32 LOCAL_FORWARD{ 0.0f, 0.0f, 1.0f };
-    constexpr vec3_f32 LOCAL_RIGHT{ 1.0f, 0.0f, 0.0f };
-    constexpr vec3_f32 LOCAL_UP{ 0.0f, 1.0f, 0.0f };
+    constexpr vec3_f32 FORWARD{ 0.0f, 0.0f, 1.0f };
+    constexpr vec3_f32 RIGHT{ 1.0f, 0.0f, 0.0f };
+    constexpr vec3_f32 UP{ 0.0f, 1.0f, 0.0f };
 
     template <typename S>
     vec3<S> forward_world_Z(const versor<S>& orientation)
     {
-        return versor_rotate(orientation, LOCAL_FORWARD);
+        return versor_rotate(orientation, FORWARD);
     }
 
     template <typename S>
     vec3<S> right_world_X(const versor<S>& orientation)
     {
-        return versor_rotate(orientation, LOCAL_RIGHT);
+        return versor_rotate(orientation, RIGHT);
     }
 
     template <typename S>
     vec3<S> up_world_Y(const versor<S>& orientation)
     {
-        return versor_rotate(orientation, LOCAL_UP);
+        return versor_rotate(orientation, UP);
     }
 
     template<typename T>
