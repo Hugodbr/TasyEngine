@@ -27,6 +27,7 @@ project(tasy_utility)
             tasy_sparse_set.cpp
             tasy_error.cpp
             tasy_registry.cpp
+            tasy_chrono.cpp
         
         PUBLIC
             FILE_SET ${PROJECT_NAME}_HEADERS
@@ -44,6 +45,8 @@ project(tasy_utility)
                 tasy_path_utilities.hpp
                 tasy_registry.hpp
                 tasy_registrable.hpp
+
+                tasy_chrono.hpp
 
                 tasy_type_list.hpp
                 tasy_type_traits.hpp
@@ -71,6 +74,8 @@ project(tasy_utility)
             tasy_inplace_vector.hpp
             tasy_inplace_string.hpp
             tasy_error.hpp
+
+            tasy_chrono.hpp
 
             tasy_type_list.hpp
             tasy_type_traits.hpp
