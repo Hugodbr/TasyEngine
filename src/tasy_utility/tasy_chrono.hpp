@@ -18,15 +18,15 @@ namespace tasy {
 		double get_time_seconds();
 	};
 
-	std::string format_as_clock_min_sec(long long milliseconds) {
-		int minutes = milliseconds / 60000;
-		int seconds = (milliseconds % 60000) / 1000;
+	inline std::string format_as_clock_min_sec(long long milliseconds) {
+		long long minutes = milliseconds / 60000;
+		long long seconds = (milliseconds % 60000) / 1000;
 		return (minutes < 10 ? "0" : "") + std::to_string(minutes) + ":" + (seconds < 10 ? "0" : "") + std::to_string(seconds);
 	}
-	std::string format_as_clock_min_sec_mill(long long milliseconds) {
-		int minutes = milliseconds / 60000;
-		int seconds = (milliseconds % 60000) / 1000;
-		int milli = milliseconds % 1000;
+	inline std::string format_as_clock_min_sec_mill(long long milliseconds) {
+		long long minutes = milliseconds / 60000;
+		long long seconds = (milliseconds % 60000) / 1000;
+		long long milli = milliseconds % 1000;
 		return (minutes < 10 ? "0" : "") + std::to_string(minutes) + ":" + (seconds < 10 ? "0" : "") + std::to_string(seconds) + ":"+std::to_string(milli);
 	}
 }
