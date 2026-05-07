@@ -26,7 +26,7 @@ namespace tasy {
 	std::string format_as_clock_min_sec_mill(long long milliseconds) {
 		int minutes = milliseconds / 60000;
 		int seconds = (milliseconds % 60000) / 1000;
-		int milliseconds = milliseconds % 1000;
-		return (minutes < 10 ? "0" : "") + std::to_string(minutes) + ":" + (seconds < 10 ? "0" : "") + std::to_string(seconds) + ":"+std::to_string(milliseconds);
+		int milli = milliseconds % 1000;
+		return (minutes < 10 ? "0" : "") + std::to_string(minutes) + ":" + (seconds < 10 ? "0" : "") + std::to_string(seconds) + ":"+std::to_string(milli);
 	}
 }
