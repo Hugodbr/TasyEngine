@@ -55,16 +55,18 @@ project(tasy_compile_options)
         enable_cxx_compiler_flag_if_supported(FLAG "-Wpedantic")
     endif()
     
-
-    if (CMAKE_BUILD_TYPE STREQUAL "Release")
+    if (CMAKE_BUILD_TYPE STREQUAL "Release" OR MSVC)
         include(CheckCXXCompilerFlag)
         include(CheckLinkerFlag)
 
+        message(STATUS "Using ASAN for red line anti crossing")
+
         if (MSVC)
-            check_cxx_compiler_flag("/fsanitize=address" HAS_ASAN_FLAG)
+            # check_cxx_compiler_flag("/fsanitize=address" HAS_ASAN_FLAG)
+            set(HAS_ASAN_FLAG TRUE)
             if (HAS_ASAN_FLAG)
-                target_compile_options(${PROJECT_NAME} INTERFACE /fsanitize=address /Zi)
-                target_link_options(${PROJECT_NAME} INTERFACE /DEBUG)
+                target_compile_options(${PROJECT_NAME} INTERFACE $<$<CONFIG:Release>:"/fsanitize=address; /Zi">)
+                target_link_options(${PROJECT_NAME} INTERFACE $<$<CONFIG:Release>:"/DEBUG">)
             endif()
         else()
             check_linker_flag(CXX "-fsanitize=address" HAS_ASAN_LINK)
