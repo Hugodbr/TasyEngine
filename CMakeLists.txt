@@ -1,19 +1,6 @@
 cmake_minimum_required(VERSION 3.30)
 
 project(ecstasy)
-    option(ENABLE_ASAN "Enable AddressSanitizer" ON)
-
-    if (ENABLE_ASAN AND MSVC)
-        add_compile_options(
-            /fsanitize=address
-            /Zi
-        )
-
-        add_link_options(
-            /DEBUG
-        )
-    endif()
-
     option(ECSTASY_BUILD_SAMPLES "Build samples" ON)
     set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
