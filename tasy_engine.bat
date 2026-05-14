@@ -13,22 +13,22 @@ if errorlevel 0 (
     echo Winget is not installed. Please install the required dependencies manually.
 )
 
-set architecture_input=
+set architecture_input=x64
 
-if "%1" == "" (
-    @REM :: White text on default background
-    @REM COLOR 0F
-    @REM echo "COLOR = ok"
-    @REM :: RED text on default background
-    @REM COLOR 0C
-    @REM echo "COLOR = deprecated" 
+@REM if "%1" == "" (
+@REM     @REM :: White text on default background
+@REM     @REM COLOR 0F
+@REM     @REM echo "COLOR = ok"
+@REM     @REM :: RED text on default background
+@REM     @REM COLOR 0C
+@REM     @REM echo "COLOR = deprecated" 
 
-    echo Enter the target architecture: 
-    echo   available: x64,   x86   
-    set /p architecture_input=":"
-) else (
-    set architecture_input=%1
-)
+@REM     echo Enter the target architecture: 
+@REM     echo   available: x64,   x86   
+@REM     set /p architecture_input=":"
+@REM ) else (
+@REM     set architecture_input=%1
+@REM )
 set architecture=x%architecture_input:~-2%
 
 set SOURCE_DIRECTORY="%~dp0"
