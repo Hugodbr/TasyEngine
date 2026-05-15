@@ -37,32 +37,31 @@ int main() {
         break;
 
     case tasy::FAILURE_LOAD_GAMEPLUGIN:
-        std::cerr << "A game plugin could not be loaded\n";
+        std::cerr << "A game plugin could not be loaded, no se encuentra 'game_plugin.dll'\n";
         break;
 
     case tasy::FAILURE_SEARCH_INIT_GAME:
-        std::cerr << "No se encontró 'init_game' en el plugin\n";
+        std::cerr << "No se encuentra 'init_game' en el plugin\n";
         break;
 
     case tasy::FAILURE_SEARCH_UPDATE_GAME:
-        std::cerr << "No se encontró 'update_game' en el plugin\n";
+        std::cerr << "No se encuentra 'update_game' en el plugin\n";
         break;
 
     case tasy::FAILURE_SEARCH_END_GAME:
-        std::cerr << "No se encontró 'end_game' en el plugin\n";
+        std::cerr << "No se encuentra 'end_game' en el plugin\n";
         break;
 
     case tasy::FAILURE_SEARCH_FIXED_UPDATE_GAME:
-        std::cerr << "No se encontró 'fixed_update_game' en el plugin\n";
+        std::cerr << "No se encuentra 'fixed_update_game' en el plugin\n";
         break;
 
     case tasy::FAILURE_LOAD_INIT_GAME:
-        std::cerr << "init_game falló durante la inicialización\n";
+        std::cerr << "init_game returned with error\n";
         break;
 
     default:
-        tasy::unimplemented_fail("La inicialización ha fallado en algún punto sin especificar");
-
+        tasy::debugbreak_unreachable("Unknown initialization error");
     }
 
     if (init_return) {

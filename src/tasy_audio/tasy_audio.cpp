@@ -303,7 +303,7 @@ namespace tasy {
         }
 
         FMOD::Channel* channel = nullptr;
-        (void*)channel;
+        (void)channel;
 
         auto& core = ecs.find<speaker_core>(entID);
 
@@ -430,7 +430,7 @@ namespace tasy {
         const auto& pos = ecs.find<const position>(listenerID);
         const auto& ori = ecs.find<const tasy::orientation>(listenerID);
 
-        // Posición del listener
+        // Posicion del listener
         FMOD_VECTOR fmod_pos = vector_to_Fmod(pos.pos);
 
         // Velocidad (0 si no tienes velocity en el listener)
