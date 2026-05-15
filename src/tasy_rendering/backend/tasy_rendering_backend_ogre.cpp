@@ -102,8 +102,8 @@ namespace tasy{
     #ifdef OGRE_BUILD_COMPONENT_RTSHADERSYSTEM
         if (Ogre::RTShader::ShaderGenerator::initialize()) {
             auto &shader_generator = Ogre::RTShader::ShaderGenerator::getSingleton();
-            shader_technique_solver = OgreSetib::SGTechniqueResolverListener{&shader_generator};
-            Ogre::MaterialManager::getSingleton().addListener(&shader_technique_solver);
+            shader_technique_solver = new OgreSetib::SGTechniqueResolverListener{&shader_generator};
+            Ogre::MaterialManager::getSingleton().addListener(shader_technique_solver);
         } else {
             tasy::debugbreak_fail_message(
                 "Fatal error: Could not initialize Runtime Shader Generator."
@@ -228,18 +228,19 @@ namespace tasy{
 
 
         // 1. Stop using RTSS scheme on viewports
-        //assert(window->getNumViewports() > 0 && there was no viewport);
-        //auto viewport = window->getViewport(0);
-        //if (viewport)
-        //    viewport->setMaterialScheme(Ogre::MaterialManager::DEFAULT_SCHEME_NAME);
+        assert(window->getNumViewports() > 0 && "there was no viewport");
+        auto viewport = window->getViewport(0);
+        if (viewport)
+            viewport->setMaterialScheme(Ogre::MaterialManager::DEFAULT_SCHEME_NAME);
 
         //// 2. Remove the RTSS listener
-        //if (mShaderGeneratorDefaultScheme)
-        //{
-        //    Ogre::MaterialManager::getSingleton().removeListener(mShaderGeneratorDefaultScheme);
-        //    delete mShaderGeneratorDefaultScheme;
-        //    mShaderGeneratorDefaultScheme = nullptr;
-        //}
+        //Ogre::MaterialManager::getSingleton().addListener(&shader_technique_solver);
+        if (shader_technique_solver)
+        {
+            Ogre::MaterialManager::getSingleton().removeListener(shader_technique_solver);
+            delete shader_technique_solver;
+            shader_technique_solver = nullptr;
+        }
 
         // 3. Remove scene managers from RTSS
         if (Ogre::RTShader::ShaderGenerator::getSingletonPtr())
