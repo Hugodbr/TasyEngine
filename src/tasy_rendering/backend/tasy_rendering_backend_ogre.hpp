@@ -254,7 +254,7 @@ namespace tasy{
         bool error{false};
         window_procedure_userdata data{};
         static LRESULT CALLBACK window_procedure(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
-        Ogre::Root root{};
+        Ogre::Root* root{nullptr};
         OgreSetib::SGTechniqueResolverListener shader_technique_solver{nullptr};
         //--------------------------------------------------------------------------------------------------------------------------------------------
         //Ogre message queue to get notified of events

@@ -2,7 +2,27 @@
 #include "tasy_error.hpp"
 #include <cstdlib>
 
+namespace {
+    struct CrtLeakChecker {
+        CrtLeakChecker() {
+            // Asegura que el debug-heap esté activado y que se haga dump al terminar
+            int flags = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);
+            flags |= _CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF;
+            _CrtSetDbgFlag(flags);
+
+            // Hace que los reportes CRT vayan al Output de Visual Studio (Debug)
+            _CrtSetReportMode(_CRT_WARN, _CRTDBG_MODE_DEBUG);
+            _CrtSetReportMode(_CRT_ERROR, _CRTDBG_MODE_DEBUG);
+            _CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_DEBUG);
+
+            // Para depurar una asignación concreta: cuando conozcas el número de bloque, descomenta y ponlo.
+            //_CrtSetBreakAlloc(42663); // sustituye 12345 por el número de bloque del informe
+        }
+    } g_crtLeakChecker;
+}
+
 int main() {
+
     auto init_return = tasy::engine::init();
     switch (init_return) {
     case tasy::NONE:
@@ -70,5 +90,7 @@ int main() {
     }
 
     while (tasy::engine::get_engine().update()) {}
-    return tasy::engine::get_engine().cleanup() ? EXIT_SUCCESS : EXIT_FAILURE;
+    //auto ret = tasy::engine::get_engine().cleanup();
+    //
+    return tasy::engine::release() ? EXIT_SUCCESS : EXIT_FAILURE;
 }

@@ -9,12 +9,11 @@
 
 #include <string>
 #include <iostream>
+#include <cassert>
 
 namespace tasy{
     rendering_backend_ogre::rendering_backend_ogre()
-    : root{"plugins.cfg"} { }
-
-
+    : root{new Ogre::Root()} {}
 
     LRESULT CALLBACK rendering_backend_ogre::window_procedure(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
         auto* data =
@@ -79,7 +78,7 @@ namespace tasy{
             // std::cout << '\n';
         }
 
-        const auto& renderers = root.getAvailableRenderers();
+        const auto& renderers = root->getAvailableRenderers();
         // for (const auto &rs : renderers) {
         //     std::cout << "[RENDER SYSTEM]: " << rs->getName() << '\n';
         // }
@@ -92,8 +91,8 @@ namespace tasy{
             );
             return false;
         }
-        root.setRenderSystem(*renderer);
-        window = root.initialise(true);
+        root->setRenderSystem(*renderer);
+        window = root->initialise(true);
         if (!window) {
             std::cerr << "Error: no se pudo inicializar la ventana de Ogre\n";
             return false;
@@ -150,7 +149,7 @@ namespace tasy{
         //------------------------------------------------------
 
         //Initialize storages
-        auto* raw_scene = root.createSceneManager();
+        auto* raw_scene = root->createSceneManager();
         if (!raw_scene) {
             std::cerr << "Error: no se pudo crear el SceneManager de Ogre\n";
             return false;
@@ -188,7 +187,7 @@ namespace tasy{
     }
 
     void rendering_backend_ogre::update(){
-        root.renderOneFrame();
+        root->renderOneFrame();
         //TODO: this should probably be elsewhere
         std::this_thread::sleep_for(std::chrono::milliseconds(16));
         
@@ -201,7 +200,6 @@ namespace tasy{
         data.close_requested |= (queue_message_status == -1);
     }
     void rendering_backend_ogre::end_ogre(){
-        window->destroy();
 
         //scene_manager->clearScene();
         //root.destroySceneManager(scene_manager);
@@ -223,10 +221,45 @@ namespace tasy{
         }
         particle_generator_storage.pop_back_scene();
 
-        ogre_scene->clearScene();
-        root.destroySceneManager(ogre_scene);
-        //------------------------------------------------------------
+        //if (Ogre::RTShader::ShaderGenerator::getSingletonPtr())
+        //{
+        //    Ogre::RTShader::ShaderGenerator::destroy();
+        //}
 
+
+        // 1. Stop using RTSS scheme on viewports
+        //assert(window->getNumViewports() > 0 && there was no viewport);
+        //auto viewport = window->getViewport(0);
+        //if (viewport)
+        //    viewport->setMaterialScheme(Ogre::MaterialManager::DEFAULT_SCHEME_NAME);
+
+        //// 2. Remove the RTSS listener
+        //if (mShaderGeneratorDefaultScheme)
+        //{
+        //    Ogre::MaterialManager::getSingleton().removeListener(mShaderGeneratorDefaultScheme);
+        //    delete mShaderGeneratorDefaultScheme;
+        //    mShaderGeneratorDefaultScheme = nullptr;
+        //}
+
+        // 3. Remove scene managers from RTSS
+        if (Ogre::RTShader::ShaderGenerator::getSingletonPtr())
+        {
+            auto* sg = Ogre::RTShader::ShaderGenerator::getSingletonPtr();
+
+            if (ogre_scene)
+                sg->removeSceneManager(ogre_scene);
+
+            sg->flushShaderCache();
+            Ogre::RTShader::ShaderGenerator::destroy();
+        }
+
+
+        ogre_scene->clearScene();
+        root->destroySceneManager(ogre_scene);
+        //------------------------------------------------------------
+        window->destroy();
+
+        delete root;
         if (error) {
             std::cerr << "Error in message loop" << std::endl;
             exit_failure();
