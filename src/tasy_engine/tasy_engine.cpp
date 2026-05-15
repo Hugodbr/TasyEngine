@@ -491,25 +491,25 @@ engine* engine::_singleton = nullptr;
         return engine_rendering_system.get_image_panel(engine_ecs_system, ent_id);
     }
     TASY_API tasy::panel engine::add_new_panel(bool initial_state_is_visible) {
-        return engine_rendering_system.backend.tasy_ui.add_new_panel(initial_state_is_visible);
+        return engine_rendering_system.backend.tasy_ui->add_new_panel(initial_state_is_visible);
     }
 
     TASY_API void engine::set_panel_visible(const tasy::panel pan, const bool visible)
     {
-        return engine_rendering_system.backend.tasy_ui.set_panel_as_visible(pan,visible);
+        return engine_rendering_system.backend.tasy_ui->set_panel_as_visible(pan,visible);
     }
     TASY_API void engine::hide_all_panels() {
-        engine_rendering_system.backend.tasy_ui.hide_all_panels();
+        engine_rendering_system.backend.tasy_ui->hide_all_panels();
     }
     TASY_API void engine::show_all_panels() {
-        engine_rendering_system.backend.tasy_ui.show_all_panels();
+        engine_rendering_system.backend.tasy_ui->show_all_panels();
     }
 
     TASY_API void engine::show_only_one_panel(const tasy::panel pan) {
-        engine_rendering_system.backend.tasy_ui.show_only_one_panel(pan);
+        engine_rendering_system.backend.tasy_ui->show_only_one_panel(pan);
     }
     TASY_API void engine::erase_panel(tasy::panel pan) {
-        engine_rendering_system.backend.tasy_ui.erase_panel(pan);
+        engine_rendering_system.backend.tasy_ui->erase_panel(pan);
     }
 
     TASY_API void engine::pause_render_update()
@@ -845,7 +845,7 @@ engine* engine::_singleton = nullptr;
         std::pair<int, int> screen_size = get_screen_size();
         auto buttons_view = engine_ecs_system.iter_leading<tasy::button&, const tasy::image2d&, const tasy::rect&>();
         for (auto [entity_id, button, image, rect] : buttons_view) {
-            if (!image.visible || !engine_rendering_system.backend.tasy_ui.is_panel_visible(get_image_panel(entity_id))) continue;
+            if (!image.visible || !engine_rendering_system.backend.tasy_ui->is_panel_visible(get_image_panel(entity_id))) continue;
             // FIXME: choose
             if (rect.center)
                 engine_input.update_button_centered(button, rect, screen_size.first, screen_size.second);

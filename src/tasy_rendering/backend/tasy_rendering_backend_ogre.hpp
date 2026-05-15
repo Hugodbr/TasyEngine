@@ -10,15 +10,6 @@
 #include <OgreRTShaderSystem.h>
 #include "ogre/OgreSGTechniqueResolverListener.hpp"
 
-// Ogre OverlaySystem
-#include <OgreOverlaySystem.h>
-#include <OgreOverlayManager.h>
-#include <OgreOverlay.h>
-#include <OgreOverlayContainer.h>
-#include <OgreOverlayElement.h>
-#include <OgreTextAreaOverlayElement.h>
-#include <OgrePanelOverlayElement.h>
-
 // Materials
 #include <OgreMaterial.h>
 #include <OgreTechnique.h>
@@ -206,7 +197,8 @@ namespace tasy{
   //    return window_height;
   //}
         //--------------------UI---------------
-        TasyUI tasy_ui;
+        TasyUI* tasy_ui;
+
         void set_image_visibility_as(image2d img, bool is_visible);
         void erase_image(image2d img);
         tasy::image2d add_image(const panel image_scene, const std::string& texture_name, const tasy::rect&, const bool visible);
@@ -266,8 +258,6 @@ namespace tasy{
          * Its practically a vector<vector<Ogre::SceneNode*>> so that each vector is a scene. And then each element is a node_ptr
          */
 
-        //UI-----------------------------------------------------------------------------------------
-        Ogre::OverlaySystem* overlay_system = nullptr;
         //-------------------------------------------------------------------------------------------
 		Ogre::Camera* main_camera{ nullptr };
 		//Ogre::Viewport* viewport{ nullptr };

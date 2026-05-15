@@ -12,6 +12,15 @@
 #include <tasy_rect.hpp>
 #include <OgreTextAreaOverlayElement.h>
 
+// Ogre OverlaySystem
+#include <OgreOverlaySystem.h>
+#include <OgreOverlayManager.h>
+#include <OgreOverlay.h>
+#include <OgreOverlayContainer.h>
+#include <OgreOverlayElement.h>
+#include <OgreTextAreaOverlayElement.h>
+#include <OgrePanelOverlayElement.h>
+
 
 // Declaración anticipada
 namespace Ogre { class OverlayManager; class Overlay; }
@@ -78,7 +87,10 @@ namespace tasy {
         bool is_panel_visible(const panel s);
 
         static void crearMaterial(const std::string &complete_path);
+        Ogre::OverlaySystem* get_overlay_system();
     private:
+        //UI-----------------------------------------------------------------------------------------
+        Ogre::OverlaySystem* overlay_system = nullptr;
         panel get_image_panel(const image2d image);
         panel_underlying_type get_image_panel_idx(const image2d image);
         panel get_text_panel(const uitext image);

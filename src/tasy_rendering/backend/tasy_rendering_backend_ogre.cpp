@@ -142,10 +142,10 @@ namespace tasy{
         Ogre::ResourceGroupManager::getSingleton().initialiseAllResourceGroups();
 
         //UI----------------------------------------------------
-        overlay_system = new Ogre::OverlaySystem();
-        tasy_ui.initUI();
+        tasy_ui = new TasyUI();
+        tasy_ui->initUI();
         auto size = get_window_size();
-        tasy_ui.set_screen_size(size.first, size.second);
+        tasy_ui->set_screen_size(size.first, size.second);
         //------------------------------------------------------
 
         //Initialize storages
@@ -158,7 +158,7 @@ namespace tasy{
         scene_storage.push_back(raw_scene);
         auto new_scene = scene_storage.at(0);
 
-        new_scene->addRenderQueueListener(overlay_system);
+        new_scene->addRenderQueueListener(tasy_ui->get_overlay_system());
         Ogre::RTShader::ShaderGenerator::getSingleton().addSceneManager(new_scene);
 
         node_storage.push_back_scene();
@@ -254,6 +254,12 @@ namespace tasy{
             Ogre::RTShader::ShaderGenerator::destroy();
         }
 
+        //NOT WORKING
+        //Ogre::TextureManager::getSingleton().removeAll();
+        Ogre::TextureManager::getSingleton().unloadAll();
+
+        ogre_scene->removeRenderQueueListener(tasy_ui->get_overlay_system());
+        delete tasy_ui;
 
         ogre_scene->clearScene();
         root->destroySceneManager(ogre_scene);
@@ -709,41 +715,41 @@ namespace tasy{
                 main_camera->setAspectRatio(static_cast<float>(width) / static_cast<float>(height));
             }
 
-            tasy_ui.set_screen_size(width, height);
+            tasy_ui->set_screen_size(width, height);
         }
         void rendering_backend_ogre::set_image_visibility_as(image2d img, bool is_visible)
         {
-            tasy_ui.show_image(img, is_visible);
+            tasy_ui->show_image(img, is_visible);
         }
         void rendering_backend_ogre::erase_image(image2d img)
         {
-            tasy_ui.erase_image(img);
+            tasy_ui->erase_image(img);
         }
         tasy::image2d rendering_backend_ogre::add_image(const panel image_scene, const std::string& texture_name, const tasy::rect& rect, const bool visible)
         {
             //std::string dir = tasy::extract_folder_path_from_file_path(texture_name);
 			//add_path_to_ogre_resource_loading(dir);
-            return tasy_ui.add_image(image_scene, texture_name, rect.position.x(), rect.position.y(), rect.scale.x(), rect.scale.y(), visible, rect.center);
+            return tasy_ui->add_image(image_scene, texture_name, rect.position.x(), rect.position.y(), rect.scale.x(), rect.scale.y(), visible, rect.center);
         }
         void rendering_backend_ogre::update_image_pos(const tasy::image2d& img, const tasy::rect& the_rect) {
-            tasy_ui.update_image_pos_n_scale(img, the_rect.position, the_rect.scale, the_rect.center);
+            tasy_ui->update_image_pos_n_scale(img, the_rect.position, the_rect.scale, the_rect.center);
         }
 
         void rendering_backend_ogre::erase_text(uitext text_cmp) {
-            tasy_ui.erase_text(text_cmp);
+            tasy_ui->erase_text(text_cmp);
         }
 
         tasy::uitext rendering_backend_ogre::add_text(const panel image_scene, const uitext_descriptor& text, const tasy::rect& r) {
             add_path_to_ogre_resource_loading(make_string(text.font_path));
-            tasy_ui.load_font(tasy::make_string(text.font_path));
-            return tasy_ui.add_text(image_scene, text, r.position.x(), r.position.y(), r.scale.x(), r.scale.y(), r.center);
+            tasy_ui->load_font(tasy::make_string(text.font_path));
+            return tasy_ui->add_text(image_scene, text, r.position.x(), r.position.y(), r.scale.x(), r.scale.y(), r.center);
         }
 
         void rendering_backend_ogre::update_text_pos(tasy::uitext& text, const tasy::rect& the_rect)
         {
             add_path_to_ogre_resource_loading(make_string(text.font_path));
-            tasy_ui.load_font(tasy::make_string(text.font_path));
-            tasy_ui.update_text_pos_n_scale(text, the_rect.position, the_rect.scale, the_rect.center);
+            tasy_ui->load_font(tasy::make_string(text.font_path));
+            tasy_ui->update_text_pos_n_scale(text, the_rect.position, the_rect.scale, the_rect.center);
         }
 
         //PARTICLE GENERATORS--------------------------------------------------------------------------------------------------------------------------------

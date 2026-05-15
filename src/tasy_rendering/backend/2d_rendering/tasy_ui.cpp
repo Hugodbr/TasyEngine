@@ -37,6 +37,9 @@ namespace tasy {
             overlay_manager->destroy(overlay);
         }
         panels.clear();
+
+        delete overlay_system;
+        overlay_system = nullptr;
     }
     void TasyUI::set_screen_size(int x, int y){
         screen_width = x;
@@ -68,6 +71,7 @@ namespace tasy {
         //if (!Ogre::OverlayManager::getSingletonPtr()) //{
         //    Ogre::OverlayManager();
         //}
+        overlay_system = new Ogre::OverlaySystem();
         overlay_manager = &Ogre::OverlayManager::getSingleton();
         //overlay = overlay_manager->create(UI_name);
         //overlay->show();
@@ -269,6 +273,10 @@ namespace tasy {
             tasy::debugbreak_fail_message("Material \"" + materialName + "\"creation failed");
         }
         mat->load();
+    }
+    Ogre::OverlaySystem* TasyUI::get_overlay_system()
+    {
+        return overlay_system;
     }
     /*
     void TasyUI::clearUI() {
