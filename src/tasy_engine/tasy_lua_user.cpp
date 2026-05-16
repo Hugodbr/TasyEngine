@@ -79,12 +79,16 @@ void tasy::lua_user::unload_level(tasy::engine* engine)
 bool tasy::lua_user::unload_level_ok(tasy::engine* engine)
 {
     if (!current_level_entities.empty()) {
+        std::vector<tasy::panel> panels_to_erase{};
         for (tasy::entity ent : current_level_entities.top()) {
             const auto maybe_panel = engine->find_component_ok<tasy::panel_identifier>(ent);
             if (maybe_panel.has_value()) {
-                engine->erase_panel_ok(maybe_panel.value().get().id);
+                panels_to_erase.push_back(maybe_panel.value().get().id);
             }
             engine->erase_entity(ent);
+        }
+        for (const auto pan : panels_to_erase) {
+            engine->erase_panel_ok(pan);
         }
         current_level_entities.top().clear();
         current_level_entities.pop();
