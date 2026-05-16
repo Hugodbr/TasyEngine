@@ -382,4 +382,16 @@ namespace tasy {
         overlay_manager->destroy(panels.at(pan));
         panels.at(pan) = nullptr;
     }
+    bool TasyUI::erase_panel_ok(const panel panel) {
+        const auto pan = panel.read_index();
+        if (pan >= panels.size()) {
+            return false;
+        }
+        tasy::debugbreak_fail_if(ui_elems_storage.get_n_elems_in_scene(pan)!=0, "Panel accessed contains elemes, they need to be erased first");
+
+        panel_allocator.free(panel);
+        overlay_manager->destroy(panels.at(pan));
+        panels.at(pan) = nullptr;
+        return true;
+    }
 } // namespace tasy

@@ -2,6 +2,7 @@
 
 #include <tasy_lua_binder.hpp>
 #include "tasy_engine.hpp"
+#include <2d_rendering/components/tasy_panel.hpp>
 
 
 
@@ -79,6 +80,10 @@ bool tasy::lua_user::unload_level_ok(tasy::engine* engine)
 {
     if (!current_level_entities.empty()) {
         for (tasy::entity ent : current_level_entities.top()) {
+            const auto maybe_panel = engine->find_component_ok<tasy::panel_identifier>(ent);
+            if (maybe_panel.has_value()) {
+                engine->erase_panel_ok(maybe_panel.value().get().id);
+            }
             engine->erase_entity(ent);
         }
         current_level_entities.top().clear();

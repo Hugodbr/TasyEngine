@@ -559,6 +559,7 @@ namespace tasy {
         TASY_API void show_all_panels();
         TASY_API void show_only_one_panel(const tasy::panel);
         TASY_API void erase_panel(tasy::panel);
+        TASY_API bool erase_panel_ok(tasy::panel);
 #pragma endregion
 
 #pragma region RENDERING 3D

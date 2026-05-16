@@ -510,6 +510,9 @@ engine* engine::_singleton = nullptr;
     TASY_API void engine::erase_panel(tasy::panel pan) {
         engine_rendering_system.backend.tasy_ui.erase_panel(pan);
     }
+    TASY_API bool engine::erase_panel_ok(tasy::panel pan) {
+        return engine_rendering_system.backend.tasy_ui.erase_panel_ok(pan);
+    }
 
     TASY_API void engine::pause_render_update()
     {

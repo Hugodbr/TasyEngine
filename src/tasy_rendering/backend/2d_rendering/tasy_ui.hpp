@@ -72,6 +72,7 @@ namespace tasy {
 
         const panel add_new_panel(const bool initial_state_is_shown = false);
         void erase_panel(const panel);
+        bool erase_panel_ok(const panel);
 
         void set_screen_size(int x, int y);
 
