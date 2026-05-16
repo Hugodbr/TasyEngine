@@ -38,6 +38,19 @@ namespace tasy {
         }
         panels.clear();
 
+        auto& fm = Ogre::FontManager::getSingleton();
+        for (auto& [name, group] : _loaded_fonts) {
+            // unload() must be called explicitly: Resource::~Resource does not call
+            // unloadImpl(), so remove() alone leaves mTTFData (the raw TTF bytes) alive
+            // even when the SharedPtr refcount hits zero.
+            auto resource = fm.getByName(name, group);
+            if (resource) resource->unload();
+            fm.remove(name, group);
+        }
+        _loaded_fonts.clear();
+        fm.destroyAllResourcePools();
+        fm.unloadAll();
+
         delete overlay_system;
         overlay_system = nullptr;
     }
@@ -153,6 +166,7 @@ namespace tasy {
         font->setTrueTypeResolution(96);
 
         font->load();
+        _loaded_fonts.emplace_back(font_path, only_path);
     }
 
     tasy::uitext TasyUI::add_text(const panel pan, const tasy::uitext_descriptor& text, const float x, const float y, const float width, const float height, const bool center)

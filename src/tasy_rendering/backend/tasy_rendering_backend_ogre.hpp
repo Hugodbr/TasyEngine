@@ -16,6 +16,7 @@
 #include <OgrePass.h>
 #include <OgreTextureUnitState.h>
 #include <OgreMaterialManager.h>
+#include <OgreFontManager.h>
 
 #include <iostream>
 #include <memory>

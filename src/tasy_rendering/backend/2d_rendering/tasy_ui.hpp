@@ -2,6 +2,7 @@
 #define TASY_UI_HPP
 
 #include <string>
+#include <utility>
 #include "components/tasy_image2d.hpp"
 #include "components/tasy_uitext.hpp"
 #include "../tasy_rendering_types.hpp"
@@ -106,6 +107,8 @@ namespace tasy {
 
         int screen_width = 0;
         int screen_height = 0;
+
+        std::vector<std::pair<std::string, std::string>> _loaded_fonts; // (name, group)
     };
 }
 #endif

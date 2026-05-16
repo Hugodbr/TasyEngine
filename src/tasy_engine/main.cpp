@@ -16,7 +16,7 @@ namespace {
             _CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_DEBUG);
 
             // Para depurar una asignación concreta: cuando conozcas el número de bloque, descomenta y ponlo.
-            //_CrtSetBreakAlloc(56672); // sustituye 12345 por el número de bloque del informe
+            //_CrtSetBreakAlloc(3568); // sustituye 12345 por el número de bloque del informe
         }
     } g_crtLeakChecker;
 }

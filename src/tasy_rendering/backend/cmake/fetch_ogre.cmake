@@ -38,10 +38,16 @@ function(tasy_fetch_ogre)
         endif()
 
         find_package(Git REQUIRED)
+        set(_ogre_font_fix_patch "${CMAKE_CURRENT_SOURCE_DIR}/cmake/patch/0002-ogre-font-ttf-buffer-leak.patch")
+        set(_ogre_apply_script "${CMAKE_CURRENT_SOURCE_DIR}/cmake/patch/apply_ogre_patches.cmake")
+
         list(APPEND _ogre_patch_args
             PATCH_COMMAND
-                ${CMAKE_COMMAND} -E chdir <SOURCE_DIR>
-                ${GIT_EXECUTABLE} apply --whitespace=fix "${_ogre_patch_file_abs}"
+                ${CMAKE_COMMAND}
+                    -D "GIT_EXEC=${GIT_EXECUTABLE}"
+                    -D "SOURCE_DIR=<SOURCE_DIR>"
+                    -D "PATCH_FILES=${_ogre_patch_file_abs};${_ogre_font_fix_patch}"
+                    -P "${_ogre_apply_script}"
         )
     else()
         message(STATUS "OGRE patching is disabled.")
