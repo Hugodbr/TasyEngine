@@ -22,6 +22,7 @@
 #include <OgreMaterialManager.h>
 #include <tasy_path_utilities.hpp>
 #include "../utils/tasy_rendering_ogre_path_loading.hpp"
+// #include <format>
 
 namespace tasy {
 
@@ -387,7 +388,10 @@ namespace tasy {
         if (pan >= panels.size()) {
             return false;
         }
-        tasy::debugbreak_fail_if(ui_elems_storage.get_n_elems_in_scene(pan)!=0, "Panel accessed contains elemes, they need to be erased first");
+        tasy::debugbreak_fail_if(
+            ui_elems_storage.get_n_elems_in_scene(pan)!=0,
+            "Panel accessed contains elemes ({}), they need to be erased first"
+        );
 
         panel_allocator.free(panel);
         overlay_manager->destroy(panels.at(pan));
