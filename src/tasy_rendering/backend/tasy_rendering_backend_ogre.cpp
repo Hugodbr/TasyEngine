@@ -6,6 +6,7 @@
 #include <OgreNode.h>
 #include <tasy_path_utilities.hpp>
 #include "utils/tasy_rendering_ogre_path_loading.hpp"
+#include <OgrePlugin.h>
 
 #include <string>
 #include <iostream>
@@ -265,6 +266,13 @@ namespace tasy{
         root->destroySceneManager(ogre_scene);
         //------------------------------------------------------------
         window->destroy();
+
+        auto plugins = root->getInstalledPlugins();
+
+        for (auto* plugin : plugins)
+        {
+            root->unloadPlugin(plugin->getName());
+        }
 
         delete root;
         if (error) {
