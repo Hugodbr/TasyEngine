@@ -822,8 +822,8 @@ namespace tasy {
         TASY_API void unload_level();
         TASY_API bool unload_level_ok();
         TASY_API void unload_all_levels();
-        TASY_API void instantiate(const std::string& path);
-        TASY_API bool instantiate_ok(const std::string& path);
+        TASY_API tasy::entity instantiate(const std::string& path);
+        TASY_API bool instantiate_ok(const std::string& path, tasy::entity& out_entity);
 
 #pragma endregion
 

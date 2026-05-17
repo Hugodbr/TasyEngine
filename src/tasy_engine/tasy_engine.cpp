@@ -950,14 +950,14 @@ engine* engine::_singleton = nullptr;
         engine_lua.unload_all_levels(this);
     }
 
-    void engine::instantiate(const std::string& path)
+    tasy::entity engine::instantiate(const std::string& path)
     {
-        engine_lua.instantiate(this, path);
+        return engine_lua.instantiate(this, path);
     }
 
-    TASY_API bool engine::instantiate_ok(const std::string &path) {
+    TASY_API bool engine::instantiate_ok(const std::string &path, tasy::entity &ent) {
         if (std::filesystem::exists(path)) {
-            instantiate(path);
+            ent = instantiate(path);
             return true;
         } else {
             return false;
