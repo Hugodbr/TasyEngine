@@ -359,7 +359,7 @@ namespace tasy {
         //new panel needs to be created
         if (pan >= panels.size()) {
             panels.push_back(overlay);
-            overlay->setZOrder(pan);
+            overlay->setZOrder(z_order_current++);
             active_panels.push_back(initial_state_is_visible);
             ui_elems_storage.push_back_scene();
             text_ui_elems_storage.push_back_scene();
@@ -367,7 +367,7 @@ namespace tasy {
         //reuse one
         else {
             panels.at(pan) = overlay;
-            overlay->setZOrder(2*pan);
+            overlay->setZOrder(z_order_current++);
             active_panels.at(pan) = initial_state_is_visible;
         }
 
@@ -382,6 +382,7 @@ namespace tasy {
         panel_allocator.free(panel);
         overlay_manager->destroy(panels.at(pan));
         panels.at(pan) = nullptr;
+        --z_order_current;
     }
     bool TasyUI::erase_panel_ok(const panel panel) {
         const auto pan = panel.read_index();
@@ -396,6 +397,7 @@ namespace tasy {
         panel_allocator.free(panel);
         overlay_manager->destroy(panels.at(pan));
         panels.at(pan) = nullptr;
+        --z_order_current;
         return true;
     }
 } // namespace tasy

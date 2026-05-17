@@ -87,6 +87,9 @@ bool tasy::lua_user::unload_level_ok(tasy::engine* engine)
             }
             engine->erase_entity(ent);
         }
+        for (auto pan : panels_to_erase) {
+            engine->erase_panel(pan);
+        }
         (void)panels_to_erase; // BUG! We are collecting the panels to erase, but we are not able to erase them.
         std::cout << "\x1B[33m""[unload_level_ok] warning""\x1B[0m"": Panels are not being erased when unloading a level. This is an issue\n";
         // for (const auto pan : panels_to_erase) {
