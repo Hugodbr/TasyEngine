@@ -501,7 +501,13 @@ namespace tasy {
             "flag", &bank::bank_flag,
             "name", &bank::bank_name
         );
-        tasy::register_component<event>(ecs);
+
+        tasy::register_component_with_scripting<event>(ecs, binder, "Event", "event",
+            std::bind_front(&tasy::engine::set_component<event>, &engine),
+            "MakeEvent", sol::factories(make_event),
+            "name", &event::event_name
+        );
+
         tasy::register_component_with_scripting<listener>(ecs, binder, "Listener", "listener",
             std::bind_front(&tasy::engine::set_component<listener>, &engine)
         );

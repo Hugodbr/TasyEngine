@@ -21,6 +21,13 @@ namespace tasy {
 			.instance = nullptr
 		};
 	}
+
+	inline constexpr event make_event(const std::string_view name) {
+		return event{
+			.event_name{name},
+			.instance = nullptr
+		};
+	}
 }
 
 #endif
