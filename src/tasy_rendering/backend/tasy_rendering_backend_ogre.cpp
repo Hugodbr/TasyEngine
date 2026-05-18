@@ -351,8 +351,8 @@ namespace tasy{
         Ogre::Image img;
         img.load(file_name, file_grp);
 
-        Ogre::TextureManager::getSingleton().loadImage(
-            png_path,
+        tm.loadImage(
+            file_name,
             file_grp,
             img
         );
