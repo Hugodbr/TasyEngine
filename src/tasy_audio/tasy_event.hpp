@@ -8,7 +8,7 @@ namespace tasy {
 	struct event {
 		inline static constexpr std::size_t event_name_capacity{31};
 		tasy::inplace_string<event_name_capacity> event_name;	//Name of the event
-		void* instance; // ???????? @Paulalemany @ChichoRD no gusta
+		void* instance;
 	};
 
 	struct event_descriptor {
