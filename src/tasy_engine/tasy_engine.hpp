@@ -559,6 +559,7 @@ namespace tasy {
         TASY_API void show_all_panels();
         TASY_API void show_only_one_panel(const tasy::panel);
         TASY_API void erase_panel(tasy::panel);
+        TASY_API bool erase_panel_ok(tasy::panel);
 #pragma endregion
 
 #pragma region RENDERING 3D
@@ -821,8 +822,8 @@ namespace tasy {
         TASY_API void unload_level();
         TASY_API bool unload_level_ok();
         TASY_API void unload_all_levels();
-        TASY_API void instantiate(const std::string& path);
-        TASY_API bool instantiate_ok(const std::string& path);
+        TASY_API tasy::entity instantiate(const std::string& path);
+        TASY_API bool instantiate_ok(const std::string& path, tasy::entity& out_entity);
 
 #pragma endregion
 
@@ -957,139 +958,12 @@ namespace tasy {
 
 
     template <typename T>
-    inline void engine::erase_component(tasy::entity ent_id)
-    {
-        (void)ent_id;
-        // //BASE================================================================================================================================================================
-        // if constexpr (std::is_same_v<T, tasy::position>) {
-        //     erase_component<tasy::position>(ent_id);
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::orientation>) {
-        //     erase_component<tasy::orientation>(ent_id);
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::scale>) {
-        //     erase_component<tasy::scale>(ent_id);
-        // }
-        // //PHYSICS================================================================================================================================================================
-        // else if constexpr (std::is_same_v<T, tasy::velocity>) {
-        //     erase_component<tasy::velocity>(ent_id);
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::acceleration>) {
-        //     erase_component<tasy::acceleration>(ent_id);
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::rigidbody_dynamic>) {
-        //     physics_api::mark_to_destroy_physical_entity(engine_ecs_system, ent_id, physical_world);
-        //     erase_component<tasy::rigidbody_dynamic>(ent_id);
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::rigidbody_static>) {
-        //     physics_api::mark_to_destroy_physical_entity(engine_ecs_system, ent_id, physical_world);
-        //     erase_component<tasy::rigidbody_static>(ent_id);
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::rigidbody_kinematic>) {
-        //     physics_api::mark_to_destroy_physical_entity(engine_ecs_system, ent_id, physical_world);
-        //     erase_component<tasy::rigidbody_kinematic>(ent_id);
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::collider_box>) {
-        //     physics_api::remove_collider_shape(ent_id, engine_physics_engine);
-        //     erase_component<tasy::collider_box>(ent_id);
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::collider_sphere>) {
-        //     physics_api::remove_collider_shape(ent_id, engine_physics_engine);
-        //     erase_component<tasy::collider_sphere>(ent_id);
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::collider_capsule>) {
-        //     physics_api::remove_collider_shape(ent_id, engine_physics_engine);
-        //     erase_component<tasy::collider_capsule>(ent_id);
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::sensor_box>) {
-        //     physics_api::remove_sensor_shape(ent_id, engine_physics_engine);
-        //     erase_component<tasy::sensor_box>(ent_id);
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::sensor_sphere>) {
-        //     physics_api::remove_sensor_shape(ent_id, engine_physics_engine);
-        //     erase_component<tasy::sensor_sphere>(ent_id);
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::sensor_capsule>) {
-        //     physics_api::remove_sensor_shape(ent_id, engine_physics_engine);
-        //     erase_component<tasy::sensor_capsule>(ent_id);
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::physics_material>) {
-        //     physics_api::remove_material(ent_id, engine_physics_engine);
-        //     erase_component<tasy::physics_material>(ent_id);
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::collision>) {
-        //     erase_component<tasy::collision>(ecs::COLLISION_ID, ent_id);
-        // }
-        // //RENDERING================================================================================================================================================================
-        // else if constexpr (std::is_same_v<T, tasy::node>) {
-        //     engine_rendering_system.erase_node(engine_ecs_system, ent_id);
-		// 	erase_component<tasy::node>(ent_id);
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::camera>) {
-        //     engine_rendering_system.erase_camera(engine_ecs_system, ent_id);
-		// 	erase_component<tasy::camera>(ent_id);
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::light>) {
-        //     engine_rendering_system.erase_light(engine_ecs_system, ent_id);
-		// 	erase_component<tasy::light>(ent_id);
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::rendering_entity>) {
-        //     engine_rendering_system.erase_rendering_entity(engine_ecs_system, ent_id);
-		// 	erase_component<tasy::rendering_entity>(ent_id);
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::world_image>) {
-        //     engine_rendering_system.erase_world_image(engine_ecs_system, ent_id);
-        //     erase_component<tasy::world_image>(ecs::WORLD_IMAGE, ent_id);
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::particle_generator>) {
-        //     engine_rendering_system.erase_particle_generator(engine_ecs_system, ent_id);
-        //     erase_component<tasy::rendering_entity>(ent_id);
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::image2d>) {
-		// 	engine_rendering_system.erase_image(engine_ecs_system, ent_id);
-		// 	erase_component<tasy::image2d>(ent_id);
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::button>) {
-		// 	erase_component<tasy::button>(ent_id);
-        // }
-        // else if constexpr (std::is_same_v < T, tasy::uitext>) {
-        //     engine_rendering_system.erase_text(engine_ecs_system, ent_id);
-        //     erase_component<tasy::uitext>(ent_id);
-        // }
-        // //AUDIO================================================================================================================================================================
-        // else if constexpr (std::is_same_v<T, tasy::speaker>) {
-        //     tasy::unimplemented_fail("");
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::speaker_core>) {
-        //     tasy::unimplemented_fail("");
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::speaker_spatial>) {
-        //     tasy::unimplemented_fail("");
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::bank>) {
-        //     tasy::unimplemented_fail("");
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::event>) {
-        //     tasy::unimplemented_fail("");
-        // }
-        // else if constexpr (std::is_same_v<T, tasy::listener>) {
-        //     tasy::unimplemented_fail("");
-        // }
-        // //ERROR
-        // else {
-        //     static_assert(tasy::always_false_v<T>, "This overload of add_component is only meant to be used for the components of the engine.");
-        // }
-        tasy::unimplemented_fail(
-            "unimplemented: provide destruction logic too for other backend systems like rendering and physics, if needed"
-        );
+    inline void engine::erase_component(tasy::entity ent_id) {
+        engine_ecs_system.erase<T>(ent_id);
     }
-
     template <typename T>
     inline bool engine::erase_component_ok(tasy::entity ent_id) {
-        (void)ent_id;
-        tasy::unimplemented_fail(
-            "unimplemented: provide destruction logic too for other backend systems like rendering and physics, if needed"
-        );
+        return engine_ecs_system.erase_ok<T>(ent_id);
     }
 
     template <typename T>

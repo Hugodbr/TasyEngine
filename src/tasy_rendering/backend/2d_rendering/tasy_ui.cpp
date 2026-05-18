@@ -22,6 +22,7 @@
 #include <OgreMaterialManager.h>
 #include <tasy_path_utilities.hpp>
 #include "../utils/tasy_rendering_ogre_path_loading.hpp"
+// #include <format>
 
 namespace tasy {
 
@@ -358,7 +359,7 @@ namespace tasy {
         //new panel needs to be created
         if (pan >= panels.size()) {
             panels.push_back(overlay);
-            overlay->setZOrder(pan);
+            overlay->setZOrder(z_order_current++);
             active_panels.push_back(initial_state_is_visible);
             ui_elems_storage.push_back_scene();
             text_ui_elems_storage.push_back_scene();
@@ -366,7 +367,7 @@ namespace tasy {
         //reuse one
         else {
             panels.at(pan) = overlay;
-            overlay->setZOrder(2*pan);
+            overlay->setZOrder(z_order_current++);
             active_panels.at(pan) = initial_state_is_visible;
         }
 
@@ -381,5 +382,22 @@ namespace tasy {
         panel_allocator.free(panel);
         overlay_manager->destroy(panels.at(pan));
         panels.at(pan) = nullptr;
+        --z_order_current;
+    }
+    bool TasyUI::erase_panel_ok(const panel panel) {
+        const auto pan = panel.read_index();
+        if (pan >= panels.size()) {
+            return false;
+        }
+        tasy::debugbreak_fail_if(
+            ui_elems_storage.get_n_elems_in_scene(pan)!=0,
+            "Panel accessed contains elemes ({}), they need to be erased first"
+        );
+
+        panel_allocator.free(panel);
+        overlay_manager->destroy(panels.at(pan));
+        panels.at(pan) = nullptr;
+        --z_order_current;
+        return true;
     }
 } // namespace tasy

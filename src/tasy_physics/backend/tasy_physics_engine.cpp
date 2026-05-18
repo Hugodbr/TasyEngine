@@ -1467,7 +1467,7 @@ namespace tasy {
             if (!ud_trigger || !ud_other) // Entity was deleted? Continue
                 continue;
 
-            m_collision_report.data.push_back({ ud_trigger->entity, ud_other->entity, ContactType::TRIGGER_ENTER });
+            m_collision_report.data.push_back({ ud_trigger->entity, ud_other->entity, ContactType::TRIGGER_ENTER, vec3_f32{0.0f, 0.0f, 0.0f} });
 
             //  std::cout << "enter trigger: en1 " << ud_trigger->entity << " ent2 " << ud_other->entity << " \n";
 
@@ -1484,7 +1484,7 @@ namespace tasy {
             if (!ud_trigger || !ud_other) // Entity was deleted? Continue
                 continue;
 
-            m_collision_report.data.push_back({ ud_trigger->entity, ud_other->entity, ContactType::TRIGGER_EXIT });
+            m_collision_report.data.push_back({ ud_trigger->entity, ud_other->entity, ContactType::TRIGGER_EXIT, vec3_f32{0.0f, 0.0f, 0.0f} });
 
             // std::cout << "enter exit: en1 " << ud_trigger->entity << " ent2 " << ud_other->entity << " \n";
 

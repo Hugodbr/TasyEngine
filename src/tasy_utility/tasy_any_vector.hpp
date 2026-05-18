@@ -527,8 +527,48 @@ namespace tasy {
 
     template <typename T>
     inline void any_vector::reserve(const std::size_t additional_capacity) {
-        // Grow with some slack (amortized growth).
-        reserve_exact<T>((std::max)(additional_capacity, size() << 1ull));
+        // If we don't have enough free slots, grow the buffer.
+        if (additional_capacity > capacity<T>() - size()) {
+            if constexpr (std::is_empty_v<T>) {
+                tasy::debugbreak_fail_unless(
+                    !std::is_empty_v<T>,
+                    "static fatal error: capacity overflow in reserve_exact<T>() for empty type T"
+                );
+            }
+            tasy::expect_never(std::is_empty_v<T>);
+
+            const std::size_t new_capacity = (std::max)(
+                capacity<T>() + additional_capacity,
+                capacity<T>() << 1ull // x2 growth for amortized O(1) push
+            );
+
+            // Allocate new raw buffer.
+            T *const new_values = static_cast<T*>(
+                std::calloc(new_capacity, sizeof(T))
+            );
+
+            // Move elements into new buffer and destroy old elements.
+            for (std::size_t i = 0; i < size(); ++i) {
+                T *const old = &this->operator[]<T>(i);
+                std::construct_at<T>(new_values + i, std::move(*old));
+                std::destroy_at(old);
+            }
+
+            // Replace old storage.
+            std::free(values);
+            values = new_values;
+            allocation_size = new_capacity;
+        } else if constexpr (std::is_empty_v<T>) {
+            const bool value_null = values == nullptr;
+            /*const bool size_zero = size() == 0ull;
+            tasy::debugbreak_fail_unless(
+                value_null == size_zero,
+                "static fatal error: invariant violation in reserve_exact<T>() for empty type T - values == nullptr should be equivalent to size() == 0"
+            );*/
+            if (value_null) {
+                values = &tasy::make_uninit_static_mut<T>();
+            }
+        }
     }
 
     template <typename T>

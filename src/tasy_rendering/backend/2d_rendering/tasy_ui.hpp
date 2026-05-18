@@ -72,6 +72,7 @@ namespace tasy {
 
         const panel add_new_panel(const bool initial_state_is_shown = false);
         void erase_panel(const panel);
+        bool erase_panel_ok(const panel);
 
         void set_screen_size(int x, int y);
 
@@ -79,6 +80,7 @@ namespace tasy {
 
         static void crearMaterial(const std::string &complete_path);
     private:
+        uint8_t z_order_current = 0;
         panel get_image_panel(const image2d image);
         panel_underlying_type get_image_panel_idx(const image2d image);
         panel get_text_panel(const uitext image);

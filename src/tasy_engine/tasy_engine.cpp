@@ -510,6 +510,9 @@ engine* engine::_singleton = nullptr;
     TASY_API void engine::erase_panel(tasy::panel pan) {
         engine_rendering_system.backend.tasy_ui.erase_panel(pan);
     }
+    TASY_API bool engine::erase_panel_ok(tasy::panel pan) {
+        return engine_rendering_system.backend.tasy_ui.erase_panel_ok(pan);
+    }
 
     TASY_API void engine::pause_render_update()
     {
@@ -947,14 +950,14 @@ engine* engine::_singleton = nullptr;
         engine_lua.unload_all_levels(this);
     }
 
-    void engine::instantiate(const std::string& path)
+    tasy::entity engine::instantiate(const std::string& path)
     {
-        engine_lua.instantiate(this, path);
+        return engine_lua.instantiate(this, path);
     }
 
-    TASY_API bool engine::instantiate_ok(const std::string &path) {
+    TASY_API bool engine::instantiate_ok(const std::string &path, tasy::entity &ent) {
         if (std::filesystem::exists(path)) {
-            instantiate(path);
+            ent = instantiate(path);
             return true;
         } else {
             return false;

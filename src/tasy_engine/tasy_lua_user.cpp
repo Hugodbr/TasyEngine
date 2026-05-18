@@ -2,6 +2,7 @@
 
 #include <tasy_lua_binder.hpp>
 #include "tasy_engine.hpp"
+#include <2d_rendering/components/tasy_panel.hpp>
 
 
 
@@ -78,8 +79,21 @@ void tasy::lua_user::unload_level(tasy::engine* engine)
 bool tasy::lua_user::unload_level_ok(tasy::engine* engine)
 {
     if (!current_level_entities.empty()) {
+        std::vector<tasy::panel> panels_to_erase{};
         for (tasy::entity ent : current_level_entities.top()) {
+            const auto maybe_panel = engine->find_component_ok<tasy::panel_identifier>(ent);
+            if (maybe_panel.has_value()) {
+                panels_to_erase.push_back(maybe_panel.value().get().id);
+            }
             engine->erase_entity(ent);
+        }
+        // for (auto pan : panels_to_erase) {
+        //     engine->erase_panel(pan);
+        // }
+        // (void)panels_to_erase; // BUG! We are collecting the panels to erase, but we are not able to erase them.
+        // std::cout << "\x1B[33m""[unload_level_ok] warning""\x1B[0m"": Panels are not being erased when unloading a level. This is an issue\n";
+        for (const auto pan : panels_to_erase) {
+            engine->erase_panel_ok(pan);
         }
         current_level_entities.top().clear();
         current_level_entities.pop();

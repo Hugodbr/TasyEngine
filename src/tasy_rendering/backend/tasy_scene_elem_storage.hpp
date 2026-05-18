@@ -138,8 +138,9 @@ private:
         registry.unregister_identifier(id_before_deregister.raw());
 		auto id_after_deregister = registry.get_identifier_unregistered_expect(id_before_deregister.raw());
         registry.free_identifier(id_after_deregister.raw());
-
-        ogre_node = nullptr;
+        
+        if (v.size() == 1) v = std::vector<T>(0);
+        else ogre_node = nullptr;
     }
     template <typename T>
     scene_id_t scene_element_storage<T>::find_node_scene(rendering_scene_object_identifier node) const{
