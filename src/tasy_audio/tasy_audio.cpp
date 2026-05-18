@@ -177,7 +177,7 @@ namespace tasy {
             tasy::debugbreak_fail_message("fatal error: FMOD::System is null in call to tasy::audio::load_sound");
         }
 
-        if (m_events.contains(vnt.event_name.data())) {
+        if (m_events.contains(vnt.event_name.data()) && vnt.instance != nullptr) {
 
             return;
         }
