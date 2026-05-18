@@ -346,13 +346,13 @@ namespace tasy{
 		std::string file_grp = extract_folder_path_from_file_path(png_path);
 
         Ogre::TextureManager& tm = Ogre::TextureManager::getSingleton();
-        if (tm.resourceExists(file_name)) return;
+        if (tm.resourceExists(file_name, file_grp)) return;
 
         Ogre::Image img;
         img.load(file_name, file_grp);
 
-        Ogre::TextureManager::getSingleton().loadImage(
-            png_path,
+        tm.loadImage(
+            file_name,
             file_grp,
             img
         );
