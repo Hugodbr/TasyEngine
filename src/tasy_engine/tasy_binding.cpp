@@ -191,6 +191,24 @@ namespace tasy {
             "MakeSpeakerBundleThreeDimensional", sol::factories(make_speaker_bundle_threedimensional)
         );
 
+        tasy::register_scripting_type<event_bundle_flat>(binder, "EventBundleFlat", "event_bundle_flat",
+            [&engine](tasy::entity entity, event_bundle_flat &&component) {
+                engine.add_component_bundle_event_flat(entity, component.event);
+            },
+            "MakeEventBundleFlat", sol::factories(make_event_bundle_flat)
+        );
+        tasy::register_scripting_type<event_bundle_threedimensional>(binder, "EventBundleThreeDimensional", "event_bundle_threedimensional",
+            [&engine](tasy::entity entity, event_bundle_threedimensional &&component) {
+                engine.add_component_bundle_event_threedimensional(
+                    entity,
+                    component.event,
+                    component.spatial
+                );
+            },
+            "MakeEventBundleThreeDimensional", sol::factories(make_event_bundle_threedimensional),
+            "MakeEventBundleThreeDimensionalDefault", sol::factories(make_event_bundle_threedimensional_default)
+        );
+
 
         tasy::register_scripting_type<rendering_entity_descriptor>(binder, "RenderingEntityDescriptor", "rendering_entity_descriptor",
             [&engine](tasy::entity entity, rendering_entity_descriptor &&component) {
@@ -506,6 +524,13 @@ namespace tasy {
             std::bind_front(&tasy::engine::set_component<event>, &engine),
             "MakeEvent", sol::factories(make_event),
             "name", &event::event_name
+        );
+
+        tasy::register_component_with_scripting<event_spatial>(ecs, binder, "EventSpatial", "event_spatial",
+            std::bind_front(&tasy::engine::emplace_component<event_spatial, event_spatial>, &engine),
+            sol::constructors<event_spatial(float, float)>(),
+            "min_dist", &event_spatial::min_dist,
+            "max_dist", &event_spatial::max_dist
         );
 
         tasy::register_component_with_scripting<listener>(ecs, binder, "Listener", "listener",

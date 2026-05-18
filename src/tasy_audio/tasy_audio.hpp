@@ -4,6 +4,7 @@
 #include "tasy_speaker_spatial.hpp"
 #include "tasy_bank.hpp"
 #include "tasy_event.hpp"
+#include "tasy_event_spatial.hpp"
 #include "tasy_listener.hpp"
 
 #include <tasy_ecs.hpp>
@@ -93,9 +94,13 @@ namespace tasy {
         // POST:    The event is loaded and ready to play
         void load_event(event& event);
 
+        void load_event_by_name(const tasy::entity id, const std::string);
+
         // PRE:     The event is loaded
         // POST:    The event is playing
         void play_event(event_handle event);
+
+        void play_event_by_name(const tasy::entity id, const std::string);
 
         // PRE:     The event is playing
         // POST:    The event is stopped
@@ -140,6 +145,8 @@ namespace tasy {
 #pragma endregion
 
     void set_3d_listener_and_orientation(const tasy::ecs& ecs, tasy::entity listenerID);
+
+    void set_event_3d_attributes(const tasy::ecs& ecs, tasy::entity entID);
 
     float db_to_volume(float db);
 

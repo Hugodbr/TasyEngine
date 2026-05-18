@@ -1,5 +1,6 @@
 #pragma once
 #include <tasy_audio.hpp>
+//#include <tasy_event_spatial.hpp>
 #include <tasy_input.hpp>
 
 #include <backend/tasy_physics_engine.hpp>
@@ -432,6 +433,15 @@ namespace tasy {
         template <typename Bank = tasy::bank>
         auto add_component_bank(const tasy::entity entity, Bank &&bank) -> void;
 
+        template <typename Event = tasy::event>
+        auto add_component_bundle_event_flat(
+            const tasy::entity entity, Event &&event
+        ) -> void;
+        template <typename Event = tasy::event, typename EventSpatial = tasy::event_spatial>
+        auto add_component_bundle_event_threedimensional(
+            const tasy::entity entity, Event &&event, EventSpatial &&spatial
+        ) -> void;
+
 
         template <typename Position = tasy::position, typename Orientation = tasy::orientation, typename Scale = tasy::scale>
         auto add_component_bundle_transform(const tasy::entity entity, Position &&position, Orientation &&orientation, Scale &&scale) -> void;
@@ -657,9 +667,16 @@ namespace tasy {
 
         /*
         * Plays a previously created Event.
-        * @param event_name is the name of the event that we want to play
+        * Use this if the entity only have one event
         */
         TASY_API void play_event(tasy::entity entID);
+
+        /*
+        * Plays a previously created Event.
+        * @param event_name is the name of the event that we want to play
+        * Use this if the entity have more than one event
+        */
+        TASY_API void play_event_by_name(tasy::entity entID, const std::string name);
 
         /*
         * Set a event parameter.
@@ -677,6 +694,12 @@ namespace tasy {
         */
         TASY_API bool get_event_parameter(tasy::entity entID, const std::string& parameter_name, float& f_value);
         TASY_API float get_event_parameter_expect(tasy::entity entID, const std::string& parameter_name);
+
+        /*
+        * Stops a previously played Event.
+        * @param entID Entity with the event component.
+        */
+        TASY_API void stop_event(tasy::entity entID);
 
         TASY_API void audio_update();
 
@@ -1061,6 +1084,19 @@ namespace tasy {
     inline auto engine::add_component_bank(const tasy::entity entity, Bank &&bank) -> void {
         load(bank, tasy::BANK);
         emplace_component<tasy::bank>(entity, std::forward<Bank>(bank));
+    }
+    template <typename Event>
+    inline auto engine::add_component_bundle_event_flat(
+        const tasy::entity entity, Event &&event
+    ) -> void {
+        engine_ecs_system.add_component<tasy::event>(entity, std::forward<Event>(event));
+    }
+    template <typename Event, typename EventSpatial>
+    inline auto engine::add_component_bundle_event_threedimensional(
+        const tasy::entity entity, Event &&event, EventSpatial &&spatial
+    ) -> void {
+        engine_ecs_system.add_component<tasy::event>(entity, std::forward<Event>(event));
+        emplace_component<tasy::event_spatial>(entity, std::forward<EventSpatial>(spatial));
     }
     template <typename Position, typename Orientation, typename Scale>
     inline auto engine::add_component_bundle_transform(const tasy::entity entity, Position &&position, Orientation &&orientation, Scale &&scale) -> void

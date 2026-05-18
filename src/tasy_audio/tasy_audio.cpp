@@ -5,6 +5,7 @@
 #include <iostream>
 #include <vector>
 #include <filesystem>
+#include <cmath>
 
 namespace tasy {
 
@@ -59,6 +60,10 @@ namespace tasy {
     {
         for (auto [listener, comp1] : ecs.iter_leading<tasy::listener>()) {
             set_3d_listener_and_orientation(ecs, listener);
+        }
+
+        for (auto [ent, spatial] : ecs.iter_leading<tasy::event_spatial>()) {
+            set_event_3d_attributes(ecs, ent);
         }
 
         S_system->update();
@@ -172,6 +177,10 @@ namespace tasy {
             tasy::debugbreak_fail_message("fatal error: FMOD::System is null in call to tasy::audio::load_sound");
         }
 
+        if (m_events.contains(vnt.event_name.data())) {
+
+            return;
+        }
 
         FMOD::Studio::EventDescription* event_description = nullptr;
 
@@ -200,11 +209,52 @@ namespace tasy {
         vnt.instance = event_instance;
     }
 
+    void audio::load_event_by_name(const tasy::entity id, const std::string event)
+    {
+        if (!system) tasy_unlikely{
+           tasy::debugbreak_fail_message("fatal error: FMOD::System is null in call to tasy::audio::load_sound");
+        }
+
+        if (m_events.contains(event)) {
+
+            return;
+        }
+
+        FMOD::Studio::EventDescription* event_description = nullptr;
+
+        std::string path = "event:/";
+        FMOD_RESULT res = S_system->getEvent((path + event).c_str(), &event_description);
+
+        if (res != FMOD_OK) {
+
+            //Maybe the bank is not loaded
+            load_all_banks();
+
+            //Try again 
+            res = S_system->getEvent((path + event).c_str(), &event_description);
+
+            if (res != FMOD_OK) {
+                std::string mes = "Event not found even after loading banks: ";
+                tasy::debugbreak_fail_message(mes + event);
+            }
+        }
+
+        FMOD::Studio::EventInstance* event_instance = nullptr;
+        event_description->createInstance(&event_instance);
+
+        m_events[(event + std::to_string(id)).c_str()].reset(event_instance);
+    }
+
     void audio::play_event(audio::event_handle event)
     {
         assert(event.instance);
         auto* inst = static_cast<FMOD::Studio::EventInstance*>(event.instance);
         inst->start();
+    }
+
+    void audio::play_event_by_name(const tasy::entity id, const std::string event) {
+        assert(m_events.contains((event + std::to_string(id)).c_str()));
+        m_events[(event + std::to_string(id)).c_str()]->start();
     }
 
     void audio::stop_event(audio::event_handle event)
@@ -420,6 +470,47 @@ namespace tasy {
     }
     
 #pragma endregion
+
+    void audio::set_event_3d_attributes(const tasy::ecs& ecs, tasy::entity entID)
+    {
+        const auto& evt = ecs.find<tasy::event>(entID);
+        if (!evt.instance) return;
+
+        auto pos_opt = ecs.find_ok<tasy::position>(entID);
+        if (!pos_opt.has_value()) return;
+
+        auto* inst = static_cast<FMOD::Studio::EventInstance*>(evt.instance);
+
+        FMOD_3D_ATTRIBUTES attributes{};
+        attributes.position = vector_to_Fmod(pos_opt.value().get().pos);
+        attributes.velocity = {0.0f, 0.0f, 0.0f};
+        attributes.forward = {0.0f, 0.0f, -1.0f};
+        attributes.up = {0.0f, 1.0f, 0.0f};
+
+        auto ori_opt = ecs.find_ok<tasy::orientation>(entID);
+        if (ori_opt.has_value()) {
+            const auto& ori = ori_opt.value().get();
+            auto rotate_vec = [](const tasy::quaternion_f32& q, float vx, float vy, float vz) -> std::tuple<float, float, float> {
+                tasy::quaternion_f32 v{ vx, vy, vz, 0.0f };
+                tasy::quaternion_f32 result = q * v * q.conjugate();
+                return { result.i, result.j, result.k };
+            };
+            auto [fx, fy, fz] = rotate_vec(ori.ori, 0.0f, 0.0f, -1.0f);
+            auto [ux, uy, uz] = rotate_vec(ori.ori, 0.0f, 1.0f, 0.0f);
+            attributes.forward = {fx, fy, fz};
+            attributes.up = {ux, uy, uz};
+        }
+
+        inst->set3DAttributes(&attributes);
+
+        const auto& spatial = ecs.find<tasy::event_spatial>(entID);
+        if (!std::isnan(spatial.min_dist)) {
+            inst->setProperty(FMOD_STUDIO_EVENT_PROPERTY_MINIMUM_DISTANCE, spatial.min_dist);
+        }
+        if (!std::isnan(spatial.max_dist)) {
+            inst->setProperty(FMOD_STUDIO_EVENT_PROPERTY_MAXIMUM_DISTANCE, spatial.max_dist);
+        }
+    }
 
     void audio::set_3d_listener_and_orientation(const tasy::ecs& ecs, tasy::entity listenerID)
     {

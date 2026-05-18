@@ -4,6 +4,8 @@
 #include <tasy_speaker.hpp>
 #include <tasy_speaker_core.hpp>
 #include <tasy_speaker_spatial.hpp>
+#include <tasy_event.hpp>
+#include <tasy_event_spatial.hpp>
 
 #include <components/tasy_rendering_entity.hpp>
 
@@ -42,6 +44,37 @@ namespace tasy {
             .speaker = make_speaker(sound_name, flags /*| speaker::speaker_flags_three_dimensional*/),
             .core = make_speaker_core(volume),
             .spatial = speaker_spatial{min_dist, max_dist}
+        };
+    }
+
+
+    struct event_bundle_flat {
+        tasy::event event;
+    };
+    struct event_bundle_threedimensional {
+        tasy::event event;
+        tasy::event_spatial spatial;
+    };
+
+    inline constexpr event_bundle_flat make_event_bundle_flat(const std::string_view name) {
+        return event_bundle_flat{
+            .event = make_event(name)
+        };
+    }
+    inline constexpr event_bundle_threedimensional make_event_bundle_threedimensional(
+        const std::string_view name, float min_dist, float max_dist
+    ) {
+        return event_bundle_threedimensional{
+            .event = make_event(name),
+            .spatial = event_spatial{min_dist, max_dist}
+        };
+    }
+    inline constexpr event_bundle_threedimensional make_event_bundle_threedimensional_default(
+        const std::string_view name
+    ) {
+        return event_bundle_threedimensional{
+            .event = make_event(name),
+            .spatial = make_event_spatial_default()
         };
     }
 

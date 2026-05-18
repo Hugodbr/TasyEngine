@@ -757,6 +757,12 @@ engine* engine::_singleton = nullptr;
         engine_audio.play_event(audio::event_handle{ evt.instance });
     }
 
+    TASY_API void engine::play_event_by_name(tasy::entity entID, const std::string name)
+    {
+        engine_audio.load_event_by_name(entID, name);
+        engine_audio.play_event_by_name(entID, name);
+    }
+
     TASY_API bool engine::set_event_parameter(tasy::entity entID, const std::string& parameter_name, float f_value) {
 
         auto& evt = engine_ecs_system.find<tasy::event>(entID);
@@ -780,6 +786,13 @@ engine* engine::_singleton = nullptr;
         const bool parameter_changed = get_event_parameter(entID, parameter_name, f_value);
         tasy::debugbreak_fail_unless(parameter_changed, "Failed to get event parameter. This can be caused by multiple reasons, such as the entity not having an event component, the event not being loaded, or the parameter name being incorrect. Check previous logs for more details.");
         return f_value;
+    }
+
+    TASY_API void engine::stop_event(tasy::entity entID)
+    {
+        auto& evt = engine_ecs_system.find<tasy::event>(entID);
+        engine_audio.stop_event(audio::event_handle{ evt.instance });
+        evt.instance = nullptr;
     }
 
     TASY_API void engine::audio_update()
