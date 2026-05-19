@@ -125,6 +125,8 @@ namespace tasy {
     // The key is the name of the sound without the extension
     bool play_sound(const tasy::ecs& ecs, tasy::entity entID);
 
+    bool play_sound_by_name(const tasy::ecs& ecs, tasy::entity entID, const std::string name);
+
     // Free a saved sound
     void unload_sound(const std::string& sound_Name);
 

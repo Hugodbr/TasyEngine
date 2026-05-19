@@ -658,6 +658,8 @@ namespace tasy {
         TASY_API bool play_sound(const tasy::entity entID);
         TASY_API void play_sound_expect(const tasy::entity entID);
 
+        TASY_API bool play_sound_by_name(const tasy::entity entID, const std::string name);
+
         /*
         * Stops a previously played sound effect.
         * @param tasy::entity entID Entity with the speaker component that have the sound.

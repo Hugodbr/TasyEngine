@@ -384,6 +384,55 @@ namespace tasy {
         return true;
     }
 
+    bool audio::play_sound_by_name(const tasy::ecs& ecs, tasy::entity entID, const std::string name)
+    {
+        if (!system) tasy_unlikely{
+            tasy::debugbreak_fail_message("fatal error: FMOD::System is null in call to tasy::audio::play_sound_by_name");
+        }
+
+        for (auto [entidad, spk, core] : ecs.iter_leading<speaker, speaker_core>()) {
+            if (spk.sound_name.view() == name) {
+
+                auto sound = m_sounds.find(spk.sound_name.data());
+
+                if (sound == m_sounds.end()) {  //Sound not finded
+
+                    std::cerr << "Sound " + std::string(spk.sound_name.data()) + " not saved\n";
+                    return false;
+                }
+
+                FMOD::Channel* channel = nullptr;
+
+                system->playSound(m_sounds[spk.sound_name.data()].get(), nullptr, spk.flags & speaker::speaker_flags_mute, &channel);
+
+                channel->setVolume(core.volume);
+
+                if (spk.flags & speaker::speaker_flags_three_dimensional) {
+
+                    FMOD_MODE curr_mode;
+                    sound->second->getMode(&curr_mode);
+
+                    //If the sound is 3D
+                    if (curr_mode & FMOD_3D) {
+
+                        const auto ent_pos = ecs.find<const position>(entID);
+
+                        FMOD_VECTOR pos = vector_to_Fmod(ent_pos.pos);
+                        channel->set3DAttributes(&pos, nullptr);
+
+                        channel->setVolume(db_to_volume(core.volume));
+                        channel->setPaused(false);
+                    }
+                }
+
+                m_channels[spk.sound_name.data()].reset(channel);
+
+                return true;
+            }
+        }
+        return false;
+    }
+
     void audio::unload_all_sounds()
     {
         for (auto it = m_sounds.begin(), it_end = m_sounds.end(); it != it_end; it++) {
