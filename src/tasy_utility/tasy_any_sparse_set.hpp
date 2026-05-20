@@ -355,7 +355,16 @@ std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::inser
 }
 template<typename T>
 std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::insert_ok(const any_sparse_set::key_t key, const T& value){
-    return insert<T>(key, T{value});
+    if(key >= indices.size()){
+        extend_to_fit(key+1);
+    }
+    else if(indices[key]!=UNUSED){
+        return std::make_pair(std::next(data.template iter<T>().begin(), indices[key]) ,false);
+    }
+    indices[key] = data.used_size;
+    keys.push_back(key);
+    data.push<T>(value);
+    return std::make_pair(std::next(data.template iter<T>().begin(), indices[key]) ,true);
 }
 template<typename T>
 std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::insert_or_assign(const any_sparse_set::key_t key, T&& value){
