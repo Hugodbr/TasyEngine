@@ -264,8 +264,6 @@ namespace tasy {
          */
         template <typename T>
         void add_component(tasy::entity ent_id, T&& component_value);
-        template <typename T>
-        void add_component(tasy::entity ent_id, const T& component_value);
         template <typename T, typename ...Params>
         T &emplace_component(tasy::entity ent_id, Params&& ...params);
         template <typename T>
@@ -947,10 +945,6 @@ namespace tasy {
     void engine::add_component(tasy::entity ent_id, T &&component_value) {
         return engine_ecs_system.add_component<T>(ent_id, std::forward<T>(component_value));
     }
-    template <typename T>
-    void engine::add_component(tasy::entity ent_id, const T& component_value) {
-        return engine_ecs_system.add_component<T>(ent_id, component_value);
-    }
     template <typename T, typename ...Params>
     T &engine::emplace_component(tasy::entity ent_id, Params&& ...params) {
         return engine_ecs_system.emplace_component<T>(ent_id, std::forward<Params>(params)...);
@@ -1058,11 +1052,11 @@ namespace tasy {
     }
     template <typename T>
     auto engine::find_resource_ok(const resource resource_id) -> std::optional<std::reference_wrapper<T>> {
-        return engine_ecs_system.find_resource<T>(resource_id);
+        return engine_ecs_system.find_resource_ok<T>(resource_id);
     }
     template <typename T>
     auto engine::find_resource_ok(const resource resource_id) const -> std::optional<std::reference_wrapper<const T>> {
-        return engine_ecs_system.find_resource<T>(resource_id);
+        return engine_ecs_system.find_resource_ok<T>(resource_id);
     }
 
     template <typename T>
@@ -1075,11 +1069,11 @@ namespace tasy {
     }
     template <typename T>
     auto engine::find_resource_ok() -> std::optional<std::reference_wrapper<T>> {
-        return engine_ecs_system.find_resource<T>();
+        return engine_ecs_system.find_resource_ok<T>();
     }
     template <typename T>
     auto engine::find_resource_ok() const -> std::optional<std::reference_wrapper<const T>> {
-        return engine_ecs_system.find_resource<T>();
+        return engine_ecs_system.find_resource_ok<T>();
     }
 
 #pragma endregion

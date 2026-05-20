@@ -425,7 +425,7 @@ namespace tasy
 
 			if (!engine_ecs_system.has_component<collision>(a_entity)) {
 				tasy::collision coll = make_collision_default();
-				engine_ecs_system.add_component<collision>(a_entity, coll);
+				engine_ecs_system.add_component(a_entity, coll);
 			}
 
 			auto a_collision = engine_ecs_system.find_ok<collision>(a_entity);
