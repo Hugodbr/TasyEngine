@@ -113,7 +113,7 @@ namespace tasy {
         template <typename T>
         tasy::resource add_resource(T&& resource);
         template <typename T, typename ...Args>
-        tasy::resource emplace_resource(Args&& ...args);
+        tasy::resource add_resource(Args&& ...args);
         template <typename T>
         T& find_resource(const resource resource_id);
         template <typename T>
