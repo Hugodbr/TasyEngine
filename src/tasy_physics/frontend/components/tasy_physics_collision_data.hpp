@@ -28,7 +28,7 @@ namespace tasy {
      * Physics system will fill this component data with information about collisions that happend to the entity that has it.
      */
 	struct collision {
-        static constexpr size_t MAX_CAPACITY = 10;
+        static constexpr size_t MAX_CAPACITY = 50;
         tasy::inplace_vector<tasy::collision_data, MAX_CAPACITY> data;
 	};
 
