@@ -236,7 +236,7 @@ namespace tasy {
             "error: resource type already registered in call to add_resource<T>()"
         );
 
-        zawarudo.register_resource(new_resource, std::forward<Args>(args)...);
+        zawarudo.register_resource<T>(new_resource, std::forward<Args>(args)...);
         return zawarudo.get_registered_resource(new_resource).raw();
     }
     template <typename T>

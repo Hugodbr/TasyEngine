@@ -1037,7 +1037,7 @@ namespace tasy {
     }
     template<typename T, typename ...Args>
     tasy::resource engine::add_resource(Args&&... args) {
-        return engine_ecs_system.add_resource(std::forward<Args>(args)...);
+        return engine_ecs_system.add_resource<T>(std::forward<Args>(args)...);
     }
     template <typename T>
     void engine::destroy_resource(tasy::resource res) {
