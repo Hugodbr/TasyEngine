@@ -38,6 +38,22 @@ namespace tasy {
             overlay_manager->destroy(overlay);
         }
         panels.clear();
+
+        auto& fm = Ogre::FontManager::getSingleton();
+        for (auto& [name, group] : _loaded_fonts) {
+            // unload() must be called explicitly: Resource::~Resource does not call
+            // unloadImpl(), so remove() alone leaves mTTFData (the raw TTF bytes) alive
+            // even when the SharedPtr refcount hits zero.
+            auto resource = fm.getByName(name, group);
+            if (resource) resource->unload();
+            fm.remove(name, group);
+        }
+        _loaded_fonts.clear();
+        fm.destroyAllResourcePools();
+        fm.unloadAll();
+
+        delete overlay_system;
+        overlay_system = nullptr;
     }
     void TasyUI::set_screen_size(int x, int y){
         screen_width = x;
@@ -69,6 +85,7 @@ namespace tasy {
         //if (!Ogre::OverlayManager::getSingletonPtr()) //{
         //    Ogre::OverlayManager();
         //}
+        overlay_system = new Ogre::OverlaySystem();
         overlay_manager = &Ogre::OverlayManager::getSingleton();
         //overlay = overlay_manager->create(UI_name);
         //overlay->show();
@@ -150,6 +167,7 @@ namespace tasy {
         font->setTrueTypeResolution(96);
 
         font->load();
+        _loaded_fonts.emplace_back(font_path, only_path);
     }
 
     tasy::uitext TasyUI::add_text(const panel pan, const tasy::uitext_descriptor& text, const float x, const float y, const float width, const float height, const bool center)
@@ -270,6 +288,10 @@ namespace tasy {
             tasy::debugbreak_fail_message("Material \"" + materialName + "\"creation failed");
         }
         mat->load();
+    }
+    Ogre::OverlaySystem* TasyUI::get_overlay_system()
+    {
+        return overlay_system;
     }
     /*
     void TasyUI::clearUI() {

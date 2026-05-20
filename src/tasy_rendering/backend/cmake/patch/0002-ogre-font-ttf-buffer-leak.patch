@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000002 Mon Sep 17 00:00:00 2001
+From: Skyvengers Team <noreply@skyvengers.com>
+Date: Fri, 16 May 2025 00:00:00 +0000
+Subject: [PATCH] fix OgreFont TTF buffer leak: freeOnClose=false orphan
+
+_prepareFont creates a MemoryDataStream with freeOnClose=false so that
+FreeType/stbtt can reference the raw TTF bytes after the function
+returns. The buffer is then permanently orphaned: its address is lost
+when the local MemoryDataStream destructs, causing a ~116 KB CRT leak
+every time a TrueType font is loaded.
+
+Fix: use a thread_local vector to shuttle the raw pointer from
+_prepareFont to loadResource(), where it is freed immediately after
+FT_Done_FreeType (FreeType path) or after _loadGlyphs (stbtt path).
+shrink_to_fit() is called after clear() to release the vector's internal
+heap buffer immediately, so it does not appear as a false-positive leak
+in _CrtDumpMemoryLeaks (thread_local destructors in DLLs fire after
+the atexit-based CRT leak check on MSVC).
+---
+ Components/Overlay/src/OgreFont.cpp | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/Components/Overlay/src/OgreFont.cpp b/Components/Overlay/src/OgreFont.cpp
+index 0000000..0000001 100644
+--- a/Components/Overlay/src/OgreFont.cpp
++++ b/Components/Overlay/src/OgreFont.cpp
+@@ -54,6 +54,11 @@
+ namespace Ogre
+ {
+     //---------------------------------------------------------------------
++    // Thread-local store for raw TTF buffers left alive (freeOnClose=false) by
++    // _prepareFont so FreeType/stbtt can reference them after the call returns.
++    // loadResource() frees them once rasterisation is complete.
++    static thread_local std::vector<uint8*> s_ttfBuffersToFree;
++
+     namespace {
+     class CmdType : public ParamCommand
+     {
+@@ -339,6 +344,7 @@
+     {
+         float vpScale = OverlayManager::getSingleton().getPixelRatio();
+         MemoryDataStream ttfchunk(_getTTFData(), false);
++        s_ttfBuffersToFree.push_back(ttfchunk.getPtr());
+ #ifdef HAVE_FREETYPE
+         FT_Library ftLibrary = static_cast<FT_Library>(context);
+         FT_Face face;
+@@ -582,6 +588,10 @@
+ #ifdef HAVE_FREETYPE
+         FT_Done_FreeType(ftLibrary);
+ #endif
++        for (auto* buf : s_ttfBuffersToFree)
++            OGRE_FREE(buf, MEMCATEGORY_GENERAL);
++        s_ttfBuffersToFree.clear();
++        s_ttfBuffersToFree.shrink_to_fit();
+         Texture* tex = static_cast<Texture*>(res);
+         // Call internal _loadImages, not loadImage since that's external and
+         // will determine load status etc again, and this is a manual loader inside load()
+--
+2.50.0.windows.1

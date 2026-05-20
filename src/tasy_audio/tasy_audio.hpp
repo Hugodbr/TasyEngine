@@ -30,8 +30,7 @@ namespace tasy {
             };
 
         inline static constexpr auto fmod_studio_system_deleter = [](FMOD::Studio::System* ptr) {
-            // XXX: investigate
-            // ptr->unloadAll(); 
+            ptr->unloadAll();
             ptr->release();
             };
 
@@ -45,12 +44,11 @@ namespace tasy {
 
         inline static constexpr auto fmod_studio_event_deleter = [](FMOD::Studio::EventInstance* ptr) {
             ptr->stop(FMOD_STUDIO_STOP_IMMEDIATE);
+            ptr->release();
             };
 
         inline static constexpr auto fmod_studio_bank_deleter = [](FMOD::Studio::Bank* ptr) {
-            (void)ptr;
-            // TODO: review if we need to free the banks!
-            // ptr->unload();
+            ptr->unload();
             };
 
         std::unique_ptr<FMOD::System, decltype(fmod_system_deleter)> system{ nullptr, fmod_system_deleter };

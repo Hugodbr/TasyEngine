@@ -176,7 +176,7 @@ namespace tasy {
 
         auto only_image_view = ecs.iter_leading<const tasy::image2d&>();
         for (auto [entity, image] : only_image_view) {
-            backend.tasy_ui.change_image(image);
+            backend.tasy_ui->change_image(image);
         }
     }
 
@@ -270,13 +270,13 @@ namespace tasy {
         );
     }
     void rendering_frontend::erase_image(tasy::ecs& ecs, tasy::entity ent_id) {
-        backend.tasy_ui.erase_image(
+        backend.tasy_ui->erase_image(
             ecs.find<tasy::image2d>(ent_id)
 		);
     }
     void rendering_frontend::erase_text(tasy::ecs& ecs, tasy::entity ent_id)
     {
-        backend.tasy_ui.erase_text(
+        backend.tasy_ui->erase_text(
             ecs.find<tasy::uitext>(ent_id)
         );
     }

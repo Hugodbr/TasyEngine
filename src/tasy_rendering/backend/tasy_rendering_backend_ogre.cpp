@@ -6,15 +6,15 @@
 #include <OgreNode.h>
 #include <tasy_path_utilities.hpp>
 #include "utils/tasy_rendering_ogre_path_loading.hpp"
+#include <OgrePlugin.h>
 
 #include <string>
 #include <iostream>
+#include <cassert>
 
 namespace tasy{
     rendering_backend_ogre::rendering_backend_ogre()
-    : root{"plugins.cfg"} { }
-
-
+    : root{new Ogre::Root()} {}
 
     LRESULT CALLBACK rendering_backend_ogre::window_procedure(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
         auto* data =
@@ -79,7 +79,7 @@ namespace tasy{
             // std::cout << '\n';
         }
 
-        const auto& renderers = root.getAvailableRenderers();
+        const auto& renderers = root->getAvailableRenderers();
         // for (const auto &rs : renderers) {
         //     std::cout << "[RENDER SYSTEM]: " << rs->getName() << '\n';
         // }
@@ -92,8 +92,8 @@ namespace tasy{
             );
             return false;
         }
-        root.setRenderSystem(*renderer);
-        window = root.initialise(true);
+        root->setRenderSystem(*renderer);
+        window = root->initialise(true);
         if (!window) {
             std::cerr << "Error: no se pudo inicializar la ventana de Ogre\n";
             return false;
@@ -103,8 +103,8 @@ namespace tasy{
     #ifdef OGRE_BUILD_COMPONENT_RTSHADERSYSTEM
         if (Ogre::RTShader::ShaderGenerator::initialize()) {
             auto &shader_generator = Ogre::RTShader::ShaderGenerator::getSingleton();
-            shader_technique_solver = OgreSetib::SGTechniqueResolverListener{&shader_generator};
-            Ogre::MaterialManager::getSingleton().addListener(&shader_technique_solver);
+            shader_technique_solver = new OgreSetib::SGTechniqueResolverListener{&shader_generator};
+            Ogre::MaterialManager::getSingleton().addListener(shader_technique_solver);
         } else {
             tasy::debugbreak_fail_message(
                 "Fatal error: Could not initialize Runtime Shader Generator."
@@ -143,14 +143,14 @@ namespace tasy{
         Ogre::ResourceGroupManager::getSingleton().initialiseAllResourceGroups();
 
         //UI----------------------------------------------------
-        overlay_system = new Ogre::OverlaySystem();
-        tasy_ui.initUI();
+        tasy_ui = new TasyUI();
+        tasy_ui->initUI();
         auto size = get_window_size();
-        tasy_ui.set_screen_size(size.first, size.second);
+        tasy_ui->set_screen_size(size.first, size.second);
         //------------------------------------------------------
 
         //Initialize storages
-        auto* raw_scene = root.createSceneManager();
+        auto* raw_scene = root->createSceneManager();
         if (!raw_scene) {
             std::cerr << "Error: no se pudo crear el SceneManager de Ogre\n";
             return false;
@@ -159,7 +159,7 @@ namespace tasy{
         scene_storage.push_back(raw_scene);
         auto new_scene = scene_storage.at(0);
 
-        new_scene->addRenderQueueListener(overlay_system);
+        new_scene->addRenderQueueListener(tasy_ui->get_overlay_system());
         Ogre::RTShader::ShaderGenerator::getSingleton().addSceneManager(new_scene);
 
         node_storage.push_back_scene();
@@ -188,7 +188,7 @@ namespace tasy{
     }
 
     void rendering_backend_ogre::update(){
-        root.renderOneFrame();
+        root->renderOneFrame();
         //TODO: this should probably be elsewhere
         std::this_thread::sleep_for(std::chrono::milliseconds(16));
         
@@ -201,7 +201,6 @@ namespace tasy{
         data.close_requested |= (queue_message_status == -1);
     }
     void rendering_backend_ogre::end_ogre(){
-        window->destroy();
 
         //scene_manager->clearScene();
         //root.destroySceneManager(scene_manager);
@@ -223,10 +222,59 @@ namespace tasy{
         }
         particle_generator_storage.pop_back_scene();
 
-        ogre_scene->clearScene();
-        root.destroySceneManager(ogre_scene);
-        //------------------------------------------------------------
+        //if (Ogre::RTShader::ShaderGenerator::getSingletonPtr())
+        //{
+        //    Ogre::RTShader::ShaderGenerator::destroy();
+        //}
 
+
+        // 1. Stop using RTSS scheme on viewports
+        assert(window->getNumViewports() > 0 && "there was no viewport");
+        auto viewport = window->getViewport(0);
+        if (viewport)
+            viewport->setMaterialScheme(Ogre::MaterialManager::DEFAULT_SCHEME_NAME);
+
+        //// 2. Remove the RTSS listener
+        //Ogre::MaterialManager::getSingleton().addListener(&shader_technique_solver);
+        if (shader_technique_solver)
+        {
+            Ogre::MaterialManager::getSingleton().removeListener(shader_technique_solver);
+            delete shader_technique_solver;
+            shader_technique_solver = nullptr;
+        }
+
+        // 3. Remove scene managers from RTSS
+        if (Ogre::RTShader::ShaderGenerator::getSingletonPtr())
+        {
+            auto* sg = Ogre::RTShader::ShaderGenerator::getSingletonPtr();
+
+            if (ogre_scene)
+                sg->removeSceneManager(ogre_scene);
+
+            sg->flushShaderCache();
+            Ogre::RTShader::ShaderGenerator::destroy();
+        }
+
+        //NOT WORKING
+        //Ogre::TextureManager::getSingleton().removeAll();
+        Ogre::TextureManager::getSingleton().unloadAll();
+
+        ogre_scene->removeRenderQueueListener(tasy_ui->get_overlay_system());
+        delete tasy_ui;
+
+        ogre_scene->clearScene();
+        root->destroySceneManager(ogre_scene);
+        //------------------------------------------------------------
+        window->destroy();
+
+        auto plugins = root->getInstalledPlugins();
+
+        for (auto* plugin : plugins)
+        {
+            root->unloadPlugin(plugin->getName());
+        }
+
+        delete root;
         if (error) {
             std::cerr << "Error in message loop" << std::endl;
             exit_failure();
@@ -464,6 +512,7 @@ namespace tasy{
 			//add here what the unimplemented fail says, that is, check if the entity we are destroying is the main entity of a viewport, and if that's the case, erase the viewport as well. If not, just destroy the entity as normal
             
             stop_all_entity_animations(render_ent_id);
+            animation_storage.erase(ent);
 
             node_storage.get_elem(node_id)->detachObject(ent);
             Ogre::SceneManager* scene = scene_storage.at(find_node_scene(node_id));
@@ -675,41 +724,41 @@ namespace tasy{
                 main_camera->setAspectRatio(static_cast<float>(width) / static_cast<float>(height));
             }
 
-            tasy_ui.set_screen_size(width, height);
+            tasy_ui->set_screen_size(width, height);
         }
         void rendering_backend_ogre::set_image_visibility_as(image2d img, bool is_visible)
         {
-            tasy_ui.show_image(img, is_visible);
+            tasy_ui->show_image(img, is_visible);
         }
         void rendering_backend_ogre::erase_image(image2d img)
         {
-            tasy_ui.erase_image(img);
+            tasy_ui->erase_image(img);
         }
         tasy::image2d rendering_backend_ogre::add_image(const panel image_scene, const std::string& texture_name, const tasy::rect& rect, const bool visible)
         {
             //std::string dir = tasy::extract_folder_path_from_file_path(texture_name);
 			//add_path_to_ogre_resource_loading(dir);
-            return tasy_ui.add_image(image_scene, texture_name, rect.position.x(), rect.position.y(), rect.scale.x(), rect.scale.y(), visible, rect.center);
+            return tasy_ui->add_image(image_scene, texture_name, rect.position.x(), rect.position.y(), rect.scale.x(), rect.scale.y(), visible, rect.center);
         }
         void rendering_backend_ogre::update_image_pos(const tasy::image2d& img, const tasy::rect& the_rect) {
-            tasy_ui.update_image_pos_n_scale(img, the_rect.position, the_rect.scale, the_rect.center);
+            tasy_ui->update_image_pos_n_scale(img, the_rect.position, the_rect.scale, the_rect.center);
         }
 
         void rendering_backend_ogre::erase_text(uitext text_cmp) {
-            tasy_ui.erase_text(text_cmp);
+            tasy_ui->erase_text(text_cmp);
         }
 
         tasy::uitext rendering_backend_ogre::add_text(const panel image_scene, const uitext_descriptor& text, const tasy::rect& r) {
             add_path_to_ogre_resource_loading(make_string(text.font_path));
-            tasy_ui.load_font(tasy::make_string(text.font_path));
-            return tasy_ui.add_text(image_scene, text, r.position.x(), r.position.y(), r.scale.x(), r.scale.y(), r.center);
+            tasy_ui->load_font(tasy::make_string(text.font_path));
+            return tasy_ui->add_text(image_scene, text, r.position.x(), r.position.y(), r.scale.x(), r.scale.y(), r.center);
         }
 
         void rendering_backend_ogre::update_text_pos(tasy::uitext& text, const tasy::rect& the_rect)
         {
             add_path_to_ogre_resource_loading(make_string(text.font_path));
-            tasy_ui.load_font(tasy::make_string(text.font_path));
-            tasy_ui.update_text_pos_n_scale(text, the_rect.position, the_rect.scale, the_rect.center);
+            tasy_ui->load_font(tasy::make_string(text.font_path));
+            tasy_ui->update_text_pos_n_scale(text, the_rect.position, the_rect.scale, the_rect.center);
         }
 
         //PARTICLE GENERATORS--------------------------------------------------------------------------------------------------------------------------------

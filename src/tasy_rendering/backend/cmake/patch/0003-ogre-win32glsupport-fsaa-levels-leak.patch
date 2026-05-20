@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000003 Mon Sep 17 00:00:00 2001
+From: Skyvengers Team <noreply@skyvengers.com>
+Date: Sat, 17 May 2025 00:00:00 +0000
+Subject: [PATCH] fix Win32GLSupport mFSAALevels heap buffer leak
+
+mFSAALevels is a std::vector<int> populated by initialiseWGL() with the
+FSAA sample levels supported by the WGL pixel format. Its internal heap
+buffer (typically 16 bytes / 4 ints) is never explicitly released before
+the CRT atexit-based leak check fires (_CRTDBG_LEAK_CHECK_DF), even
+though the full Ogre cleanup chain (Root::~Root -> GLPlugin::uninstall ->
+OGRE_DELETE mRenderSystem -> ~GL3PlusRenderSystem -> OGRE_DELETE mGLSupport
+-> ~Win32GLSupport) does eventually destroy the object.
+
+On MSVC the CRT leak-check atexit fires before DLL static/global
+destructors, so any heap allocation whose owning object is in a DLL
+(including mGLSupport inside OgreGL3Plus.dll) appears as a false positive.
+
+Fix: explicitly release the vector's heap buffer in stop(), which is
+called by GL3PlusRenderSystem::shutdown() during orderly Ogre teardown,
+well before main() returns and before the atexit leak check runs.
+---
+ RenderSystems/GLSupport/src/win32/OgreWin32GLSupport.cpp | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/RenderSystems/GLSupport/src/win32/OgreWin32GLSupport.cpp b/RenderSystems/GLSupport/src/win32/OgreWin32GLSupport.cpp
+index 0000000..0000003 100644
+--- a/RenderSystems/GLSupport/src/win32/OgreWin32GLSupport.cpp
++++ b/RenderSystems/GLSupport/src/win32/OgreWin32GLSupport.cpp
+@@ -189,6 +189,8 @@ namespace Ogre {
+     void Win32GLSupport::stop()
+     {
+         LogManager::getSingleton().logMessage("*** Stopping Win32GL Subsystem ***");
+         mInitialWindow = 0; // Since there is no removeWindow, although there should be...
++        mFSAALevels.clear();
++        mFSAALevels.shrink_to_fit();
+     }
+
+     void Win32GLSupport::initialiseExtensions()

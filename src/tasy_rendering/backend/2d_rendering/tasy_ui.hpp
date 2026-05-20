@@ -2,6 +2,7 @@
 #define TASY_UI_HPP
 
 #include <string>
+#include <utility>
 #include "components/tasy_image2d.hpp"
 #include "components/tasy_uitext.hpp"
 #include "../tasy_rendering_types.hpp"
@@ -11,6 +12,15 @@
 #include <OgrePanelOverlayElement.h> // Si se usan paneles
 #include <tasy_rect.hpp>
 #include <OgreTextAreaOverlayElement.h>
+
+// Ogre OverlaySystem
+#include <OgreOverlaySystem.h>
+#include <OgreOverlayManager.h>
+#include <OgreOverlay.h>
+#include <OgreOverlayContainer.h>
+#include <OgreOverlayElement.h>
+#include <OgreTextAreaOverlayElement.h>
+#include <OgrePanelOverlayElement.h>
 
 
 // Declaración anticipada
@@ -79,8 +89,11 @@ namespace tasy {
         bool is_panel_visible(const panel s);
 
         static void crearMaterial(const std::string &complete_path);
+        Ogre::OverlaySystem* get_overlay_system();
     private:
         uint8_t z_order_current = 0;
+        //UI-----------------------------------------------------------------------------------------
+        Ogre::OverlaySystem* overlay_system = nullptr;
         panel get_image_panel(const image2d image);
         panel_underlying_type get_image_panel_idx(const image2d image);
         panel get_text_panel(const uitext image);
@@ -96,6 +109,8 @@ namespace tasy {
 
         int screen_width = 0;
         int screen_height = 0;
+
+        std::vector<std::pair<std::string, std::string>> _loaded_fonts; // (name, group)
     };
 }
 #endif
