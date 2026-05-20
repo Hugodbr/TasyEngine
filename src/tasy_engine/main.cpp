@@ -23,6 +23,9 @@ static CrtMemoryLeakChecker g_crtMemoryLeakChecker;
 #endif
 
 int main() {
+
+    // _CrtSetBreakAlloc(860380);
+
     auto init_return = tasy::engine::init();
     switch (init_return) {
     case tasy::NONE:

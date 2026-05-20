@@ -223,8 +223,19 @@ namespace tasy{
         }
         particle_generator_storage.pop_back_scene();
 
+        ogre_scene->removeRenderQueueListener(overlay_system);
         ogre_scene->clearScene();
+
+        Ogre::RTShader::ShaderGenerator::getSingleton().removeSceneManager(ogre_scene);
+
         root.destroySceneManager(ogre_scene);
+
+        Ogre::MaterialManager::getSingleton().removeListener(&shader_technique_solver);
+        Ogre::RTShader::ShaderGenerator::destroy();
+
+        tasy_ui.shutdown();
+        delete overlay_system;
+        overlay_system = nullptr;
         //------------------------------------------------------------
 
         if (error) {

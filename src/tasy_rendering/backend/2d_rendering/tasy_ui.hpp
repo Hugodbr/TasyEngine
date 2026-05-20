@@ -45,6 +45,7 @@ namespace tasy {
     public:
         //TasyUI(int screen_width, int screen_height);
         ~TasyUI();
+        void shutdown();
         void initUI();
         // void addImage(tasy::image2d image);
         //void addImage(const scene image_scene, tasy::image2d image, tasy::rect rect); 
