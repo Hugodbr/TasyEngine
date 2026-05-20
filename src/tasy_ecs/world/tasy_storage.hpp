@@ -56,6 +56,8 @@ namespace tasy {
 
         template <typename T>
         void insert(const container::key_t entity, T &&component);
+        template <typename T>
+        void insert(const container::key_t entity, const T &component);
         template <typename T, typename... Args>
         T &emplace(const container::key_t entity, Args &&...args);
 
@@ -109,7 +111,18 @@ namespace tasy {
 
     template <typename T>
     inline void storage::insert(const container::key_t entity, T &&component) {
-        const auto pair = acquire_mut().insert_ok<T>(entity, std::forward<T>(component));
+        const auto pair = acquire_mut().insert_ok<T>(entity, std::move(component));
+        const bool already_exists = !pair.second;
+        if (already_exists) tasy_unlikely{
+            tasy::debugbreak_fail_message(
+                "error: an element was not inserted due to an element with the same key already existing in call to insert<T>()"
+            );
+        }
+        tasy::expect_never(already_exists);
+    }
+    template <typename T>
+    inline void storage::insert(const container::key_t entity, const T &component) {
+        const auto pair = acquire_mut().insert_ok<T>(entity, component);
         const bool already_exists = !pair.second;
         if (already_exists) tasy_unlikely{
             tasy::debugbreak_fail_message(

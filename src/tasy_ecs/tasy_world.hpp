@@ -229,6 +229,8 @@ namespace tasy {
          */
         template <typename T>
         void insert(const component component_id, const entity entity_id, T &&component);
+        template <typename T>
+        void insert(const component component_id, const entity entity_id, const T &component);
         /**
          * Esta función recibe los parametros del constructor del tipo T a crear, la crea con esos parametros y la attacha esta última a la entidad "entity_id", en el tipo de componente component_id
          * En el caso de insertar un componente de un tipo distinto al real de ese component_id, el comporamiento de esta función es indefinido
@@ -416,7 +418,25 @@ namespace tasy {
         );
         const auto stored_entity = get_registered_entity(entity_id);
         auto &storage = find_storage<T>(component_id);
-        storage.template insert<T>(stored_entity.read_index(), std::forward<T>(component));
+        storage.template insert<T>(stored_entity.read_index(), std::move(component));
+    }
+    template <typename T>
+    inline void world::insert(const component component_id, const entity entity_id, const T &component) {
+        static_assert(
+           std::is_trivially_default_constructible_v<T>,
+           "static error: component type must be trivially default constructible"
+        );
+        static_assert(
+           std::is_trivially_copyable_v<T>,
+           "static error: component type must be trivially copyable"
+        );
+        static_assert(
+            std::is_trivially_destructible_v<T>,
+            "static error: component type must be trivially destructible"
+        );
+        const auto stored_entity = get_registered_entity(entity_id);
+        auto &storage = find_storage<T>(component_id);
+        storage.template insert<T>(stored_entity.read_index(), component);
     }
     template <typename T, typename... Args>
     inline T &world::emplace(const component component_id, const entity entity_id, Args &&...args) {

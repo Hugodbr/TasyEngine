@@ -264,6 +264,8 @@ namespace tasy {
          */
         template <typename T>
         void add_component(tasy::entity ent_id, T&& component_value);
+        template <typename T>
+        void add_component(tasy::entity ent_id, const T &component_value);
         template <typename T, typename ...Params>
         T &emplace_component(tasy::entity ent_id, Params&& ...params);
         template <typename T>
@@ -943,8 +945,13 @@ namespace tasy {
 
     template <typename T>
     void engine::add_component(tasy::entity ent_id, T &&component_value) {
-        return engine_ecs_system.add_component<T>(ent_id, std::forward<T>(component_value));
+        return engine_ecs_system.add_component<T>(ent_id, std::move(component_value));
     }
+    template <typename T>
+    void engine::add_component(tasy::entity ent_id, const T &component_value) {
+        return engine_ecs_system.add_component<T>(ent_id, component_value);
+    }
+    
     template <typename T, typename ...Params>
     T &engine::emplace_component(tasy::entity ent_id, Params&& ...params) {
         return engine_ecs_system.emplace_component<T>(ent_id, std::forward<Params>(params)...);
