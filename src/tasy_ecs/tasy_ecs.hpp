@@ -67,6 +67,7 @@ namespace tasy {
         //ENTITIES
         tasy::entity create_entity();
         void erase_entity(tasy::entity ent);
+        entity_valid_result is_entity_valid(const tasy::entity entity) const;
 		//void erase_all_entity_components(tasy::entity ent);
 
         template <typename ...Ts>

@@ -43,6 +43,25 @@ void tasy::world::free_entity(const entity id) {
     entities.free_identifier(updated_id.raw());
 }
 
+tasy::entity_valid_result tasy::world::is_entity_valid(const entity id) const {
+    // FIXME: should be in registry
+    const auto identifier = make_identifier_from_unchecked<tasy::entity_id>(id);
+    const auto index = identifier.read_index();
+    tasy::debugbreak_fail_unless(
+        index < entities.allocator.identifiers.size(),
+        "fatal error: index out of bounds, in call to world::is_entity_valid(), on the argument `id`."
+    );
+    const auto &stored = entities.allocator.identifiers.at(index);
+    
+    if (stored.read_index() != index) tasy_unlikely {
+        return entity_valid_result::invalid_mismatched;
+    } else if (is_identifier_unregistered(stored)) tasy_unlikely {
+        return entity_valid_result::invalid_unregistered;
+    } else {
+        return entity_valid_result::valid;
+    }
+}
+
 tasy::component tasy::world::allocate_component() {
     return components.allocate_identifier();
 }

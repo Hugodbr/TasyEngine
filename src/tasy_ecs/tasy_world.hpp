@@ -60,6 +60,12 @@
  */
 
 namespace tasy {
+    enum struct entity_valid_result : std::uint8_t {
+        valid = 0,
+        invalid_unregistered,
+        invalid_mismatched
+    };
+
     struct world {
         /**
          * Contains one element in the sparse set for each component that has been registered
@@ -119,6 +125,8 @@ namespace tasy {
          * Lo que causaría comportamiento indefinido, como por ejemplo que una entidad recien creada tenga los componentes de la anterior entidad que vivió con su mismo id
          */
         void free_entity(const entity id);
+
+        entity_valid_result is_entity_valid(const entity id) const;
 
         /**
          * Devuelve un identificador único y libre para un componente.

@@ -227,6 +227,10 @@ engine* engine::_singleton = nullptr;
         return engine_ecs_system.create_entity();
     }
 
+    TASY_API entity_valid_result engine::is_entity_valid(const tasy::entity entity) const {
+        return engine_ecs_system.is_entity_valid(entity);
+    }
+
     TASY_API void engine::remove_collider_from_entity(const tasy::entity entity)
     {
         physics_api::remove_collider_from_entity(engine_ecs_system, entity);

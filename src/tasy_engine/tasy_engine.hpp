@@ -198,6 +198,7 @@ namespace tasy {
          * Return value: id of the new entity
          */
         TASY_API tasy::entity create_entity();
+        TASY_API entity_valid_result is_entity_valid(const tasy::entity entity) const;
         /**
          * Removes collider from entity
          */
