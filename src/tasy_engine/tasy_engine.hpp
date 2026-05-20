@@ -124,8 +124,20 @@ namespace tasy {
         auto find_resource_ok(const resource resource_id) -> std::optional<std::reference_wrapper<T>>;
         template <typename T>
         auto find_resource_ok(const resource resource_id) const -> std::optional<std::reference_wrapper<const T>>;
+        
+        template <typename T>
+        T& find_resource();
+        template <typename T>
+        const T& find_resource() const;
+        template <typename T>
+        auto find_resource_ok() -> std::optional<std::reference_wrapper<T>>;
+        template <typename T>
+        auto find_resource_ok() const -> std::optional<std::reference_wrapper<const T>>;
+
         template <typename T>
         void destroy_resource(tasy::resource);
+        template <typename T>
+        void destroy_resource();
 
         /**
          * Loads a resource from the path given by resource_name. Returns whether the load was succesful
@@ -1038,6 +1050,11 @@ namespace tasy {
         engine_ecs_system.destroy_resource<T>(res);
     }
     template <typename T>
+    void engine::destroy_resource() {
+        engine_ecs_system.destroy_resource<T>();
+    }
+
+    template <typename T>
     T& engine::find_resource(const resource resource_id) {
         return engine_ecs_system.find_resource<T>(resource_id);
     }
@@ -1052,6 +1069,23 @@ namespace tasy {
     template <typename T>
     auto engine::find_resource_ok(const resource resource_id) const -> std::optional<std::reference_wrapper<const T>> {
         return engine_ecs_system.find_resource<T>(resource_id);
+    }
+
+    template <typename T>
+    T& engine::find_resource() {
+        return engine_ecs_system.find_resource<T>();
+    }
+    template <typename T>
+    const T& engine::find_resource() const {
+        return engine_ecs_system.find_resource<T>();
+    }
+    template <typename T>
+    auto engine::find_resource_ok() -> std::optional<std::reference_wrapper<T>> {
+        return engine_ecs_system.find_resource<T>();
+    }
+    template <typename T>
+    auto engine::find_resource_ok() const -> std::optional<std::reference_wrapper<const T>> {
+        return engine_ecs_system.find_resource<T>();
     }
 
 #pragma endregion
