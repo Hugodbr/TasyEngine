@@ -539,8 +539,7 @@ namespace tasy {
 #endif // _DEBUG
 
         auto it = m_entity_actor_map.find(entity);
-        // if (it == m_entity_actor_map.end())
-        //     return;
+
         assert(it != m_entity_actor_map.end() && "[physics_engine::set_position] Entity is not in the map!");
 
         const actor* a_actor = it->second.get();
@@ -556,8 +555,7 @@ namespace tasy {
     void physics_engine::set_velocity(entity entity, tasy::vec3_f32 velocity)
     {
         auto it = m_entity_actor_map.find(entity);
-        // if (it == m_entity_actor_map.end())
-        //     return;
+
         assert(it != m_entity_actor_map.end() && "[physics_engine::set_velocity] Entity is not in the map!");
 
         const actor* a_actor = it->second.get();
@@ -625,8 +623,7 @@ namespace tasy {
 #endif // _DEBUG
 
         auto it = m_entity_actor_map.find(entity);
-        // if (it == m_entity_actor_map.end())
-        //     return;
+
         assert(it != m_entity_actor_map.end() && "[physics_engine::set_orientation] Entity is not in the map!");
 
         const actor* a_actor = it->second.get();
@@ -686,8 +683,7 @@ namespace tasy {
     void physics_engine::set_max_angular_velocity(entity entity, float rotation)
     {
         auto it = m_entity_actor_map.find(entity);
-        // if (it == m_entity_actor_map.end())
-        //     return;
+
         assert(it != m_entity_actor_map.end() && "[physics_engine::set_max_angular_velocity] Entity is not in the map!");
 
         const actor* a_actor = it->second.get();
@@ -720,8 +716,7 @@ namespace tasy {
     void physics_engine::set_linear_damping(entity entity, float damp_coef)
     {
         auto it = m_entity_actor_map.find(entity);
-        // if (it == m_entity_actor_map.end())
-        //     return;
+
         assert(it != m_entity_actor_map.end() && "[physics_engine::set_linear_damping] Entity is not in the map!");
 
         const actor* a_actor = it->second.get();
@@ -758,8 +753,7 @@ namespace tasy {
     void physics_engine::set_angular_damping(entity entity, float damp_coef)
     {
         auto it = m_entity_actor_map.find(entity);
-        // if (it == m_entity_actor_map.end())
-        //     return;
+
         assert(it != m_entity_actor_map.end() && "[physics_engine::set_angular_damping] Entity is not in the map!");
 
         const actor* a_actor = it->second.get();
@@ -993,13 +987,6 @@ namespace tasy {
         PxVec3 a_ang_acc = a_dynamic->getAngularAcceleration();
 
         return { a_ang_acc.x, a_ang_acc.y, a_ang_acc.z };
-    }
-
-    tasy::vec3_f32 physics_engine::get_scale(entity entity) const
-    {
-        (void)entity;
-
-        return tasy::vec3_f32();
     }
 
     tasy::quaternion_f32 physics_engine::get_orientation(entity entity) const
