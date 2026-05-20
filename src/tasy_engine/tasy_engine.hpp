@@ -113,7 +113,7 @@ namespace tasy {
         template <typename T>
         tasy::resource add_resource(T&& resource);
         template <typename T, typename ...Args>
-        tasy::resource add_resource(Args&& ...args);
+        tasy::resource emplace_resource(Args&& ...args);
         template <typename T>
         T& find_resource(const resource resource_id);
         template <typename T>
@@ -1027,10 +1027,10 @@ namespace tasy {
 
     template<typename T>
     tasy::resource engine::add_resource(T&& resource) {
-        return engine_ecs_system.add_resource(std::forward<T>(resource));
+        return engine_ecs_system.add_resource<>(std::forward<T>(resource));
     }
     template<typename T, typename ...Args>
-    tasy::resource engine::add_resource(Args&&... args) {
+    tasy::resource engine::emplace_resource(Args&&... args) {
         return engine_ecs_system.add_resource<T>(std::forward<Args>(args)...);
     }
     template <typename T>
