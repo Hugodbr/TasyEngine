@@ -111,9 +111,7 @@ namespace tasy {
 #pragma region resources
 
         template <typename T>
-        tasy::resource add_resource_rvalue(T&& resource);
-        template <typename T>
-        tasy::resource add_resource_ivalue(const T& resource);
+        tasy::resource add_resource(T&& resource);
         template <typename T, typename ...Args>
         tasy::resource emplace_resource(Args&& ...args);
         template <typename T>
@@ -1034,16 +1032,12 @@ namespace tasy {
 #pragma region Resources
 
     template<typename T>
-    tasy::resource engine::add_resource_rvalue(T&& resource) {
-        return engine_ecs_system.add_resource(std::move(resource));
-    }
-    template<typename T>
-    tasy::resource engine::add_resource_ivalue(const T& resource) {
-        return engine_ecs_system.add_resource(resource);
+    tasy::resource engine::add_resource(T&& resource) {
+        return engine_ecs_system.add_resource<>(std::forward<T>(resource));
     }
     template<typename T, typename ...Args>
     tasy::resource engine::emplace_resource(Args&&... args) {
-        return engine_ecs_system.add_resource(std::forward<Args>(args)...);
+        return engine_ecs_system.add_resource<T>(std::forward<Args>(args)...);
     }
     template <typename T>
     void engine::destroy_resource(tasy::resource res) {
