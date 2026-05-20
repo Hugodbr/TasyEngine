@@ -523,7 +523,7 @@ engine* engine::_singleton = nullptr;
     }
 
     TASY_API void engine::stop_all_entity_animations(tasy::entity ent_id) {
-        debugbreak_fail_if(has_component<tasy::rendering_entity>(ent_id), "Error: trying to stop all entity animations from an entity with no rendering component. Thats cannot be done");
+        debugbreak_fail_if(!has_component<tasy::rendering_entity>(ent_id), "Error: trying to stop all entity animations from an entity with no rendering component. Thats cannot be done");
         engine_rendering_system.backend.stop_all_entity_animations(find_component<tasy::rendering_entity>(ent_id).rendering_entity_id);
     }
 
