@@ -66,7 +66,7 @@ namespace tasy {
         /**
         * 
         */
-        static void release();
+        static bool release();
     private:
         /**
          * Called once at the the start of the engine main

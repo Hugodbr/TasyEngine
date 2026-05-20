@@ -2,6 +2,26 @@
 #include "tasy_error.hpp"
 #include <cstdlib>
 
+#ifdef _DEBUG
+#define _CRTDBG_MAP_ALLOC
+#include <crtdbg.h>
+
+struct CrtMemoryLeakChecker
+{
+    CrtMemoryLeakChecker()
+    {
+        _CrtSetDbgFlag(
+            _CRTDBG_ALLOC_MEM_DF |
+            _CRTDBG_LEAK_CHECK_DF
+        );
+        // Break on allocation number 123
+        //_CrtSetBreakAlloc(43137);
+    }
+};
+
+static CrtMemoryLeakChecker g_crtMemoryLeakChecker;
+#endif
+
 int main() {
     auto init_return = tasy::engine::init();
     switch (init_return) {
@@ -70,5 +90,5 @@ int main() {
     }
 
     while (tasy::engine::get_engine().update()) {}
-    return tasy::engine::get_engine().cleanup() ? EXIT_SUCCESS : EXIT_FAILURE;
+    return tasy::engine::get_engine().release() ? EXIT_SUCCESS : EXIT_FAILURE;
 }

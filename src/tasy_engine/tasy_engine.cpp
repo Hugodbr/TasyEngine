@@ -37,10 +37,11 @@ engine* engine::_singleton = nullptr;
         return diagnosis;
     }
 
-    void engine::release() {
+    bool engine::release() {
         assert(_singleton);
-        _singleton->cleanup();
+        bool b = _singleton->cleanup();
         delete _singleton;
+        return b;
     }
 
     TASY_ENGINE_INIT_ERROR engine::initPriv() {
