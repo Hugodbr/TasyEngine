@@ -54,15 +54,11 @@ namespace tasy {
 
         template <typename T>
         void insert(const resource resource_id, T &&res);
-        template <typename T>
-        void insert(const resource resource_id, const T &res);
         template <typename T, typename... Args>
         T &emplace(const resource resource_id, Args &&...args);
 
         template <typename T>
         bool insert_ok(const resource resource_id, T &&res);
-        template <typename T>
-        bool insert_ok(const resource resource_id, const T &res);
         template <typename T, typename... Args>
         std::optional<std::reference_wrapper<T>> emplace_ok(const resource resource_id, Args &&...args);
         
@@ -97,12 +93,7 @@ namespace tasy {
     
     template <typename T>
     inline void resource_storage::insert(const resource resource_id, T &&res) {
-        const bool inserted = insert_ok(resource_id, std::move(res));
-        tasy::debugbreak_fail_unless(inserted, "error: resource with the same id already exists");
-    }
-    template <typename T>
-    inline void resource_storage::insert(const resource resource_id, const T &res) {
-        const bool inserted = insert_ok(resource_id, res);
+        const bool inserted = insert_ok(resource_id, std::forward<T>(res));
         tasy::debugbreak_fail_unless(inserted, "error: resource with the same id already exists");
     }
     template <typename T, typename... Args>
@@ -114,14 +105,7 @@ namespace tasy {
     template <typename T>
     inline bool resource_storage::insert_ok(const resource resource_id, T &&res) {
         const auto [it, inserted] =
-            resources.emplace(resource_id, std::make_any<T>(std::move(res)));
-        (void)it;
-        return inserted;
-    }
-    template <typename T>
-    inline bool resource_storage::insert_ok(const resource resource_id, const T &res) {
-        const auto [it, inserted] =
-            resources.emplace(resource_id, std::make_any<T>(res));
+            resources.emplace(resource_id, std::make_any<T>(std::forward<T>(res)));
         (void)it;
         return inserted;
     }

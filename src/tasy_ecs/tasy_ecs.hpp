@@ -18,8 +18,6 @@ namespace tasy {
         
         template <typename T>
         tasy::resource add_resource(T&& resource);
-        template <typename T>
-        tasy::resource add_resource(const T& resource);
         template <typename T, typename ...Args>
         tasy::resource add_resource(Args&& ...args);
 
@@ -71,12 +69,10 @@ namespace tasy {
         void erase_entity(tasy::entity ent);
 		//void erase_all_entity_components(tasy::entity ent);
 
-        // BUG: this allows only for components in the tasy::ecs::cmp_id enum to be queried, disallowing user-components
         template <typename ...Ts>
         view_leading<Ts...> iter_leading();
         template <typename ...Ts>
         view_leading<Ts...> iter_leading() const;
-        // BUG: this allows only for components in the tasy::ecs::cmp_id enum to be queried, disallowing user-components
         template <typename ...Ts>
         view<Ts...> iter();
         template <typename ...Ts>
@@ -228,19 +224,7 @@ namespace tasy {
             "error: resource type already registered in call to add_resource<T>()"
         );
 
-        zawarudo.register_resource(new_resource, resource);
-        return zawarudo.get_registered_resource(new_resource).raw();
-    }
-    template<typename T>
-    tasy::resource ecs::add_resource(const T& resource) {
-        const tasy::resource new_resource = zawarudo.allocate_resource();
-        const auto insertion = resource_from_type.insert({std::type_index{typeid(T)}, new_resource});
-        tasy::debugbreak_fail_unless(
-            insertion.second,
-            "error: resource type already registered in call to add_resource<T>()"
-        );
-
-        zawarudo.register_resource(new_resource, resource);
+        zawarudo.register_resource(new_resource, std::forward<T>(resource));
         return zawarudo.get_registered_resource(new_resource).raw();
     }
     template<typename T, typename ...Args>

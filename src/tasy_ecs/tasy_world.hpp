@@ -162,8 +162,6 @@ namespace tasy {
          */
         template <typename T>
         void register_resource(const resource id, T &&res);
-        template <typename T>
-        void register_resource(const resource id, const T &res);
         template <typename T, typename... Args>
         T &register_resource(const resource id, Args &&...args);
         /**
@@ -494,13 +492,7 @@ namespace tasy {
     {
         resources.register_identifier(id);
         const auto stored = get_registered_resource(id);
-        resource_store.insert<T>(stored.read_index(), std::move(res));
-    }
-    template <typename T>
-    inline void world::register_resource(const resource id, const T &res) {
-        resources.register_identifier(id);
-        const auto stored = get_registered_resource(id);
-        resource_store.insert<T>(stored.read_index(), res);
+        resource_store.insert<T>(stored.read_index(), std::forward<T>(res));
     }
     template <typename T, typename... Args>
     inline T &world::register_resource(const resource id, Args &&...args) {
