@@ -312,6 +312,7 @@ engine* engine::_singleton = nullptr;
         );
         //auto quat_expected = engine_rendering_system.backend.node_look_at(point, find_component<tasy::node>(ent).node_id);
         orient.ori = versor_pointing_dir.into();//quat_expected;
+        assert(std::abs(1 - orient.ori.norm_sqr()) < 1e-6f);
         //std::cout << "expected: " << quat_expected.i << ' ' << quat_expected.j << ' ' << quat_expected.k << ' ' << quat_expected.r<<" --> "
           //  << versor_pointing_dir.i << ' ' << versor_pointing_dir.j << ' ' << versor_pointing_dir.k << ' ' << versor_pointing_dir.r<<'\n';
     }

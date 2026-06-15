@@ -283,48 +283,73 @@ namespace tasy {
     }
     template <typename S>
     versor<S> versor_look_z_up_lh(const vec3<S> forward, const vec3<S> upwards) {
-        const vec3<S> front = forward.normalized(); 
-        const vec3<S> left = vec3<S>::cross(upwards, front).normalized();
-        const vec3<S> up = vec3<S>::cross(front, left);
+        constexpr S zero = static_cast<S>(0);
+        constexpr S one = static_cast<S>(1);
+        //constexpr S half = static_cast<S>(0.5);
+        constexpr S qtr = static_cast<S>(0.25);
 
-        // consider 4 branches
-        const S k = std::sqrt(static_cast<S>(1) + left.x() + up.y() + front.z()) * static_cast<S>(0.5);
-        const S k4_rcp = static_cast<S>(0.25) / k;
-        if (k >= static_cast<S>(std::numeric_limits<S>::epsilon())) {
-            return versor<S>{
-                (up.z() - front.y()) * k4_rcp,
-                (front.x() - left.z()) * k4_rcp,
-                (left.y() - up.x()) * k4_rcp,
-                k
-            };
-        } else if ((left.x() > up.y()) && (left.x() > front.z())) {
-            const S t = std::sqrt(static_cast<S>(1) + left.x() - up.y() - front.z()) * static_cast<S>(0.5);
-            const S t4_rcp = static_cast<S>(0.25) / t;
-            return versor<S>{
-                t,
-                (left.y() + up.x()) * t4_rcp,
-                (left.z() + front.x()) * t4_rcp,
-                (up.z() - front.y()) * t4_rcp
-            };
-        } else if (up.y() > front.z()) {
-            const S t = std::sqrt(static_cast<S>(1) - left.x() + up.y() - front.z()) * static_cast<S>(0.5);
-            const S t4_rcp = static_cast<S>(0.25) / t;
-            return versor<S>{
-                (left.y() + up.x()) * t4_rcp,
-                t,
-                (up.z() + front.y()) * t4_rcp,
-                (front.x() - left.z()) * t4_rcp
-            };
-        } else {
-            const S t = std::sqrt(static_cast<S>(1) - left.x() - up.y() + front.z()) * static_cast<S>(0.5);
-            const S t4_rcp = static_cast<S>(0.25) / t;
-            return versor<S>{
-                (left.z() + front.x()) * t4_rcp,
-                (up.z() + front.y()) * t4_rcp,
-                t,
-                (left.y() - up.x()) * t4_rcp
+        vec3<S> front = forward.normalized();
+
+        vec3<S> left = vec3<S>::cross(upwards, front);
+
+        if (left.norm_sqr() <= std::numeric_limits<S>::epsilon()) {
+            // forward and upwards are parallel/degenerate.
+            // Pick any vector not parallel to front.
+            vec3<S> fallback =
+                std::abs(front.y()) < static_cast<S>(0.9)
+                ? vec3<S>{zero, one, zero}
+            : vec3<S>{ one, zero, zero };
+
+            left = vec3<S>::cross(fallback, front);
+        }
+
+        left = left.normalized();
+
+        vec3<S> up = vec3<S>::cross(front, left);
+        up = up.normalized();
+
+        quaternion<S> q;
+
+        const S trace = left.x() + up.y() + front.z();
+
+        if (trace > zero) {
+            const S s = std::sqrt(one + trace) * static_cast<S>(2);
+            q = quaternion<S>{
+                (up.z() - front.y()) / s,
+                (front.x() - left.z()) / s,
+                (left.y() - up.x()) / s,
+                s * qtr
             };
         }
+        else if (left.x() > up.y() && left.x() > front.z()) {
+            const S s = std::sqrt(one + left.x() - up.y() - front.z()) * static_cast<S>(2);
+            q = quaternion<S>{
+                s * qtr,
+                (left.y() + up.x()) / s,
+                (left.z() + front.x()) / s,
+                (up.z() - front.y()) / s
+            };
+        }
+        else if (up.y() > front.z()) {
+            const S s = std::sqrt(one - left.x() + up.y() - front.z()) * static_cast<S>(2);
+            q = quaternion<S>{
+                (left.y() + up.x()) / s,
+                s * qtr,
+                (up.z() + front.y()) / s,
+                (front.x() - left.z()) / s
+            };
+        }
+        else {
+            const S s = std::sqrt(one - left.x() - up.y() + front.z()) * static_cast<S>(2);
+            q = quaternion<S>{
+                (left.z() + front.x()) / s,
+                (up.z() + front.y()) / s,
+                s * qtr,
+                (left.y() - up.x()) / s
+            };
+        }
+
+        return versor<S>::from(q);
     }
     template <typename S>
     quaternion<S> quaternion_look_z_up_rh(const vec3<S> forward, const vec3<S> upwards) {
