@@ -107,6 +107,7 @@ namespace tasy {
             return result;
         } else {
             tasy::debugbreak_fail_message("error: attempt to dereference non-dereferenciable iterator in call to view_iterator_gather_dyn_ptr_ok<Ts...>()");
+            tasy::unreachable();
         }
     }
     template <typename ...Ts>
@@ -147,8 +148,9 @@ namespace tasy {
             }(std::move(result), std::index_sequence_for<Ts...>{});
         } else {
             tasy::debugbreak_fail_message("error: attempt to dereference non-dereferenciable iterator in call to view_iterator_gather_dyn_ok<Ts...>()");
+            tasy::unreachable();
         }
-        
+
     }
     template <typename ...Ts>
     auto view_iterator_gather_dyn(const typename view<Ts...>::iterator &it, std::ptrdiff_t offset) ->
