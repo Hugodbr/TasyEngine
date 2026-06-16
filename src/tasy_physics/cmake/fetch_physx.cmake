@@ -325,7 +325,7 @@ function(tasy_copy_physx_dlls target physx_output_directory physx_libraries)
         POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             ${physx_dlls}
-            ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+            $<IF:$<CONFIG:Debug>,${CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG},${CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE}>
         COMMENT "Copying PhysX DLLs from '${physx_output_directory}' to output directory of target '${target}'"
         USES_TERMINAL
     )
@@ -335,14 +335,14 @@ function(tasy_copy_physx_pdbs target physx_output_directory physx_libraries)
     set(physx_pbs "")
     foreach(physx_library IN LISTS physx_libraries)
         list(APPEND physx_pbs "${physx_output_directory}/${physx_library}.pdb")
-    endforeach()    
+    endforeach()
 
     add_custom_command(
         TARGET ${target}
         POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             ${physx_pbs}
-            ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+            $<IF:$<CONFIG:Debug>,${CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG},${CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE}>
         COMMENT "Copying PhysX debug symbols from '${physx_output_directory}' to output directory of target '${target}'"
         USES_TERMINAL
     )
