@@ -129,14 +129,19 @@ function(tasy_fetch_physx)
     )
 
 
+    # file(TO_NATIVE_PATH "${physx_source_dir}/${ARG_FETCH_PHYSX_PACKMAN_PACKAGES_PATH}" pm_packages_root)
+    # message(STATUS "Modifying PM_PACKAGES_ROOT to '${pm_packages_root}'.")
+    # execute_process(
+    #     COMMAND setx PM_PACKAGES_ROOT "${pm_packages_root}"
+    #     COMMAND_ERROR_IS_FATAL ANY        
+    # )
+
+    # FIX: Not using setx
     file(TO_NATIVE_PATH "${physx_source_dir}/${ARG_FETCH_PHYSX_PACKMAN_PACKAGES_PATH}" pm_packages_root)
-    message(STATUS "Modifying PM_PACKAGES_ROOT to '${pm_packages_root}'.")
-    execute_process(
-        COMMAND setx PM_PACKAGES_ROOT "${pm_packages_root}"
-        COMMAND_ERROR_IS_FATAL ANY        
-    )
+    message(STATUS "Using PM_PACKAGES_ROOT='${pm_packages_root}' for this configure process only.")
+    set(ENV{PM_PACKAGES_ROOT} "${pm_packages_root}")
 
-
+    
     set(presets_source "${CMAKE_CURRENT_SOURCE_DIR}/cmake/physx_presets")
     set(presets_destination "${physx_source_dir}/physx/buildtools/presets")
     file(GLOB preset_files "${presets_source}/*.xml")
