@@ -1,23 +1,74 @@
-# Proyectos3_GDV_2025_26
+# ECStasy
 
-## Demos probadas y funcionales
+A C++ game engine built around an Entity Component System (ECS) architecture.
 
-- game_plugin
-- physx_game_plugin
+**Rendering** · Ogre3D &nbsp;|&nbsp; **Physics** · PhysX &nbsp;|&nbsp; **Input** · SDL3 &nbsp;|&nbsp; **Scripting** · Lua (sol3)
 
+---
 
+## Prerequisites
 
-<!-- ## Documentos Importantes
+- [Visual Studio 2022](https://visualstudio.microsoft.com/) with the **Desktop development with C++** workload
+- [CMake 4.x](https://cmake.org/download/) stable (not a release candidate)
+- [Git](https://git-scm.com/)
+- [Python 3](https://www.python.org/) (required by PhysX)
 
-- [Documento de Arquitectura](documentation/architecture.md)
-- [Documento de Planificación](documentation/planning.md)
-- [Guía de Estilo](documentation/style_guide.md)
+---
 
-### Documentación Top-Level de motor
+## How to compile
 
-[`tasy::engine`](documentation/high-level-docs/README.md)
+### Option A — Visual Studio (recommended)
 
-## Documentos de Diseño de los Juegos
+Run `tasy_engine.bat` from the root of the repository. It will configure the project and open the Visual Studio solution automatically.
 
-- [GDD 1](// TODO)
-- [GDD 2](// TODO) -->
+Press **F5** to build and run.
+
+### Option B — Command line
+
+**Debug:**
+```bat
+build_debug_x64.bat
+```
+
+**Release:**
+```bat
+build_release_x64.bat
+```
+
+### Option C — CMake directly
+
+```bat
+cmake --preset msvc-x64
+cmake --build --preset msvc-x64
+```
+
+> The first configure takes a long time as it downloads and builds all dependencies (Ogre3D, PhysX, SDL3, Lua).
+
+---
+
+## Where are the binary files generated
+
+| Configuration | Path |
+|---|---|
+| Debug | `bin/x64/Debug/` |
+| Release | `bin/x64/Release/` |
+
+The engine executable is `tasy_engine.exe`. At runtime it loads `game_plugin.dll` from the same directory.
+
+---
+
+## Project structure
+
+```
+src/
+  tasy_engine/        # Engine executable and core API
+  tasy_rendering/     # Rendering module (Ogre3D)
+  tasy_physics/       # Physics module (PhysX)
+  tasy_input/         # Input module (SDL3)
+  tasy_audio/         # Audio module
+  tasy_scripting/     # Lua scripting (sol3)
+  tasy_ecs/           # Entity Component module
+  tasy_component/     # Built-in components
+  tasy_utility/       # Math and utility
+  tasy_compile_options/ # Shared compiler flags (C++20, warnings)
+```
