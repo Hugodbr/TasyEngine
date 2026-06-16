@@ -80,7 +80,6 @@ namespace tasy {
             tasy::debugbreak_fail_message(
                 "error: attempt to access leading storage with out-of-bounds index in call to view_iterator_leading_single_ptr_ok<Leading, Ts...>()"
             );
-            tasy::unreachable();
         }
     }
     template <template <typename ...Ts> typename View, typename std::size_t Leading, typename ...Ts>
@@ -161,7 +160,6 @@ namespace tasy {
             tasy::debugbreak_fail_message(
                 "error: attempt to access leading storage with out-of-bounds index in call to view_iterator_leading_single_ok<Leading, Ts...>()"
             );
-            tasy::unreachable();
         }
     }
     template <template <typename ...Ts> typename View, typename std::size_t Leading, typename ...Ts>
