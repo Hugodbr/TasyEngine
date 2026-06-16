@@ -27,18 +27,21 @@ project(tasy_engine)
         ${PROJECT_NAME}
         PROPERTIES
             ENABLE_EXPORTS TRUE
-            # WIN32_EXECUTABLE TRUE
     )
     target_compile_definitions(${PROJECT_NAME} PRIVATE TASY_API_EXPORT=true)
 
-    # XXX: Mockup of what to do to hide the console window in release mode.
-    # if (CMAKE_BUILD_TYPE STREQUAL "Release" OR $<CONFIG:Release>)
-    #     if (MSVC)
-    #         target_link_options(${PROJECT_NAME} PRIVATE "/SUBSYSTEM:WINDOWS" "/ENTRY:mainCRTStartup")
-    #     else()
-    #         target_link_options(${PROJECT_NAME} PRIVATE "-mwindows" "-Wl,/ENTRY:mainCRTStartup")
-    #     endif()
-    # endif()
+    # Hide the console window in Release builds. ENTRY:mainCRTStartup is needed
+    # because the exe uses main() but SUBSYSTEM:WINDOWS expects WinMain().
+    if (MSVC)
+        target_link_options(${PROJECT_NAME} PRIVATE
+            "$<$<CONFIG:Release>:/SUBSYSTEM:WINDOWS>"
+            "$<$<CONFIG:Release>:/ENTRY:mainCRTStartup>"
+        )
+    elseif(WIN32)
+        target_link_options(${PROJECT_NAME} PRIVATE
+            "$<$<CONFIG:Release>:-mwindows>"
+        )
+    endif()
 
     set_target_properties(
         tasy_utility tasy_component tasy_ecs tasy_physics tasy_input tasy_rendering tasy_scripting tasy_audio
