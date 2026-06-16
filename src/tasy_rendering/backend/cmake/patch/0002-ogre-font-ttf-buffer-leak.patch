@@ -1,0 +1,67 @@
+diff --git a/Components/Overlay/include/OgreFont.h b/Components/Overlay/include/OgreFont.h
+index 6d69f219b..4858e05ba 100644
+--- a/Components/Overlay/include/OgreFont.h
++++ b/Components/Overlay/include/OgreFont.h
+@@ -128,6 +128,9 @@ namespace Ogre
+ 
+         std::vector<FontPtr> mMergeFonts;
+ 
++        /// Raw TTF file data; kept alive while the font is loaded because FreeType/stb hold a raw pointer into it
++        std::vector<uchar> mTtfData;
++
+         /// Internal method for loading from ttf
+         void createTextureFromFont(void);
+ 
+diff --git a/Components/Overlay/src/OgreFont.cpp b/Components/Overlay/src/OgreFont.cpp
+index db9ad055b..4d82cba1b 100644
+--- a/Components/Overlay/src/OgreFont.cpp
++++ b/Components/Overlay/src/OgreFont.cpp
+@@ -316,6 +316,9 @@ namespace Ogre
+             TextureManager::getSingleton().remove(mTexture);
+             mTexture.reset();
+         }
++
++        mTtfData.clear();
++        mTtfData.shrink_to_fit();
+     }
+     //---------------------------------------------------------------------
+     void Font::createTextureFromFont(void)
+@@ -338,13 +341,15 @@ namespace Ogre
+     void* Font::_prepareFont(void* context, uint32& glyphCount, int32& max_height, int32& max_width)
+     {
+         float vpScale = OverlayManager::getSingleton().getPixelRatio();
+-        MemoryDataStream ttfchunk(_getTTFData(), false);
++        auto ttfStream = _getTTFData();
++        mTtfData.resize(ttfStream->size());
++        ttfStream->read(mTtfData.data(), mTtfData.size());
+ #ifdef HAVE_FREETYPE
+         FT_Library ftLibrary = static_cast<FT_Library>(context);
+         FT_Face face;
+ 
+         // Load font
+-        if (FT_New_Memory_Face(ftLibrary, ttfchunk.getPtr(), (FT_Long)ttfchunk.size(), 0, &face))
++        if (FT_New_Memory_Face(ftLibrary, mTtfData.data(), (FT_Long)mTtfData.size(), 0, &face))
+             OGRE_EXCEPT(Exception::ERR_INTERNAL_ERROR, "Could not open font face");
+ 
+         // Convert our point size to freetype 26.6 fixed point format
+@@ -369,7 +374,7 @@ namespace Ogre
+         return face;
+ #else
+         stbtt_fontinfo* font = static_cast<stbtt_fontinfo*>(context);
+-        stbtt_InitFont(font, ttfchunk.getPtr(), 0);
++        stbtt_InitFont(font, mTtfData.data(), 0);
+ 
+         // 64 gives the same texture resolution as freetype.
+         float scale = stbtt_ScaleForPixelHeight(font, vpScale * mTtfSize * mTtfResolution / 64);
+@@ -580,6 +585,11 @@ namespace Ogre
+ #endif
+ 
+ #ifdef HAVE_FREETYPE
++#ifdef MERGE_FONT_SUPPORT
++        for (auto f : faces)
++            FT_Done_Face(static_cast<FT_Face>(f));
++#endif
++        FT_Done_Face(static_cast<FT_Face>(face));
+         FT_Done_FreeType(ftLibrary);
+ #endif
+         Texture* tex = static_cast<Texture*>(res);
