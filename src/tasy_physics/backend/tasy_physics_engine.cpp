@@ -395,7 +395,7 @@ namespace tasy {
             if ((is_trigger && it->second->trigger_shape) ||
                (!is_trigger && it->second->collision_shape)) 
             {
-                    std::cout << "[physics_engine::attach_shape] [WARNING] Collider being attached with same nature (trigger/collision) as one this entity already has. Probably because of shape change, which is fine. The current shape will be overwritten." << std::endl;
+                    // std::cout << "[physics_engine::attach_shape] [WARNING] Collider being attached with same nature (trigger/collision) as one this entity already has. Probably because of shape change, which is fine. The current shape will be overwritten." << std::endl;
                     // std::cout << "1num shapes= " << rigidactor->getNbShapes() << std::endl;
 
                     if (is_trigger) {
@@ -535,7 +535,7 @@ namespace tasy {
     void physics_engine::set_position(entity entity, tasy::vec3_f32 position)
     {
 #ifdef _DEBUG
-        std::cout << "[physics_engine::set_position][NOTE] Entity " << entity << " is trying to have its position set. This is fine to initial setup, but shouldn't be used to move any body. Statics shouldn't be moved; Dynamics should be simulated by forces of some king; Kinematics use targets to move." << std::endl;
+        // std::cout << "[physics_engine::set_position][NOTE] Entity " << entity << " is trying to have its position set. This is fine to initial setup, but shouldn't be used to move any body. Statics shouldn't be moved; Dynamics should be simulated by forces of some king; Kinematics use targets to move." << std::endl;
 #endif // _DEBUG
 
         auto it = m_entity_actor_map.find(entity);
