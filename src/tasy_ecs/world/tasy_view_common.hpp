@@ -70,17 +70,16 @@ namespace tasy {
         auto &&storage = std::get<Leading>(it.storages).get();
         auto &&container = view_iterator_acquire_storage<View, Ts...>(storage);
         const std::size_t i = std::size_t(index);
-        if (i < storage.size()) tasy_likely {
-            tasy::expect_always(i < storage.size());
-            destination = &container.get_values().template at<
-                tasy::remove_cvref_t<tasy::parameter_pack_at_t<Leading, Ts...>>
-            >(i);
-            return &container.get_dense_to_index_vector().at(i);
-        } else {
+        if (!(i < storage.size())) {
             tasy::debugbreak_fail_message(
                 "error: attempt to access leading storage with out-of-bounds index in call to view_iterator_leading_single_ptr_ok<Leading, Ts...>()"
             );
         }
+        tasy::expect_always(i < storage.size());
+        destination = &container.get_values().template at<
+            tasy::remove_cvref_t<tasy::parameter_pack_at_t<Leading, Ts...>>
+        >(i);
+        return &container.get_dense_to_index_vector().at(i);
     }
     template <template <typename ...Ts> typename View, typename std::size_t Leading, typename ...Ts>
     auto view_iterator_gather_ptr_ok(
@@ -150,17 +149,16 @@ namespace tasy {
         auto &&storage = std::get<Leading>(it.storages).get();
         auto &&container = view_iterator_acquire_storage<View, Ts...>(storage);
         const std::size_t i = std::size_t(index);
-        if (i < storage.size()) tasy_likely {
-            tasy::expect_always(i < storage.size());
-            destination = container.get_values().template at<
-                tasy::remove_cvref_t<tasy::parameter_pack_at_t<Leading, Ts...>>
-            >(i);
-            return container.get_dense_to_index_vector().at(i);
-        } else {
+        if (!(i < storage.size())) {
             tasy::debugbreak_fail_message(
                 "error: attempt to access leading storage with out-of-bounds index in call to view_iterator_leading_single_ok<Leading, Ts...>()"
             );
         }
+        tasy::expect_always(i < storage.size());
+        destination = container.get_values().template at<
+            tasy::remove_cvref_t<tasy::parameter_pack_at_t<Leading, Ts...>>
+        >(i);
+        return container.get_dense_to_index_vector().at(i);
     }
     template <template <typename ...Ts> typename View, typename std::size_t Leading, typename ...Ts>
     auto view_iterator_gather_wrap_ok(
