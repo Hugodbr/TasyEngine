@@ -66,7 +66,7 @@ namespace tasy {
         invalid_mismatched
     };
 
-    struct world {
+    struct TASY_MODULE_API world {
         /**
          * Contains one element in the sparse set for each component that has been registered
          * storage is a type that contains a sparse set. So this is efectively a sparse set of sparse sets

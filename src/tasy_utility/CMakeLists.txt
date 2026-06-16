@@ -34,6 +34,7 @@ project(tasy_utility)
             TYPE HEADERS
             BASE_DIRS .
             FILES
+                tasy_export.hpp
                 tasy_any_vector.hpp
                 tasy_any_sparse_set.hpp
                 tasy_sparse_set.hpp
@@ -66,6 +67,7 @@ project(tasy_utility)
             tasy_sparse_set.cpp
             tasy_error.cpp
             
+            tasy_export.hpp
             tasy_any_vector.hpp
             tasy_any_sparse_set.hpp
             tasy_sparse_set.hpp

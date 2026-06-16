@@ -4,6 +4,7 @@
 #include <cstdint>
 // #include <shared_mutex>
 #include <tasy_any_sparse_set.hpp>
+#include <tasy_export.hpp>
 #include <functional>
 #include <utility>
 #include <optional>
@@ -16,7 +17,7 @@
  */
 
 namespace tasy {
-    struct storage {
+    struct TASY_MODULE_API storage {
         using flags_underlying_type = std::uint8_t;
         enum flags : flags_underlying_type {
             flags_none = 0ull,

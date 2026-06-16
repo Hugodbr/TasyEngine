@@ -11,9 +11,10 @@
 #include <initializer_list>
 #include <limits>
 #include "tasy_any_vector.hpp"
+#include "tasy_export.hpp"
 
 namespace tasy {
-struct any_sparse_set{
+struct TASY_MODULE_API any_sparse_set{
     using index_t = size_t;
     using key_t = size_t;
     inline static constexpr key_t UNUSED = key_t{
