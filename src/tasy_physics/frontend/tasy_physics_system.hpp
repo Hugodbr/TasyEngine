@@ -92,18 +92,13 @@ namespace tasy {
 		void process_dirty_orientation(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_max_velocities(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_damping(ecs& engine_ecs_system, physics_world &physical_world);
-		// TODO: Scale change must be explicit through an API. That API produces the command.
-		//void process_dirty_scale(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_colliders(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_sensors(ecs& engine_ecs_system, physics_world &physical_world);
 		void process_dirty_materials(ecs& engine_ecs_system, physics_world &physical_world);
+		void process_dirty_masses(ecs& engine_ecs_system, physics_world &physical_world);
 
 
 		// Consume commands
-		//
-		//void consume_add_material_commands(physics_world& physical_world);
-		//void consume_add_sensor_commands(physics_world& physical_world);
-		//void consume_add_collider_commands(physics_world& physical_world);
 		//
 		void consume_clear_forces_commands(physics_world &physical_world);
 		void consume_clear_torques_commands(physics_world &physical_world);

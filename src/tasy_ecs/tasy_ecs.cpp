@@ -5,6 +5,10 @@ namespace tasy {
 		zawarudo.destroy_raw();
     }
 
+	entity_valid_result ecs::is_entity_valid(const tasy::entity entity) const {
+		return zawarudo.is_entity_valid(entity);
+	}
+
     tasy::entity ecs::create_entity() {
         tasy::entity new_entity = zawarudo.allocate_entity();
 		zawarudo.register_entity(new_entity);

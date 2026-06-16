@@ -236,7 +236,6 @@ namespace tasy
         float get_max_rotation(entity entity) const;
         tasy::vec3_f32 get_acceleration(entity entity) const;
         tasy::vec3_f32 get_angular_acceleration(entity entity) const;
-        tasy::vec3_f32 get_scale(entity entity) const;
         tasy::quaternion_f32 get_orientation(entity entity) const;
         float get_linear_damping(entity entity) const;
         float get_angular_damping(entity entity) const;

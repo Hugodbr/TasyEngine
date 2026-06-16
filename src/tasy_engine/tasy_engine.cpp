@@ -37,10 +37,11 @@ engine* engine::_singleton = nullptr;
         return diagnosis;
     }
 
-    void engine::release() {
+    bool engine::release() {
         assert(_singleton);
-        _singleton->cleanup();
+        bool b = _singleton->cleanup();
         delete _singleton;
+        return b;
     }
 
     TASY_ENGINE_INIT_ERROR engine::initPriv() {
@@ -227,6 +228,10 @@ engine* engine::_singleton = nullptr;
         return engine_ecs_system.create_entity();
     }
 
+    TASY_API entity_valid_result engine::is_entity_valid(const tasy::entity entity) const {
+        return engine_ecs_system.is_entity_valid(entity);
+    }
+
     TASY_API void engine::remove_collider_from_entity(const tasy::entity entity)
     {
         physics_api::remove_collider_from_entity(engine_ecs_system, entity);
@@ -270,98 +275,7 @@ engine* engine::_singleton = nullptr;
     }
     bool engine::erase_components_with_extra_steps_needed(const tasy::entity ent_id) {
         (void)ent_id;
-        //PHYSICS COMPONENTS======================================================================================================================================================
-        // if (engine_ecs_system.has_component<tasy::velocity>(ent_id)) {
-        //     erase_component<tasy::velocity>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::acceleration>(ent_id)) {
-        //     erase_component<tasy::acceleration>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::rigidbody_static>(ent_id)) {
-        //     erase_component<tasy::rigidbody_static>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::rigidbody_dynamic>(ent_id)) {
-        //     erase_component<tasy::rigidbody_dynamic>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::rigidbody_kinematic>(ent_id)) {
-        //     erase_component<tasy::rigidbody_kinematic>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::collider_box>(ent_id)) {
-        //     erase_component<tasy::collider_box>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::collider_sphere>(ent_id)) {
-        //     erase_component<tasy::collider_sphere>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::collider_capsule>(ent_id)) {
-        //     erase_component<tasy::collider_capsule>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::sensor_box>(ent_id)) {
-        //     erase_component<tasy::sensor_box>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::sensor_sphere>(ent_id)) {
-        //     erase_component<tasy::sensor_sphere>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::sensor_capsule>(ent_id)) {
-        //     erase_component<tasy::sensor_capsule>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::physics_material>(ent_id)) {
-        //     erase_component<tasy::physics_material>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::collision>(ent_id)) {
-        //     erase_component<tasy::collision>(ent_id);
-        // }
 
-        // //RENDERING COMPONENTS===================================================================================================================================================
-        // if (engine_ecs_system.has_component<tasy::camera>(ent_id)) {
-        //     erase_component<tasy::camera>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::light>(ent_id)) {
-        //     erase_component<tasy::light>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::rendering_entity>(ent_id)) {
-        //     erase_component<tasy::rendering_entity>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::world_image>(ent_id)) {
-        //     erase_component<tasy::world_image>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::particle_generator>(ent_id)) {
-        //    erase_component<tasy::particle_generator>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::image2d>(ent_id)) {
-        //     erase_component<tasy::image2d>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::node>(ent_id)) {
-        //     erase_component<tasy::node>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::uitext>(ent_id)) {
-        //     erase_component<tasy::uitext>(ent_id);
-        // }
-
-        // //AUDIO COMPONENTS=======================================================================================================================================================
-        // if (engine_ecs_system.has_component<tasy::speaker>(ent_id)) {
-        //     erase_component<tasy::speaker>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::speaker_core>(ent_id)) {
-        //     erase_component<tasy::speaker_core>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::speaker_spatial>(ent_id)) {
-        //     erase_component<tasy::speaker_spatial>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::speaker_core>(ent_id)) {
-        //     erase_component<tasy::speaker_core>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::speaker_spatial>(ent_id)) {
-        //     erase_component<tasy::speaker_spatial>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::bank>(ent_id)) {
-        //     erase_component<tasy::bank>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::event>(ent_id)) {
-        //     erase_component<tasy::event>(ent_id);
-        // }
-        // if (engine_ecs_system.has_component<tasy::listener>(ent_id)) {
-        //     erase_component<tasy::listener>(ent_id);
-        // }
         tasy::unimplemented_fail(
             "unimplemented: refactoring ecs"
         );
@@ -523,7 +437,7 @@ engine* engine::_singleton = nullptr;
     }
 
     TASY_API void engine::stop_all_entity_animations(tasy::entity ent_id) {
-        debugbreak_fail_if(has_component<tasy::rendering_entity>(ent_id), "Error: trying to stop all entity animations from an entity with no rendering component. Thats cannot be done");
+        debugbreak_fail_if(!has_component<tasy::rendering_entity>(ent_id), "Error: trying to stop all entity animations from an entity with no rendering component. Thats cannot be done");
         engine_rendering_system.backend.stop_all_entity_animations(find_component<tasy::rendering_entity>(ent_id).rendering_entity_id);
     }
 

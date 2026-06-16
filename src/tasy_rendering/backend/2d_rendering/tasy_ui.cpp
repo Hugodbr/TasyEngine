@@ -28,16 +28,19 @@ namespace tasy {
 
     //TasyUI::TasyUI(int screen_width, int screen_height) : screen_width(screen_width), screen_height(screen_height) {}
 
-    TasyUI::~TasyUI() {
-        //if (overlay) {
-        //    hideUI();
-        //    overlay_manager->destroy(overlay);
-        //}
+    void TasyUI::shutdown() {
+        if (!overlay_manager) return;
         for (auto& overlay : panels) {
+            if (!overlay) continue;
             overlay->hide();
             overlay_manager->destroy(overlay);
         }
         panels.clear();
+        overlay_manager = nullptr;
+    }
+
+    TasyUI::~TasyUI() {
+        shutdown();
     }
     void TasyUI::set_screen_size(int x, int y){
         screen_width = x;

@@ -66,7 +66,7 @@ namespace tasy {
         /**
         * 
         */
-        static void release();
+        static bool release();
     private:
         /**
          * Called once at the the start of the engine main
@@ -112,10 +112,8 @@ namespace tasy {
 
         template <typename T>
         tasy::resource add_resource(T&& resource);
-        template <typename T>
-        tasy::resource add_resource(const T& resource);
         template <typename T, typename ...Args>
-        tasy::resource add_resource(Args&& ...args);
+        tasy::resource emplace_resource(Args&& ...args);
         template <typename T>
         T& find_resource(const resource resource_id);
         template <typename T>
@@ -124,8 +122,20 @@ namespace tasy {
         auto find_resource_ok(const resource resource_id) -> std::optional<std::reference_wrapper<T>>;
         template <typename T>
         auto find_resource_ok(const resource resource_id) const -> std::optional<std::reference_wrapper<const T>>;
+        
+        template <typename T>
+        T& find_resource();
+        template <typename T>
+        const T& find_resource() const;
+        template <typename T>
+        auto find_resource_ok() -> std::optional<std::reference_wrapper<T>>;
+        template <typename T>
+        auto find_resource_ok() const -> std::optional<std::reference_wrapper<const T>>;
+
         template <typename T>
         void destroy_resource(tasy::resource);
+        template <typename T>
+        void destroy_resource();
 
         /**
          * Loads a resource from the path given by resource_name. Returns whether the load was succesful
@@ -188,6 +198,7 @@ namespace tasy {
          * Return value: id of the new entity
          */
         TASY_API tasy::entity create_entity();
+        TASY_API entity_valid_result is_entity_valid(const tasy::entity entity) const;
         /**
          * Removes collider from entity
          */
@@ -255,7 +266,7 @@ namespace tasy {
         template <typename T>
         void add_component(tasy::entity ent_id, T&& component_value);
         template <typename T>
-        void add_component(tasy::entity ent_id, const T& component_value);
+        void add_component(tasy::entity ent_id, const T &component_value);
         template <typename T, typename ...Params>
         T &emplace_component(tasy::entity ent_id, Params&& ...params);
         template <typename T>
@@ -935,12 +946,13 @@ namespace tasy {
 
     template <typename T>
     void engine::add_component(tasy::entity ent_id, T &&component_value) {
-        return engine_ecs_system.add_component<T>(ent_id, std::forward<T>(component_value));
+        return engine_ecs_system.add_component<T>(ent_id, std::move(component_value));
     }
     template <typename T>
-    void engine::add_component(tasy::entity ent_id, const T& component_value) {
+    void engine::add_component(tasy::entity ent_id, const T &component_value) {
         return engine_ecs_system.add_component<T>(ent_id, component_value);
     }
+    
     template <typename T, typename ...Params>
     T &engine::emplace_component(tasy::entity ent_id, Params&& ...params) {
         return engine_ecs_system.emplace_component<T>(ent_id, std::forward<Params>(params)...);
@@ -1023,20 +1035,21 @@ namespace tasy {
 
     template<typename T>
     tasy::resource engine::add_resource(T&& resource) {
-        return engine_ecs_system.add_resource(std::move(resource));
-    }
-    template<typename T>
-    tasy::resource engine::add_resource(const T& resource) {
-        return engine_ecs_system.add_resource(resource);
+        return engine_ecs_system.add_resource<>(std::forward<T>(resource));
     }
     template<typename T, typename ...Args>
-    tasy::resource engine::add_resource(Args&&... args) {
-        return engine_ecs_system.add_resource(std::forward<Args>(args)...);
+    tasy::resource engine::emplace_resource(Args&&... args) {
+        return engine_ecs_system.add_resource<T>(std::forward<Args>(args)...);
     }
     template <typename T>
     void engine::destroy_resource(tasy::resource res) {
         engine_ecs_system.destroy_resource<T>(res);
     }
+    template <typename T>
+    void engine::destroy_resource() {
+        engine_ecs_system.destroy_resource<T>();
+    }
+
     template <typename T>
     T& engine::find_resource(const resource resource_id) {
         return engine_ecs_system.find_resource<T>(resource_id);
@@ -1047,11 +1060,28 @@ namespace tasy {
     }
     template <typename T>
     auto engine::find_resource_ok(const resource resource_id) -> std::optional<std::reference_wrapper<T>> {
-        return engine_ecs_system.find_resource<T>(resource_id);
+        return engine_ecs_system.find_resource_ok<T>(resource_id);
     }
     template <typename T>
     auto engine::find_resource_ok(const resource resource_id) const -> std::optional<std::reference_wrapper<const T>> {
-        return engine_ecs_system.find_resource<T>(resource_id);
+        return engine_ecs_system.find_resource_ok<T>(resource_id);
+    }
+
+    template <typename T>
+    T& engine::find_resource() {
+        return engine_ecs_system.find_resource<T>();
+    }
+    template <typename T>
+    const T& engine::find_resource() const {
+        return engine_ecs_system.find_resource<T>();
+    }
+    template <typename T>
+    auto engine::find_resource_ok() -> std::optional<std::reference_wrapper<T>> {
+        return engine_ecs_system.find_resource_ok<T>();
+    }
+    template <typename T>
+    auto engine::find_resource_ok() const -> std::optional<std::reference_wrapper<const T>> {
+        return engine_ecs_system.find_resource_ok<T>();
     }
 
 #pragma endregion

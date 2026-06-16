@@ -12,15 +12,15 @@ namespace tasy {
         // The world, but it's a JOJO reference https://www.youtube.com/watch?v=NRBqnKjJ8AE
         tasy::world zawarudo{};
         std::unordered_map<std::type_index, component> component_from_type{};
+        std::unordered_map<std::type_index, resource> resource_from_type{};
 
         void destroy_raw();
         
         template <typename T>
         tasy::resource add_resource(T&& resource);
-        template <typename T>
-        tasy::resource add_resource(const T& resource);
         template <typename T, typename ...Args>
         tasy::resource add_resource(Args&& ...args);
+
         template <typename T>
         T& find_resource(const resource resource_id);
         template <typename T>
@@ -29,8 +29,21 @@ namespace tasy {
         auto find_resource_ok(const resource resource_id) -> std::optional<std::reference_wrapper<T>>;
         template <typename T>
         auto find_resource_ok(const resource resource_id) const -> std::optional<std::reference_wrapper<const T>>;
+
+        template <typename T>
+        T& find_resource();
+        template <typename T>
+        const T& find_resource() const;
+        template <typename T>
+        auto find_resource_ok() -> std::optional<std::reference_wrapper<T>>;
+        template <typename T>
+        auto find_resource_ok() const -> std::optional<std::reference_wrapper<const T>>;
+
+
         template <typename T>
         void destroy_resource(tasy::resource);
+        template <typename T>
+        void destroy_resource();
 
         template <typename T>
         tasy::component register_component();
@@ -45,7 +58,7 @@ namespace tasy {
 		template<typename T>
 		void add_component(tasy::entity ent_id, T&& component_value);
         template<typename T>
-        void add_component(tasy::entity ent_id, const T& component_value);
+		void add_component(tasy::entity ent_id, const T &component_value);
         template<typename T, typename ...Params>
         T &emplace_component(tasy::entity ent_id, Params&&...p);
         template<typename T>
@@ -54,14 +67,13 @@ namespace tasy {
         //ENTITIES
         tasy::entity create_entity();
         void erase_entity(tasy::entity ent);
+        tasy::entity_valid_result is_entity_valid(const tasy::entity entity) const;
 		//void erase_all_entity_components(tasy::entity ent);
 
-        // BUG: this allows only for components in the tasy::ecs::cmp_id enum to be queried, disallowing user-components
         template <typename ...Ts>
         view_leading<Ts...> iter_leading();
         template <typename ...Ts>
         view_leading<Ts...> iter_leading() const;
-        // BUG: this allows only for components in the tasy::ecs::cmp_id enum to be queried, disallowing user-components
         template <typename ...Ts>
         view<Ts...> iter();
         template <typename ...Ts>
@@ -123,13 +135,11 @@ namespace tasy {
     }
 
     template <typename T>
-    inline void ecs::add_component(tasy::entity ent_id, T &&component_value)
-    {
+    inline void ecs::add_component(tasy::entity ent_id, T &&component_value) {
 		zawarudo.insert<T>(get_component<T>(), ent_id, std::move(component_value));
     }
-    template<typename T>
-    inline void ecs::add_component(tasy::entity ent_id, const T& component_value)
-    {
+    template <typename T>
+    inline void ecs::add_component(tasy::entity ent_id, const T &component_value) {
 		zawarudo.insert<T>(get_component<T>(), ent_id, component_value);
     }
     template<typename T, typename ...Params>
@@ -205,28 +215,41 @@ namespace tasy {
     }
 
     template <typename T>
-    tasy::resource ecs::add_resource(T &&resource)
-    {
-        tasy::resource res = zawarudo.allocate_resource();
-        zawarudo.register_resource(res, resource);
-        return zawarudo.get_registered_resource(res).raw();
-    }
-    template<typename T>
-    tasy::resource ecs::add_resource(const T& resource) {
-        tasy::resource res = zawarudo.allocate_resource();
-        zawarudo.register_resource(res, resource);
-        return zawarudo.get_registered_resource(res).raw();
+    tasy::resource ecs::add_resource(T &&resource) {
+        const tasy::resource new_resource = zawarudo.allocate_resource();
+        const auto insertion = resource_from_type.insert({std::type_index{typeid(T)}, new_resource});
+        tasy::debugbreak_fail_unless(
+            insertion.second,
+            "error: resource type already registered in call to add_resource<T>()"
+        );
+
+        zawarudo.register_resource(new_resource, std::forward<T>(resource));
+        return zawarudo.get_registered_resource(new_resource).raw();
     }
     template<typename T, typename ...Args>
     tasy::resource ecs::add_resource(Args&&... args) {
-        tasy::resource res = zawarudo.allocate_resource();
-        zawarudo.register_resource(res, std::forward<Args>(args)...);
-        return zawarudo.get_registered_resource(res).raw();
+        const tasy::resource new_resource = zawarudo.allocate_resource();
+        const auto insertion = resource_from_type.insert({std::type_index{typeid(T)}, new_resource});
+        tasy::debugbreak_fail_unless(
+            insertion.second,
+            "error: resource type already registered in call to add_resource<T>()"
+        );
+
+        zawarudo.register_resource<T>(new_resource, std::forward<Args>(args)...);
+        return zawarudo.get_registered_resource(new_resource).raw();
     }
     template <typename T>
     void ecs::destroy_resource(tasy::resource res) {
         zawarudo.unregister_resource(res);
         zawarudo.free_resource(res);
+    }
+    template <typename T>
+    void ecs::destroy_resource() {
+        const auto it = resource_from_type.find(std::type_index{typeid(T)});
+        tasy::debugbreak_fail_unless(it != resource_from_type.end(), "error: resource type not registered in call to destroy_resource<T>()");
+        const tasy::resource res_id = it->second;
+        resource_from_type.erase(it);
+        destroy_resource<T>(res_id);
     }
 
     template <typename T>
@@ -239,10 +262,42 @@ namespace tasy {
     }
     template <typename T>
     auto ecs::find_resource_ok(const resource resource_id) -> std::optional<std::reference_wrapper<T>> {
-        return zawarudo.find_resource<T>(resource_id);
+        return zawarudo.find_resource_ok<T>(resource_id);
     }
     template <typename T>
     auto ecs::find_resource_ok(const resource resource_id) const -> std::optional<std::reference_wrapper<const T>> {
-        return zawarudo.find_resource<T>(resource_id);
+        return zawarudo.find_resource_ok<T>(resource_id);
+    }
+
+
+    template <typename T>
+    T& ecs::find_resource() {
+        const auto it = resource_from_type.find(std::type_index{typeid(T)});
+        tasy::debugbreak_fail_unless(it != resource_from_type.end(), "error: resource type not registered in call to find_resource<T>()");
+        return zawarudo.find_resource<T>(it->second);
+    }
+    template <typename T>
+    const T& ecs::find_resource() const {
+        const auto it = resource_from_type.find(std::type_index{typeid(T)});
+        tasy::debugbreak_fail_unless(it != resource_from_type.end(), "error: resource type not registered in call to find_resource<T>()");
+        return zawarudo.find_resource<T>(it->second);
+    }
+    template <typename T>
+    auto ecs::find_resource_ok() -> std::optional<std::reference_wrapper<T>> {
+        const auto it = resource_from_type.find(std::type_index{typeid(T)});
+        if (it == resource_from_type.end()) {
+            return std::nullopt;
+        } else {
+            return zawarudo.find_resource_ok<T>(it->second);
+        }
+    }
+    template <typename T>
+    auto ecs::find_resource_ok() const -> std::optional<std::reference_wrapper<const T>> {
+        const auto it = resource_from_type.find(std::type_index{typeid(T)});
+        if (it == resource_from_type.end()) {
+            return std::nullopt;
+        } else {
+            return zawarudo.find_resource_ok<T>(it->second);
+        }
     }
 }

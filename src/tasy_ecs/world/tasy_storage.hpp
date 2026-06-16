@@ -124,7 +124,7 @@ namespace tasy {
     inline void storage::insert(const container::key_t entity, const T &component) {
         const auto pair = acquire_mut().insert_ok<T>(entity, component);
         const bool already_exists = !pair.second;
-        if (already_exists) tasy_unlikely {
+        if (already_exists) tasy_unlikely{
             tasy::debugbreak_fail_message(
                 "error: an element was not inserted due to an element with the same key already existing in call to insert<T>()"
             );

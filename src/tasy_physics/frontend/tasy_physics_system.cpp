@@ -135,16 +135,13 @@ namespace tasy
 		process_dirty_accelerations(engine_ecs_system, physical_world);
 		process_dirty_max_velocities(engine_ecs_system, physical_world);
 		process_dirty_damping(engine_ecs_system, physical_world);
-		//process_dirty_scale(engine_ecs_system, physical_world);
+		process_dirty_masses(engine_ecs_system, physical_world);
 		process_dirty_colliders(engine_ecs_system, physical_world);
 		process_dirty_sensors(engine_ecs_system, physical_world);
     }
 
     void physics_system::consume_commands(physics_world &physical_world)
     {
-		//consume_add_collider_commands(physical_world);
-		//consume_add_sensor_commands(physical_world);
-		//consume_add_material_commands(physical_world); // after collider
 
 		// consume commands that are not about adding a physics component, for example, adding a force
 		consume_clear_forces_commands(physical_world);
@@ -241,10 +238,6 @@ namespace tasy
 			// IF Entity was removed from the scene, skip
 			if (!m_physics_engine->entity_actor_is_at_scene(entity))
 				continue;
-			//std::cout << "=========================================================" << std::endl;
-			//std::cout << "position = " << pos.pos << std::endl;
-			//std::cout << "velocity = " << vel.linear << std::endl;
-			//std::cout << "--------------------------------------------------------" << std::endl;
 
 			vec3_f32 previous_pos = pos.pos;
 			(void)previous_pos;
@@ -257,12 +250,8 @@ namespace tasy
 
 			// Cap max linear velocity
 			vel.linear = (almost_equal(vel.linear, vec3_f32::zero, 0.000001f) ? vec3_f32::zero : vel.linear.normalized()) * std::min(vel.linear.norm(), rb.max_linear_velocity);
-			
 			pos.pos += vel.linear * dt_f;
 
-			//std::cout << "position = " << pos.pos << std::endl;
-			//std::cout << "velocity = " << vel.linear << std::endl;
-			//std::cout << "=========================================================" << std::endl;
 
 			// Angular ----------------------------------------------------
 			// in world space
@@ -291,88 +280,11 @@ namespace tasy
 			// normalize
 			ori.ori = q_new; // orientation in world space
 
-			// Resets acceleration to zero. They are not conserved
 			acc.linear = vec3_f32::zero;
 			acc.angular_body = vec3_f32::zero;
 			acc.angular_world = vec3_f32::zero;
 
-			////std::cout << "getposPHYSX= " << m_physics_engine->get_position(entity).y() << std::endl;
-			////std::cout << "getposCOMPO= " << pos.pos.y() << std::endl;
-			// 
-			//const auto& cb = engine_ecs_system.find<tasy::collider_box>(entity);
-
-			//vec3_f32 pos_dx = { pos.pos.x() - previous_pos.x(), 0.0f, 0.0f };
-			//vec3_f32 pos_dy = { 0.0f, pos.pos.y() - previous_pos.y(), 0.0f };
-			//vec3_f32 pos_dz = { 0.0f, 0.0f, pos.pos.z() - previous_pos.z() };
-
-			//vec3_f32 next_pos = previous_pos;
-
-			//std::vector<tasy::entity> overlaps;
-			//bool other_hit = false;
-
-			////
-			//std::unordered_set<tasy::entity> other_entities{};
-			//// 
-			//// X dir
-			//overlaps.clear();
-			//m_physics_engine->check_box_overlap_pose(pos_dx + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
-
-			//for (auto e : overlaps) {
-			//	// Con esto no te detectas a ti mismo
-			//	if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
-			//		//std::cout << "hit Entity: " << e << std::endl;
-			//		other_hit = true;
-			//		other_entities.insert(e);
-			//	}
-			//}
-
-			//if (!other_hit)
-			//	next_pos += pos_dx;
-
-			//// Y dir
-			//other_hit = false;
-			//overlaps.clear();
-			//m_physics_engine->check_box_overlap_pose(pos_dy + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
-
-			//for (auto e : overlaps) {
-			//	// Con esto no te detectas a ti mismo
-			//	if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
-			//		//std::cout << "hit Entity: " << e << std::endl;
-			//		other_hit = true;
-			//		other_entities.insert(e);
-			//	}
-			//}
-
-			//if (!other_hit)
-			//	next_pos += pos_dy;
-
-			//// Z dir
-			//other_hit = false;
-			//overlaps.clear();
-			//m_physics_engine->check_box_overlap_pose(pos_dz + previous_pos, ori.ori, cb.half_extends * 1.0f, overlaps);
-
-			//for (auto e : overlaps) {
-			//	// Con esto no te detectas a ti mismo
-			//	if (e != entity && m_physics_engine->entity_rb_is_of_type(e, RigidBodyType::STATIC)) {
-			//		//std::cout << "hit Entity: " << e << std::endl;
-			//		other_hit = true;
-			//		other_entities.insert(e);
-			//	}
-			//}
-
-			////////
-			//if (!other_hit)
-			//	next_pos += pos_dz;
-
-			//for (auto other_entity : other_entities) {
-			//	//std::cout << "other e: " << e << std::endl;
-			//	m_physics_engine->notifyContact_between_entities(entity, other_entity);
-			//} 
-
-
-			//m_physics_engine->set_kinematic_body_target(entity, next_pos, ori.ori);
 			m_physics_engine->set_kinematic_body_target(entity, pos.pos, ori.ori);
-			//pos.pos = next_pos;
 
 		}
 
@@ -394,10 +306,7 @@ namespace tasy
 		}
 
 		for (auto& e : ent_to_erase) {
-			// std::cout << "entity? " << e << std::endl;
 			engine_ecs_system.erase<collision>(e);
-			// if (!engine_ecs_system.has_component(ecs::COLLISION_ID, e))
-			// 	std::cout << "cmp erased " << std::endl;
 		}
     }
 
@@ -421,11 +330,6 @@ namespace tasy
 		{
 			entity a_entity = data.this_entity;
 
-			// std::cout << "------------" << std::endl;
-			// std::cout << "this: " << data.this_entity << std::endl;
-			// std::cout << "other: " << data.other_entity << std::endl;
-			// std::cout << "------------" << std::endl;
-
 			if (!engine_ecs_system.has_component<collision>(a_entity)) {
 				tasy::collision coll = make_collision_default();
 				engine_ecs_system.add_component<collision>(a_entity, coll);
@@ -435,20 +339,8 @@ namespace tasy
 			auto& collision_cmp = a_collision.value().get();
 			if (collision_cmp.data.size() < collision_cmp.data.capacity())
 				collision_cmp.data.push(data);
-#ifdef _DEBUG
-			else {
-				std::cout << "[physics_system::add_collision_components_and_data] collision::MAX_CAPACITY not suficient. Consider enlarging it." << std::endl;
-			}
-#endif 
 		}
 
-		// TEST
-		//if (report.data.size() > 0) {
-		//	entity a_entity = report.data[0].this_entity;
-		//	std::cout << a_entity << std::endl;
-		//	std::cout << report.data[0].contact_type << std::endl;
-		//auto a_collision = engine_ecs_system.find_ok<collision>(ecs::COLLISION_DATA_ID, a_entity);
-		//std::cout << a_collision.value().get().data->other_entity << std::endl;
 	}
 
     void physics_system::sync_components(ecs &engine_ecs_system)
@@ -600,91 +492,6 @@ namespace tasy
 	}
 
 	// =================================================================================================
-	// Consume commands about adding components
- //   void physics_system::consume_add_collider_commands(physics_world &physical_world)
- //   {
-	//	for (auto& cmd : physical_world.add_collider_cmd_buffer) {
-
-	//		switch (cmd.type) 
-	//		{
-	//		case geometry_type::BOX:
-	//		{
-	//			box_geometry bxg = box_geometry(cmd.cb.half_extends);
-	//			if (!bxg.is_valid())
-	//				std::cerr << "[physics_system::consume_add_collider_commands] Box geometry not valid!" << std::endl;
-	//			m_physics_engine->attach_shape(cmd.entity, bxg, false);
-	//			break;
-	//		}
-	//		case geometry_type::SPHERE:
-	//		{
-	//			sphere_geometry spg = sphere_geometry(cmd.cs.radius);
-	//			if (!spg.is_valid())
-	//				std::cerr << "[physics_system::consume_add_collider_commands] Sphere geometry not valid!" << std::endl;
-	//			m_physics_engine->attach_shape(cmd.entity, spg, false);
-	//			break;
-	//		}
-	//		case geometry_type::CAPSULE:
-	//		{
-	//			capsule_geometry cpg = capsule_geometry(cmd.cc.radius, cmd.cc.half_height);
-	//			if (!cpg.is_valid())
-	//				std::cerr << "[physics_system::consume_add_collider_commands] Capsule geometry not valid!" << std::endl;
-	//			m_physics_engine->attach_shape(cmd.entity, cpg, false);
-	//			break;
-	//		}
-	//		default:
-	//			tasy::debugbreak_unreachable("fatal error: invalid geometry type in add_collider_cmd_buffer");
-	//		}
-	//	}
-
- //   }
-
-	//void physics_system::consume_add_sensor_commands(physics_world& physical_world)
-	//{
-	//	for (auto& cmd : physical_world.add_sensor_cmd_buffer) {
-
-	//		switch (cmd.type)
-	//		{
-	//		case geometry_type::BOX:
-	//		{
-	//			box_geometry bxg = box_geometry(cmd.sb.half_extends);
-	//			if (!bxg.is_valid())
-	//				std::cerr << "[physics_system::consume_add_sensor_commands] Box geometry not valid!" << std::endl;
-	//			m_physics_engine->attach_shape(cmd.entity, bxg, true);
-	//			break;
-	//		}
-	//		case geometry_type::SPHERE:
-	//		{
-	//			sphere_geometry spg = sphere_geometry(cmd.ss.radius);
-	//			if (!spg.is_valid())
-	//				std::cerr << "[physics_system::consume_add_sensor_commands] Sphere geometry not valid!" << std::endl;
-	//			m_physics_engine->attach_shape(cmd.entity, spg, true);
-	//			break;
-	//		}
-	//		case geometry_type::CAPSULE:
-	//		{
-	//			capsule_geometry cpg = capsule_geometry(cmd.sc.radius, cmd.sc.half_height);
-	//			if (!cpg.is_valid())
-	//				std::cerr << "[physics_system::consume_add_sensor_commands] Capsule geometry not valid!" << std::endl;
-	//			m_physics_engine->attach_shape(cmd.entity, cpg, true);
-	//			break;
-	//		}
-	//		default:
-	//			tasy::unimplemented_fail("consume_add_sensor_commands: only BOX, SPHERE and CAPSULE sensors are supported for now");
-	//		}
-	//	}
-	//}
-
-
-
-	//void physics_system::consume_add_material_commands(physics_world& physical_world)
-	//{
-	//	for (auto& cmd : physical_world.add_material_cmd_buffer) {
-	//		material_change_cmd cmd2(cmd.entity, cmd.pm.static_friction, cmd.pm.dynamic_friction, cmd.pm.restitution);
-	//		physical_world.material_change_cmd_buffer.push_back(cmd2);
-	//	}
-	//}
-
-	// =================================================================================================
 	// Process dirty components to produce commands
 
     void physics_system::process_dirty_position(ecs &engine_ecs_system, physics_world &physical_world)
@@ -777,7 +584,30 @@ namespace tasy
 		}
 	}
 
-	void physics_system::process_dirty_max_velocities(ecs& engine_ecs_system, physics_world& physical_world)
+    void physics_system::process_dirty_masses(ecs &engine_ecs_system, physics_world &physical_world)
+    {
+		auto rb_dynamic = engine_ecs_system.iter<rigidbody_dynamic>();
+		for (auto [entity, rbdyn] : rb_dynamic) {
+			if (m_physics_engine->entity_has_actor(entity)) // checks only for entities that have actor representation in physx
+			{
+				const float mass_physics = m_physics_engine->get_mass(entity);
+				const float mass_cmp = rbdyn.mass;
+
+				if (!almost_equal(mass_physics, mass_cmp, tolerance)) {
+#ifdef _DEBUG
+					// std::cout << "mass cmp : " << mass_cmp << std::endl;
+					// std::cout << "physx mass cmp : " << mass_physics << std::endl;	
+#endif // _DEBUG
+					mass_change_cmd cmd;
+					cmd.entity = entity;
+					cmd.mass = mass_cmp;
+					physical_world.mass_change_cmd_buffer.push_back(cmd);
+				}
+			}
+		}
+	}
+
+    void physics_system::process_dirty_max_velocities(ecs& engine_ecs_system, physics_world& physical_world)
 	{
 		auto rb_dynamic = engine_ecs_system.iter<rigidbody_dynamic>();
 		for (auto [entity, rbdyn] : rb_dynamic) {
@@ -938,14 +768,6 @@ namespace tasy
 			}
 		}
     }
-
-  //  void physics_system::process_dirty_scale(ecs &engine_ecs_system, physics_world &physical_world)
-  //  {
-		//auto scales = engine_ecs_system.iter<scale>();
-		//for (auto [entity, scl] : scales) {
-		//	physical_world.scale_change_cmd_buffer.push_back({ entity,scl.scale });
-		//}
-  //  }
 
 	void physics_system::process_dirty_colliders(ecs& engine_ecs_system, physics_world& physical_world)
 	{
@@ -1258,6 +1080,8 @@ namespace tasy
 	void physics_system::consume_orientation_change_commands(physics_world& physical_world)
 	{
 		for (auto& cmd : physical_world.orientation_change_cmd_buffer) {
+			PxQuat ori_physics = PxQuat(cmd.ori.i, cmd.ori.j, cmd.ori.k, cmd.ori.r);
+			assert(ori_physics.isSane() && "[physics_system::consume_orientation_change_commands] Orientation is not sane! Something is very wrong.");
 			m_physics_engine->set_orientation(cmd.entity, cmd.ori);
 		}
 	}

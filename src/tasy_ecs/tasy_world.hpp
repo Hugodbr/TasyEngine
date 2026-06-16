@@ -60,6 +60,12 @@
  */
 
 namespace tasy {
+    enum struct entity_valid_result : std::uint8_t {
+        valid = 0,
+        invalid_unregistered,
+        invalid_mismatched
+    };
+
     struct world {
         /**
          * Contains one element in the sparse set for each component that has been registered
@@ -120,6 +126,8 @@ namespace tasy {
          */
         void free_entity(const entity id);
 
+        entity_valid_result is_entity_valid(const entity id) const;
+
         /**
          * Devuelve un identificador único y libre para un componente.
          */
@@ -162,8 +170,6 @@ namespace tasy {
          */
         template <typename T>
         void register_resource(const resource id, T &&res);
-        template <typename T>
-        void register_resource(const resource id, const T &res);
         template <typename T, typename... Args>
         T &register_resource(const resource id, Args &&...args);
         /**
@@ -231,14 +237,6 @@ namespace tasy {
          */
         template <typename T>
         void insert(const component component_id, const entity entity_id, T &&component);
-        /**
-         * Esta función recibe un struct componente constante, hace una copia de este y le attacha esta última a la entidad "entity_id", en el tipo de componente component_id
-         * En el caso de insertar un componente de un tipo distinto al real de ese component_id, el comporamiento de esta función es indefinido
-         * Ej:
-            * const position pos = position{ vec3{x,y,z}}
-            * insert(position_id, entidad_player_id, pos);
-         * Lanza excepción si el id de la entidad o el componente no están registrados o si ya tiene un componente de ese tippo
-         */
         template <typename T>
         void insert(const component component_id, const entity entity_id, const T &component);
         /**
@@ -444,7 +442,9 @@ namespace tasy {
             std::is_trivially_destructible_v<T>,
             "static error: component type must be trivially destructible"
         );
-        insert<T>(component_id, entity_id, T{component});
+        const auto stored_entity = get_registered_entity(entity_id);
+        auto &storage = find_storage<T>(component_id);
+        storage.template insert<T>(stored_entity.read_index(), component);
     }
     template <typename T, typename... Args>
     inline T &world::emplace(const component component_id, const entity entity_id, Args &&...args) {
@@ -494,13 +494,7 @@ namespace tasy {
     {
         resources.register_identifier(id);
         const auto stored = get_registered_resource(id);
-        resource_store.insert<T>(stored.read_index(), std::move(res));
-    }
-    template <typename T>
-    inline void world::register_resource(const resource id, const T &res) {
-        resources.register_identifier(id);
-        const auto stored = get_registered_resource(id);
-        resource_store.insert<T>(stored.read_index(), res);
+        resource_store.insert<T>(stored.read_index(), std::forward<T>(res));
     }
     template <typename T, typename... Args>
     inline T &world::register_resource(const resource id, Args &&...args) {
