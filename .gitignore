@@ -3,6 +3,7 @@
 **/lib/*
 **/tmp/*
 /dependencies/
+/sdk/cmake/
 
 **/.vscode/*
 **/.vs/*
