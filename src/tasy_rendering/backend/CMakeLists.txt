@@ -108,6 +108,12 @@ project(tasy_rendering_ogre)
         TARGET ${PROJECT_NAME}
         POST_BUILD
         COMMAND ${CMAKE_COMMAND} --install ${ogre_binary_dir} --config $<CONFIG>
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/resources.cfg"
+            "${CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG}/resources.cfg"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/resources.cfg"
+            "${CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE}/resources.cfg"
         COMMENT "Installing Ogre targets (DLLs, media, etc.)"
         USES_TERMINAL
     )
