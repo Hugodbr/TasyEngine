@@ -1,5 +1,6 @@
 #pragma once
 #include <chrono>
+#include <tasy_export.hpp>
 
 namespace tasy {
 	struct chrono {
@@ -8,14 +9,14 @@ namespace tasy {
 		std::chrono::steady_clock::time_point aux;
 		std::chrono::milliseconds elapsed;
 		bool paused;
-		chrono();
+		TASY_MODULE_API chrono();
 
-		void reset();
-		void pause();
-		void resume();
+		TASY_MODULE_API void reset();
+		TASY_MODULE_API void pause();
+		TASY_MODULE_API void resume();
 
-		long long get_time_milliseconds();
-		double get_time_seconds();
+		TASY_MODULE_API long long get_time_milliseconds();
+		TASY_MODULE_API double get_time_seconds();
 	};
 
 	inline std::string format_as_clock_min_sec(long long milliseconds) {
