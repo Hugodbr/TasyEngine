@@ -27,7 +27,6 @@ project(tasy_utility)
             tasy_sparse_set.cpp
             tasy_error.cpp
             tasy_registry.cpp
-            tasy_chrono.cpp
         
         PUBLIC
             FILE_SET ${PROJECT_NAME}_HEADERS
