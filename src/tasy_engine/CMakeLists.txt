@@ -82,7 +82,14 @@ project(tasy_engine)
     
     install(
         DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/tasy_engine_base_assets
-        DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+        DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG}
+        CONFIGURATIONS Debug
+        COMPONENT engine_assets
+    )
+    install(
+        DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/tasy_engine_base_assets
+        DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE}
+        CONFIGURATIONS Release
         COMPONENT engine_assets
     )
 

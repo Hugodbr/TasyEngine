@@ -4,8 +4,8 @@
         {
             "name": "default",
             "hidden": true,
-            "binaryDir": "${sourceDir}/cbuild/${presetName}",
-            "installDir": "${sourceDir}/bin/${presetName}/..",
+            "binaryDir": "${sourceDir}/tmp/${presetName}",
+            "installDir": "${sourceDir}/bin",
             "cacheVariables": {
                 "CMAKE_C_STANDARD": "11",
                 "CMAKE_C_STANDARD_REQUIRED": "ON",
@@ -15,19 +15,7 @@
                 "CMAKE_CXX_STANDARD_REQUIRED": "ON",
                 "CMAKE_CXX_EXTENSIONS": "OFF",
 
-                "CMAKE_RUNTIME_OUTPUT_DIRECTORY": "${sourceDir}/bin/${presetName}",
-                "CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG": "${sourceDir}/bin/${presetName}",
-                "CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE": "${sourceDir}/bin/${presetName}",
-
-                "CMAKE_LIBRARY_OUTPUT_DIRECTORY": "${sourceDir}/lib/bin/${presetName}",
-                "CMAKE_LIBRARY_OUTPUT_DIRECTORY_DEBUG": "${sourceDir}/lib/bin/${presetName}",
-                "CMAKE_LIBRARY_OUTPUT_DIRECTORY_RELEASE": "${sourceDir}/lib/bin/${presetName}",
-
-                "CMAKE_ARCHIVE_OUTPUT_DIRECTORY": "${sourceDir}/lib/bin/${presetName}",
-                "CMAKE_ARCHIVE_OUTPUT_DIRECTORY_DEBUG": "${sourceDir}/lib/bin/${presetName}",
-                "CMAKE_ARCHIVE_OUTPUT_DIRECTORY_RELEASE": "${sourceDir}/lib/bin/${presetName}",
-
-                "CMAKE_VS_DEBUGGER_WORKING_DIRECTORY": "${sourceDir}/bin/${presetName}"
+                "FETCHCONTENT_BASE_DIR": "${sourceDir}/dependencies"
             }
         },
 
@@ -38,6 +26,21 @@
             "architecture": {
                 "value": "x64",
                 "strategy": "external"
+            },
+            "cacheVariables": {
+                "CMAKE_RUNTIME_OUTPUT_DIRECTORY":         "${sourceDir}/bin/x64/Debug",
+                "CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG":   "${sourceDir}/bin/x64/Debug",
+                "CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE": "${sourceDir}/bin/x64/Release",
+
+                "CMAKE_LIBRARY_OUTPUT_DIRECTORY":         "${sourceDir}/lib/x64/Debug",
+                "CMAKE_LIBRARY_OUTPUT_DIRECTORY_DEBUG":   "${sourceDir}/lib/x64/Debug",
+                "CMAKE_LIBRARY_OUTPUT_DIRECTORY_RELEASE": "${sourceDir}/lib/x64/Release",
+
+                "CMAKE_ARCHIVE_OUTPUT_DIRECTORY":         "${sourceDir}/lib/x64/Debug",
+                "CMAKE_ARCHIVE_OUTPUT_DIRECTORY_DEBUG":   "${sourceDir}/lib/x64/Debug",
+                "CMAKE_ARCHIVE_OUTPUT_DIRECTORY_RELEASE": "${sourceDir}/lib/x64/Release",
+
+                "CMAKE_VS_DEBUGGER_WORKING_DIRECTORY": "${sourceDir}/bin/x64/Debug"
             }
         },
         {
@@ -66,15 +69,25 @@
                 "CMAKE_BUILD_TYPE": "Release"
             }
         },
-        
+
 
         {
             "name": "debug-x64",
-            "inherits": ["debug", "x64"]
+            "inherits": ["debug", "x64"],
+            "cacheVariables": {
+                "CMAKE_RUNTIME_OUTPUT_DIRECTORY": "${sourceDir}/bin/x64/Debug",
+                "CMAKE_LIBRARY_OUTPUT_DIRECTORY": "${sourceDir}/lib/x64/Debug",
+                "CMAKE_ARCHIVE_OUTPUT_DIRECTORY": "${sourceDir}/lib/x64/Debug"
+            }
         },
         {
             "name": "release-x64",
-            "inherits": ["release", "x64"]
+            "inherits": ["release", "x64"],
+            "cacheVariables": {
+                "CMAKE_RUNTIME_OUTPUT_DIRECTORY": "${sourceDir}/bin/x64/Release",
+                "CMAKE_LIBRARY_OUTPUT_DIRECTORY": "${sourceDir}/lib/x64/Release",
+                "CMAKE_ARCHIVE_OUTPUT_DIRECTORY": "${sourceDir}/lib/x64/Release"
+            }
         },
         {
             "name": "debug-x86",

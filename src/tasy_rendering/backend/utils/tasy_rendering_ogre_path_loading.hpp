@@ -42,7 +42,7 @@ namespace tasy{
         }
 
         if (!rgm->resourceLocationExists(group, group)) {
-            rgm->addResourceLocation(group, "FileSystem", group, true);
+            rgm->addResourceLocation(group, "FileSystem", group, false);
         }
 
         if (!rgm->isResourceGroupInitialised(group)) {

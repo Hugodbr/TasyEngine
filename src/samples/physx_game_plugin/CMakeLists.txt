@@ -30,12 +30,27 @@ project(physx_game_plugin)
 
     install(
         TARGETS physx_game_plugin
-        LIBRARY DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+        LIBRARY DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG}
+        CONFIGURATIONS Debug
         COMPONENT physx_game_plugin_shared_lib
     )
     install(
-        FILES $<TARGET_PDB_FILE:physx_game_plugin> 
-        DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+        TARGETS physx_game_plugin
+        LIBRARY DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE}
+        CONFIGURATIONS Release
+        COMPONENT physx_game_plugin_shared_lib
+    )
+    install(
+        FILES $<TARGET_PDB_FILE:physx_game_plugin>
+        DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG}
+        CONFIGURATIONS Debug
+        OPTIONAL
+        COMPONENT physx_game_plugin_pdb
+    )
+    install(
+        FILES $<TARGET_PDB_FILE:physx_game_plugin>
+        DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE}
+        CONFIGURATIONS Release
         OPTIONAL
         COMPONENT physx_game_plugin_pdb
     )
@@ -48,3 +63,29 @@ project(physx_game_plugin)
         COMMENT "Installing physx_game_plugin dynamic library and PDB files"
         USES_TERMINAL
     )
+
+
+    # ASSETS---------------------------------------------------------------------
+
+    install(
+        DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../game_example/assets
+        DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG}
+        CONFIGURATIONS Debug
+        COMPONENT physx_game_assets
+    )
+    install(
+        DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../game_example/assets
+        DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE}
+        CONFIGURATIONS Release
+        COMPONENT physx_game_assets
+    )
+
+    add_custom_command(
+        TARGET physx_game_plugin
+        POST_BUILD
+        COMMAND ${CMAKE_COMMAND} --install ${CMAKE_BINARY_DIR} --config $<CONFIG> --component physx_game_assets
+        COMMENT "Installing physx_game_plugin assets folder"
+        USES_TERMINAL
+    )
+
+    #----------------------------------------------------------------------------

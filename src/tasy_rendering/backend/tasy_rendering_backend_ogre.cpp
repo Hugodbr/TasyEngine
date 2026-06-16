@@ -82,6 +82,14 @@ namespace tasy{
             // std::cout << '\n';
         }
 
+        // GPU programs are created in RGN_INTERNAL (OgreShaderProgramManager.cpp:196),
+        // so #include resolution searches OgreInternal. tasy_engine_base_assets is
+        // non-recursive so RTSSamplers.material only appears here — no duplicate sampler.
+        Ogre::ResourceGroupManager::getSingleton().addResourceLocation(
+            "tasy_engine_base_assets/RTShaderLib", "FileSystem",
+            Ogre::ResourceGroupManager::INTERNAL_RESOURCE_GROUP_NAME
+        );
+
         const auto& renderers = root.getAvailableRenderers();
         // for (const auto &rs : renderers) {
         //     std::cout << "[RENDER SYSTEM]: " << rs->getName() << '\n';
