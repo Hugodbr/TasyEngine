@@ -42,18 +42,18 @@ project(ecstasy)
     FetchContent_MakeAvailable(tasy_engine)
     if (${ECSTASY_BUILD_SAMPLES})
         FetchContent_MakeAvailable(
-            game_example
+            # game_example
             ogre_main_loop sdl_main_loop tasy_music
             # physx_main_loop
-            # physx_game_plugin
+            physx_game_plugin
         )
         set_target_properties(
-            game_plugin
+            # game_plugin
             ogre_main_loop
             sdl_main_loop
             tasy_music
             # physx_main_loop
-            # physx_game_plugin
+            physx_game_plugin
             PROPERTIES
                 FOLDER "TasySampleTargets"
         )
@@ -68,9 +68,9 @@ project(ecstasy)
     if (${ECSTASY_BUILD_SAMPLES})
         add_dependencies(
             ${PROJECT_NAME}
-            game_plugin
+            # game_plugin
             ogre_main_loop sdl_main_loop tasy_music
             # physx_main_loop
-            # physx_game_plugin
+            physx_game_plugin
         )
     endif()

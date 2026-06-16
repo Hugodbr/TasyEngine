@@ -56,7 +56,7 @@ project(tasy_compile_options)
     endif()
     
 
-    if (CMAKE_BUILD_TYPE STREQUAL "Release")
+    if (CMAKE_BUILD_TYPE STREQUAL "Debug")
         include(CheckCXXCompilerFlag)
         include(CheckLinkerFlag)
 

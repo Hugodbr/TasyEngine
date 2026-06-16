@@ -72,6 +72,9 @@ namespace tasy{
                 // std::cout << "\tLocation Type - " << type_name << '\n';
                 // std::cout << "\tArchitecture Name - " << architecture_name << '\n';
                 
+                if (!std::filesystem::exists(architecture_name)) {
+                    continue;
+                }
                 Ogre::ResourceGroupManager::getSingleton().addResourceLocation(
                     architecture_name, type_name, section_name
                 );

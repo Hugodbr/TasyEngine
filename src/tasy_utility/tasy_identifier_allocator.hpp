@@ -17,7 +17,7 @@
  * How to use.
     * identifier_allocator<identifier_type> id_allocator;
     * int id1 = id_allocator.allocate(). //Get a new valid identifier
-    * id_allocator.free(id1). //Free the identifier when is no longer useful
+    * id_allocator.deallocate(id1). //Free the identifier when is no longer useful
  * -------------------------------------------------------------------------------------------------------------------------------------------------
 */
 
@@ -45,10 +45,10 @@ namespace tasy {
         /**
          * Marks as unused an identifier previously returned by tasy::identifier_allocator::allocate()
          * After a call to this function allocate will be able to return that id again.
-         * 
+         *
          * Will throw if id is not in use
          */
-        void free(const identifier_type id);
+        void deallocate(const identifier_type id);
     };
     
     template <typename Identifier>
@@ -95,7 +95,7 @@ namespace tasy {
         }
     }
     template <typename Identifier>
-    inline void identifier_allocator<Identifier>::free(const identifier_type id) {
+    inline void identifier_allocator<Identifier>::deallocate(const identifier_type id) {
         const typename identifier_type::value_type index = id.read_index();
         identifier_type &first = identifiers.at(index);
         if (is_identifier_invalid(first)) tasy_unlikely {

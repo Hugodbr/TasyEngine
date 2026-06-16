@@ -382,7 +382,7 @@ namespace tasy {
         tasy::debugbreak_fail_if(pan >= panels.size(), "Panel accessed does not exist");
         tasy::debugbreak_fail_if(ui_elems_storage.get_n_elems_in_scene(pan)!=0, "Panel accessed contains elemes, they need to be erased first");
 
-        panel_allocator.free(panel);
+        panel_allocator.deallocate(panel);
         overlay_manager->destroy(panels.at(pan));
         panels.at(pan) = nullptr;
         --z_order_current;
@@ -397,7 +397,7 @@ namespace tasy {
             "Panel accessed contains elemes ({}), they need to be erased first"
         );
 
-        panel_allocator.free(panel);
+        panel_allocator.deallocate(panel);
         overlay_manager->destroy(panels.at(pan));
         panels.at(pan) = nullptr;
         --z_order_current;

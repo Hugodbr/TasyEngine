@@ -1,10 +1,13 @@
-#include "tasy_engine.hpp"
-#include "tasy_error.hpp"
-#include <cstdlib>
-
 #ifdef _DEBUG
 #define _CRTDBG_MAP_ALLOC
+#include <stdlib.h>
 #include <crtdbg.h>
+#endif
+
+#include "tasy_engine.hpp"
+#include "tasy_error.hpp"
+
+#ifdef _DEBUG
 
 struct CrtMemoryLeakChecker
 {

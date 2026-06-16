@@ -57,7 +57,7 @@ nivel["MiJugador"] = {
         -- world_image = Image2d.new("assets/2D/stone_bricks.png"),
         -- prueba de audio
         -- speaker = Speaker.new("sound.wav")
-        rendering_entity_descriptor_aabb = RenderingEntityDescriptorAABB.MakeRenderingEntityDescriptor("Sinbad.mesh")
+        rendering_entity_descriptor_aabb = RenderingEntityDescriptorAABB.MakeRenderingEntityDescriptorAABB("Sinbad.mesh")
     }
 }
 return nivel

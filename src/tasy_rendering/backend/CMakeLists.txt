@@ -45,15 +45,11 @@ project(tasy_rendering_ogre)
     )
     target_link_libraries(${PROJECT_NAME} PUBLIC tasy_utility)
     add_dependencies(
-        ${PROJECT_NAME} 
-        OgreBites 
-        OgreVolume 
-        DefaultSamples 
-        SampleBrowser
+        ${PROJECT_NAME}
         Plugin_ParticleFX
     )
     set_target_properties(
-        OgreMain OgreRTShaderSystem OgreGLSupport RenderSystem_GL RenderSystem_GL3Plus Codec_STBI OgreOverlay OgreVolume DefaultSamples SampleBrowser Plugin_ParticleFX
+        OgreMain OgreRTShaderSystem OgreGLSupport RenderSystem_GL RenderSystem_GL3Plus Codec_STBI OgreOverlay Plugin_ParticleFX
         PROPERTIES
             FOLDER OgreTargets
     )

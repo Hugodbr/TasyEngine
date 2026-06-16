@@ -143,7 +143,7 @@ namespace tasy {
         }
         tasy::expect_never(still_registered);
 
-        allocator.free(identifier);
+        allocator.deallocate(identifier);
     }
 
     template <typename I>
