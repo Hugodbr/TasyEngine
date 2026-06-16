@@ -17,7 +17,7 @@
  */
 
 namespace tasy {
-    struct TASY_MODULE_API storage {
+    struct storage {
         using flags_underlying_type = std::uint8_t;
         enum flags : flags_underlying_type {
             flags_none = 0ull,
@@ -38,10 +38,10 @@ namespace tasy {
         std::size_t component_size{invalid_component_size};
         flags_underlying_type flags{flags::flags_none};
 
-        const container &acquire() const;
-        container &acquire_mut();
+        TASY_MODULE_API const container &acquire() const;
+        TASY_MODULE_API container &acquire_mut();
 
-        void destroy_raw();
+        TASY_MODULE_API void destroy_raw();
         template <typename T>
         void destroy();
 
@@ -67,12 +67,12 @@ namespace tasy {
         template <typename T>
         bool erase_ok(const container::key_t entity);
 
-        void erase_raw(const container::key_t entity);
-        bool erase_raw_ok(const container::key_t entity);
+        TASY_MODULE_API void erase_raw(const container::key_t entity);
+        TASY_MODULE_API bool erase_raw_ok(const container::key_t entity);
 
-        bool has(const container::key_t entity) const;
+        TASY_MODULE_API bool has(const container::key_t entity) const;
 
-        std::size_t size() const; 
+        TASY_MODULE_API std::size_t size() const;
     };
 
     template <typename T>

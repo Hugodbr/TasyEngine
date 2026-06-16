@@ -14,7 +14,7 @@
 #include "tasy_export.hpp"
 
 namespace tasy {
-struct TASY_MODULE_API any_sparse_set{
+struct any_sparse_set{
     using index_t = size_t;
     using key_t = size_t;
     inline static constexpr key_t UNUSED = key_t{
@@ -38,7 +38,7 @@ protected:
      * Extend the capacity of this structure to hold totalCapacity elements
      * Asserts that newTotalCapacity is greater than data.allocation_size
      */
-    void extend_to_fit(key_t totalCapacity);
+    TASY_MODULE_API void extend_to_fit(key_t totalCapacity);
 public:
     const any_vector &get_values() const {
         return data;
@@ -124,7 +124,7 @@ public:
 
     template <typename T>
     void destroy();
-    void destroy_unchecked();
+    TASY_MODULE_API void destroy_unchecked();
 
     //MODIFIERS---------------------------------------------------
     /**
@@ -197,8 +197,8 @@ public:
     template <class T>
     bool erase_ok(const any_sparse_set::key_t key);
 
-    void erase_raw(const any_sparse_set::key_t key, const std::size_t size);
-    bool erase_raw_ok(const any_sparse_set::key_t key, const std::size_t size);
+    TASY_MODULE_API void erase_raw(const any_sparse_set::key_t key, const std::size_t size);
+    TASY_MODULE_API bool erase_raw_ok(const any_sparse_set::key_t key, const std::size_t size);
 
     /**
      * Exchanges the contents of the container with those of other. Does not invoke any move, copy, or swap operations on individual elements.
@@ -277,7 +277,7 @@ public:
     /**
      * Returns true if an element with the given key exists in the container
      */
-    bool contains(const key_t key) const;
+    TASY_MODULE_API bool contains(const key_t key) const;
 };
 
 template <typename T>

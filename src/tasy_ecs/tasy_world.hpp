@@ -66,7 +66,7 @@ namespace tasy {
         invalid_mismatched
     };
 
-    struct TASY_MODULE_API world {
+    struct world {
         /**
          * Contains one element in the sparse set for each component that has been registered
          * storage is a type that contains a sparse set. So this is efectively a sparse set of sparse sets
@@ -100,40 +100,40 @@ namespace tasy {
          */
         registry<resource_id> resources{};
 
-        void destroy_storages_raw();
-        void destroy_raw();
+        TASY_MODULE_API void destroy_storages_raw();
+        TASY_MODULE_API void destroy_raw();
 
         /**
          * Devuelve un identificador único y libre para una nueva entidad
          */
-        entity allocate_entity();
+        TASY_MODULE_API entity allocate_entity();
         /**
          * "id" de este método requiere un identificador libre de entidad, facilmente adquirible con la función tasy::world::allocate_entity()
          * Al llamara a esta función con dicho id se podrá considerar a la entidad como viva y modificar o ver sus componentes
          */
-        void register_entity(const entity id);
+        TASY_MODULE_API void register_entity(const entity id);
         /**
          * TODO: ESTA FUNCIÓN ESTA INCOMPLETA, NO HA SIDO TERMINADA DE IMPLEMENTAR
-         * Para marcar una entidad como muerta usaremos esta función con el id de dicha entidad. 
+         * Para marcar una entidad como muerta usaremos esta función con el id de dicha entidad.
          * Después de la llamada a esta función dicho id de entidad deja de ser valido y al usarlo saltará un error
          * Esta función no libera el identificador de entidad para que pueda volver a ser usado. Pues para esto hay que llamar a free_entity
          */
-        void unregister_entity(const entity id);
+        TASY_MODULE_API void unregister_entity(const entity id);
         /**
          * Esta función libera el identificador de entidad dado para que una nueva entidad pueda hacer uso de él.
          * Es obligatorio usar unregister_entity(id) con el mismo id de esta función. De otra manera los componentes de la entidad a deregistrar no se borrarán.
          * Lo que causaría comportamiento indefinido, como por ejemplo que una entidad recien creada tenga los componentes de la anterior entidad que vivió con su mismo id
          */
-        void free_entity(const entity id);
+        TASY_MODULE_API void free_entity(const entity id);
 
-        entity_valid_result is_entity_valid(const entity id) const;
+        TASY_MODULE_API entity_valid_result is_entity_valid(const entity id) const;
 
         /**
          * Devuelve un identificador único y libre para un componente.
          */
-        component allocate_component();
-        
-        void register_component_sized(const component id, const std::size_t component_size);
+        TASY_MODULE_API component allocate_component();
+
+        TASY_MODULE_API void register_component_sized(const component id, const std::size_t component_size);
         /**
          * Para poder usar un componente primero hay que registrar ese tippo de componente con esta función.
          * El parametro que recibe es un id de componente que esté libre, facilmente obtenible con la función allocate_component()
@@ -146,24 +146,24 @@ namespace tasy {
          * Esto puede ser útil por ejemplo, para tener dos bandos cada uno con armas que pueden ser iguales o distintas pero todas con {daño y alcance}. Por debajo todas las armas son la misma estructura de datos. 
          * Pero podríamos iterar todas las entidades con armas de un bando. Así, separar las entidades en dos bandos al tener dos component_id distintos es trivial
          */
-        void register_component(const component id);
+        TASY_MODULE_API void register_component(const component id);
         /**
          * Hay que llamar a esta función cuando ya no se planee usar más veces el componente con el id dado.
          * Al hacerlo se eliminarán los componentes de este tipo de todas las entidades y el identificador de componente "id" dejará de ser valido
          * De forma que lanzará error al intentar usarlo como argumento en alguna otra función.
          * Esta función no hace que el id pueda volver a ser usado por otra entidad distinta. Para eso hay que llamar a la función free_component
          */
-        void unregister_component(const component id);
+        TASY_MODULE_API void unregister_component(const component id);
         /**
          * Hace que un identificador de componente que necesariamente ha sido deregistrado con la función "unregister_component(id)" pueda volver a ser usado por otro nuevo componente
          */
-        void free_component(const component id);
+        TASY_MODULE_API void free_component(const component id);
 
         /**
          * Obtiene un identificador único libre para un nuevo recurso. Esta llamado no crea un recurso, ni reserva memoria ni absolutamente nada que modifique el estado de este struct
          * Tan solo devuelve un identificador que este libre, ni siquiera lo marca como ocupado. Eso es cosa de la función register_resource
          */
-        resource allocate_resource();
+        TASY_MODULE_API resource allocate_resource();
         /**
          * recibe como argumento un identificador de recurso único y lo convierte en un recurso valido. A partir de la llamada a esta función se puede almacenar, ver y modificar
          * un recurso con el id aportado
@@ -175,11 +175,11 @@ namespace tasy {
         /**
          * A partir de esta llamada el resource_id pasado como argumento deja de ser valido, se elimina el recurso con dicho id. Y hacer llamadas con dicho resource_di resultará en un error
          */
-        void unregister_resource(const resource id);
+        TASY_MODULE_API void unregister_resource(const resource id);
         /**
          * A partir de esta llamada el recource id previamente deregistrado con unregister_resource puede ser asignado de nuevo a otro recurso distinto a partir de allocate_resource
          */
-        void free_resource(const resource id);
+        TASY_MODULE_API void free_resource(const resource id);
 
 
         /**
@@ -319,9 +319,9 @@ namespace tasy {
         template <typename T>
         auto find_resource_ok(const resource resource_id) const -> std::optional<std::reference_wrapper<const T>>;
 
-		bool has_component(const entity, const component component_id) const;
+        TASY_MODULE_API bool has_component(const entity, const component component_id) const;
 
-        size_t get_number_of_components() const;
+        TASY_MODULE_API size_t get_number_of_components() const;
 
         /**
          * Devuelve el identificador actualizado de una entidad. Es importante llamar a esta función después de registrar o modificar a una entidad
@@ -329,21 +329,21 @@ namespace tasy {
          * Esto es así, porque después de registrarlos o modificarlos varios flags contenidos en tasy::entity_id pueden haber cambiado, 
          * y el id dejaría de corresponderse con el real
          */
-        tasy::entity_id get_registered_entity(const entity id) const;
+        TASY_MODULE_API tasy::entity_id get_registered_entity(const entity id) const;
         /**
          * Devuelve el identificador actualizado de un componente. Es importante llamar a esta función después de registrar o modifcar un componente
          * Al hacerlo actualizamos el id que nos pudiese haber dado el allocate.
-         * Esto es así, porque después de registrarlos o modificarlos varios flags contenidos en tasy::component_id pueden haber cambiado, 
+         * Esto es así, porque después de registrarlos o modificarlos varios flags contenidos en tasy::component_id pueden haber cambiado,
          * y el id dejaría de corresponderse con el real
          */
-        tasy::component_id get_registered_component(const component id) const;
+        TASY_MODULE_API tasy::component_id get_registered_component(const component id) const;
         /**
          * Devuelve el identificador actualizado de un resource. Es importante llamar a esta función después de registrar o modificar un resource
          * Al hacerlo actualizamos el id que nos pudiese haber dado el allocate.
-         * Esto es así, porque después de registrarlos o modificarlos varios flags contenidos en tasy::resource_id pueden haber cambiado, 
+         * Esto es así, porque después de registrarlos o modificarlos varios flags contenidos en tasy::resource_id pueden haber cambiado,
          * y el id dejaría de corresponderse con el real
          */
-        tasy::resource_id get_registered_resource(const resource id) const;
+        TASY_MODULE_API tasy::resource_id get_registered_resource(const resource id) const;
 
         /**
          * Permite iterar todas las entidades que contengan todos los componentes especificados en la plantilla.

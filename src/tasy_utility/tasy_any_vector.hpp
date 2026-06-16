@@ -10,6 +10,7 @@
 
 #include "tasy_error.hpp"
 #include "tasy_type_traits.hpp"
+#include "tasy_export.hpp"
 
 namespace tasy {
 
@@ -145,7 +146,7 @@ namespace tasy {
          * Expected to destroy elements (if any) and release the allocation.
          * Actual definition is outside this header.
          */
-        ~any_vector();
+        TASY_MODULE_API ~any_vector();
 
         /**
          * destroy_unchecked()
@@ -154,7 +155,7 @@ namespace tasy {
          * Use this only when you know elements are already destroyed,
          * or the stored type is trivially destructible and you intentionally skip it.
          */
-        void destroy_unchecked();
+        TASY_MODULE_API void destroy_unchecked();
 
         /**
          * destroy<T>()
@@ -195,8 +196,8 @@ namespace tasy {
          * Transfer ownership of the raw allocation and sizes.
          * Definitions are outside this header.
          */
-        any_vector &operator=(any_vector &&other);
-        any_vector(any_vector &&other) noexcept;
+        TASY_MODULE_API any_vector &operator=(any_vector &&other);
+        TASY_MODULE_API any_vector(any_vector &&other) noexcept;
 
         // RESERVATION / CAPACITY MANAGEMENT -------------------------------------------------
 
