@@ -119,7 +119,10 @@ project(tasy_engine)
             INTERFACE_COMPILE_FEATURES    \"cxx_std_20\"
             INTERFACE_COMPILE_DEFINITIONS \"TASY_API_IMPORT=true\"
             INTERFACE_INCLUDE_DIRECTORIES \"$<TARGET_PROPERTY:tasy_engine,INTERFACE_INCLUDE_DIRECTORIES>\"
-            INTERFACE_LINK_LIBRARIES      \"\$<\$<CONFIG:Debug>:${CMAKE_ARCHIVE_OUTPUT_DIRECTORY_DEBUG}/lua-5.4.4_d.lib>\$<\$<CONFIG:Release>:${CMAKE_ARCHIVE_OUTPUT_DIRECTORY_RELEASE}/lua-5.4.4.lib>\"
+        )
+        set_target_properties(ECStasy::tasy_engine PROPERTIES
+            INTERFACE_LINK_LIBRARIES_DEBUG   \"${CMAKE_ARCHIVE_OUTPUT_DIRECTORY_DEBUG}/lua-5.4.4_d.lib\"
+            INTERFACE_LINK_LIBRARIES_RELEASE \"${CMAKE_ARCHIVE_OUTPUT_DIRECTORY_RELEASE}/lua-5.4.4.lib\"
         )
         "
     )
