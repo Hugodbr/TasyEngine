@@ -58,11 +58,11 @@ function(fmod_copy_dlls target)
             COMMAND
                 ${CMAKE_COMMAND} -E copy_if_different
                 "${FMOD_ROOT}/core/lib/${fmod_architecture}/fmod.dll"
-                ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+                $<IF:$<CONFIG:Debug>,${CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG},${CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE}>
             COMMAND
                 ${CMAKE_COMMAND} -E copy_if_different
                 "${FMOD_ROOT}/studio/lib/${fmod_architecture}/fmodstudio.dll"
-                ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+                $<IF:$<CONFIG:Debug>,${CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG},${CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE}>
             COMMENT "Copying FMOD and FMOD Studio DLLs to output directory"
             USES_TERMINAL
         )
