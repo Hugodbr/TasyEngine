@@ -1,3 +1,0 @@
-table = {
-}
-return table;
