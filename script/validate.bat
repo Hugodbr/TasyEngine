@@ -11,14 +11,6 @@ if "%~1"=="" (
     exit 1
 )
 
-if "%~2"=="" (
-    echo Error: No configuration parameter is given . . .
-    echo     Usage: validate.bat [platform] [configuration]
-    echo     Example: validate.bat x64 Debug
-    pause
-    exit 1
-)
-
 :: now ensure that they match exactly the keywords (CASE SENSITIVE):
 :: platform: x64, x86
 :validate_match
@@ -33,6 +25,13 @@ if "%~1" == "x64" (
     pause
     exit 1
 )
+echo -- [validate.bat] Validated platform: %PLATFORM%
+
+:: configuration is optional: configure.bat only validates the platform, since
+:: cmake --preset configures all configs of the multi-config generator at once.
+if "%~2"=="" (
+    exit /b 0
+)
 
 if "%~2" == "Debug" (
     set "CONFIG=Debug"
@@ -46,5 +45,4 @@ if "%~2" == "Debug" (
     exit 1
 )
 
-echo -- [validate.bat] Validated platform: %PLATFORM%
 echo -- [validate.bat] Validated configuration: %CONFIG%

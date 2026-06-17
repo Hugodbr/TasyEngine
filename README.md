@@ -19,7 +19,7 @@ A C++ game engine built around an Entity Component System (ECS) architecture.
 
 ### Option A — Visual Studio (recommended)
 
-Run `tasy_engine.bat` from the root of the repository. It will configure the project and open the Visual Studio solution automatically.
+Run `tasy_engine.bat` from the root of the repository. It builds the engine in both Debug and Release, then opens the Visual Studio solution automatically.
 
 Press **F5** to build and run.
 
@@ -43,6 +43,14 @@ cmake --build --preset msvc-x64
 ```
 
 > The first configure takes a long time as it downloads and builds all dependencies (Ogre3D, PhysX, SDL3, Lua).
+
+---
+
+## AddressSanitizer
+
+Debug builds are instrumented with [AddressSanitizer](https://learn.microsoft.com/en-us/cpp/sanitizers/asan) automatically (catches heap/stack buffer overflows, use-after-free, and similar memory errors). Release builds are never instrumented. This applies to the engine's own modules; whether the consuming game DLL is also instrumented is controlled by that project's own `ENABLE_ASAN` option.
+
+> MSVC's AddressSanitizer does not support leak detection on Windows — it only catches memory *errors*, not "this allocation was never freed."
 
 ---
 
