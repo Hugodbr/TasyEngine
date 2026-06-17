@@ -102,12 +102,11 @@ namespace tasy {
 
         pointer_type result{};
         const bool gather_ok = gather(it, offset, result, std::index_sequence_for<Ts...>{});
-        if (gather_ok) tasy_likely {
-            tasy::expect_always(gather_ok);
-            return result;
-        } else {
+        if (!gather_ok) {
             tasy::debugbreak_fail_message("error: attempt to dereference non-dereferenciable iterator in call to view_iterator_gather_dyn_ptr_ok<Ts...>()");
         }
+        tasy::expect_always(gather_ok);
+        return result;
     }
     template <typename ...Ts>
     auto view_iterator_gather_dyn_ok(
@@ -137,18 +136,16 @@ namespace tasy {
             std::ref(tasy::dangling_mut<tasy::remove_cvref_t<Ts>>())...
         };
         const bool gather_ok = gather(it, offset, result, std::index_sequence_for<Ts...>{});
-        if (gather_ok) tasy_likely {
-            tasy::expect_always(gather_ok);
-            return[]<std::size_t ...Is>(deref_wrap_type && wrapped, std::index_sequence<Is...>) {
-                return std::make_tuple(
-                    std::cref(std::get<0>(wrapped)),
-                    std::ref(std::get<Is + 1ull>(wrapped))...
-                );
-            }(std::move(result), std::index_sequence_for<Ts...>{});
-        } else {
+        if (!gather_ok) {
             tasy::debugbreak_fail_message("error: attempt to dereference non-dereferenciable iterator in call to view_iterator_gather_dyn_ok<Ts...>()");
         }
-        
+        tasy::expect_always(gather_ok);
+        return[]<std::size_t ...Is>(deref_wrap_type && wrapped, std::index_sequence<Is...>) {
+            return std::make_tuple(
+                std::cref(std::get<0>(wrapped)),
+                std::ref(std::get<Is + 1ull>(wrapped))...
+            );
+        }(std::move(result), std::index_sequence_for<Ts...>{});
     }
     template <typename ...Ts>
     auto view_iterator_gather_dyn(const typename view<Ts...>::iterator &it, std::ptrdiff_t offset) ->
