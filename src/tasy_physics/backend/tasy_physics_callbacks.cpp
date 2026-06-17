@@ -48,7 +48,9 @@ namespace tasy {
 		// Trigger shapes only report overlap begin/end
 		if (physx::PxFilterObjectIsTrigger(attributes0) || physx::PxFilterObjectIsTrigger(attributes1))
 		{
-			pairFlags = physx::PxPairFlag::eNOTIFY_TOUCH_FOUND | physx::PxPairFlag::eNOTIFY_TOUCH_LOST;
+			pairFlags = physx::PxPairFlag::eNOTIFY_TOUCH_FOUND
+				| physx::PxPairFlag::eNOTIFY_TOUCH_LOST
+				| physx::PxPairFlag::eDETECT_DISCRETE_CONTACT;
 			return physx::PxFilterFlag::eDEFAULT;
 		}
 
