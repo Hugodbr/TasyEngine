@@ -114,6 +114,12 @@ project(tasy_rendering_ogre)
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${CMAKE_CURRENT_SOURCE_DIR}/resources.cfg"
             "${CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE}/resources.cfg"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${ogre_binary_dir}/inst/bin/plugins.cfg"
+            "${CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG}/plugins.cfg"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${ogre_binary_dir}/inst/bin/plugins.cfg"
+            "${CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE}/plugins.cfg"
         COMMENT "Installing Ogre targets (DLLs, media, etc.)"
         USES_TERMINAL
     )
