@@ -1,7 +1,13 @@
+#ifdef _DEBUG
+#define _CRTDBG_MAP_ALLOC
+#include <crtdbg.h>
+#endif
+
 #include "tasy_engine.hpp"
 #include "tasy_error.hpp"
 #include <cstdlib>
 
+#ifdef _DEBUG
 namespace {
     struct CrtLeakChecker {
         CrtLeakChecker() {
@@ -20,6 +26,7 @@ namespace {
         }
     } g_crtLeakChecker;
 }
+#endif
 
 int main() {
 
@@ -90,7 +97,5 @@ int main() {
     }
 
     while (tasy::engine::get_engine().update()) {}
-    //auto ret = tasy::engine::get_engine().cleanup();
-    //
     return tasy::engine::release() ? EXIT_SUCCESS : EXIT_FAILURE;
 }
