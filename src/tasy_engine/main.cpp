@@ -1,28 +1,31 @@
 #ifdef _DEBUG
 #define _CRTDBG_MAP_ALLOC
-#include <stdlib.h>
 #include <crtdbg.h>
 #endif
 
 #include "tasy_engine.hpp"
 #include "tasy_error.hpp"
+#include <cstdlib>
 
 #ifdef _DEBUG
+namespace {
+    struct CrtLeakChecker {
+        CrtLeakChecker() {
+            // Asegura que el debug-heap esté activado y que se haga dump al terminar
+            int flags = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);
+            flags |= _CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF;
+            _CrtSetDbgFlag(flags);
 
-struct CrtMemoryLeakChecker
-{
-    CrtMemoryLeakChecker()
-    {
-        _CrtSetDbgFlag(
-            _CRTDBG_ALLOC_MEM_DF |
-            _CRTDBG_LEAK_CHECK_DF
-        );
-        // Break on allocation number 123
-        //_CrtSetBreakAlloc(43137);
-    }
-};
+            // Hace que los reportes CRT vayan al Output de Visual Studio (Debug)
+            _CrtSetReportMode(_CRT_WARN, _CRTDBG_MODE_DEBUG);
+            _CrtSetReportMode(_CRT_ERROR, _CRTDBG_MODE_DEBUG);
+            _CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_DEBUG);
 
-static CrtMemoryLeakChecker g_crtMemoryLeakChecker;
+            // Para depurar una asignación concreta: cuando conozcas el número de bloque, descomenta y ponlo.
+            //_CrtSetBreakAlloc(3554); // break on the earliest reported leak
+        }
+    } g_crtLeakChecker;
+}
 #endif
 
 int main() {
