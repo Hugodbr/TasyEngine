@@ -35,7 +35,10 @@ void tasy::lua_user::load_level(tasy::engine* engine, const std::string& level)
     for (int i = 1; i <= (int)nivel_data.size(); i++) {
         sol::object entry_obj = nivel_data[i];
         if (!entry_obj.valid() || !entry_obj.is<sol::table>()) continue;
-        std::cout << "Loading Entity: " << i << '\n';
+
+        #ifdef _DEBUG
+        // std::cout << "Loading Entity: " << i << '\n';
+        #endif
 
         sol::table entry = entry_obj.as<sol::table>();
 
@@ -152,7 +155,11 @@ tasy::entity tasy::lua_user::instantiate(tasy::engine* engine, const std::string
     for (int i = 0; i < level; ++i) {
         std::cout << "    ";
     }
-    std::cout << "Loading prefab : \n";
+
+    #ifdef _DEBUG
+    // std::cout << "Loading prefab : \n";
+    #endif
+    
     sol::table prefab = lua_state.value().script_file(path);
     tasy::entity entity = engine->create_entity();
 
