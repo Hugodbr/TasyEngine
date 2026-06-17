@@ -303,7 +303,9 @@ namespace tasy{
         auto entity = entity_storage.get_elem(ent);
         auto entity_animations = animation_storage.find(entity);
         if (entity_animations == animation_storage.end()) {
-            std::cout << "WARNING: Stopping all animations of entity with no animations. You sure, yout should be calling this?\n";
+            #ifdef _DEBUG
+            // std::cout << "WARNING: Stopping all animations of entity with no animations. You sure, yout should be calling this?\n";
+            #endif // _DEBUG
             return;
         }
         for (auto& anim : entity_animations->second) {

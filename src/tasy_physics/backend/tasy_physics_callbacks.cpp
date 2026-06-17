@@ -54,6 +54,10 @@ namespace tasy {
 			| physx::PxPairFlag::eNOTIFY_TOUCH_PERSISTS   // Call onContact for each simulation step while the contact persists
 			| physx::PxPairFlag::eNOTIFY_CONTACT_POINTS;  // Call onContact for each contact point with per-point data
 
+		// PhysX cannot resolve contacts between two kinematic actors
+		if (physx::PxFilterObjectIsKinematic(attributes0) && physx::PxFilterObjectIsKinematic(attributes1))
+			pairFlags &= ~physx::PxPairFlag::eSOLVE_CONTACT;
+
 		return physx::PxFilterFlag::eDEFAULT; // Use default filtering behavior applying the above pairFlags
 	}
 
