@@ -44,7 +44,10 @@ namespace tasy {
             for (int i = 0; i < level; ++i) {
                 std::cout << "    ";
             }
-            std::cout << "comp_name: " + comp_name + "\n";
+
+            #ifdef _DEBUG
+            // std::cout << "comp_name: " + comp_name + "\n";
+            #endif
 
             // Lo buscamos directamente en el mapa O(1)
             auto it = parsers.find(comp_name);
