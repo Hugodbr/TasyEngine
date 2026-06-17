@@ -45,6 +45,13 @@ namespace tasy {
 		-> provides detailed contact information (position, normal, impulse, etc.).
 		*/
 
+		// Trigger shapes only report overlap begin/end
+		if (physx::PxFilterObjectIsTrigger(attributes0) || physx::PxFilterObjectIsTrigger(attributes1))
+		{
+			pairFlags = physx::PxPairFlag::eNOTIFY_TOUCH_FOUND | physx::PxPairFlag::eNOTIFY_TOUCH_LOST;
+			return physx::PxFilterFlag::eDEFAULT;
+		}
+
 		// all initial and persisting reports for everything, with per-point data
 		// pairFlags is set to all options bellow using bitwise OR operator '|'
 		pairFlags = physx::PxPairFlag::eSOLVE_CONTACT
