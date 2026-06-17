@@ -16,8 +16,9 @@ namespace {
             flags |= _CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF;
             _CrtSetDbgFlag(flags);
 
-            // Hace que los reportes CRT vayan al Output de Visual Studio (Debug)
-            _CrtSetReportMode(_CRT_WARN, _CRTDBG_MODE_DEBUG);
+            // Hace que los reportes CRT vayan al Output de Visual Studio (Debug) y a stderr
+            _CrtSetReportMode(_CRT_WARN, _CRTDBG_MODE_DEBUG | _CRTDBG_MODE_FILE);
+            _CrtSetReportFile(_CRT_WARN, _CRTDBG_FILE_STDERR);
             _CrtSetReportMode(_CRT_ERROR, _CRTDBG_MODE_DEBUG);
             _CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_DEBUG);
 
@@ -99,5 +100,15 @@ int main() {
     }
 
     while (tasy::engine::get_engine().update()) {}
-    return tasy::engine::get_engine().release() ? EXIT_SUCCESS : EXIT_FAILURE;
+    const bool released_ok = tasy::engine::get_engine().release();
+
+#ifdef _DEBUG
+    if (_CrtDumpMemoryLeaks()) {
+        std::cerr << "[main] _CrtDumpMemoryLeaks: leaks detected (see report above)\n";
+    } else {
+        std::cerr << "[main] _CrtDumpMemoryLeaks: no leaks detected\n";
+    }
+#endif
+
+    return released_ok ? EXIT_SUCCESS : EXIT_FAILURE;
 }
