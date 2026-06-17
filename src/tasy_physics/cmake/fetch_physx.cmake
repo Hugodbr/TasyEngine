@@ -127,14 +127,18 @@ function(tasy_fetch_physx)
         SOURCE_DIR physx_source_dir
         BINARY_DIR physx_binary_dir
     )
+    # FetchContent_GetProperties() returns custom BINARY_DIR values verbatim (it only
+    # canonicalizes its own default-named dirs), so a relative value here would make the
+    # later file(GLOB ${physx_binary_dir}/*.sln) checks resolve against the wrong directory.
+    if (NOT IS_ABSOLUTE "${physx_binary_dir}")
+        get_filename_component(physx_binary_dir "${physx_binary_dir}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_BINARY_DIR}")
+    endif()
 
 
     file(TO_NATIVE_PATH "${physx_source_dir}/${ARG_FETCH_PHYSX_PACKMAN_PACKAGES_PATH}" pm_packages_root)
-    message(STATUS "Modifying PM_PACKAGES_ROOT to '${pm_packages_root}'.")
-    execute_process(
-        COMMAND setx PM_PACKAGES_ROOT "${pm_packages_root}"
-        COMMAND_ERROR_IS_FATAL ANY        
-    )
+    message(STATUS "Setting PM_PACKAGES_ROOT to '${pm_packages_root}' for this configure run.")
+    # Scoped to this CMake process
+    set(ENV{PM_PACKAGES_ROOT} "${pm_packages_root}")
 
 
     set(presets_source "${CMAKE_CURRENT_SOURCE_DIR}/cmake/physx_presets")

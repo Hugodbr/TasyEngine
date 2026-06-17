@@ -104,6 +104,33 @@ project(tasy_engine)
         USES_TERMINAL
     )
 
+    # When ASan is enabled (Debug builds, see tasy_compile_options), the exe/DLLs depend on
+    # the ASan dynamic runtime DLL that ships with the MSVC toolchain. It isn't on PATH by
+    # default outside a Developer Command Prompt, so copy it next to tasy_engine.exe.
+    if (MSVC)
+        get_filename_component(_tasy_msvc_bin_dir "${CMAKE_CXX_COMPILER}" DIRECTORY)
+        # Copy both the release and debug ASan dynamic runtimes: which one is actually
+        # needed depends on the /MD vs /MDd CRT linkage of each ASan-instrumented module
+        # (the engine and the game DLL aren't guaranteed to pick the same one).
+        foreach(_tasy_asan_variant "clang_rt.asan_dynamic-x86_64.dll" "clang_rt.asan_dbg_dynamic-x86_64.dll")
+            set(_tasy_asan_runtime_dll "${_tasy_msvc_bin_dir}/${_tasy_asan_variant}")
+            if (EXISTS "${_tasy_asan_runtime_dll}")
+                add_custom_command(
+                    TARGET tasy_engine
+                    POST_BUILD
+                    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "${_tasy_asan_runtime_dll}"
+                        "$<TARGET_FILE_DIR:tasy_engine>"
+                    COMMENT "Copying AddressSanitizer runtime DLL: ${_tasy_asan_variant}"
+                    USES_TERMINAL
+                )
+            endif()
+        endforeach()
+        unset(_tasy_msvc_bin_dir)
+        unset(_tasy_asan_runtime_dll)
+        unset(_tasy_asan_variant)
+    endif()
+
     file(GENERATE
         OUTPUT "${TASY_SOURCE_DIRECTORY}/sdk/cmake/ECStasyConfig.cmake"
         CONTENT
