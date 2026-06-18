@@ -35,7 +35,7 @@ namespace tasy {
 
 
     // Iteramos por todos los componentes que traiga la tabla para esa entidad
-    void ComponentRegistry::parse_lua_components(sol::table lua_components, tasy::entity ent, int level) {
+    bool ComponentRegistry::parse_lua_components(sol::table lua_components, tasy::entity ent, int level) {
         //lua_components.
         for (auto& pair : lua_components) {
             // Obtenemos el nombre que el diseñador ha escrito en Lua (ej: "position")
@@ -56,8 +56,10 @@ namespace tasy {
             else {
                 // Si el diseñador escribe un nombre mal en Lua, le avisamos
                 std::cout << "ATENCION: Componente '" + comp_name + "' no esta registrado en el C++ del motor.";
+                return false;
             }
         }
+        return true;
     }
 
     void ComponentRegistry::destroy() {

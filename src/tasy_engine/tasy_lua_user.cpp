@@ -40,25 +40,51 @@ bool tasy::lua_user::load_level_ok(tasy::engine* engine, const std::string& leve
 
         tasy::entity entity;
 
-        // prefab
-        sol::object prefab = entry.get<sol::object>("prefab");
-        if (prefab.valid() && prefab.is<std::string>()) {
-            entity = instantiate(engine, prefab.as<std::string>(), 1);
+        auto prefab = entry.get<sol::optional<std::string>>("prefab");
+
+        if (!prefab) {
+            entity = engine->create_entity();
         }
         else {
-            entity = engine->create_entity();
+            auto ent = instantiate_ok(engine, *prefab, 1);
+
+            if (!ent) {
+                std::cout << "Prefab: '" << *prefab << "'\n"
+                    << "Could not be loaded";
+                return false;
+            }
+
+            entity = *ent;
         }
 
         // componentes inline
         //sol::table components_lua = entry["components"];
-        sol::table components_lua = entry.get<sol::table>("components");
-        if (!components_lua.valid()) {
-            // key does not exist
-            std::cout << "    WARNING: This entity has no components key. If this entity has no components, or they are all given by a prefab you may ignore this. Otherwise check if all your entities have components={comp1,comp2...}, and not only {comp1,comp2...}\n";
+        if (auto components = entry.get<sol::optional<sol::table>>("components")) {
+            if (!lua_component_registry.parse_lua_components(*components, entity, 1)) {
+                return false;
+            }
         }
         else {
-            lua_component_registry.parse_lua_components(components_lua, entity, 1);
+            std::cout << "    ERROR: This entity has no components key. "
+                "If this entity has no components, or they are all given by a prefab "
+                "you may ignore this. Otherwise check if all your entities have "
+                "components={comp1,comp2...}, and not only {comp1,comp2...}\n";
         }
+        
+        //Check if it has any other key (IF SO WE SUSPECT SOMETHING IS WRONG)
+        bool has_other_entries =
+            std::any_of(entry.begin(), entry.end(), [](auto&& kv) {
+            sol::object key = kv.first;
+            return key.is<std::string>()
+                && key.as<std::string>() != "prefab"
+                && key.as<std::string>() != "components";
+                });
+        if (has_other_entries) {
+            std::cout << "    ERROR: This entity has more keys than expected. ";
+                
+            return false;
+        }
+
         li.push_back(entity);
     }
 
@@ -156,8 +182,21 @@ tasy::entity tasy::lua_user::instantiate(tasy::engine* engine, const std::string
     sol::table prefab = lua_state.value().script_file(path);
     tasy::entity entity = engine->create_entity();
 
-    lua_component_registry.parse_lua_components(prefab, entity, level+1);
+    if (!lua_component_registry.parse_lua_components(prefab, entity, level+1)) {
+        throw std::runtime_error("Components could not be parsed correctly");
+    }
 
     return entity;
+}
+
+std::optional<tasy::entity> tasy::lua_user::instantiate_ok(tasy::engine* engine, const std::string& path, int level)
+{
+    try {
+        auto inst = instantiate(engine, path, level);
+        return inst;
+    }
+    catch (...) {
+        return std::nullopt;
+    }
 }
 

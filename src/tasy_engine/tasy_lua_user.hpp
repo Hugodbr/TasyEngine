@@ -44,6 +44,7 @@ namespace tasy {
 		}
 
 		tasy::entity instantiate(tasy::engine* engine, const std::string& path, int level=0);
+		std::optional<tasy::entity> instantiate_ok(tasy::engine* engine, const std::string& path, int level = 0);
 
 		bool load_level_ok(tasy::engine* engine, const std::string& level);
 

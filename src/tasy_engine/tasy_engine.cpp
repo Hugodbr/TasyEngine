@@ -898,12 +898,11 @@ engine* engine::_singleton = nullptr;
         return engine_lua.instantiate(this, path);
     }
 
-    TASY_API bool engine::instantiate_ok(const std::string &path, tasy::entity &ent) {
+    TASY_API std::optional<tasy::entity> engine::instantiate_ok(const std::string &path) {
         if (std::filesystem::exists(path)) {
-            ent = instantiate(path);
-            return true;
+            return engine_lua.instantiate_ok(this, path);
         } else {
-            return false;
+            return std::nullopt;
         }
     }
 
