@@ -145,7 +145,7 @@ project(tasy_engine)
         add_library(ECStasy::tasy_engine SHARED IMPORTED GLOBAL)
         set_target_properties(ECStasy::tasy_engine PROPERTIES
             IMPORTED_CONFIGURATIONS       \"DEBUG;RELEASE\"
-            IMPORTED_IMPLIB_DEBUG         \"${CMAKE_ARCHIVE_OUTPUT_DIRECTORY_DEBUG}/tasy_engine.lib\"
+            IMPORTED_IMPLIB_DEBUG         \"${CMAKE_ARCHIVE_OUTPUT_DIRECTORY_DEBUG}/tasy_engine${CMAKE_DEBUG_POSTFIX}.lib\"
             IMPORTED_IMPLIB_RELEASE       \"${CMAKE_ARCHIVE_OUTPUT_DIRECTORY_RELEASE}/tasy_engine.lib\"
             IMPORTED_LOCATION_DEBUG       \"${CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG}/tasy_engine${CMAKE_DEBUG_POSTFIX}.exe\"
             IMPORTED_LOCATION_RELEASE     \"${CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE}/tasy_engine.exe\"
