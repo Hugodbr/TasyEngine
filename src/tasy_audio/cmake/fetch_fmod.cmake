@@ -12,7 +12,7 @@ FetchContent_GetProperties(
     fmod_files_for_cmake_download
     SOURCE_DIR FMOD_SOURCE
 )
-set(FMOD_ROOT "${FMOD_SOURCE}/api" CACHE PATH "")
+set(FMOD_ROOT "${FMOD_SOURCE}/api" CACHE PATH "" FORCE)
 # set(FMOD_ROOT "${CMAKE_CURRENT_LIST_DIR}/../fmod/api" CACHE PATH "")
 
 
