@@ -81,7 +81,7 @@ namespace tasy {
         /**
          * Called once at the end of the main, right before closing.
          */
-        void fixed_update();
+        bool fixed_update();
 
         /**
          * Returns 
