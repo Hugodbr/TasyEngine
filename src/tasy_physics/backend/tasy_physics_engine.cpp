@@ -27,6 +27,9 @@ namespace tasy {
 
     bool physics_engine::init(double fixed_delta_time)
     {
+        // Leak test
+        // double* i = new double();
+        // (void)i;
         //Si se llama 2 veces es un error de programacion
         //Eso nunca deberia ocurrir.
         assert(!m_initialized);

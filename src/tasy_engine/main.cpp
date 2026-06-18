@@ -23,15 +23,13 @@ namespace {
             _CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_DEBUG);
 
             // Para depurar una asignación concreta: cuando conozcas el número de bloque, descomenta y ponlo.
-            //_CrtSetBreakAlloc(3554); // break on the earliest reported leak
+            //_CrtSetBreakAlloc(8354); // break on the earliest reported leak            
         }
     } g_crtLeakChecker;
 }
 #endif
 
 int main() {
-
-    // _CrtSetBreakAlloc(860380);
 
     auto init_return = tasy::engine::init();
     switch (init_return) {
@@ -102,13 +100,9 @@ int main() {
     while (tasy::engine::get_engine().update()) {}
     const bool released_ok = tasy::engine::get_engine().release();
 
-#ifdef _DEBUG
-    if (_CrtDumpMemoryLeaks()) {
-        std::cerr << "[main] _CrtDumpMemoryLeaks: leaks detected (see report above)\n";
-    } else {
-        std::cerr << "[main] _CrtDumpMemoryLeaks: no leaks detected\n";
-    }
-#endif
+    // Leak test
+    // int* i = new int();
+    // (void)i;
 
     return released_ok ? EXIT_SUCCESS : EXIT_FAILURE;
 }
