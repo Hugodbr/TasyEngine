@@ -13,7 +13,7 @@ bool tasy::lua_user::init() {
     return true;
 }
 
-void tasy::lua_user::load_level(tasy::engine* engine, const std::string& level)
+bool tasy::lua_user::load_level_ok(tasy::engine* engine, const std::string& level)
 {
     std::vector<tasy::entity> li;
     sol::table nivel_data;
@@ -21,10 +21,9 @@ void tasy::lua_user::load_level(tasy::engine* engine, const std::string& level)
         nivel_data = lua_state.value().script_file(level);
     }
     catch (const sol::error& e) {
-        tasy::debugbreak_fail_message(
-            std::string("[load_level] No se pudo cargar el archivo Lua: '") + level + "'\n"
-            + "  Error:             " + e.what()
-        );
+        std::cout << std::string("[load_level] No se pudo cargar el archivo Lua: '") + level + "'\n"
+            + "  Error:             " + e.what();
+        return false;
     }
 
     sol::object config = nivel_data["Environment"];
@@ -64,6 +63,7 @@ void tasy::lua_user::load_level(tasy::engine* engine, const std::string& level)
     }
 
     current_level_entities.push(li);
+    return true;
 }
 
 void tasy::lua_user::unload_all_levels(tasy::engine* engine)
