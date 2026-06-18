@@ -140,7 +140,7 @@ engine* engine::_singleton = nullptr;
 		engine_audio.update(engine_ecs_system);
 
 		while (time_since_last_fixed_update >= time_between_fixed_updates) {
-            if (!fixed_update_game(this)) return false;
+            if (!fixed_update()) return false;
             time_since_last_fixed_update -= time_between_fixed_updates;
         }
 
@@ -152,16 +152,17 @@ engine* engine::_singleton = nullptr;
             !engine_input.demands_close();
     }
 
-    void engine::fixed_update()
+    bool engine::fixed_update()
     {
         if (physics_enabled) {
             engine_physics_system.fixed_update(engine_ecs_system, physical_world);
 #ifdef _DEBUG
             engine_rendering_system.render_gizmos(physical_world.debug_data_buffer);
 #endif
-        if (fixed_update_game)
-            fixed_update_game(this);
+            return fixed_update_game(this);
         }
+
+        return true;
     }
 
     std::pair<int,int> engine::get_screen_size() {
