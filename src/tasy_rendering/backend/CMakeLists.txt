@@ -51,7 +51,7 @@ project(tasy_rendering_ogre)
         ${PROJECT_NAME}
         PUBLIC
             OgreRTShaderSystem
-            RenderSystem_GL RenderSystem_GL3Plus
+            RenderSystem_GL3Plus
             Codec_STBI
             OgreOverlay
             tasy_component
@@ -62,7 +62,7 @@ project(tasy_rendering_ogre)
         Plugin_ParticleFX
     )
     set_target_properties(
-        OgreMain OgreRTShaderSystem OgreGLSupport RenderSystem_GL RenderSystem_GL3Plus Codec_STBI OgreOverlay Plugin_ParticleFX
+        OgreMain OgreRTShaderSystem OgreGLSupport RenderSystem_GL3Plus Codec_STBI OgreOverlay Plugin_ParticleFX
         PROPERTIES
             FOLDER OgreTargets
     )
@@ -133,7 +133,6 @@ project(tasy_rendering_ogre)
         COMMAND ${CMAKE_COMMAND} -E rm -f
             "${OGRE_BIN_DIRECTORY}/Codec_STBI$<$<CONFIG:Debug>:_d>.lib"
             "${OGRE_BIN_DIRECTORY}/Plugin_ParticleFX$<$<CONFIG:Debug>:_d>.lib"
-            "${OGRE_BIN_DIRECTORY}/RenderSystem_GL$<$<CONFIG:Debug>:_d>.lib"
             "${OGRE_BIN_DIRECTORY}/RenderSystem_GL3Plus$<$<CONFIG:Debug>:_d>.lib"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${CMAKE_CURRENT_SOURCE_DIR}/resources.cfg"

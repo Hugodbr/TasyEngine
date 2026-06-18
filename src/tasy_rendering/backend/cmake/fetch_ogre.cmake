@@ -73,6 +73,10 @@ function(tasy_fetch_ogre)
     set(OGRE_BUILD_RENDERSYSTEM_D3D11 OFF CACHE BOOL "" FORCE)
     set(OGRE_BUILD_RENDERSYSTEM_GLES2 OFF CACHE BOOL "" FORCE)
     set(OGRE_BUILD_RENDERSYSTEM_D3D9 OFF CACHE BOOL "" FORCE)
+    # Only GL3Plus is ever selected at runtime (tasy_rendering_backend_ogre.cpp looks up
+    # "OpenGL 3+ Rendering Subsystem" specifically, with no fallback), so the legacy GL
+    # render system is dead weight.
+    set(OGRE_BUILD_RENDERSYSTEM_GL OFF CACHE BOOL "" FORCE)
     set(OGRE_BUILD_RENDERSYSTEM_TINY OFF CACHE BOOL "" FORCE)
     set(OGRE_BUILD_RENDERSYSTEM_VULKAN OFF CACHE BOOL "" FORCE)
     set(OGRE_BUILD_SAMPLES OFF CACHE BOOL "" FORCE)

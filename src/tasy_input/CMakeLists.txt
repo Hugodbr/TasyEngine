@@ -29,7 +29,7 @@ project(tasy_input)
     target_link_libraries(${PROJECT_NAME} PRIVATE tasy_compile_options tasy_utility PUBLIC tasy_component tasy_ecs)
     target_link_libraries(${PROJECT_NAME} PUBLIC SDL3::SDL3)
     set_target_properties(
-        SDL3-shared SDL3_test SDL_uclibc
+        SDL3-shared SDL_uclibc
         PROPERTIES
             FOLDER SDLTargets
     )
