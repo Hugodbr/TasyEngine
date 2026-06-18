@@ -183,6 +183,7 @@ tasy::entity tasy::lua_user::instantiate(tasy::engine* engine, const std::string
     tasy::entity entity = engine->create_entity();
 
     if (!lua_component_registry.parse_lua_components(prefab, entity, level+1)) {
+		engine->erase_entity(entity);
         throw std::runtime_error("Components could not be parsed correctly");
     }
 
