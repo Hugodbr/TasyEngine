@@ -24,10 +24,23 @@ project(tasy_rendering_ogre)
     ) # We make this one available after we create our target
     FetchContent_MakeAvailable(tasy_compile_options tasy_utility tasy_component)
 
-    set(OGRE_BIN_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY} CACHE PATH "Directory where Ogre DLLs will be copied to")
-    set(OGRE_LIB_DIRECTORY ${CMAKE_LIBRARY_OUTPUT_DIRECTORY} CACHE PATH "Directory where Ogre libraries will be copied to")
+    # CMAKE_RUNTIME_OUTPUT_DIRECTORY/CMAKE_LIBRARY_OUTPUT_DIRECTORY (no config suffix) are pinned to
+    # the Debug paths by the "x64" CMakePresets entry, so for multi-config generators (Visual Studio)
+    # they don't track which configuration is actually being installed. Embedding $<CONFIG> here picks
+    # the right per-config directory at install time (install(DESTINATION) has supported generator
+    # expressions since CMake 3.20) so Release Ogre binaries stop landing in bin/x64/Debug.
+    set(
+        OGRE_BIN_DIRECTORY
+        "$<IF:$<CONFIG:Debug>,${CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG},${CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE}>"
+        CACHE STRING "Directory where Ogre DLLs will be copied to" FORCE
+    )
+    set(
+        OGRE_LIB_DIRECTORY
+        "$<IF:$<CONFIG:Debug>,${CMAKE_LIBRARY_OUTPUT_DIRECTORY_DEBUG},${CMAKE_LIBRARY_OUTPUT_DIRECTORY_RELEASE}>"
+        CACHE STRING "Directory where Ogre libraries will be copied to" FORCE
+    )
     set(OGRE_MEDIA_PATH "media" CACHE PATH "Directory where Ogre media will be copied to" FORCE)
-    set(OGRE_CFG_INSTALL_PATH "${OGRE_BIN_DIRECTORY}" CACHE PATH "Directory where Ogre cfg files will be copied to" FORCE)
+    set(OGRE_CFG_INSTALL_PATH "${OGRE_BIN_DIRECTORY}" CACHE STRING "Directory where Ogre cfg files will be copied to" FORCE)
 
     include(cmake/fetch_ogre.cmake)
     tasy_fetch_ogre()
@@ -108,6 +121,11 @@ project(tasy_rendering_ogre)
         TARGET ${PROJECT_NAME}
         POST_BUILD
         COMMAND ${CMAKE_COMMAND} --install ${ogre_binary_dir} --config $<CONFIG>
+        # Ogre's install() rules have no per-component split, so the install above also drops
+        # headers and an OGREConfig.cmake package (meant for external find_package(OGRE) consumers)
+        # into bin/. Nothing in this build uses them (Ogre headers come from its build-tree include
+        # dirs, and nothing here calls find_package(OGRE)), so delete them to keep bin/ clean.
+        COMMAND ${CMAKE_COMMAND} -E rm -rf "${CMAKE_INSTALL_PREFIX}/CMake" "${CMAKE_INSTALL_PREFIX}/include"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${CMAKE_CURRENT_SOURCE_DIR}/resources.cfg"
             "${CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG}/resources.cfg"
