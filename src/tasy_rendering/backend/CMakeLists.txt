@@ -126,6 +126,15 @@ project(tasy_rendering_ogre)
         # into bin/. Nothing in this build uses them (Ogre headers come from its build-tree include
         # dirs, and nothing here calls find_package(OGRE)), so delete them to keep bin/ clean.
         COMMAND ${CMAKE_COMMAND} -E rm -rf "${CMAKE_INSTALL_PREFIX}/CMake" "${CMAKE_INSTALL_PREFIX}/include"
+        # Ogre's ogre_install_plugin() installs RUNTIME and ARCHIVE artifacts to the same
+        # destination, so these plugins' .lib import libraries get duplicated into bin/ alongside
+        # their .dll. The linker already has its own correct copy in lib/ (CMAKE_ARCHIVE_OUTPUT_DIRECTORY),
+        # and nothing needs the .lib at runtime, so delete the redundant bin/ copies.
+        COMMAND ${CMAKE_COMMAND} -E rm -f
+            "${OGRE_BIN_DIRECTORY}/Codec_STBI$<$<CONFIG:Debug>:_d>.lib"
+            "${OGRE_BIN_DIRECTORY}/Plugin_ParticleFX$<$<CONFIG:Debug>:_d>.lib"
+            "${OGRE_BIN_DIRECTORY}/RenderSystem_GL$<$<CONFIG:Debug>:_d>.lib"
+            "${OGRE_BIN_DIRECTORY}/RenderSystem_GL3Plus$<$<CONFIG:Debug>:_d>.lib"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${CMAKE_CURRENT_SOURCE_DIR}/resources.cfg"
             "${CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG}/resources.cfg"

@@ -341,10 +341,12 @@ function(tasy_copy_physx_pdbs target physx_output_directory physx_libraries)
         list(APPEND physx_pbs "${physx_output_directory}/${physx_library}.pdb")
     endforeach()
 
+    # PhysX ships .pdb files for its Release build too, but this project doesn't need Release
+    # debug symbols, so the copy is a no-op ("true", which ignores all arguments) outside Debug.
     add_custom_command(
         TARGET ${target}
         POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        COMMAND ${CMAKE_COMMAND} -E $<IF:$<CONFIG:Debug>,copy_if_different,true>
             ${physx_pbs}
             $<IF:$<CONFIG:Debug>,${CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG},${CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE}>
         COMMENT "Copying PhysX debug symbols from '${physx_output_directory}' to output directory of target '${target}'"

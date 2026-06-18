@@ -27,6 +27,9 @@ project(tasy_engine)
         ${PROJECT_NAME}
         PROPERTIES
             ENABLE_EXPORTS TRUE
+            # CMAKE_DEBUG_POSTFIX only auto-initializes this property for non-executable
+            # targets, so the executable needs it set explicitly to get tasy_engine_d.exe.
+            DEBUG_POSTFIX "${CMAKE_DEBUG_POSTFIX}"
     )
     target_compile_definitions(${PROJECT_NAME} PRIVATE TASY_API_EXPORT=true)
 
@@ -144,7 +147,7 @@ project(tasy_engine)
             IMPORTED_CONFIGURATIONS       \"DEBUG;RELEASE\"
             IMPORTED_IMPLIB_DEBUG         \"${CMAKE_ARCHIVE_OUTPUT_DIRECTORY_DEBUG}/tasy_engine.lib\"
             IMPORTED_IMPLIB_RELEASE       \"${CMAKE_ARCHIVE_OUTPUT_DIRECTORY_RELEASE}/tasy_engine.lib\"
-            IMPORTED_LOCATION_DEBUG       \"${CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG}/tasy_engine.exe\"
+            IMPORTED_LOCATION_DEBUG       \"${CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG}/tasy_engine${CMAKE_DEBUG_POSTFIX}.exe\"
             IMPORTED_LOCATION_RELEASE     \"${CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE}/tasy_engine.exe\"
             INTERFACE_COMPILE_FEATURES    \"cxx_std_20\"
             INTERFACE_COMPILE_DEFINITIONS \"TASY_API_IMPORT=true\"

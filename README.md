@@ -61,7 +61,7 @@ Debug builds are instrumented with [AddressSanitizer](https://learn.microsoft.co
 | Debug | `bin/x64/Debug/` |
 | Release | `bin/x64/Release/` |
 
-The engine executable is `tasy_engine.exe`. At runtime it loads `game_plugin.dll` from the same directory.
+The engine executable is `tasy_engine.exe` in Release and `tasy_engine_d.exe` in Debug. At runtime it loads `game_plugin.dll` (or `game_plugin_d.dll` in Debug) from the same directory.
 
 ---
 
