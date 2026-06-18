@@ -94,7 +94,7 @@ function(tasy_fetch_physx)
     endif()
 
     if(NOT ARG_FETCH_PHYSX_SOURCE_DIR)
-        set(ARG_FETCH_PHYSX_SOURCE_DIR "physx-src")
+        set(ARG_FETCH_PHYSX_SOURCE_DIR "${CMAKE_CURRENT_BINARY_DIR}/physx-src")
     endif()
     if(NOT ARG_FETCH_PHYSX_BINARY_DIR)
         # set(physx_preset "")
