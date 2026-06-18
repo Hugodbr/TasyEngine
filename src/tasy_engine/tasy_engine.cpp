@@ -131,13 +131,16 @@ engine* engine::_singleton = nullptr;
         update_all_buttons();
 
         //GAME
-        if(update_game) 
-            update_game(this);
+        if (update_game)
+            if (!update_game(this) || !game_should_continue)
+                return false;
+
+        //if (!game_should_continue) return false;
 
 		engine_audio.update(engine_ecs_system);
 
 		while (time_since_last_fixed_update >= time_between_fixed_updates) {
-            fixed_update();
+            if (!fixed_update_game(this)) return false;
             time_since_last_fixed_update -= time_between_fixed_updates;
         }
 
@@ -855,19 +858,24 @@ engine* engine::_singleton = nullptr;
 #pragma endregion
 
 #pragma region Lua
-    TASY_API void engine::load_level_n_unload_prior(const std::string& level) {
-        unload_level_ok();
-        load_level(level);
+    TASY_API bool engine::load_level_n_unload_prior_ok(const std::string& level) {
+        if (!unload_level_ok()) {
+            std::cout << "Error: Failed to unload previous level, possibly because there was none loaded";
+        }
+        if (!load_level_ok(level)) {
+            std::cout << "Error: Failed to load "+level+" level";
+            return false;
+        }
+        return true;
     }
-    void engine::load_level(const std::string& level)
-    {
-        engine_lua.load_level(this, level);
-    }
+    //void engine::load_level(const std::string& level)
+    //{
+    //    engine_lua.load_level(this, level);
+    //}
 
     TASY_API bool engine::load_level_ok(const std::string &level) {
         if (std::filesystem::exists(level)) {
-            load_level(level);
-            return true;
+            return engine_lua.load_level_ok(this, level);
         } else {
             return false;
         }
