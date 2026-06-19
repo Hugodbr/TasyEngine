@@ -46,10 +46,10 @@ project(tasy_rendering_ogre)
     target_link_libraries(${PROJECT_NAME} PUBLIC tasy_utility)
     add_dependencies(
         ${PROJECT_NAME} 
-        OgreBites 
+        # OgreBites
         OgreVolume 
-        DefaultSamples 
-        SampleBrowser
+        # DefaultSamples
+        # SampleBrowser
         Plugin_ParticleFX
     )
     set_target_properties(
