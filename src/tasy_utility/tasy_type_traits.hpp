@@ -14,12 +14,10 @@
 #ifdef _MSC_VER
 /// @brief Allows marking a non-static data member with [[msvc::no_unique_address]] to indicate that it does not require a unique address, 
 /// enabling empty base optimization for that member. This is a Microsoft-specific extension and is only available when compiling with MSVC in C++20 mode or later.
-/// @todo Move to tasy_attribute.hpp
 #define tasy_no_unique_address [[msvc::no_unique_address]]
 #else 
 /// @brief Allows marking a non-static data member with [[no_unique_address]] to indicate that it does not require a unique address,
 /// enabling empty base optimization for that member. This is a standard C++20 attribute and is available in compliant compilers when compiling in C++20 mode or later.
-/// @todo Move to tasy_attribute.hpp
 #define tasy_no_unique_address [[no_unique_address]]
 #endif
 
@@ -34,29 +32,32 @@
 
 #ifndef tasy_maybe_unused
 #if defined(__cplusplus) && (__cplusplus >= 201703L)
-/// @brief Allows marking a variable, function, or type as [[maybe_unused]] to indicate that it may be intentionally unused, preventing compiler warnings about unused entities. This is a standard C++17 attribute and is available in compliant compilers when compiling in C++17 mode or later.
-/// @todo Move to tasy_attribute.hpp
+/// @brief Allows marking a variable, function, or type as [[maybe_unused]] to indicate that it may be intentionally unused, preventing compiler warnings about unused entities. 
+///This is a standard C++17 attribute and is available in compliant compilers when compiling in C++17 mode or later.
 #define tasy_maybe_unused [[maybe_unused]]
 #else
-/// @brief If the compiler does not support [[maybe_unused]], defines tasy_maybe_unused as empty, effectively disabling the attribute. This allows code to compile without errors on older compilers while sacrificing the ability to suppress warnings about unused entities.
+/// @brief If the compiler does not support [[maybe_unused]], defines tasy_maybe_unused as empty, effectively disabling the attribute. 
+/// This allows code to compile without errors on older compilers while sacrificing the ability to suppress warnings about unused entities.
 #define tasy_maybe_unused
 #endif
 #endif
 
 
 namespace tasy {
+
     /**
      * Removes modifiers "const" or "volatile" of the type T, so that its simply T.
      * simple T type can be accesed via remove_cvref<const T>::type.
-     * IMPORTANT: If you require to use this, you should probably be looking at remove_cvref_t instead 
+     * IMPORTANT: If you require to use this, you should probably be looking at remove_cvref_t instead.
      */
     template <typename T>
     struct remove_cvref {
         using type = std::remove_cv_t<std::remove_reference_t<T>>;
     };
+
     /**
      * Returns const or volatile modifiers of the type T, so that its simply T.
-     * T = remove_cvref_t<const T>
+     * T = remove_cvref_t<const T>.
      */
     template <typename T>
     using remove_cvref_t = typename remove_cvref<T>::type;
@@ -65,7 +66,7 @@ namespace tasy {
      * Used in oreder to iterate over tuples as if they were a vector.
      * I assume (do not take for granted) index_sequence_offset::type gets a list of the offset of each type stored in the tuple.
      * 
-     * If you need this, you probably should be looking at index_sequence_offset_t instead
+     * If you need this, you probably should be looking at index_sequence_offset_t instead.
      */
     template <std::size_t Offset, std::size_t ...Is>
     struct index_sequence_offset {
@@ -80,20 +81,23 @@ namespace tasy {
     using index_sequence_offset_t = typename index_sequence_offset<Offset, Is...>::type;
 
     /**
-     * builds an index_sequence_offset_t (somehow?)
+     * builds an index_sequence_offset_t.
      */
     inline static constexpr auto make_index_sequence_offset_impl = []<std::size_t Offset, std::size_t ...Is>(std::index_sequence<Is...>) {
         return index_sequence_offset_t<Offset, Is...>{};
     };
 
     /**
-     * Declares the function to create index_sequence_offset_t (?)
+     * Declares the function to create index_sequence_offset_t.
      */
     template <std::size_t Offset, std::size_t N>
     using make_index_sequence_offset =
         decltype(make_index_sequence_offset_impl.template operator()<Offset>(std::make_index_sequence<N>{}));
 
-
+    /**
+     * Save a block of memory without initialize of the size of Capacity of type T elements. 
+     * Do not build any object T.
+     */
     template <
         typename T,
         std::size_t Capacity = 1ul,
@@ -110,6 +114,10 @@ namespace tasy {
             inline T &ref_mut();
         };
     };
+
+    /**
+    * Alias to directly access the internal type without typing uninit<T>::type.
+    */
     template <
         typename T,
         std::size_t Capacity = 1,
@@ -125,6 +133,10 @@ namespace tasy {
     inline T *uninit<T, Capacity, Alignment>::type::ptr_mut() {
         return std::launder(reinterpret_cast<T*>(buffer));
     }
+
+    /**
+     * Dereference the obtained pointer by ptr()/ptr_mut() to return a direct reference.
+     */
     template <typename T, std::size_t Capacity, std::align_val_t Alignment>
     inline const T &uninit<T, Capacity, Alignment>::type::ref() const {
         return *ptr();
@@ -134,10 +146,18 @@ namespace tasy {
         return *ptr_mut();
     }
 
+    /**
+     * Create a uninit_t<T> instance.
+     */
     template <typename T>
     inline constexpr uninit_t<T> make_uninit() {
         return uninit_t<T>{};
     }
+
+    /**
+     * Create an uninitialized buffer with static duration.
+     * Returns a const reference of the buffer.
+     */
     template <typename T>
     inline const T &make_uninit_static() {
         static const uninit_t<T> buffer{};
@@ -152,7 +172,7 @@ namespace tasy {
     /**
      * Returns a reference to an object that does not exist.
      * Can be used for:
-     *      - Creating a “poison” reference to test whether code accidentally uses a reference
+     *      - Creating a “poison” reference to test whether code accidentally uses a reference.
      */
     template <typename T>
     inline const T &dangling() {
@@ -177,24 +197,24 @@ namespace tasy {
 
 
     // source: https://www.boost.org/doc/libs/1_80_0/libs/integer/doc/html/boost_integer/integer.html#boost_integer.integer.synopsis
-    template <std::uint64_t MaxValue>
+    template <std::uint64_t max_value>
     struct uint_value_t {
         using least = std::conditional_t<
-            MaxValue <= (std::numeric_limits<std::uint8_t>::max)(), std::uint8_t,
+            max_value <= (std::numeric_limits<std::uint8_t>::max)(), std::uint8_t,
             std::conditional_t<
-                MaxValue <= (std::numeric_limits<std::uint16_t>::max)(), std::uint16_t,
+                max_value <= (std::numeric_limits<std::uint16_t>::max)(), std::uint16_t,
                 std::conditional_t<
-                    MaxValue <= (std::numeric_limits<std::uint32_t>::max)(), std::uint32_t,
+                    max_value <= (std::numeric_limits<std::uint32_t>::max)(), std::uint32_t,
                     std::uint64_t
                 >
             >
         >;
         using fast = std::conditional_t<
-            MaxValue <= (std::numeric_limits<std::uint8_t>::max)(), std::uint_fast8_t,
+            max_value <= (std::numeric_limits<std::uint8_t>::max)(), std::uint_fast8_t,
             std::conditional_t<
-                MaxValue <= (std::numeric_limits<std::uint16_t>::max)(), std::uint_fast16_t,
+                max_value <= (std::numeric_limits<std::uint16_t>::max)(), std::uint_fast16_t,
                 std::conditional_t<
-                    MaxValue <= (std::numeric_limits<std::uint32_t>::max)(), std::uint_fast32_t,
+                    max_value <= (std::numeric_limits<std::uint32_t>::max)(), std::uint_fast32_t,
                     std::uint_fast64_t
                 >
             >
