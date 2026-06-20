@@ -13,13 +13,13 @@
 
 
 namespace tasy {
-    template <std::size_t Dim, typename S>
+    template <std::size_t dim, typename S>
     struct vec {
-        static_assert(std::is_arithmetic_v<S>, "static error: S in vec<Dim, S> must be an arithmetic type");
+        static_assert(std::is_arithmetic_v<S>, "[tasy_vec] static error: S in vec<dim, S> must be an arithmetic type.");
         using type = vec;
-        using vec_type = vec<Dim, S>;
+        using vec_type = vec<dim, S>;
         using scalar_type = S;
-        using dimension_type = std::integral_constant<std::size_t, Dim>;
+        using dimension_type = std::integral_constant<std::size_t, dim>;
         inline static constexpr auto dimension_type_v = dimension_type::value;
         using array_type = std::array<scalar_type, dimension_type_v>;
 
@@ -29,32 +29,26 @@ namespace tasy {
         array_type components;
 
         /**
-         * Creates a vector with as many dimensions as parameters passed in the constructor
-         */
-        // template <typename ...Ts>
-        // constexpr vec(Ts &&...ts);
-
-        /**
          * Returns a reference to the value of a dimension of the vector by index.
-         * This way in a vector with 3 dimensions (x,y,z)
+         * This way in a vector with 3 dimensions (x,y,z).
          * We can get each value with:
          * get<0>() //x
          * get<1>() //y
          * get<2>() //z
          * 
-         * Its recommended to not use this function directly, and instead rely on x(), y(), z() functions while your vector has 4 or less dimensions
+         * Its recommended to not use this function directly, and instead rely on x(), y(), z() functions while your vector has 4 or less dimensions.
          */
         template <std::size_t I>
         constexpr scalar_type &get();
         /**
          * Returns a reference to the value of a dimension of the vector by index.
-         * This way in a vector with 3 dimensions (x,y,z)
+         * This way in a vector with 3 dimensions (x,y,z).
          * We can get each value with:
          * get<0>() //x
          * get<1>() //y
          * get<2>() //z
          * 
-         * Its recommended to not use this function directly, and instead rely on x(), y(), z() functions while your vector has 4 or less dimensions
+         * Its recommended to not use this function directly, and instead rely on x(), y(), z() functions while your vector has 4 or less dimensions.
          */
         template <std::size_t I>
         constexpr const scalar_type &get() const;
@@ -65,7 +59,7 @@ namespace tasy {
         template <std::size_t ...Is>
         constexpr scalar_type dot(const vec_type &v, std::index_sequence<Is...>) const;
         /**
-         * Returns an scalar, result of the dot_product between this vector and v
+         * Returns an scalar, result of the dot_product between this vector and v.
          * Remember the dot product can be used to get angles between two vectors if they are both normalized like this:
             * angle_between_v1_n_v2 = arcos(v1.dot(v2))
          */
@@ -77,7 +71,7 @@ namespace tasy {
         constexpr vec<3ull, scalar_type> cross(const vec_type &v) const;
         
         /**
-         * Returns an scalar, result of the dot_product between this vector and v
+         * Returns an scalar, result of the dot_product between this vector and v.
          * Remember the dot product can be used to get angles between two vectors if they are both normalized like this:
             * angle_between_v1_n_v2 = arcos(v1.dot(v2))
          */
@@ -94,7 +88,7 @@ namespace tasy {
          */
         constexpr scalar_type norm_sqr() const;
         /**
-         * Returns the magnitude of the vector
+         * Returns the magnitude of the vector.
          */
         scalar_type norm() const;
 
@@ -111,11 +105,11 @@ namespace tasy {
         */
         constexpr vec_type normalized_from(const scalar_type norm) const;
         /**
-         * Returns the vector after being normalized. This way the vector returned norm function will return 1
+         * Returns the vector after being normalized. This way the vector returned norm function will return 1.
          */
         vec_type normalized() const;
         /**
-         * Returns a vector. Result of dividing all its components by norm
+         * Returns a vector. Result of dividing all its components by norm.
          */
         static constexpr vec_type normalized_from(const vec_type &v, const scalar_type norm);
         /**
@@ -124,18 +118,18 @@ namespace tasy {
         static vec_type normalized(const vec_type &v);
         
         /**
-         * Returns the sum of all the components of the vector
+         * Returns the sum of all the components of the vector.
          */
         template <std::size_t ...Is>
         constexpr vec_type &add(const vec_type &v, std::index_sequence<Is...>);
         /**
          * Adds v to this vector (component-wise) and returns *this.
          *
-         * Equivalent to calling add(v, make_index_sequence<Dim>{}).
+         * Equivalent to calling add(v, make_index_sequence<dim>{}).
          */
         constexpr vec_type &operator+=(const vec_type &v);
         /**
-         * Returns the rest of all the components of the vector
+         * Returns the rest of all the components of the vector.
          */
         template <std::size_t ...Is>
         constexpr vec_type &sub(const vec_type &v, std::index_sequence<Is...>);
@@ -145,7 +139,7 @@ namespace tasy {
         constexpr vec_type &operator-=(const vec_type &v);
 
         /**
-         * Returns the multiplication of all the component of the vector
+         * Returns the multiplication of all the component of the vector.
          */
         template <std::size_t ...Is>
         constexpr vec_type &mul(const scalar_type s, std::index_sequence<Is...>);
@@ -155,7 +149,7 @@ namespace tasy {
         constexpr vec_type &operator*=(const scalar_type s);
 
         /**
-         * Returns the division of all component of the vector
+         * Returns the division of all component of the vector.
          */
         template <std::size_t ...Is>
         constexpr vec_type &div(const scalar_type s, std::index_sequence<Is...>);
@@ -172,14 +166,8 @@ namespace tasy {
         constexpr bool eq(const vec_type &v, std::index_sequence<Is...>) const;
         constexpr bool eq(const vec_type &v) const;
 
-        // template <std::size_t ...Is>
-        // constexpr auto spaceship(const vec_type &v, std::index_sequence<Is...>) const;
-        // constexpr auto spaceship(const vec_type &v) const;
-
-
         constexpr bool operator==(const vec_type &other) const;
         constexpr bool operator!=(const vec_type &other) const;
-        // constexpr auto operator<=>(const vec_type &other) const;
 
 
 
@@ -209,7 +197,7 @@ namespace tasy {
          *  - xy() returns vec2 { x, y }
          *  - zyx() returns vec3 { z, y, x }
          *
-         * Note: These are only meaningful for vectors with enough dimensions.
+         * NOTE: These are only meaningful for vectors with enough dimensions.
          */
         constexpr vec<2ull, scalar_type> xx() const { return {get<0>(), get<0>()}; } 
         constexpr vec<2ull, scalar_type> xy() const { return {get<0>(), get<1>()}; } 
@@ -1152,42 +1140,32 @@ namespace tasy {
     using vec3_f64 = vec3<double>;
     using vec4_f64 = vec4<double>;
 
-    // template <std::size_t Dim, typename S>
-    // template <typename... Ts>
-    // inline vec<Dim, S>::vec(Ts &&...ts) : components{std::forward}
-
-    // template <std::size_t Dim, typename S>
-    // template <typename... Ts>
-    // inline constexpr vec<Dim, S>::vec(Ts &&...ts) : components{std::forward<Ts>(ts)...} {
-    //     static_assert(sizeof...(Ts) == dimension_type_v, "static error: the number of arguments in vec<Dim, S>() must be equal to the dimension of the vector");
-    // }
-
-    template <std::size_t Dim, typename S>
+    template <std::size_t dim, typename S>
     template <std::size_t I>
-    inline constexpr vec<Dim, S>::scalar_type &vec<Dim, S>::get() {
+    inline constexpr vec<dim, S>::scalar_type &vec<dim, S>::get() {
         return std::get<I>(components);
     }
-    template <std::size_t Dim, typename S>
+    template <std::size_t dim, typename S>
     template <std::size_t I>
-    inline constexpr const vec<Dim, S>::scalar_type &vec<Dim, S>::get() const {
+    inline constexpr const vec<dim, S>::scalar_type &vec<dim, S>::get() const {
         return std::get<I>(components);
     }
     
-    template <std::size_t Dim, typename S>
+    template <std::size_t dim, typename S>
     template <std::size_t... Is>
-    inline constexpr vec<Dim, S>::scalar_type vec<Dim, S>::dot(const vec_type &v, std::index_sequence<Is...>) const {
+    inline constexpr vec<dim, S>::scalar_type vec<dim, S>::dot(const vec_type &v, std::index_sequence<Is...>) const {
         scalar_type sum{0};
         ((sum += get<Is>() * v.template get<Is>()), ...);
         return sum;
     }
-    template <std::size_t Dim, typename S>
-    inline constexpr vec<Dim, S>::scalar_type vec<Dim, S>::dot(const vec_type &v) const
+    template <std::size_t dim, typename S>
+    inline constexpr vec<dim, S>::scalar_type vec<dim, S>::dot(const vec_type &v) const
     {
         return dot(v, std::make_index_sequence<dimension_type_v>{});
     }
-    template <std::size_t Dim, typename S>
-    inline constexpr vec<3ull, typename vec<Dim, S>::scalar_type> vec<Dim, S>::cross(const vec_type &v) const {
-        static_assert(Dim == 3ull, "static error: cross product is only defined for 3-dimensional vectors");
+    template <std::size_t dim, typename S>
+    inline constexpr vec<3ull, typename vec<dim, S>::scalar_type> vec<dim, S>::cross(const vec_type &v) const {
+        static_assert(dim == 3ull, "[tasy_vec] static error: cross product is only defined for 3-dimensional vectors");
         return vec_type{
             get<1>() * v.template get<2>() - get<2>() * v.template get<1>(),
             get<2>() * v.template get<0>() - get<0>() * v.template get<2>(),
@@ -1195,163 +1173,142 @@ namespace tasy {
         };
     }
     
-    template <std::size_t Dim, typename S>
-    inline constexpr vec<Dim, S>::scalar_type vec<Dim, S>::dot(const vec_type &u, const vec_type &v) {
+    template <std::size_t dim, typename S>
+    inline constexpr vec<dim, S>::scalar_type vec<dim, S>::dot(const vec_type &u, const vec_type &v) {
         return u.dot(v);
     }
-    template <std::size_t Dim, typename S>
-    inline constexpr vec<3ull, typename vec<Dim, S>::scalar_type> vec<Dim, S>::cross(const vec_type &u, const vec_type &v) {
+    template <std::size_t dim, typename S>
+    inline constexpr vec<3ull, typename vec<dim, S>::scalar_type> vec<dim, S>::cross(const vec_type &u, const vec_type &v) {
         return u.cross(v);
     }
     
-    template <std::size_t Dim, typename S>
-    inline constexpr vec<Dim, S>::scalar_type vec<Dim, S>::norm_sqr() const {
+    template <std::size_t dim, typename S>
+    inline constexpr vec<dim, S>::scalar_type vec<dim, S>::norm_sqr() const {
         return dot(*this);
     }
-    template <std::size_t Dim, typename S>
-    inline typename vec<Dim, S>::scalar_type vec<Dim, S>::norm() const {
+    template <std::size_t dim, typename S>
+    inline typename vec<dim, S>::scalar_type vec<dim, S>::norm() const {
         return std::sqrt(norm_sqr());
     }
 
     
-    template <std::size_t Dim, typename S>
+    template <std::size_t dim, typename S>
     template <std::size_t... Is>
-    inline constexpr vec<Dim, S>::vec_type vec<Dim, S>::normalized_from(const scalar_type norm, std::index_sequence<Is...>) const {
+    inline constexpr vec<dim, S>::vec_type vec<dim, S>::normalized_from(const scalar_type norm, std::index_sequence<Is...>) const {
         return vec_type{
             get<Is>() / norm...
         };
     }
-    template <std::size_t Dim, typename S>
-    inline constexpr vec<Dim, S>::vec_type vec<Dim, S>::normalized_from(const scalar_type norm) const
+    template <std::size_t dim, typename S>
+    inline constexpr vec<dim, S>::vec_type vec<dim, S>::normalized_from(const scalar_type norm) const
     {
         return normalized_from(norm, std::make_index_sequence<dimension_type_v>{});
     }
-    template <std::size_t Dim, typename S>
-    inline vec<Dim, S>::vec_type vec<Dim, S>::normalized() const {
+    template <std::size_t dim, typename S>
+    inline vec<dim, S>::vec_type vec<dim, S>::normalized() const {
         return normalized_from(norm());
     }
 
-    template <std::size_t Dim, typename S>
-    inline constexpr vec<Dim, S>::vec_type vec<Dim, S>::normalized_from(const vec_type &v, const scalar_type norm) {
+    template <std::size_t dim, typename S>
+    inline constexpr vec<dim, S>::vec_type vec<dim, S>::normalized_from(const vec_type &v, const scalar_type norm) {
         return v.normalized_from(norm);
     }
-    template <std::size_t Dim, typename S>
-    inline vec<Dim, S>::vec_type vec<Dim, S>::normalized(const vec_type &v) {
+    template <std::size_t dim, typename S>
+    inline vec<dim, S>::vec_type vec<dim, S>::normalized(const vec_type &v) {
         return v.normalized();
     }
 
 
-    template <std::size_t Dim, typename S>
+    template <std::size_t dim, typename S>
     template <std::size_t... Is>
-    inline constexpr vec<Dim, S>::vec_type &vec<Dim, S>::add(const vec_type &v, std::index_sequence<Is...>) {
+    inline constexpr vec<dim, S>::vec_type &vec<dim, S>::add(const vec_type &v, std::index_sequence<Is...>) {
         ((get<Is>() += v.template get<Is>()), ...);
         return *this;
     }
-    template <std::size_t Dim, typename S>
-    inline constexpr vec<Dim, S>::vec_type &vec<Dim, S>::operator+=(const vec_type &v) {
+    template <std::size_t dim, typename S>
+    inline constexpr vec<dim, S>::vec_type &vec<dim, S>::operator+=(const vec_type &v) {
         return add(v, std::make_index_sequence<dimension_type_v>{});
     }
 
-    template <std::size_t Dim, typename S>
+    template <std::size_t dim, typename S>
     template <std::size_t... Is>
-    inline constexpr vec<Dim, S>::vec_type &vec<Dim, S>::sub(const vec_type &v, std::index_sequence<Is...>) {
+    inline constexpr vec<dim, S>::vec_type &vec<dim, S>::sub(const vec_type &v, std::index_sequence<Is...>) {
         ((get<Is>() -= v.template get<Is>()), ...);
         return *this;
     }
-    template <std::size_t Dim, typename S>
-    inline constexpr vec<Dim, S>::vec_type &vec<Dim, S>::operator-=(const vec_type &v) {
+    template <std::size_t dim, typename S>
+    inline constexpr vec<dim, S>::vec_type &vec<dim, S>::operator-=(const vec_type &v) {
         return sub(v, std::make_index_sequence<dimension_type_v>{});
     }
 
-    template <std::size_t Dim, typename S>
+    template <std::size_t dim, typename S>
     template <std::size_t... Is>
-    inline constexpr vec<Dim, S>::vec_type &vec<Dim, S>::mul(const scalar_type s, std::index_sequence<Is...>) {
+    inline constexpr vec<dim, S>::vec_type &vec<dim, S>::mul(const scalar_type s, std::index_sequence<Is...>) {
         ((get<Is>() *= s), ...);
         return *this;
     }
-    template <std::size_t Dim, typename S>
-    inline constexpr vec<Dim, S>::vec_type &vec<Dim, S>::operator*=(const scalar_type s) {
+    template <std::size_t dim, typename S>
+    inline constexpr vec<dim, S>::vec_type &vec<dim, S>::operator*=(const scalar_type s) {
         return mul(s, std::make_index_sequence<dimension_type_v>{});
     }
 
-    template <std::size_t Dim, typename S>
+    template <std::size_t dim, typename S>
     template <std::size_t... Is>
-    inline constexpr vec<Dim, S>::vec_type &vec<Dim, S>::div(const scalar_type s, std::index_sequence<Is...>) {
+    inline constexpr vec<dim, S>::vec_type &vec<dim, S>::div(const scalar_type s, std::index_sequence<Is...>) {
         ((get<Is>() /= s), ...);
         return *this;
     }
-    template <std::size_t Dim, typename S>
-    inline constexpr vec<Dim, S>::vec_type &vec<Dim, S>::operator/=(const scalar_type s)
+    template <std::size_t dim, typename S>
+    inline constexpr vec<dim, S>::vec_type &vec<dim, S>::operator/=(const scalar_type s)
     {
         return div(s, std::make_index_sequence<dimension_type_v>{});
     }
-    template <std::size_t Dim, typename S>
+    template <std::size_t dim, typename S>
     template <std::size_t... Is>
-    inline constexpr vec<Dim, S>::vec_type &vec<Dim, S>::neg(std::index_sequence<Is...>) {
+    inline constexpr vec<dim, S>::vec_type &vec<dim, S>::neg(std::index_sequence<Is...>) {
         ((get<Is>() = -get<Is>()), ...);
         return *this;
     }
-    template <std::size_t Dim, typename S>
-    inline constexpr vec<Dim, S>::vec_type &vec<Dim, S>::neg() {
+    template <std::size_t dim, typename S>
+    inline constexpr vec<dim, S>::vec_type &vec<dim, S>::neg() {
         return neg(std::make_index_sequence<dimension_type_v>{});
     }
 
 
-    template<std::size_t Dim, typename S>
+    template<std::size_t dim, typename S>
     template <std::size_t ...Is>
-    constexpr bool vec<Dim, S>::eq(const vec_type &v, std::index_sequence<Is...>) const {
+    constexpr bool vec<dim, S>::eq(const vec_type &v, std::index_sequence<Is...>) const {
         return ((get<Is>() == v.template get<Is>()) && ...);
     }
-    template<std::size_t Dim, typename S>
-    constexpr bool vec<Dim, S>::eq(const vec_type &v) const {
+    template<std::size_t dim, typename S>
+    constexpr bool vec<dim, S>::eq(const vec_type &v) const {
         return eq(v, std::make_index_sequence<dimension_type_v>{});
     }
 
 
-    template <std::size_t Dim, typename S>
-    inline constexpr bool vec<Dim, S>::operator==(const vec_type &other) const {
+    template <std::size_t dim, typename S>
+    inline constexpr bool vec<dim, S>::operator==(const vec_type &other) const {
         return this->eq(other);
     }
-    template <std::size_t Dim, typename S>
-    inline constexpr bool vec<Dim, S>::operator!=(const vec_type &other) const {
+    template <std::size_t dim, typename S>
+    inline constexpr bool vec<dim, S>::operator!=(const vec_type &other) const {
         return !(*this == other);
     }
 
-    // template <std::size_t Dim, typename S>
-    // template <std::size_t ...Is>
-    // constexpr auto vec<Dim, S>::spaceship(const vec_type &v, std::index_sequence<Is...>) const {
-    //     return (
-    //         ((get<Is>() < v.template get<Is>())
-    //             ? std::strong_ordering::less
-    //             : (get<Is>() > v.template get<Is>())
-    //                 ? std::strong_ordering::greater
-    //                 : std::strong_ordering::equal)
-    //         && ... 
-    //     );
-    // }
-    // template <std::size_t Dim, typename S>
-    // constexpr auto vec<Dim, S>::spaceship(const vec_type &v) const {
-    //     return spaceship(v, std::make_index_sequence<dimension_type_v>{});
-    // }
-    // template <std::size_t Dim, typename S>
-    // inline constexpr auto vec<Dim, S>::operator<=>(const vec_type &other) const {
-    //     return this->spaceship(other);
-    // }
+    template <std::size_t dim, typename S>
+    inline constexpr typename vec<dim, S>::vec_type vec<dim, S>::zero{};
 
-    template <std::size_t Dim, typename S>
-    inline constexpr typename vec<Dim, S>::vec_type vec<Dim, S>::zero{};
-
-    template <std::size_t Dim, typename S>
-    inline constexpr typename vec<Dim, S>::vec_type vec<Dim, S>::one = [] {
-        typename vec<Dim, S>::vec_type v{};
+    template <std::size_t dim, typename S>
+    inline constexpr typename vec<dim, S>::vec_type vec<dim, S>::one = [] {
+        typename vec<dim, S>::vec_type v{};
         for (auto& c : v.components) c = S(1);
         return v;
         }();
 
-    template <std::size_t Dim, typename S>
-    std::ostream& operator<<(std::ostream& os, const vec<Dim, S>& v) {
-        os << "vec" << Dim << '(';
-        for (std::size_t i = 0; i < Dim; ++i) {
+    template <std::size_t dim, typename S>
+    std::ostream& operator<<(std::ostream& os, const vec<dim, S>& v) {
+        os << "vec" << dim << '(';
+        for (std::size_t i = 0; i < dim; ++i) {
             if (i > 0) os << ", ";
             os << v.components[i];
         }

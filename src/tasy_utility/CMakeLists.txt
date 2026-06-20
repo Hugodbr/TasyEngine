@@ -24,7 +24,6 @@ project(tasy_utility)
         PRIVATE
             tasy_any_vector.cpp
             tasy_any_sparse_set.cpp
-            tasy_sparse_set.cpp
             tasy_error.cpp
             tasy_registry.cpp
         

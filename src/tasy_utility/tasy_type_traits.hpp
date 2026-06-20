@@ -81,7 +81,7 @@ namespace tasy {
     using index_sequence_offset_t = typename index_sequence_offset<Offset, Is...>::type;
 
     /**
-     * builds an index_sequence_offset_t.
+     * Constructs an index_sequence_offset_t.
      */
     inline static constexpr auto make_index_sequence_offset_impl = []<std::size_t Offset, std::size_t ...Is>(std::index_sequence<Is...>) {
         return index_sequence_offset_t<Offset, Is...>{};

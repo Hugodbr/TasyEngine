@@ -21,19 +21,18 @@ namespace tasy {
  * integer key (`key_t`).
  *
  * Internally it keeps:
- *  - a dense array (`data`) with the actual values, packed in [0, size)
- *  - an index array (`indices`) mapping sparse key -> dense index
- *  - a backlink array (`keys`) mapping dense index -> sparse key
+ *  - a dense array (`data`) with the actual values, packed in [0, size).
+ *  - an index array (`indices`) mapping sparse key -> dense index.
+ *  - a backlink array (`keys`) mapping dense index -> sparse key.
  *
  * Invariants (when the key is present):
- *  - indices[key] != UNUSED
- *  - data[ indices[key] ] is the value for `key`
- *  - keys[ indices[key] ] == key
+ *  - indices[key] != UNUSED.
+ *  - data[ indices[key] ] is the value for `key`.
+ *  - keys[ indices[key] ] == key.
  *
  * Removal is O(1) by swapping the last dense element into the removed slot.
  *
- * NOTE:
- * This implementation uses `std::vector<T>` as dense storage.
+ * NOTE: This implementation uses `std::vector<T>` as dense storage.
  */
 template <typename T>
 struct sparse_set {
@@ -82,14 +81,14 @@ protected:
      *
      * This does NOT depend on T and does not move/resize the dense data directly.
      */
-    void extendToFit(key_t totalCapacity);
+    void extend_to_fit(key_t totalCapacity);
 
 public:
     /**
      * Gives a constant reference to the BACKLINK array (dense index -> key).
      *
      * In most cases you should NOT be calling this function directly.
-     * Prefer iterating (iter), searching (find) or getting the key from an iterator (getKey).
+     * Prefer iterating (iter), searching (find) or getting the key from an iterator (get_key).
      */
     const std::vector<key_t>& get_dense_to_index_vector() const { return keys; }
 
@@ -177,8 +176,8 @@ public:
      * If the key exists, returns an iterator to the existing element and `false`.
      *
      * Returns:
-     *  - iterator to the element in dense storage
-     *  - bool indicating whether insertion happened
+     *  - iterator to the element in dense storage.
+     *  - bool indicating whether insertion happened.
      */
     std::pair<typename view::iterator, bool> insert(key_t key, T&& value);
 
@@ -189,8 +188,8 @@ public:
 
     /**
      * Insert-or-assign:
-     *  - if key is missing: inserts and returns (it, true)
-     *  - if key exists: assigns into the existing element and returns (it, false)
+     *  - if key is missing: inserts and returns (it, true).
+     *  - if key exists: assigns into the existing element and returns (it, false).
      */
     std::pair<typename view::iterator, bool> insert_or_assign(key_t key, T&& value);
 
@@ -212,7 +211,7 @@ public:
      * Returns true if an element was erased, false otherwise.
      *
      * Complexity: O(1)
-     * Note: may reorder dense storage by swapping the last element.
+     * NOTE: may reorder dense storage by swapping the last element.
      */
     bool erase(key_t key);
 
@@ -263,7 +262,7 @@ public:
      *
      * Throws std::out_of_range if the iterator is not within [data.begin(), data.end()).
      */
-    key_t getKey(typename view::iterator it);
+    key_t get_key(typename view::iterator it);
 
     /**
      * Returns true if the key is present.
@@ -317,7 +316,7 @@ inline std::pair<typename sparse_set<T>::view::iterator, bool>
 sparse_set<T>::insert(const key_t key, T&& value) {
     // Ensure the index array can address this key.
     if (key >= indices.size()) {
-        extendToFit(key + 1);
+        extend_to_fit(key + 1);
     } else if (indices[key] != UNUSED) {
         // Already present: return iterator to existing element.
         return {std::next(data.begin(), static_cast<std::ptrdiff_t>(indices[key])), false};
@@ -341,7 +340,7 @@ template <typename T>
 inline std::pair<typename sparse_set<T>::view::iterator, bool>
 sparse_set<T>::insert_or_assign(const key_t key, T&& value) {
     if (key >= indices.size()) {
-        extendToFit(key + 1);
+        extend_to_fit(key + 1);
     } else if (indices[key] != UNUSED) {
         // Present: assign into existing dense element.
         data.at(indices[key]) = std::forward<T>(value);
@@ -365,7 +364,7 @@ template <class... Args>
 inline std::pair<typename sparse_set<T>::view::iterator, bool>
 sparse_set<T>::emplace(const key_t key, Args&&... args) {
     if (key >= indices.size()) {
-        extendToFit(key + 1);
+        extend_to_fit(key + 1);
     } else if (indices[key] != UNUSED) {
         return {std::next(data.begin(), static_cast<std::ptrdiff_t>(indices[key])), false};
     }
@@ -453,9 +452,9 @@ inline typename sparse_set<T>::view::iterator sparse_set<T>::find(const key_t ke
 
 template <typename T>
 inline typename sparse_set<T>::key_t
-sparse_set<T>::getKey(typename view::iterator it) {
+sparse_set<T>::get_key(typename view::iterator it) {
     if (it < data.begin() || it >= data.end()) {
-        throw std::out_of_range("sparse_set::getKey: iterator out of range");
+        throw std::out_of_range("[tasy_sparse_set] error: iterator out of range in get_key");
     }
     return keys[static_cast<std::size_t>(std::distance(data.begin(), it))];
 }
@@ -467,7 +466,7 @@ inline bool sparse_set<T>::contains(const key_t key) const {
 }
 
 template <typename T>
-inline void sparse_set<T>::extendToFit(const key_t new_size) {
+inline void sparse_set<T>::extend_to_fit(const key_t new_size) {
     if (new_size <= indices.size()) return;
     indices.resize(new_size, UNUSED);
 }

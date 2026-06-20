@@ -18,8 +18,8 @@ namespace tasy {
      * any_vector
      *
      * A minimal “type-erased” vector-like container:
-     *  - Internally stores a raw buffer (`void* values`) allocated with `calloc/free`
-     *  - Exposes a vector interface through *templated* member functions
+     *  - Internally stores a raw buffer (`void* values`) allocated with `calloc/free`.
+     *  - Exposes a vector interface through *templated* member functions.
      *
      * IMPORTANT CONTRACT
      * ------------------
@@ -33,15 +33,15 @@ namespace tasy {
      *   for (auto& x : v.iter<MyType>()) { ... }
      *
      * Memory / lifetime model:
-     *  - Allocation uses `calloc(capacity, sizeof(T))`
-     *  - Elements are constructed/destructed explicitly using std::construct_at / std::destroy_at
-     *  - `used_size` = number of constructed (valid) elements
-     *  - `allocation_size` = capacity measured in number of T elements
+     *  - Allocation uses `calloc(capacity, sizeof(T))`.
+     *  - Elements are constructed/destructed explicitly using std::construct_at / std::destroy_at.
+     *  - `used_size` = number of constructed (valid) elements.
+     *  - `allocation_size` = capacity measured in number of T elements.
      *
      * Complexity:
-     *  - push/emplace: amortized O(1) (growth uses reserve())
-     *  - insert at index: O(n) (shifts elements)
-     *  - swap_last_pop: O(1) (unordered remove)
+     *  - push/emplace: amortized O(1) (growth uses reserve()).
+     *  - insert at index: O(n) (shifts elements).
+     *  - swap_last_pop: O(1) (unordered remove).
      */
     struct any_vector {
 
@@ -52,8 +52,8 @@ namespace tasy {
          * templated member functions that cast this pointer to `T*`.
          *
          * Allocation/free:
-         *  - allocated with std::calloc (so the raw bytes are zero-initialized)
-         *  - released with std::free
+         *  - allocated with std::calloc (so the raw bytes are zero-initialized).
+         *  - released with std::free.
          */
         void *values{nullptr};
 
@@ -80,9 +80,9 @@ namespace tasy {
          *   for (auto& x : vec.iter<MyType>()) { ... }
          *
          * Notes:
-         *  - Iteration covers [0, used_size)
-         *  - The iterator is a raw pointer (T*)
-         *  - `T` may be const to create a const-view
+         *  - Iteration covers [0, used_size).
+         *  - The iterator is a raw pointer (T*).
+         *  - `T` may be const to create a const-view.
          */
         template <typename T>
         struct view {
@@ -331,10 +331,6 @@ namespace tasy {
         template <typename T>
         void extend_with(const std::size_t count, const T& value);
 
-        // TODO (if ever needed):
-        // template <typename InputIterator>
-        // void extend(InputIterator first, InputIterator last);
-
         /**
          * pop<T>()
          *
@@ -376,10 +372,12 @@ namespace tasy {
         template <typename T>
         void clear();
 
-        // NOTE:
-        // Prefer explicitly using:
-        //   extend_with(count, value) and truncate(new_size)
-        // instead of adding resize(...) unless you really need it.
+        /**
+         * NOTE:
+         Prefer explicitly using:
+         extend_with(count, value) and truncate(new_size)
+         instead of adding resize(...) unless you really need it.
+        */
 
         // ELEMENT ACCESS --------------------------------------------------------------------
 
@@ -490,7 +488,7 @@ namespace tasy {
             if constexpr (std::is_empty_v<T>) {
                 tasy::debugbreak_fail_unless(
                     !std::is_empty_v<T>,
-                    "static fatal error: capacity overflow in reserve_exact<T>() for empty type T"
+                    "[tasy_any_vector] static fatal error: capacity overflow in reserve_exact<T>() for empty type T."
                 );
             }
             tasy::expect_never(std::is_empty_v<T>);
@@ -515,11 +513,6 @@ namespace tasy {
             allocation_size = new_capacity;
         } else if constexpr (std::is_empty_v<T>) {
             const bool value_null = values == nullptr;
-            /*const bool size_zero = size() == 0ull;
-            tasy::debugbreak_fail_unless(
-                value_null == size_zero,
-                "static fatal error: invariant violation in reserve_exact<T>() for empty type T - values == nullptr should be equivalent to size() == 0"
-            );*/
             if (value_null) {
                 values = &tasy::make_uninit_static_mut<T>();
             }
@@ -533,7 +526,7 @@ namespace tasy {
             if constexpr (std::is_empty_v<T>) {
                 tasy::debugbreak_fail_unless(
                     !std::is_empty_v<T>,
-                    "static fatal error: capacity overflow in reserve_exact<T>() for empty type T"
+                    "[tasy_any_vector] static fatal error: capacity overflow in reserve_exact<T>() for empty type T."
                 );
             }
             tasy::expect_never(std::is_empty_v<T>);
@@ -561,11 +554,6 @@ namespace tasy {
             allocation_size = new_capacity;
         } else if constexpr (std::is_empty_v<T>) {
             const bool value_null = values == nullptr;
-            /*const bool size_zero = size() == 0ull;
-            tasy::debugbreak_fail_unless(
-                value_null == size_zero,
-                "static fatal error: invariant violation in reserve_exact<T>() for empty type T - values == nullptr should be equivalent to size() == 0"
-            );*/
             if (value_null) {
                 values = &tasy::make_uninit_static_mut<T>();
             }
@@ -576,14 +564,14 @@ namespace tasy {
     inline void any_vector::shrink_exact(const std::size_t new_capacity) {
         // Cannot shrink below number of live elements.
         if (new_capacity < size()) tasy_unlikely {
-            tasy::debugbreak_fail_message("error: new capacity less than current size in call to shrink_exact<T>()");
+            tasy::debugbreak_fail_message("[tasy_any_vector] error: new capacity less than current size in shrink_exact<T>().");
         }
         tasy::expect_never(new_capacity < size());
 
         if constexpr (std::is_empty_v<T>) {
             tasy::debugbreak_fail_unless(
                 allocation_size == 0,
-                "error: invariant violation in shrink_exact<T>() for empty type T - allocation_size should be 0 for empty types since we use a singleton"
+                "[tasy_any_vector] error: invariant violation for empty type T - allocation_size should be 0 for empty types since we use a singleton in in shrink_exact<T>()."
             );
         } else if (new_capacity < capacity<T>()) {
             // Allocate new smaller buffer (or null if capacity becomes 0).
@@ -657,7 +645,7 @@ namespace tasy {
     template <typename T>
     inline void any_vector::insert(const std::size_t index, const T &value) {
         if (index > size()) tasy_unlikely {
-            tasy::debugbreak_fail_message("error: index out of range in call to insert<T>()");
+            tasy::debugbreak_fail_message("[tasy_any_vector] error: index out of range in insert<T>().");
         }
         tasy::expect_never(index > size());
 
@@ -682,7 +670,7 @@ namespace tasy {
     template <typename T>
     inline void any_vector::insert(const std::size_t index, T &&value) {
         if (index > size()) tasy_unlikely {
-            tasy::debugbreak_fail_message("error: index out of range in call to insert<T>()");
+            tasy::debugbreak_fail_message("[tasy_any_vector] error: index out of range in insert<T>().");
         }
         tasy::expect_never(index > size());
 
@@ -707,7 +695,7 @@ namespace tasy {
     template <typename T, typename... Args>
     inline T &any_vector::emplace(const std::size_t index, Args &&...args) {
         if (index > size()) tasy_unlikely {
-            tasy::debugbreak_fail_message("error: index out of range in call to emplace<T>()");
+            tasy::debugbreak_fail_message("[tasy_any_vector] error: index out of range in emplace<T>().");
         }
         tasy::expect_never(index > size());
 
@@ -744,7 +732,7 @@ namespace tasy {
     template <typename T>
     inline void any_vector::pop() {
         if (size() == 0) tasy_unlikely {
-            tasy::debugbreak_fail_message("error: pop from empty vector in call to pop<T>()");
+            tasy::debugbreak_fail_message("[tasy_any_vector] error: pop from empty vector in pop<T>().");
         }
         tasy::expect_never(size() == 0);
 
@@ -756,7 +744,7 @@ namespace tasy {
     template <typename T>
     inline void any_vector::swap_last_pop(const std::size_t index)  {
         if (index >= size()) tasy_unlikely {
-            tasy::debugbreak_fail_message("error: index out of range in call to swap_last_pop<T>()");
+            tasy::debugbreak_fail_message("[tasy_any_vector] error: index out of range in swap_last_pop<T>().");
         }
         tasy::expect_never(index >= size());
 
@@ -775,7 +763,7 @@ namespace tasy {
     template <typename T>
     inline void any_vector::truncate(const std::size_t new_size) {
         if (new_size > size()) tasy_unlikely {
-            tasy::debugbreak_fail_message("error: new size greater than current size in call to truncate<T>()");
+            tasy::debugbreak_fail_message("[tasy_any_vector] error: new size greater than current size in truncate<T>().");
         }
         tasy::expect_never(new_size > size());
 
@@ -818,7 +806,7 @@ namespace tasy {
     template <typename T>
     inline T &any_vector::at(const std::size_t index) {
         if (index >= size()) tasy_unlikely {
-            tasy::debugbreak_fail_message("error: index out of range accessing with at<T>()");
+            tasy::debugbreak_fail_message("[tasy_any_vector] error: index out of range accessing with at<T>().");
         }
         tasy::expect_never(index >= size());
         return this->operator[]<T>(index);
@@ -827,7 +815,7 @@ namespace tasy {
     template <typename T>
     inline const T &any_vector::at(const std::size_t index) const {
         if (index >= size()) tasy_unlikely {
-            tasy::debugbreak_fail_message("error: index out of range accessing with at<T>()");
+            tasy::debugbreak_fail_message("[tasy_any_vector] error: index out of range accessing with at<T>().");
         }
         tasy::expect_never(index >= size());
         return this->operator[]<T>(index);
@@ -878,7 +866,7 @@ namespace tasy {
         if constexpr (std::is_empty_v<T>) {
             tasy::debugbreak_fail_unless(
                 allocation_size == 0,
-                "error: invariant violation in capacity<T>() for empty type T - allocation_size should be 0 for empty types since we use a singleton"
+                "[tasy_any_vector] error: invariant violation for empty type T - allocation_size should be 0 for empty types since we use a singleton in capacity<T>()."
             );
             return (std::numeric_limits<std::size_t>::max)();
         } else {
@@ -907,12 +895,6 @@ namespace tasy {
     inline any_vector::view<T>::const_iterator any_vector::view<T>::end() const {
         return static_cast<const T*>(vec.values) + vec.size();
     }
-
-    // template <typename T>
-    // inline any_vector make_any_vector() {
-    //     any_vector vec{};
-    //     return vec;
-    // }
 
 } // namespace tasy
 

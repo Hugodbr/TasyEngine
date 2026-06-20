@@ -4,10 +4,6 @@
 #include <math.h>
 #include "cecs_vector_def.h"
 
-// TODO: cecs_core replace all `static inline` -> `inline` + `extern inline`
-
-// TODO: geometric algebra extension
-
 #define CECS_VEC2_F32_ZERO {0.0f, 0.0f}
 #define CECS_VEC2_I32_ZERO {0, 0}
 #define CECS_VEC2_U32_ZERO {0, 0}
@@ -179,7 +175,7 @@ inline float cecs_vec4_f32_length(const cecs_vec4_f32 u) {
     return sqrtf(cecs_vec4_f32_dot(u, u));
 }
 
-// TODO: make bri'ish
+
 inline cecs_vec2_f32 cecs_vec2_f32_normalize_from_length(const cecs_vec2_f32 u, const float length) {
     return cecs_vec2_f32_div(u, length);
 }

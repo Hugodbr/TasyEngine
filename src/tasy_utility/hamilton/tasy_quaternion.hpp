@@ -11,7 +11,7 @@ namespace tasy {
     // source: https://github.com/ChichoRD/cecs/blob/dev-graphics/cecs_math/cecs_math/algebra/complex/cecs_quaternion.h
     template <typename S>
     struct quaternion {
-        static_assert(std::is_arithmetic_v<S>, "static error: S in quaternion<S> must be an arithmetic type");
+        static_assert(std::is_arithmetic_v<S>, "[tasy_quaternion] static error: S in quaternion<S> must be an arithmetic type");
         S i;
         S j;
         S k;
@@ -24,17 +24,17 @@ namespace tasy {
          * Otherwise use reciprocal()
         */
         constexpr quaternion conjugate() const;
-        /** Returns the sum of all its components squared
+        /** Returns the sum of all its components squared.
          *  i*i + j*j + k*k + r*r
         */
         constexpr S norm_sqr() const;
         /** Returns square root of norm_sqr() function.
-         * Effectively getting the module of the quaternion
+         * Effectively getting the module of the quaternion.
         */
         S norm() const;
         /** Returns the inverse of this quaternion "q":
          *  q^-1 = q.conjugate / norm_sqr
-         * norm_sqr should be equal to the value returned by norm_sqr() in most cases
+         * norm_sqr should be equal to the value returned by norm_sqr() in most cases.
         */
         constexpr quaternion reciprocal_from(const S norm_sqr) const;
         /** Returns the inverse of this quaternion "q":
@@ -43,12 +43,12 @@ namespace tasy {
         quaternion reciprocal() const;
         /** Returns the inverse of the quaternion "q":
          *  q^-1 = q.conjugate / norm_sqr
-         * norm_sqr should be equal to the value returned by norm_sqr() in most cases
+         * norm_sqr should be equal to the value returned by norm_sqr() in most cases.
         */
         static constexpr quaternion reciprocal_from(const quaternion &q, const S norm_sqr);
         /** Returns the inverse of the quaternion "q":
          *  q^-1 = q.conjugate / norm_sqr
-         * norm_sqr should be equal to the value returned by norm_sqr() in most cases
+         * norm_sqr should be equal to the value returned by norm_sqr() in most cases.
         */
         static quaternion reciprocal(const quaternion &q);
         /**
@@ -165,7 +165,7 @@ namespace tasy {
      */
     template <typename S>
     struct versor {
-        static_assert(std::is_arithmetic_v<S>, "static error: S in versor<S> must be an arithmetic type");
+        static_assert(std::is_arithmetic_v<S>, "[tasy_quaternion] static error: S in versor<S> must be an arithmetic type");
         S i;
         S j;
         S k;
@@ -175,15 +175,15 @@ namespace tasy {
 
         /**
          * norm should be equal to q.norm()
-         * In most cases you'd want to use function versor::from() instead
+         * In most cases you'd want to use function versor::from() instead.
          */
         static constexpr versor from_norm(const quaternion<S> &q, const S norm);
         /**
-         * Builds a versor from a quaternion
+         * Builds a versor from a quaternion.
          */
         static versor from(const quaternion<S> &q);
         /**
-         * Returns a quaternion from this versor
+         * Returns a quaternion from this versor.
          */
         constexpr quaternion<S> into() const;
     };
@@ -205,7 +205,7 @@ namespace tasy {
         };
         static_assert(
             identity.norm_sqr() == static_cast<S>(1.0),
-            "static error: the identity quaternion should have norm_sqr() equal to 1"
+            "[tasy_quaternion] static error: the identity quaternion should have norm_sqr() equal to 1"
         );
         return identity;
     }
@@ -224,7 +224,7 @@ namespace tasy {
         };
         static_assert(
             identity.into().norm_sqr() == static_cast<S>(1.0),
-            "static error: the identity versor should have norm_sqr() equal to 1"
+            "[tasy_quaternion] static error: the identity versor should have norm_sqr() equal to 1"
         );
         return identity;
     }
@@ -248,9 +248,8 @@ namespace tasy {
     template <typename S>
     inline constexpr quaternion<S> quaternion<S>::reciprocal_from(const S norm_sqr) const {
         // for debug
-        assert(norm_sqr != S(0) && "Trying to invert a quaternion with zero norm");
+        assert(norm_sqr != S(0) && "[tasy_quaternion] Trying to invert a quaternion with zero norm");
         // fallback on release
-        // @ChichoRD: this fallback does not make sense
         if (norm_sqr == S(0))
             return versor<S>::identity;
         return conjugate() / norm_sqr;
@@ -317,10 +316,9 @@ namespace tasy {
     inline constexpr versor<S> versor<S>::from_norm(const quaternion<S> &q, const S norm)
     {
         // For debug
-        assert(norm != S(0) && "Trying to normalize a quaternion with zero norm");
+        assert(norm != S(0) && "[tasy_quaternion] Trying to normalize a quaternion with zero norm.");
 
         // fallback on release
-        // @ChichoRD: this fallback does not make sense
         if (norm == S(0))
             return versor<S>::identity;
 

@@ -2,7 +2,6 @@
 #define TASY_ANY_SPARSE_SET_HPP
 
 #include <cstdlib>
-//#include <memory>
 #include <iterator>
 #include <vector>
 #include <utility>
@@ -24,21 +23,21 @@ protected:
     any_vector data{};
     /**
      * INDEX ARRAY
-     * Array que pasa de posición en el array disperso a posiición en el array denso
-     * Its values are set to unused if void
+     * Array that change the position on the disperse array to a position on the dense array.
+     * Its values are set to unused if void.
      */
     std::vector<index_t> indices{};
     /**
      * BACKLINK ARRAY
-     * Array que pasa de posición en el array denso a ID/posición en el array disperso
-     * Its values can contain trash memory. The last element with valid data is (data.used_size-1)
+     * Array that change the position on the dense array to ID/position on the disperse array.
+     * Its values can contain trash memory. The last element with valid data is (data.used_size-1).
      */
     std::vector<key_t> keys{};
     /**
-     * Extend the capacity of this structure to hold totalCapacity elements
-     * Asserts that newTotalCapacity is greater than data.allocation_size
+     * Extend the capacity of this structure to hold total_capacity elements.
+     * Asserts that new_total_capacity is greater than data.allocation_size
      */
-    TASY_MODULE_API void extend_to_fit(key_t totalCapacity);
+    TASY_MODULE_API void extend_to_fit(key_t total_capacity);
 public:
     const any_vector &get_values() const {
         return data;
@@ -47,15 +46,15 @@ public:
         return data;
     }
     /**
-     * gives you a constant reference to the BACKLINK array
-     * In most cases you should NOT be calling this function. And instead should be using iter, find or get_key
+     * gives you a constant reference to the BACKLINK array.
+     * In most cases you should NOT be calling this function. And instead should be using iter, find or get_key.
      */
     const std::vector<key_t>& get_dense_to_index_vector() const{
         return keys;
     };
     /**
-     * gives you a constant reference to the INDEX array
-     * In most cases you should NOT be calling this function. And instead should be using iter, find or get_key
+     * gives you a constant reference to the INDEX array.
+     * In most cases you should NOT be calling this function. And instead should be using iter, find or get_key.
      */
     const std::vector<index_t>& get_index_to_dense_vector() const{
         return indices;
@@ -77,7 +76,7 @@ public:
     //ITERATORS---------------------------------------------------------------
     /**
      * There is no need to use this manually, 
-     * If you are reading this you should probably use any_sparse_set::iter<T> right below this view struct
+     * If you are reading this you should probably use any_sparse_set::iter<T> right below this view struct.
      */
     template <typename T>
     struct view {
@@ -97,30 +96,26 @@ public:
         const_iterator end() const;
     };
     /**
-     * Returns a view, with begin and end functions. this way this can be used in for loops to iterate over all elements in the sparse_set
+     * Returns a view, with begin and end functions. this way this can be used in for loops to iterate over all elements in the sparse_set.
      * for(auto element : any_sparse_set::iter<element_type>()){}
     */
     template<typename T>
     view<T> iter();
     /**
-     * Returns a view, with begin and end functions. this way this can be used in for loops to iterate over all elements in the sparse_set
+     * Returns a view, with begin and end functions. this way this can be used in for loops to iterate over all elements in the sparse_set.
      * for(const auto element : any_sparse_set::iter<element_type>()){}
     */
     template<typename T>
     view<const T> iter() const;
     //CAPACITY---------------------------------------------------------------
     /**
-     * Returns true if the number of elements in this container equals zero
+     * Returns true if the number of elements in this container equals zero.
      */
     bool empty() const { return data.size() == 0;}
     /**
-     * Returns number of existing elements in this container
+     * Returns number of existing elements in this container.
      */
     size_t size() const { return data.size(); }
-    /**
-     * Returns total number of elements that this container could hold
-     */
-    //size_t max_size(){data.}
 
     template <typename T>
     void destroy();
@@ -128,7 +123,7 @@ public:
 
     //MODIFIERS---------------------------------------------------
     /**
-     * Erase all elements from the container
+     * Erase all elements from the container.
      * After this call, size() returns zero.
      **/
     template<typename T>
@@ -136,28 +131,24 @@ public:
     /**
      * Insert element if its not already contained, otherwise or if the key is not valid this function will throw
      * Returns an iterator to the inserted element.
-     * // FIXME: stronger insert guarantees
     **/
     template<typename T>
     typename view<T>::iterator insert(const any_sparse_set::key_t key, T&& value);
     /**
      * Insert element if its not already contained, otherwise or if the key is not valid this function will throw
      * Returns an iterator to the inserted element.
-     * // FIXME: stronger insert guarantees
     **/
     template<typename T>
     typename view<T>::iterator insert(const any_sparse_set::key_t key, const T& value);
     /**
-     * Insert element if its not already contained, otherwise the second element of the pair will return false
+     * Insert element if its not already contained, otherwise the second element of the pair will return false.
      * Returns a pair with an iterator to the inserted element (or the element that prevented insertion) and true if and only if the insertion took place.
-     * // FIXME: stronger insert guarantees
     **/
     template<typename T>
     std::pair<typename view<T>::iterator, bool> insert_ok(const any_sparse_set::key_t key, T&& value);
     /**
-     * Insert element if its not already contained, otherwise the second element of the pair will return false
+     * Insert element if its not already contained, otherwise the second element of the pair will return false.
      * Returns a pair with an iterator to the inserted element (or the element that prevented insertion) and true if and only if the insertion took place.
-     * // FIXME: stronger insert guarantees
     **/
     template<typename T>
     std::pair<typename view<T>::iterator, bool> insert_ok(const any_sparse_set::key_t key, const T& value);
@@ -186,13 +177,13 @@ public:
 
     /**
      * Remove element with index key from container. This does not call its destructor.
-     * This will throw if it was not possible to erase an element at that key
+     * This will throw if it was not possible to erase an element at that key.
      */
     template <class T>
     void erase(const any_sparse_set::key_t key);
     /**
      * Remove element with index key from container. This does not call its destructor.
-     * Returns true if the element was erased, false if there was not an element to erase with that key
+     * Returns true if the element was erased, false if there was not an element to erase with that key.
      */
     template <class T>
     bool erase_ok(const any_sparse_set::key_t key);
@@ -201,21 +192,11 @@ public:
     TASY_MODULE_API bool erase_raw_ok(const any_sparse_set::key_t key, const std::size_t size);
 
     /**
-     * Exchanges the contents of the container with those of other. Does not invoke any move, copy, or swap operations on individual elements.
-     */
-    /*
-    template <class T>
-    void swap(sparse_set& other);
-    */
-    /**
-     * Eliminates from the container element in position key and returns it
-     * This will throw if no such element exists
+     * Eliminates from the container element in position key and returns it.
+     * This will throw if no such element exists.
      */
     template <class T>
     T extract(const any_sparse_set::key_t key);
-
-    // Does it make sense to merge two sparseSets?
-    //void merge(sparse_set& other);
 
     /** 
      * Returns a reference to the value of the element with specified key. 
@@ -231,51 +212,51 @@ public:
     const T& at(const any_sparse_set::key_t key) const;
 
     /**
-     * Returns a reference to the value stored in index key, performing an insertion if such key does not already exist
-       Sintaxis necesaria: set.operator[]<int>(2)
+     * Returns a reference to the value stored in index key, performing an insertion if such key does not already exist.
+       necessary sintaxis: set.operator[]<int>(2)
      */
     template <typename T>
     T& operator[](const any_sparse_set::key_t key);
 
-    /**X
+    /**
      * Returns the number of elements with key that compares equal to the specified argument key, which is either ​0​ or 1 since this container does not allow duplicates.
      */
     template <typename T>
     int count(const any_sparse_set::key_t key);
 
     /**
-     * Finds an element with index equal to key and returns its iterator
-     * If the element in that key does not exist or the index is greater than the number of elements this function will throw
+     * Finds an element with index equal to key and returns its iterator.
+     * If the element in that key does not exist or the index is greater than the number of elements this function will throw.
      */
     template <typename T>
     typename any_sparse_set::view<T>::iterator find(const key_t key);
     /**
-     * Finds an element with index equal to key and returns its iterator
-     * If the element in that key does not exist or the index is greater than the number of elements this function returns sparse_set.end()
+     * Finds an element with index equal to key and returns its iterator.
+     * If the element in that key does not exist or the index is greater than the number of elements this function returns sparse_set.end().
      */
     template <typename T>
     typename any_sparse_set::view<T>::iterator find_ok(const key_t key);
     /**
-     * Finds an element with index equal to key and returns its iterator
-     * If the element in that key does not exist or the index is greater than the number of elements this function will throw
+     * Finds an element with index equal to key and returns its iterator.
+     * If the element in that key does not exist or the index is greater than the number of elements this function will throw.
      */
     template <typename T>
     typename any_sparse_set::view<T>::const_iterator find(const key_t key) const;
     /**
-     * Finds an element with index equal to key and returns its iterator
-     * If the element in that key does not exist or the index is greater than the number of elements this function returns sparse_set.end()
+     * Finds an element with index equal to key and returns its iterator.
+     * If the element in that key does not exist or the index is greater than the number of elements this function returns sparse_set.end().
      */
     template <typename T>
     typename any_sparse_set::view<T>::const_iterator find_ok(const key_t key) const;
 
     /**
-     * returns key of given iterator
+     * returns key of given iterator.
      */
     template <typename T>
     key_t get_key(typename any_sparse_set::view<T>::iterator);
 
     /**
-     * Returns true if an element with the given key exists in the container
+     * Returns true if an element with the given key exists in the container.
      */
     TASY_MODULE_API bool contains(const key_t key) const;
 };
@@ -329,7 +310,7 @@ template<typename T>
 any_sparse_set::view<T>::iterator any_sparse_set::insert(const any_sparse_set::key_t key, T&& value){
     std::pair<typename any_sparse_set::view<T>::iterator,bool> result = insert_ok(key,std::move(value));
     if(!result.second)tasy_unlikely{
-        tasy::debugbreak_fail_message("error: element could not be inserted with this key in call to insert<T>()");
+        tasy::debugbreak_fail_message("[tasy_any_sparse_set] error: element could not be inserted with this key in insert<T>().");
     }
     return result.first;
 }
@@ -337,7 +318,7 @@ template<typename T>
 any_sparse_set::view<T>::iterator any_sparse_set::insert(const any_sparse_set::key_t key, const T& value){
     std::pair<typename any_sparse_set::view<T>::iterator,bool> result = insert_ok(key,T{value});
     if(!result.second)tasy_unlikely{
-        tasy::debugbreak_fail_message("error: element could not be inserted with this key in call to insert<T>()");
+        tasy::debugbreak_fail_message("[tasy_any_sparse_set] error: element could not be inserted with this key in insert<T>()");
     }
     return result.first;
 }
@@ -401,7 +382,7 @@ std::pair<typename any_sparse_set::view<T>::iterator,bool> any_sparse_set::empla
 template <class T>
 void any_sparse_set::erase(const any_sparse_set::key_t key){
     if(!erase_ok<T>(key)) tasy_unlikely{
-        tasy::debugbreak_fail_message("error: there is no valid element to erase with this key in call to erase<T>()");
+        tasy::debugbreak_fail_message("[tasy_any_sparse_set] error: there is no valid element to erase with this key in erase<T>().");
     }
 }
 template <class T>
@@ -419,23 +400,17 @@ bool any_sparse_set::erase_ok(const any_sparse_set::key_t key){
     indices[key] = UNUSED;
     return true;
 }
-/*
-template <class T>
-void sparse_set::swap(sparse_set& other){
-
-}
-*/
 template <class T>
 T any_sparse_set::extract(const any_sparse_set::key_t key){
     if(key >= indices.size() || indices[key] == UNUSED) tasy_unlikely{
-        tasy::debugbreak_fail_message("error: there is no valid element to return with this key in call to extract<T>()");
+        tasy::debugbreak_fail_message("[tasy_any_sparse_set] error: there is no valid element to return with this key in extract<T>().");
     }
     tasy::expect_never(key >= indices.size() || indices[key] == UNUSED);
     //Copy value
     T extracted_elem = data.at<T>(indices[key]);
     const bool erased = erase<T>(key);
     if(!erased) tasy_unlikely {
-        tasy::debugbreak_fail_message("error: no element was erased, but an element to be erased was created at the beginning of the function in call to extract<T>()");
+        tasy::debugbreak_fail_message("[tasy_any_sparse_set] error: no element was erased, but an element to be erased was created at the beginning of the function in extract<T>().");
     }
     tasy::expect_never(!erased);
     return extracted_elem;
@@ -443,7 +418,7 @@ T any_sparse_set::extract(const any_sparse_set::key_t key){
 template <class T>
 T& any_sparse_set::at(const any_sparse_set::key_t key){
     if(key >= indices.size() || indices[key] == UNUSED) tasy_unlikely {
-        tasy::debugbreak_fail_message("error: there is no valid element to return with this key in call to at<T>()");
+        tasy::debugbreak_fail_message("[tasy_any_sparse_set] error: there is no valid element to return with this key in at<T>().");
     }
     tasy::expect_never(key >= indices.size() || indices[key] == UNUSED);
     return data.at<T>(indices[key]);
@@ -452,7 +427,7 @@ T& any_sparse_set::at(const any_sparse_set::key_t key){
 template <class T>
 const T& any_sparse_set::at(const any_sparse_set::key_t key) const {
     if(key >= indices.size() || indices[key] == UNUSED) tasy_unlikely {
-        tasy::debugbreak_fail_message("error: there is no valid element to return with this key in call to at<T>()");
+        tasy::debugbreak_fail_message("[tasy_any_sparse_set] error: there is no valid element to return with this key in at<T>().");
     }
     tasy::expect_never(key >= indices.size() || indices[key] == UNUSED);
     return data.at<T>(indices[key]);
@@ -463,7 +438,7 @@ T& any_sparse_set::operator[](const any_sparse_set::key_t key){
     if(key >= indices.size() || indices[key] == UNUSED){
         const auto [it, inserted] = insert_ok<T>(key, T{});
         if(!inserted) tasy_unlikely {
-            tasy::debugbreak_fail_message("error: an element was not inserted, but it should have been in call to operator[]<T>()");
+            tasy::debugbreak_fail_message("[tasy_any_sparse_set] error: an element was not inserted, but it should have been in operator[]<T>().");
         }
         tasy::expect_never(!inserted);
         // a new element was inserted, therefore we can return it
@@ -480,7 +455,7 @@ int any_sparse_set::count(const any_sparse_set::key_t key){
 template <typename T>
 typename any_sparse_set::view<T>::iterator any_sparse_set::find(const any_sparse_set::key_t key){
     if(key >= indices.size() || indices[key]==UNUSED) tasy_unlikely{
-        tasy::debugbreak_fail_message("error: key to non-valid element in call to find<T>()");
+        tasy::debugbreak_fail_message("[tasy_any_sparse_set] error: key to non-valid element in find<T>().");
     }
     return std::next(data.template iter<T>().begin(), indices[key]);
 }
@@ -493,7 +468,7 @@ typename any_sparse_set::view<T>::iterator any_sparse_set::find_ok(const any_spa
 template <typename T>
 inline typename any_sparse_set::view<T>::const_iterator any_sparse_set::find(const key_t key) const {
     if(key >= indices.size() || indices[key]==UNUSED) tasy_unlikely{
-        tasy::debugbreak_fail_message("error: key to non-valid element in call to find<T>() const");
+        tasy::debugbreak_fail_message("[tasy_any_sparse_set] error: key to non-valid element in find<T>().");
     }
     return std::next(data.template iter<T>().begin(), indices[key]);
 }
@@ -506,12 +481,12 @@ inline typename any_sparse_set::view<T>::const_iterator any_sparse_set::find_ok(
 template <typename T>
 any_sparse_set::key_t any_sparse_set::get_key(typename any_sparse_set::view<T>::iterator it){
     if(it < data.iter<T>().begin() || it >= data.iter<T>().end()){
-        tasy::debugbreak_fail_message("error: iterator out of range in call to get_key<T>()");
+        tasy::debugbreak_fail_message("[tasy_any_sparse_set] error: iterator out of range in get_key<T>().");
     }
     tasy::expect_never(it < data.iter<T>().begin() || it >= data.iter<T>().end());
     return keys[std::distance(data.iter<T>().begin(), it)];
 }
-//template <typename T>
+
 
 
 template <typename T>

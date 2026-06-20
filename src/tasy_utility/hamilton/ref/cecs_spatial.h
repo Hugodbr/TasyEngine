@@ -72,33 +72,14 @@ inline cecs_versor_f32 cecs_versor_f32_arc(const cecs_vec3_f32 to, const cecs_ve
     return cecs_versor_f32_of(cecs_quaternion_f32_arc(to, from));
 }
 inline cecs_versor_f32 cecs_versor_f32_look_z(const cecs_vec3_f32 forward) {
-    // k_cos_theta = forward.z
     const float z_sqr = forward.z * forward.z;
     const cecs_vec2_f32 axis_xy = (cecs_vec2_f32){
         .x = -forward.y,
         .y = forward.x
-        // z = 0.0f
     };
 
     const float axis_xy_sqr = axis_xy.x * axis_xy.x + axis_xy.y * axis_xy.y;
     const float k_sqr = axis_xy_sqr + z_sqr;
-
-    // cecs_versor_f32_of_norm(
-    //     (cecs_quaternion_f32){
-    //         .i = axis.x,         -> -forward.y
-    //         .j = axis.y,         -> forward.x
-    //         .k = axis.z,         -> 0.0f
-    //         .r = k_cos_theta     -> forward.z
-    //     },
-    //     k                        -> cecs_vec3_f32_length(forward)
-    // );
-
-    // const cecs_quaternion_f32 q = {
-    //     .i = axis_xy.x,
-    //     .j = axis_xy.y,
-    //     .k = 0.0f,
-    //     .r = forward.z + k
-    // };
 
     // |q|^2 = axis_xy.x^2 + axis_xy.y^2 + (forward.z + k)^2
     // |q|^2 = axis_xy.x^2 + axis_xy.y^2 + forward.z^2 + 2 * forward.z * k + k^2
@@ -112,33 +93,14 @@ inline cecs_versor_f32 cecs_versor_f32_look_z(const cecs_vec3_f32 forward) {
     };
 }
 inline cecs_versor_packed_f32 cecs_versor_packed_f32_pack_look_z(const cecs_vec3_f32 forward) {
-    // k_cos_theta = forward.z
     const float z_sqr = forward.z * forward.z;
     const cecs_vec2_f32 axis_xy = (cecs_vec2_f32){
         .x = -forward.y,
         .y = forward.x
-        // z = 0.0f
     };
 
     const float axis_xy_sqr = axis_xy.x * axis_xy.x + axis_xy.y * axis_xy.y;
     const float k_sqr = axis_xy_sqr + z_sqr;
-
-    // cecs_versor_f32_of_norm(
-    //     (cecs_quaternion_f32){
-    //         .i = axis.x,         -> -forward.y
-    //         .j = axis.y,         -> forward.x
-    //         .k = axis.z,         -> 0.0f
-    //         .r = k_cos_theta     -> forward.z
-    //     },
-    //     k                        -> cecs_vec3_f32_length(forward)
-    // );
-
-    // const cecs_quaternion_f32 q = {
-    //     .i = axis_xy.x,
-    //     .j = axis_xy.y,
-    //     .k = 0.0f,
-    //     .r = forward.z + k
-    // };
 
     // |q|^2 = axis_xy.x^2 + axis_xy.y^2 + (forward.z + k)^2
     // |q|^2 = axis_xy.x^2 + axis_xy.y^2 + forward.z^2 + 2 * forward.z * k + k^2
@@ -170,16 +132,6 @@ inline cecs_quaternion_f32 cecs_quaternion_f32_look_z_up(const cecs_vec3_f32 for
     const cecs_vec3_f32 left = cecs_vec3_f32_normalize(cecs_vec3_f32_cross(upwards, front));
     const cecs_vec3_f32 up = cecs_vec3_f32_cross(front, left);
     
-    // const float k = sqrtf(1.0f + left.x + up.y + front.z) * 0.5f;
-    // const float k4_rcp = 0.25f / k;
-    // return (cecs_versor_f32){
-    //     .r = k,
-    //     .i = (up.z - front.y) * k4_rcp,
-    //     .j = (front.x - left.z) * k4_rcp,
-    //     .k = (left.y - up.x) * k4_rcp,
-    // };
-
-    // *= k / 0.25
     return (cecs_quaternion_f32){
         .r = (1.0f + left.x + up.y + front.z),
         .i = (up.z - front.y),

@@ -10,7 +10,7 @@
 #include "tasy_vec.hpp"
 
 /**
- * Helper functions for the usage of tasy:quaternion and tasy:vec
+ * Helper functions for the usage of tasy:quaternion and tasy:vec.
  */
 
 namespace tasy {
@@ -25,7 +25,7 @@ namespace tasy {
     template <typename S>
     quaternion<S> quaternion_axis_cos(const vec3<S> axis, const S cos_angle);
     /**
-     * 
+     *  rotate the v vector by the orientation of the quaternion uq.
      */
     template <typename S>
     constexpr vec3<S> versor_rotate(const versor<S> uq, const vec3<S> v);
@@ -226,7 +226,6 @@ namespace tasy {
 
     template <typename S>
     versor<S> versor_look_z(const vec3<S> forward) {
-        // k_cos_theta = forward.z
         const S z_sqr = forward.z() * forward.z();
         const vec3<S> axis_xy = vec3<S>{
             -forward.y(),
@@ -236,23 +235,6 @@ namespace tasy {
 
         const S axis_xy_sqr = axis_xy.x() * axis_xy.x() + axis_xy.y() * axis_xy.y();
         const S k_sqr = axis_xy_sqr + z_sqr;
-
-        // cecs_versor_f32_of_norm(
-        //     (cecs_quaternion_f32){
-        //         .i = axis.x,         -> -forward.y
-        //         .j = axis.y,         -> forward.x
-        //         .k = axis.z,         -> 0.0f
-        //         .r = k_cos_theta     -> forward.z
-        //     },
-        //     k                        -> cecs_vec3_f32_length(forward)
-        // );
-
-        // const cecs_quaternion_f32 q = {
-        //     .i = axis_xy.x,
-        //     .j = axis_xy.y,
-        //     .k = 0.0f,
-        //     .r = forward.z + k
-        // };
 
         // |q|^2 = axis_xy.x^2 + axis_xy.y^2 + (forward.z + k)^2
         // |q|^2 = axis_xy.x^2 + axis_xy.y^2 + forward.z^2 + 2 * forward.z * k + k^2
@@ -284,7 +266,6 @@ namespace tasy {
     versor<S> versor_look_z_up_lh(const vec3<S> forward, const vec3<S> upwards) {
         constexpr S zero = static_cast<S>(0);
         constexpr S one = static_cast<S>(1);
-        //constexpr S half = static_cast<S>(0.5);
         constexpr S qtr = static_cast<S>(0.25);
 
         vec3<S> front = forward.normalized();
@@ -414,16 +395,6 @@ namespace tasy {
         const vec3<S> left = vec3<S>::cross(upwards, front).normalized();
         const vec3<S> up = vec3<S>::cross(front, left);
         
-        // const float k = sqrtf(1.0f + left.x + up.y + front.z) * 0.5f;
-        // const float k4_rcp = 0.25f / k;
-        // return (cecs_versor_f32){
-        //     .r = k,
-        //     .i = (up.z - front.y) * k4_rcp,
-        //     .j = (front.x - left.z) * k4_rcp,
-        //     .k = (left.y - up.x) * k4_rcp,
-        // };
-
-        // *= k / 0.25
         return quaternion<S>{
             (up.z() - front.y()),
             (front.x() - left.z()),

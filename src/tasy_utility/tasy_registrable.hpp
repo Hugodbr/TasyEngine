@@ -34,31 +34,34 @@ namespace tasy {
     inline constexpr bool is_identifier_unregistered(const I id) {
         static_assert(
             type_list_contains_v<typename I::traits_list, registrable_traits<typename I::value_type>>,
-            "static error: identifier type does not have registrable_traits"
+            "[tasy_registrable] static error: identifier type does not have registrable_traits"
         );
         return (id.raw() & registrable_traits<typename I::value_type>::mask_unregistered_type::value) != 0;
     }
+
     template <typename I>
     inline constexpr void set_identifier_unregistered(I &id) {
         static_assert(
             type_list_contains_v<typename I::traits_list, registrable_traits<typename I::value_type>>,
-            "static error: identifier type does not have registrable_traits"
+            "[tasy_registrable] static error: identifier type does not have registrable_traits"
         );
         id.raw() |= registrable_traits<typename I::value_type>::mask_unregistered_type::value;
     }
+
     template <typename I>
     inline constexpr void unset_identifier_unregistered(I &id) {
         static_assert(
             type_list_contains_v<typename I::traits_list, registrable_traits<typename I::value_type>>,
-            "static error: identifier type does not have registrable_traits"
+            "[tasy_registrable] static error: identifier type does not have registrable_traits"
         );
         id.raw() &= ~registrable_traits<typename I::value_type>::mask_unregistered_type::value;
     }
+
     template <typename I>
     inline constexpr void toggle_identifier_unregistered(I &id) {
         static_assert(
             type_list_contains_v<typename I::traits_list, registrable_traits<typename I::value_type>>,
-            "static error: identifier type does not have registrable_traits"
+            "[tasy_registrable] static error: identifier type does not have registrable_traits"
         );
         id.raw() ^= registrable_traits<typename I::value_type>::mask_unregistered_type::value;
     }

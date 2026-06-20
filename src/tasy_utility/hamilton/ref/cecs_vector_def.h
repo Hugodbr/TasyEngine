@@ -4,8 +4,8 @@
 #include <stdint.h>
 #include <assert.h>
 
-static_assert(sizeof(float) == 4, "static error: float type must be 4 bytes");
-static_assert(sizeof(double) == 8, "static error: double type must be 8 bytes");
+static_assert(sizeof(float) == 4, "[cecs_vector_def] static error: float type must be 4 bytes.");
+static_assert(sizeof(double) == 8, "[cecs_vector_def] static error: double type must be 8 bytes.");
 
 typedef struct cecs_vec2_f32 {
     float x;

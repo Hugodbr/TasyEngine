@@ -3,7 +3,7 @@
 namespace tasy {
     void any_sparse_set::extend_to_fit(any_sparse_set::key_t new_size) {
         if (new_size < indices.size()) {
-            tasy::debugbreak_fail_message("error: new size less than current reserved_size in call to extend_to_fit()");
+            tasy::debugbreak_fail_message("[tasy_any_sparse_set] error: new size less than current reserved_size in extend_to_fit().");
         }
         tasy::expect_never(new_size < indices.size());
 
@@ -23,20 +23,20 @@ namespace tasy {
 
     void any_sparse_set::erase_raw(const any_sparse_set::key_t key, const std::size_t size) {
         const auto ok = erase_raw_ok(key, size);
-        tasy::debugbreak_fail_unless(ok, "error: element could not be erased with this key in call to erase_raw()"); 
+        tasy::debugbreak_fail_unless(ok, "[tasy_any_sparse_set] error: element could not be erased with this key in erase_raw()."); 
     }
     bool any_sparse_set::erase_raw_ok(const any_sparse_set::key_t key, const std::size_t size) {
         const auto &index_from_key = get_index_to_dense_vector();
-        // tasy::debugbreak_fail_unless(key < index_from_key.size(), "error: key out of range in call to erase_raw()");
+        
         if (key >= index_from_key.size()) {
             return false;
         }
         const auto erased_index = index_from_key.at(key);
-        // tasy::debugbreak_fail_unless(erased_index != UNUSED, "error: key is not valid in call to erase_raw()");
+        
         if (erased_index == UNUSED) {
             return false;
         }
-        tasy::debugbreak_fail_unless(erased_index < this->size(), "fatal error: stored index is out of range in call to erase_raw()");
+        tasy::debugbreak_fail_unless(erased_index < this->size(), "[tasy_any_sparse_set] fatal error: stored index is out of range in erase_raw().");
         
         char *const raw = get_values().data<char>();
         char *const erased = raw + erased_index * size;
@@ -56,4 +56,3 @@ namespace tasy {
         return key < indices.size() && indices[key] != UNUSED;
     }
 }
-//TODO
