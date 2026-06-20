@@ -42,15 +42,7 @@ cmake --preset msvc-x64
 cmake --build --preset msvc-x64
 ```
 
-> The first configure takes a long time as it downloads and builds all dependencies (Ogre3D, PhysX, SDL3, Lua).
-
----
-
-## AddressSanitizer
-
-Debug builds are instrumented with [AddressSanitizer](https://learn.microsoft.com/en-us/cpp/sanitizers/asan) automatically (catches heap/stack buffer overflows, use-after-free, and similar memory errors). Release builds are never instrumented. This applies to the engine's own modules; whether the consuming game DLL is also instrumented is controlled by that project's own `ENABLE_ASAN` option.
-
-> MSVC's AddressSanitizer does not support leak detection on Windows — it only catches memory *errors*, not "this allocation was never freed."
+> The first configure downloads and builds all dependencies (Ogre3D, PhysX, SDL3, Lua).
 
 ---
 
