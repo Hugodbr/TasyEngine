@@ -6,10 +6,10 @@
 namespace tasy {
 
 	// =========================================================================================
-	// contactReportFilterShader Function Implementation
+	// contact_report_filter_shader Function Implementation
 	// =========================================================================================
 
-	physx::PxFilterFlags contactReportFilterShader(
+	physx::PxFilterFlags contact_report_filter_shader(
 		physx::PxFilterObjectAttributes attributes0, physx::PxFilterData filterData0,
 		physx::PxFilterObjectAttributes attributes1, physx::PxFilterData filterData1,
 		physx::PxPairFlags& pairFlags, const void* constantBlock, physx::PxU32 constantBlockSize)
@@ -71,10 +71,10 @@ namespace tasy {
 	}
 
 	// =========================================================================================
-	// ContactReportCallback Methods Implementation 
+	// contact_report_callback Methods Implementation 
 	// =========================================================================================
 
-	void ContactReportCallback::onContact(
+	void contact_report_callback::onContact(
 		const physx::PxContactPairHeader& pairHeader, // Actors involved in the contact. (hint: check ctrl+click to see struct definition)
 		const physx::PxContactPair* pairs,            // Shapes that make the pair
 		physx::PxU32 nbPairs)                         // How many pairs are there
@@ -95,28 +95,28 @@ namespace tasy {
 		m_engine->notifyContact(actor1, actor2, { normal.x, normal.y, normal.z }); // Notify the physics engine about the contact event
 	}
 
-	void ContactReportCallback::onConstraintBreak(physx::PxConstraintInfo* constraints, physx::PxU32 count)
+	void contact_report_callback::onConstraintBreak(physx::PxConstraintInfo* constraints, physx::PxU32 count)
 	{
 		// No implementation.
 		PX_UNUSED(constraints);
 		PX_UNUSED(count);
 	}
 
-	void ContactReportCallback::onWake(physx::PxActor** actors, physx::PxU32 count)
+	void contact_report_callback::onWake(physx::PxActor** actors, physx::PxU32 count)
 	{
 		// No implementation.
 		PX_UNUSED(actors);
 		PX_UNUSED(count);
 	}
 
-	void ContactReportCallback::onSleep(physx::PxActor** actors, physx::PxU32 count)
+	void contact_report_callback::onSleep(physx::PxActor** actors, physx::PxU32 count)
 	{
 		// No implementation.
 		PX_UNUSED(actors);
 		PX_UNUSED(count);
 	}
 
-	void ContactReportCallback::onTrigger(physx::PxTriggerPair* pairs, physx::PxU32 count)
+	void contact_report_callback::onTrigger(physx::PxTriggerPair* pairs, physx::PxU32 count)
 	{
 		PX_UNUSED(pairs);
 		PX_UNUSED(count);
@@ -139,7 +139,7 @@ namespace tasy {
 		}
 	}
 
-	void ContactReportCallback::onAdvance(const physx::PxRigidBody* const*, const physx::PxTransform*, const physx::PxU32)
+	void contact_report_callback::onAdvance(const physx::PxRigidBody* const*, const physx::PxTransform*, const physx::PxU32)
 	{
 		// No implementation.
 	}

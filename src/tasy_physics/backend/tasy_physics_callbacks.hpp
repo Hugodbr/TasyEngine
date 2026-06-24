@@ -9,7 +9,7 @@ namespace tasy {
 
 	// Custom filter shader function for contact reporting
 	// This function is called by PhysX to determine how to handle collisions between pairs of objects.
-	physx::PxFilterFlags contactReportFilterShader(
+	physx::PxFilterFlags contact_report_filter_shader(
 		physx::PxFilterObjectAttributes attributes0, // Object 0 type info (static/dynamic/kinematic/trigger)
 		physx::PxFilterData filterData0,             // Custom user-defined filter data for object 0 (groups, masks, etc.)
 		physx::PxFilterObjectAttributes attributes1,
@@ -23,13 +23,13 @@ namespace tasy {
 	/* ! Recommendation: see PxSimulationEventCallback for more details on contact reporting ! */
 
 	// A custom class inheriting from PxSimulationEventCallback to handle contact reports
-	class ContactReportCallback : public physx::PxSimulationEventCallback // Interface for receiving simulation events
+	class contact_report_callback : public physx::PxSimulationEventCallback // Interface for receiving simulation events
 	{
 	private:
 		physics_engine* m_engine = nullptr;
 
 	public:
-		explicit ContactReportCallback(physics_engine* engine) : m_engine(engine) {}
+		explicit contact_report_callback(physics_engine* engine) : m_engine(engine) {}
 
 		// PxSimulationEventCallback is an abstract interface that defines these virtual methods to be overridden:
 

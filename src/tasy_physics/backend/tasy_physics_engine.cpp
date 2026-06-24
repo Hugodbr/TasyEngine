@@ -21,7 +21,7 @@ namespace tasy {
         : m_initialized(false)
         , m_fixed_delta_time(1.0/60.0)
         , m_config(config)
-        , gContactReportCallback(this)
+        , gcontact_report_callback(this)
     {
     }
 
@@ -143,9 +143,9 @@ namespace tasy {
         sceneDesc.cpuDispatcher = gDispatcher;
 
         //// Custom filter shader for contact reports. Implementation in callbacks.cpp
-        sceneDesc.filterShader = contactReportFilterShader;
+        sceneDesc.filterShader = contact_report_filter_shader;
         sceneDesc.staticKineFilteringMode = PxPairFilteringMode::eKEEP;
-        sceneDesc.simulationEventCallback = &gContactReportCallback;
+        sceneDesc.simulationEventCallback = &gcontact_report_callback;
         gScene = gPhysics->createScene(sceneDesc);
 
         if (!gScene) {

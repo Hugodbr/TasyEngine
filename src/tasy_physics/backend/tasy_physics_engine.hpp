@@ -85,7 +85,7 @@ namespace tasy
         friend struct engine;
         friend class physics_system;
         friend class physics_api;
-        friend class ContactReportCallback;
+        friend class contact_report_callback;
 
         bool m_initialized;
 
@@ -121,7 +121,7 @@ namespace tasy
 
         // PxSimulationEventCallback: Custom callback class to handle simulation events.
         // Two actors colliding, trigger events, constraint breaks, etc.
-        ContactReportCallback gContactReportCallback;
+        contact_report_callback gcontact_report_callback;
 
         // Container to store collisions that happend after a simulation step
         collision_report m_collision_report{};
@@ -251,7 +251,9 @@ namespace tasy
 
         // Forces : let physics produce motion
         //
+        // Adds a linear force to an entity
         void add_force(entity entity, vec3_f32 force, tasy::force_mode force_mode);
+        // Adds a rotational force (torque) to an entity
         void add_torque(entity entity, vec3_f32 torque, tasy::force_mode force_mode);
         /**
         \brief Clears the accumulated forces (sets the accumulated force back to zero).
@@ -266,6 +268,7 @@ namespace tasy
 
 
         // Debug
+        // Prepares all debug data to be used. Includes colliders, axes and velocity.
         void fill_debug_data(physics_debug_data& debug_data);
 
         // Collision
@@ -275,7 +278,7 @@ namespace tasy
 
         // Contact
         // 
-        // Notification methods called by ContactReportCallback
+        // Notification methods called by contact_report_callback
         void notifyContact(physx::PxActor* actor1, physx::PxActor* actor2, vec3_f32 normal);
         void notifyContact_between_entities(entity ent1, entity ent2);
         void notifyTriggerEnter(physx::PxTriggerPair* pairs, physx::PxU32 count);
@@ -285,14 +288,17 @@ namespace tasy
         //Raycast works projecting a line from the origin towards the direction given
         bool check_raycast(const tasy::vec3<float>& origin, const tasy::vec3<float>& dir, float distance, entity& hitEntity, float& hitDistance);
         
-        //Seguramente luego pueda hacer una union de todos los tipos de overlap, pero por lo pronto, dependen de la 
-        //geometria, asi que voy a hacer varios metodos
         //Overlap works with the intersection between several geometries
+        // Checks overlap between colliders.
         bool check_sphere_overlap(const tasy::vec3<float>& center, float radius, std::vector<entity>& hitEntities);
+        // Checks overlap between colliders.
         bool check_box_overlap(const tasy::vec3<float>& center, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities);
+        // Checks overlap between colliders.
         bool check_box_overlap_pose(const tasy::vec3<float>& center, const tasy::quaternion<float>& orientation, const tasy::vec3<float>& halfSide, std::vector<entity>& hitEntities);
+        // Checks overlap between colliders.
         bool check_capsule_overlap(const tasy::vec3<float>& center, float radius, float halfHeight, std::vector<entity>& hitEntities);
 
+        // Locks a specified rotational axis for an entity, preventing rotations alongside it.
         void lock_axis(entity ent, bool state, Axis_Lock lock);
 
         /**
@@ -301,6 +307,7 @@ namespace tasy
         */
         bool create_pxrigidactor(tasy::entity entity, RigidBodyType rbType);
 
+        // Retrieves the PhysX material used by an entity.
         const PxMaterial& get_material(entity entity) const;
 	};
 }
