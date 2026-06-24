@@ -920,6 +920,14 @@ engine* engine::_singleton = nullptr;
 
 #pragma endregion
 
+#pragma region Resources
+
+    void tasy::engine::unload_unused_resources() {
+        engine_rendering_system.unload_unused_resources();
+        //engine_audio.unload_unused_resources(); // Comentado por ahora
+    }
+
+#pragma endregion
 
     
 }
