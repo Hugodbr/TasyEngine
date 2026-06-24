@@ -1090,11 +1090,6 @@ namespace tasy {
         return engine_ecs_system.find_resource_ok<T>();
     }
 
-    void tasy::engine::unload_unused_resources() {
-        engine_rendering_system.unload_unused_resources();
-        //engine_audio.unload_unused_resources();
-    }
-
 #pragma endregion
     
     template <typename Speaker, typename SpeakerCore>
