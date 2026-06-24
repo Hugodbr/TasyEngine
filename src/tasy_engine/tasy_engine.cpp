@@ -884,13 +884,25 @@ engine* engine::_singleton = nullptr;
 
     void engine::unload_level()
     {
-        engine_lua.unload_level(this);
+        unload_level_ok();
     }
     bool engine::unload_level_ok() {
-        return engine_lua.unload_level_ok(this);
+        // lua delete all entities of the level
+        bool success = engine_lua.unload_level_ok(this);
+
+        // if they were delete correctly, we clean resources
+        if (success) {
+            unload_unused_resources();
+        }
+
+        return success;
     }
     TASY_API void engine::unload_all_levels() {
+        // lua delete all entities of all levels
         engine_lua.unload_all_levels(this);
+
+        // we clean resources
+        unload_unused_resources();
     }
 
     tasy::entity engine::instantiate(const std::string& path)
