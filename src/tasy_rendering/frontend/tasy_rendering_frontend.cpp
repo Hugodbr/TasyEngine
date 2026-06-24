@@ -249,6 +249,10 @@ namespace tasy {
         );
     }
 
+    void rendering_frontend::unload_unused_resources() {
+        backend.unload_unused_resources();
+    }
+
     void rendering_frontend::render_gizmos(const physics_debug_data& data)
     {
         backend.render_gizmos(data);

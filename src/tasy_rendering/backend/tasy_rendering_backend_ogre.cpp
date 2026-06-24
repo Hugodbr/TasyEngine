@@ -379,6 +379,20 @@ namespace tasy{
         scene_storage.at(0)->setSkyPlane(true, plane, png_path, scale, tiling, draw_first, bow, x_segments, y_segments);
     }
 
+    void rendering_backend_ogre::unload_unused_resources()
+    {
+        auto& rgm = Ogre::ResourceGroupManager::getSingleton();
+
+        // We search on all groups to clean all RAM/VRAM is not being use by any alive entity
+        // Ogre already have the count of what is being use or not
+        std::vector<Ogre::String> groups = rgm.getResourceGroups();
+        for (const Ogre::String& group : groups) {
+            rgm.unloadUnreferencedResourcesInGroup(group, false);
+        }
+
+        std::cout << "[Ogre Backend] Recursos no utilizados descargados de la memoria.\n";
+    }
+
     //NODES AND ENTITIES =============================================================================================================
     node_id_t rendering_backend_ogre::create_node(bool visible){
         //CREATE NODE IN OGRE SCENE

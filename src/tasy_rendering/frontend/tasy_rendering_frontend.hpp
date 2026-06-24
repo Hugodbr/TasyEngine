@@ -178,6 +178,11 @@ namespace tasy {
 		/// </summary>
 		void render_gizmos(const physics_debug_data&);
 
+		/// <summary>
+		/// Clean assets that arent being used
+		/// </summary>
+		void unload_unused_resources();
+
 	private:
 
 		// UPDATES FOR ALL THE RENDERING COMPONENTS, BOTH IN 2D OR 3D

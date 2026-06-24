@@ -75,6 +75,9 @@ namespace tasy{
         void set_sky_dome(const std::string& png_path, float curvature, float tiling, float distance, bool draw_first);
         void set_sky_plane(const std::string& png_path, float scale, float tiling, float distance, float bow, bool draw_first, int x_segments, int y_segments);
 
+        // clean all memory we dont use
+        void unload_unused_resources();
+
         //NODES AND ENTITIES
         /// <summary>
         /// Creates a node in ogre in the corresponding scene, and returns the unique identifier of that node.

@@ -184,6 +184,12 @@ namespace tasy {
             tasy::debugbreak_fail_if(!result, "Failed to load resource. Check the resource name and type, and check if the resource exists in the expected path");
         }
 
+        /**
+         * Libera la memoria (RAM/VRAM) de todos los recursos (Mallas, Texturas,
+         * Bancos de Sonido) que no estén siendo utilizados por ninguna entidad viva.
+         */
+        TASY_API void unload_unused_resources();
+
 #pragma endregion
         
 
@@ -1082,6 +1088,11 @@ namespace tasy {
     template <typename T>
     auto engine::find_resource_ok() const -> std::optional<std::reference_wrapper<const T>> {
         return engine_ecs_system.find_resource_ok<T>();
+    }
+
+    void tasy::engine::unload_unused_resources() {
+        engine_rendering_system.unload_unused_resources();
+        //engine_audio.unload_unused_resources();
     }
 
 #pragma endregion
