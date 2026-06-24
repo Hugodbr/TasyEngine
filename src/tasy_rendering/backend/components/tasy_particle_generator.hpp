@@ -15,9 +15,9 @@ namespace tasy{
             et_ellipsoid,
             et_hollow_ellipsoid,
             et_ring,
-            //Add more emitter types here
             et_emitter_type_count
         };
+
         inline static const std::string emitter_type_name[et_emitter_type_count] = {
             "Point",
             "Box",
@@ -28,13 +28,14 @@ namespace tasy{
         };
 
         enum particle_type {
-            PT_SOFT_CIRCLE,//Bordes semitranslucidos
-            PT_HARD_CIRCLE,//Bordes bien definidos
+            PT_SOFT_CIRCLE,
+            PT_HARD_CIRCLE,
             PT_STAR,
             PT_SQUARE,
             PT_SMOKE,
             PT_COUNT
         };
+
         inline static const std::string particle_type_name[PT_COUNT] = {
             "tasy/soft_circle",
 			"tasy/hard_edges_circle",
@@ -57,7 +58,6 @@ namespace tasy{
 		float idle_interval_min_duration = 0;
         float idle_interval_max_duration = 0;
         */
-
 
         //Max number of simultaneous particles
         int quota;
@@ -92,7 +92,7 @@ namespace tasy{
 		//DO NOT MODIFY THIS, this is used internally to keep track of wich particle generator this component is associated with
 		particle_generator_id_t particle_generator_id;
 
-    //DONT TOUCH THIS DIRECTLY, this is used internally
+        //DONT TOUCH THIS DIRECTLY, this is used internally
         bool last_frame_active;
     };
 
@@ -147,7 +147,7 @@ namespace tasy{
 		//DO NOT MODIFY THIS, this is used internally to keep track of wich particle generator this component is associated with
 		.particle_generator_id{(std::numeric_limits<particle_generator_id_t>::max)()},
 
-    //DONT TOUCH THIS DIRECTLY, this is used internally
+        //DONT TOUCH THIS DIRECTLY, this is used internally
         .last_frame_active = true,
         };
     }
@@ -187,6 +187,7 @@ namespace tasy{
         float particle_max_rotation_speed;
 		bool particle_generates_with_random_rotation;
     };
+
     inline constexpr particle_generator_descriptor make_particle_generator_descriptor_default() {
         return particle_generator_descriptor{
             .type_emitter = particle_generator::et_point,
@@ -202,7 +203,6 @@ namespace tasy{
             float idle_interval_min_duration = 0;
             float idle_interval_max_duration = 0;
             */
-
 
             //Max number of simultaneous particles
             .quota = 0,

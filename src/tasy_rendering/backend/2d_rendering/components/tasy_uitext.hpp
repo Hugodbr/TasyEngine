@@ -10,7 +10,6 @@ namespace tasy{
     struct uitext {
         tasy::vec4_f32 color;
         float font_size;
-        //USO INTERNO, NO MODIFICAR
         text_id id;
         inplace_string<uitext_max_length> text;
         inplace_string<uitext_max_length> font_path;

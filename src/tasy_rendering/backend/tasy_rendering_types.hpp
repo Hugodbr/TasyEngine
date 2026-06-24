@@ -5,21 +5,20 @@
 #include <tasy_registrable.hpp>
 #include <Ogre.h>
 
-
 /**
  * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- * IMPORTANTE: es muy posible que no necesites nada de esto, tasy_rendering_backend_ogre.hpp hace uso de estos tipos y los devuelve cuando sea necesario.
- * Ver tasy_rendering_backend_ogre.hpp para ver las funciones que necesitareis desde fuera.
+ * IMPORTANT: is very possible you won't need this. tasy_rendering_backend_ogre.hpp uses these types and returns them when necessary.
+ * For more information, look at tasy_rendering_backend_ogre.hpp to see the functions that the user will need,
  * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  */
 
 namespace tasy{
     /**
-     * Permite guardar la escena dentro del identificador, de forma que reservamos 6 bits para ello.
-     * Esto nos permite tener un máximo de 2^6 = 64 escenas
-     * Para saber la escena tasy_rendering_backend_ogre tiene la función find_node_scene(node_id)
+     * Allows to give the scene a certain id. 
+     * We can have a maximum of 2^6 = 64 scenes
+     * To know which scene are we in we use tasy_rendering_backend_ogre:find_node_scene(node_id)
      */
     template <typename I>
     struct scene_id_trait : public identifier_traits_push_meta_t<identifier_traits<I>, 6ull> {
@@ -33,10 +32,9 @@ namespace tasy{
     };
 
     /**
-     * Todos estos son identificadores. Realmente son un número de tipo size_t (unsigned long long int)
-     * Lo único que tienen especial es que guardan en algunos de sus bits información acerca de la escena a la que pertenecen o si son validos
-     * realmente no hace falta comprender nada de esto, pues se tratan como un identificador opaco de cara a los juegos y a las capas externas del motor.
-     * Ver tasy_rendering_backend_ogre para las funciones que los tratan y será más probable que useis.
+     * These are ids. A number of type size_t (unsigned long long int)
+     * They save information about the scene and if they are valids or not. 
+     * See tasy_rendering_backend_ogre to check the functions that use them
      */ 
 
 	using rendering_scene_object_identifier = identifier<std::size_t, identifier_traits, validity_traits, scene_id_trait, registrable_traits>;
@@ -45,8 +43,4 @@ namespace tasy{
 
     using scene = scene_id_t;
 
-    /**
-     * TODO: habría que remplazar este vector 3 por el propio del motor. En tasy_utility/src/hamilton/tasy_vec.hpp
-     */
-    //typedef Ogre::Vector3 vec3;
 }

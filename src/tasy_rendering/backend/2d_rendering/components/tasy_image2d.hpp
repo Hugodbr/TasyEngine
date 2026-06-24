@@ -4,7 +4,6 @@
 #include <hamilton/tasy_vec.hpp>
 #include <tasy_inplace_string.hpp>
 
-// BUG: should not do this
 #include "../../tasy_rendering_types.hpp"
 
 namespace tasy {

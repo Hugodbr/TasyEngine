@@ -4,7 +4,6 @@
 #include "../tasy_rendering_types.hpp"
 
 namespace tasy{
-    // FIXME: Define camera_id_t here, instead of grabbing the definition from the parent directory
     using camera_id_t = rendering_scene_object_identifier;
     struct camera {
         /**
@@ -32,6 +31,7 @@ namespace tasy{
         cam.fov = 90;
         return cam;
     }
+
     inline constexpr camera_descriptor make_camera_descriptor_default() {
         camera_descriptor cam{};
         cam.far_plane_distance = 100000;

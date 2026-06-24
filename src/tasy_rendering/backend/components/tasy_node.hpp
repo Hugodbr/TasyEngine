@@ -5,7 +5,7 @@
 
 namespace tasy{
     using node_id_t = rendering_scene_object_identifier;
-    // FIXME: Define node_id_t here, instead of grabbing the definition from the parent directory
+
 struct node{
     /**
      * Stores the unique identifier of the tasy node the entity is associated with. 

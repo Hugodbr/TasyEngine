@@ -8,8 +8,8 @@
 #include <OgreOverlay.h>
 #include <OgreOverlayContainer.h>
 #include <OgreOverlayElement.h>
-#include <OgreTextAreaOverlayElement.h> // Si se usa texto
-#include <OgrePanelOverlayElement.h> // Si se usan paneles
+#include <OgreTextAreaOverlayElement.h> 
+#include <OgrePanelOverlayElement.h> 
 #include "OgreResourceGroupManager.h"
 #include <OgreRTShaderSystem.h>
 #include <OgreFontManager.h>
@@ -22,11 +22,8 @@
 #include <OgreMaterialManager.h>
 #include <tasy_path_utilities.hpp>
 #include "../utils/tasy_rendering_ogre_path_loading.hpp"
-// #include <format>
 
 namespace tasy {
-
-    //TasyUI::TasyUI(int screen_width, int screen_height) : screen_width(screen_width), screen_height(screen_height) {}
 
     void TasyUI::shutdown() {
         if (!overlay_manager) return;
@@ -42,49 +39,48 @@ namespace tasy {
     TasyUI::~TasyUI() {
         shutdown();
     }
+
     void TasyUI::set_screen_size(int x, int y){
         screen_width = x;
         screen_height = y;
     }
+
     bool TasyUI::is_panel_visible(const panel sus)
     {
         const auto s = sus.read_index();
-        debugbreak_fail_if(s >= panels.size(), "El panel escogido no existe");
+        debugbreak_fail_if(s >= panels.size(), "[TasyUI::is_panel_visible] The choosen panel doesn't exist");
         return active_panels.at(s);
     }
+
     panel TasyUI::get_image_panel(const image2d image)
     {
         return panel{ get_image_panel_idx(image)};
     }
+
     panel_underlying_type TasyUI::get_image_panel_idx(const image2d image)
     {
         return (panel_underlying_type)image.id.read_meta<scene_id_trait>();
     }
+
     panel TasyUI::get_text_panel(const uitext text)
     {
         return panel{ get_text_panel_idx(text) };
     }
+
     panel_underlying_type TasyUI::get_text_panel_idx(const uitext text)
     {
         return (panel_underlying_type)text.id.read_meta<scene_id_trait>();
     }
+
     void TasyUI::initUI() {
-        //if (!Ogre::OverlayManager::getSingletonPtr()) //{
-        //    Ogre::OverlayManager();
-        //}
         overlay_manager = &Ogre::OverlayManager::getSingleton();
-        //overlay = overlay_manager->create(UI_name);
-        //overlay->show();
     }
 
     image2d TasyUI::add_image(const panel sus, const std::string& texture_name, const float x, const float y, const float width, const float height, const bool visible, const bool center)
     {
         const auto image_scene = sus.read_index();
-        tasy::debugbreak_fail_if(image_scene >= panels.size(), "The scene the image was intended to be added is non existent");
+        tasy::debugbreak_fail_if(image_scene >= panels.size(), "[TasyUI::add_image] The image was intended to be added is non existent");
 
-        // Panel es contenedor visual que se añade después a un overlay
-        // createOverlayElement devuelve un OverlayElement*, y Ogre recomienda
-        // hacer un static_cast a PanelOverlayElement* para acceder a sus propiedades 2D
         auto unique_identifier = ui_elems_storage.insert_element(static_cast<Ogre::PanelOverlayElement*>
             (overlay_manager->createOverlayElement("Panel", "img" + std::to_string(image_scene) + "_" + std::to_string(ui_elems_storage.get_n_elems_in_scene(image_scene)))), image_scene);
         Ogre::PanelOverlayElement* panel = ui_elems_storage.get_elem(unique_identifier);
@@ -95,14 +91,14 @@ namespace tasy {
         image_struct.visible = visible;
         image_struct.name = texture_name;
 
-        // Configurar el panel
+        // Config the panel
         panel->setMetricsMode(Ogre::GMM_PIXELS);
         update_image_pos_n_scale(image_struct, vec2_f32{ x,y }, vec2_f32{width,height}, center);
 
-        // Asignar imagen al panel
+        // Assign image to panel
         change_image(image_struct, texture_name);
 
-        // Añadir panel al overlay
+        // Add panel to overlay
         panels[image_scene]->add2D(panel);
 
         panel->setVisible(visible);
@@ -141,8 +137,6 @@ namespace tasy {
         auto& fm = Ogre::FontManager::getSingleton();
         if (fm.resourceExists(font_path, only_path)) return;
 
-        std::cout << "Loading font: " + font_path << " from group " + only_path + "\n";
-
         auto font = fm.create(
             font_path,
             only_path
@@ -158,24 +152,13 @@ namespace tasy {
     tasy::uitext TasyUI::add_text(const panel pan, const tasy::uitext_descriptor& text, const float x, const float y, const float width, const float height, const bool center)
     {
         const auto image_scene = pan.read_index();
-        tasy::debugbreak_fail_if(image_scene >= panels.size(), "The scene the image was intended to be added is non existent");
+        tasy::debugbreak_fail_if(image_scene >= panels.size(), "[TasyUI::add_text] The text that was intended to be added is non existent");
 
-        auto* container = static_cast<Ogre::OverlayContainer*>(
-            overlay_manager->createOverlayElement(
-                "Panel",
-                "panel_containe_of_textr_" + std::to_string(image_scene) + "_" + std::to_string(text_ui_elems_storage.get_n_elems_in_scene(image_scene))
-            ));
+        auto* container = static_cast<Ogre::OverlayContainer*>(overlay_manager->createOverlayElement("Panel", "panel_containe_of_textr_" + std::to_string(image_scene) + "_" + std::to_string(text_ui_elems_storage.get_n_elems_in_scene(image_scene))));
         
-        // Panel es contenedor visual que se añade después a un overlay
-        // createOverlayElement devuelve un OverlayElement*, y Ogre recomienda
-        // hacer un static_cast a PanelOverlayElement* para acceder a sus propiedades 2D
-        auto unique_identifier = text_ui_elems_storage.insert_element(static_cast<Ogre::TextAreaOverlayElement*>(
-            overlay_manager->createOverlayElement(
-                "TextArea", 
-                "text" + std::to_string(image_scene) + "_" + std::to_string(text_ui_elems_storage.get_n_elems_in_scene(image_scene))
-            )),
-            image_scene
-        );
+        // Panel is the visual container added to an overlay
+        auto unique_identifier = text_ui_elems_storage.insert_element(static_cast<Ogre::TextAreaOverlayElement*>(overlay_manager->createOverlayElement("TextArea", "text" + std::to_string(image_scene) + "_" + std::to_string(text_ui_elems_storage.get_n_elems_in_scene(image_scene)))), image_scene);
+        
         Ogre::TextAreaOverlayElement* text_element = text_ui_elems_storage.get_elem(unique_identifier);
         
         container->addChild(text_element);
@@ -192,11 +175,12 @@ namespace tasy {
         };
 
         update_text_pos_n_scale(result, vec2_f32{ x,y }, vec2_f32{ width,height }, center);
-        // Añadir panel al overlay
+        // Add panel to overlay
         panels[image_scene]->add2D(container);
         text_element->setVisible(result.visible);
         return result;
     }
+
     void TasyUI::erase_text(uitext txt) {
         auto panel = text_ui_elems_storage.get_elem(txt.id);
         auto parent_pan = panel->getParent();
@@ -235,25 +219,26 @@ namespace tasy {
         Ogre::PanelOverlayElement* panel = ui_elems_storage.get_elem(img.id);
 
         add_path_to_ogre_resource_loading(new_texture_name);
-        crearMaterial(new_texture_name);
+        create_material(new_texture_name);
 		auto only_image_name = tasy::extract_file_name_from_file_path(new_texture_name);
-        auto grp = Ogre::ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME;// tasy::extract_folder_path_from_file_path(new_texture_name);
+        auto grp = Ogre::ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME;
         panel->setMaterialName(only_image_name, grp);
     }
+
     void TasyUI::change_image(image2d img)
     {
-
         change_image(img, tasy::make_string(img.name));
     }
-    void TasyUI::crearMaterial(const std::string &complete_path) {
+
+    void TasyUI::create_material(const std::string &complete_path) {
         Ogre::MaterialManager& matMgr = Ogre::MaterialManager::getSingleton();
         const std::string materialName = tasy::extract_file_name_from_file_path(complete_path);
         if (matMgr.resourceExists(materialName, Ogre::ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME)) {
-            return; // Comprobamos si existe el material
+            return; 
         }
 
         const std::string grp = tasy::extract_folder_path_from_file_path(complete_path);
-        // Creamos material
+        // Create material
         Ogre::MaterialPtr mat = matMgr.create(
             materialName, 
             grp
@@ -270,25 +255,10 @@ namespace tasy {
         
 
         if (!mat) {
-            tasy::debugbreak_fail_message("Material \"" + materialName + "\"creation failed");
+            tasy::debugbreak_fail_message("[TasyUI::create_material] Material \"" + materialName + "\"creation failed");
         }
         mat->load();
     }
-    /*
-    void TasyUI::clearUI() {
-        //if (overlay) overlay->clear();
-        //We reset the count
-        element_counter = 0;
-    }
-
-    void TasyUI::showUI() {
-        //if (overlay) overlay->show();
-    }
-
-    void TasyUI::hideUI() {
-        //if (overlay) overlay->hide();
-    }
-    */
 
     void TasyUI::show_all_panels()
     {
@@ -311,7 +281,7 @@ namespace tasy {
     void TasyUI::show_only_one_panel(const panel sus)
     {
         const auto s = sus.read_index();
-        debugbreak_fail_if(s >= panels.size(), "El panel escogido no existe");
+        debugbreak_fail_if(s >= panels.size(), "[TasyUI::show_only_one_panel] The choosen panel doesn't exist");
 
         for (int i = 0; i < s; ++i) {
             panels.at(i)->hide();
@@ -328,7 +298,7 @@ namespace tasy {
     void TasyUI::show_panel(const panel sus)
     {
         const auto panel = sus.read_index();
-        debugbreak_fail_if(panel >= panels.size(), "El panel escogido no existe");
+        debugbreak_fail_if(panel >= panels.size(), "[TasyUI::show_panel] The choosen panel doesn't exist");
         panels.at(panel)->show();
         active_panels.at(panel) = true;
     }
@@ -336,7 +306,7 @@ namespace tasy {
     void TasyUI::hide_panel(const panel sus)
     {
         const auto panel = sus.read_index();
-        debugbreak_fail_if(panel >= panels.size(), "El panel escogido no existe");
+        debugbreak_fail_if(panel >= panels.size(), "[TasyUI::hide_panel] The choosen panel doesn't exist");
         panels.at(panel)->hide();
         active_panels.at(panel) = false;
     }
@@ -344,7 +314,7 @@ namespace tasy {
     void TasyUI::set_panel_as_visible(const panel s, bool visible)
     {
         const auto panel = s.read_index();
-        debugbreak_fail_if(panel >= panels.size(), "El panel escogido no existe");
+        debugbreak_fail_if(panel >= panels.size(), "[TasyUI::set_panel_as_visible] The choosen panel doesn't exist");
         panels.at(panel)->setVisible(visible);
         active_panels.at(panel) = visible;
     }
@@ -376,17 +346,19 @@ namespace tasy {
 
         return panel_id;
     }
+
     void TasyUI::erase_panel(const panel panel)
     {
         const auto pan = panel.read_index();
-        tasy::debugbreak_fail_if(pan >= panels.size(), "Panel accessed does not exist");
-        tasy::debugbreak_fail_if(ui_elems_storage.get_n_elems_in_scene(pan)!=0, "Panel accessed contains elemes, they need to be erased first");
+        tasy::debugbreak_fail_if(pan >= panels.size(), "[TasyUI::erase_panel] The choosen panel doesn't exist");
+        tasy::debugbreak_fail_if(ui_elems_storage.get_n_elems_in_scene(pan)!=0, "[TasyUI::erase_panel] Panel accessed contains elemes, they need to be erased first");
 
         panel_allocator.deallocate(panel);
         overlay_manager->destroy(panels.at(pan));
         panels.at(pan) = nullptr;
         --z_order_current;
     }
+
     bool TasyUI::erase_panel_ok(const panel panel) {
         const auto pan = panel.read_index();
         if (pan >= panels.size()) {
@@ -394,7 +366,7 @@ namespace tasy {
         }
         tasy::debugbreak_fail_if(
             ui_elems_storage.get_n_elems_in_scene(pan)!=0,
-            "Panel accessed contains elemes ({}), they need to be erased first"
+            "[TasyUI::erase_panel] Panel accessed contains elemes ({}), they need to be erased first"
         );
 
         panel_allocator.deallocate(panel);

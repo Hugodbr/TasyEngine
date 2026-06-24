@@ -155,7 +155,7 @@ namespace tasy {
                 tasy::unimplemented_fail("Image loading is not yet implemented");
             }
             else if (resource_type == tasy::MATERIAL) {
-                //load_result = TasyUI::crearMaterial(resource_name);
+                //load_result = TasyUI::create_material(resource_name);
                 tasy::unimplemented_fail("Material loading is not yet implemented");
             }
             

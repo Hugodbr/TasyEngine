@@ -28,7 +28,6 @@
 
 #pragma once
 
-// #include <OgreBitesPrerequisites.h>
 #include <OgreRTShaderSystem.h>
 #include <OgreMaterialManager.h>
 

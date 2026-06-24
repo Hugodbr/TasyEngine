@@ -74,7 +74,6 @@ project(tasy_rendering_ogre)
         ${PROJECT_NAME}
         PRIVATE
             tasy_rendering_backend_ogre.cpp
-            tasy_scene_elem_storage.cpp
             tasy_rendering_physics_debug.cpp
 
             2d_rendering/tasy_ui.cpp

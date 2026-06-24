@@ -4,8 +4,8 @@
 #include <unordered_set>
 #include <vector>
 
-
 namespace tasy {
+
 	static Ogre::String ensure_color_material(uint32_t color) {
 		Ogre::String name = std::to_string(color);
 		if (!Ogre::MaterialManager::getSingleton().resourceExists(name, "tasy_engine_base_assets")) {

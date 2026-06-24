@@ -6,16 +6,14 @@
 namespace tasy{
     inline void add_path_to_ogre_resource_loading(const std::string& path){
         auto* rgm = Ogre::ResourceGroupManager::getSingletonPtr();
-        const auto& only_path = extract_folder_path_from_file_path(path);//// Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME;
+        const auto& only_path = extract_folder_path_from_file_path(path);
         const auto& group = only_path;
-        //std::cout << "Current Path is: " << tasy::get_current_path() << " adding " << only_path << " path to tasy rendering mesh and image loading registry" << '\n';
 
         if (!rgm->resourceGroupExists(group)) {
             rgm->createResourceGroup(group);
         }
 
         if (!rgm->resourceLocationExists(only_path, group)) {
-            std::cout << "Current Path is: " << tasy::get_current_path() << " adding " << only_path << " path to tasy rendering mesh and image loading registry" << '\n';
             rgm->addResourceLocation(only_path, "FileSystem", group);
         }
 
@@ -26,13 +24,13 @@ namespace tasy{
         }
     }
 
-
     inline std::string default_tasy_ogre_grp = "tasy_engine_base_assets";
+
     inline bool already_loaded_default_resources = false;
 
     inline void load_default_resources() {
         if (already_loaded_default_resources)
-            debugbreak_fail_message("this function is being called twice. That should never happen");
+            debugbreak_fail_message("[tasy_rendering_ogre_path_loading:load_default_resources] This function is being called twice. That should never happen");
 
         auto* rgm = Ogre::ResourceGroupManager::getSingletonPtr();
 		auto group = default_tasy_ogre_grp;

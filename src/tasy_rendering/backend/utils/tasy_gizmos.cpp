@@ -2,8 +2,7 @@
 #include <OgreMaterial.h>
 #include <tasy_error.hpp>
 namespace tasy {
-    void create_line
-    (Ogre::SceneManager* scene_manager, const vec3_f32& a, const vec3_f32& b, Ogre::SceneNode* node, Ogre::MaterialPtr mtrl_ptr)
+    void create_line(Ogre::SceneManager* scene_manager, const vec3_f32& a, const vec3_f32& b, Ogre::SceneNode* node, Ogre::MaterialPtr mtrl_ptr)
     {
         // Creates the line and its respective node.
         Ogre::ManualObject* line = scene_manager->createManualObject();
@@ -17,8 +16,7 @@ namespace tasy {
         node->attachObject(line);
     }
 
-    void create_line
-    (Ogre::SceneManager* sceneManager, const vec3_f32& a, const vec3_f32& b, Ogre::SceneNode* node, Ogre::String mtrl_name)
+    void create_line(Ogre::SceneManager* sceneManager, const vec3_f32& a, const vec3_f32& b, Ogre::SceneNode* node, Ogre::String mtrl_name)
     {
         // Creates the line and its respective node.
         Ogre::ManualObject* line = sceneManager->createManualObject();

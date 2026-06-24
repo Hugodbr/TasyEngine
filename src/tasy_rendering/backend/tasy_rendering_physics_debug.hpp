@@ -5,8 +5,10 @@
 #include <unordered_map>
 namespace tasy {
 	struct rendering_physics_debug {
+
 		void reset_gizmos(Ogre::SceneNode*);
 		void draw_gizmos(Ogre::SceneManager*, Ogre::SceneNode*, const physics_debug_data&);
+
 	private:
 		struct ColorBatch {
 			Ogre::ManualObject* mo;

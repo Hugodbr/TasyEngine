@@ -2,63 +2,27 @@
 
 namespace tasy {
 
-    /*
-    void ComponentRegistry::parse_lua_components(sol::table lua_components, tasy::entity ent) {
-
-        for (const auto& comp_name : ordered_components) {
-            sol::object comp_data = lua_components[comp_name];
-            if (!comp_data.valid() || comp_data == sol::nil) {
-                continue;
-            }
-            std::cout << "Parsing component " << comp_name << "\n";
-
-            auto it = parsers.find(comp_name);
-            if (it != parsers.end()) {
-                it->second(comp_data, ent);
-            }
-            else {
-                std::cout << "ATENCION: Componente '" << comp_name
-                    << "' no esta registrado en el C++ del motor.\n";
-            }
-        }
-
-        // Optional: detect unknown keys
-        for (auto& pair : lua_components) {
-            std::string comp_name = pair.first.as<std::string>();
-            if (std::find(ordered_components.begin(), ordered_components.end(), comp_name) == ordered_components.end()) {
-                std::cout << "ATENCION: Componente '" << comp_name
-                    << "' no esta en la lista de parseo ordenado.\n";
-            }
-        }
-    }
-    */
-
-
-    // Iteramos por todos los componentes que traiga la tabla para esa entidad
+    // Iterate on all the components on that table
     bool ComponentRegistry::parse_lua_components(sol::table lua_components, tasy::entity ent, int level) {
-        //lua_components.
+
         for (auto& pair : lua_components) {
-            // Obtenemos el nombre que el diseñador ha escrito en Lua (ej: "position")
+            // Obtain the name of the component
             std::string comp_name = pair.first.as<std::string>();
             sol::object comp_data = pair.second;
             for (int i = 0; i < level; ++i) {
                 std::cout << "    ";
             }
 
-            #ifdef _DEBUG
-            // std::cout << "comp_name: " + comp_name + "\n";
-            #endif
-
-            // Lo buscamos directamente en el mapa O(1)
+            // Search in the map
             auto it = parsers.find(comp_name);
 
             if (it != parsers.end()) {
-                // Encontrado! Ejecutamos su lambda
+                // If found, we use the lambda function
                 it->second(comp_data, ent);
             }
             else {
-                // Si el diseñador escribe un nombre mal en Lua, le avisamos
-                std::cout << "ATENCION: Componente '" + comp_name + "' no esta registrado en el C++ del motor.";
+                // Else, the name might be a mistake, so we tell the user
+                std::cout << "[ComponentRegistry::parse_lua_components] WARNING: Component '" + comp_name + "' is not registered in the engine.";
                 return false;
             }
         }

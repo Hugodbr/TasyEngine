@@ -1,4 +1,5 @@
 #include "tasy_rendering_frontend.hpp"
+
 #include <tasy_position.hpp>
 #include <tasy_orientation.hpp>
 #include <tasy_scale.hpp>
@@ -7,10 +8,145 @@
 #include <tasy_button.hpp>
 
 namespace tasy {
+
+    bool rendering_frontend::init(tasy::ecs& ecs) {
+        (void)ecs;
+        return backend.init_ogre();
+    }
+
+    void rendering_frontend::update(tasy::ecs& ecs, double delta_time) {
+        if (update_animations_n_particle_systems) {
+            update_animations(delta_time);
+            update_particle_generators(ecs);
+        }
+        update_cameras_data(ecs);
+        update_nodes_visibility(ecs);
+        update_render_objects_transforms(ecs);
+        update_image_pos_n_scale(ecs);
+        update_buttons_images(ecs);
+        update_text_pos_n_scale(ecs);
+
+        render_one_frame();
+    }
+
+    void rendering_frontend::cleanup(tasy::ecs& ecs) {
+        (void)ecs;
+        backend.end_ogre();
+    }
+
+    void rendering_frontend::pause_update() {
+        update_animations_n_particle_systems = false;
+    }
+
+    void rendering_frontend::resume_update() {
+        update_animations_n_particle_systems = true;
+    }
+
+    bool rendering_frontend::demands_close() {
+        return backend.is_close_requested();
+    }
+
+    HWND rendering_frontend::get_window() {
+        return backend.window_handler;
+    }
+
+    int rendering_frontend::get_window_width()
+    {
+        return window_width;
+    }
+
+    int rendering_frontend::get_window_height()
+    {
+        return window_height;
+    }
+
+    std::pair<int, int> rendering_frontend::get_window_size()
+    {
+        std::pair<int, int> size = backend.get_window_size();
+        return size;
+    }
+
+    panel rendering_frontend::get_image_panel(tasy::ecs& ecs, tasy::entity ent)
+    {
+        return get_image_panel(ecs.find<tasy::image2d>(ent));
+    }
+
+    panel rendering_frontend::get_image_panel(tasy::image2d node)
+    {
+        return panel(backend.find_node_scene(node.id));
+    }
+
+    auto rendering_frontend::create_component_node_visible(tasy::ecs &ecs, const tasy::entity ent) -> tasy::node & {
+        return ecs.emplace_component<tasy::node>(ent, tasy::node{backend.create_node(true), true});
+    }
+
+    auto rendering_frontend::create_component_node_invisible(tasy::ecs &ecs, const tasy::entity ent) -> tasy::node &{
+        return ecs.emplace_component<tasy::node>(ent, tasy::node{backend.create_node(false), false});
+    }
+
+    auto rendering_frontend::create_component_camera(tasy::ecs &ecs, const tasy::entity ent, const tasy::camera_descriptor &cam_desc, const tasy::node &node) -> tasy::camera & {
+        return ecs.emplace_component<tasy::camera>(ent, tasy::camera{
+            backend.create_camera(node.node_id, cam_desc.fov, cam_desc.near_plane_distance, cam_desc.far_plane_distance),
+            cam_desc.fov,
+            cam_desc.near_plane_distance,
+            cam_desc.far_plane_distance
+        });
+    }
+
+    auto rendering_frontend::create_component_light(tasy::ecs &ecs, const tasy::entity ent, const tasy::light_descriptor &light_desc, const tasy::node &node) -> tasy::light & {
+        return ecs.emplace_component<tasy::light>(ent, tasy::light{
+            backend.create_light(node.node_id, light_desc.light_type, light_desc.color, light_desc.range),
+            light_desc.color,
+            light_desc.range,
+            light_desc.light_type
+        });
+    }
+
+    auto rendering_frontend::create_component_rendering_entity(tasy::ecs &ecs, tasy::entity ent_id, const tasy::rendering_entity_descriptor &desc, const tasy::node &node) -> tasy::rendering_entity & {
+        return ecs.emplace_component<tasy::rendering_entity>(
+            ent_id,
+            backend.create_entity(node.node_id, tasy::make_string(desc.mesh_name))
+        );
+    }
+
+    auto rendering_frontend::create_component_world_image(tasy::ecs &ecs, tasy::entity ent_id, const tasy::world_image_descriptor &desc, const tasy::node &node) -> tasy::world_image & {
+        return ecs.emplace_component<tasy::world_image>(
+            ent_id,
+            backend.create_world_image(node.node_id, tasy::make_string(desc.image_name))
+        );
+    }
+
+    auto rendering_frontend::create_component_particle_generator(tasy::ecs &ecs, tasy::entity ent_id, const tasy::particle_generator_descriptor &desc, const tasy::node &node) -> tasy::particle_generator & {
+        return ecs.emplace_component<tasy::particle_generator>(
+            ent_id,
+            backend.create_particle_generator(node.node_id, desc)
+        );
+    }
+
+    auto rendering_frontend::create_component_image_visible(tasy::ecs& ecs, const tasy::entity entity, const panel scene, const tasy::image_descriptor& descriptor, const tasy::rect& rect) -> tasy::image2d& {
+        return ecs.emplace_component<tasy::image2d>(
+            entity,
+            backend.add_image(scene, tasy::make_string(descriptor.image_path), rect, true)
+        );
+    }
+
+    auto rendering_frontend::create_component_image_invisible(tasy::ecs& ecs, const tasy::entity entity, const panel scene, const tasy::image_descriptor& descriptor, const tasy::rect& rect) -> tasy::image2d& {
+        return ecs.emplace_component<tasy::image2d>(
+            entity,
+            backend.add_image(scene, tasy::make_string(descriptor.image_path), rect, false)
+        );
+    }
+
+    auto rendering_frontend::create_component_uitext(tasy::ecs& ecs, tasy::entity entity, const panel scene_id, const uitext_descriptor& text, const rect& rect) -> tasy::uitext&
+    {
+        auto text_result = backend.add_text(scene_id, text, rect);
+        return ecs.emplace_component<tasy::uitext>(entity, std::move(text_result));
+    }
+
     void rendering_frontend::erase_all_3D_components_from_entity(tasy::ecs& ecs, tasy::entity ent)
     {
         if (ecs.has_component<rendering_entity>(ent)) {
-            erase_rendering_entity(ecs,ent);
+            erase_rendering_entity(ecs, ent);
             ecs.erase<rendering_entity>(ent);
         }
         if (ecs.has_component<world_image>(ent)) {
@@ -30,10 +166,11 @@ namespace tasy {
             ecs.erase<particle_generator>(ent);
         }
         if (ecs.has_component<node>(ent)) {
-            erase_node(ecs,ent);
+            erase_node(ecs, ent);
             ecs.erase<node>(ent);
         }
     }
+
     void rendering_frontend::erase_all_2D_components_from_entity(tasy::ecs& ecs, tasy::entity ent)
     {
         if (ecs.has_component<uitext>(ent)) {
@@ -45,197 +182,18 @@ namespace tasy {
             ecs.erase<image2d>(ent);
         }
     }
+
     void rendering_frontend::erase_all_rendering_components_from_entity(tasy::ecs& ecs, tasy::entity ent)
     {
         erase_all_3D_components_from_entity(ecs, ent);
         erase_all_2D_components_from_entity(ecs, ent);
     }
-    bool rendering_frontend::init(tasy::ecs& ecs) {
-        (void)ecs;
-		return backend.init_ogre();
-    }
-    void rendering_frontend::update(tasy::ecs& ecs, double delta_time) {
-        if (update_animations_n_particle_systems) {
-            update_animations(delta_time);
-            update_particle_generators(ecs);
-        }
-		update_cameras_data(ecs);
-        update_nodes_visibility(ecs);
-        update_render_objects_transforms(ecs);
-        update_image_pos_n_scale(ecs);
-        update_buttons_images(ecs);
-        update_text_pos_n_scale(ecs);
-
-        render_one_frame();
-    }
-    void rendering_frontend::cleanup(tasy::ecs& ecs) {
-        (void)ecs;
-		backend.end_ogre();
-    }
-    bool rendering_frontend::demands_close() {
-        return backend.is_close_requested();
-	}
-
-    HWND rendering_frontend::get_window() {
-        return backend.window_handler;
-	}
-    void rendering_frontend::pause_update() {
-        update_animations_n_particle_systems = false;
-    }
-    void rendering_frontend::resume_update() {
-        update_animations_n_particle_systems = true;
-    }
-
-    panel rendering_frontend::get_image_panel(tasy::ecs& ecs, tasy::entity ent)
-    {
-        return get_image_panel(ecs.find<tasy::image2d>(ent));
-    }
-
-    panel rendering_frontend::get_image_panel(tasy::image2d node)
-    {
-        return panel(backend.find_node_scene(node.id));
-    }
-    void rendering_frontend::update_nodes_visibility(tasy::ecs& ecs)
-    {
-        auto position_view = ecs.iter_leading<const tasy::node&>();
-        for (auto [entity, node_id] : position_view) {
-            backend.set_entity_visibility(node_id.node_id, node_id.visible);
-            // std::cout << "entity: " << entity << " - updated\n";
-        }
-    }
-    void rendering_frontend::update_render_objects_transforms(tasy::ecs& ecs) {
-        // COPY POSITIONS
-        auto position_view = ecs.iter_leading<const tasy::node&, const tasy::position&>();
-        for (auto [entity, comp_node, comp_position] : position_view) {
-            backend.set_node_position(comp_position.pos, comp_node.node_id);
-            // std::cout << "entity: " << entity << " - updated\n";
-        }
-		//COPY ORIENTATIONS
-        auto orientation_view = ecs.iter_leading<const tasy::orientation&, const tasy::node&>();
-        for (auto [entity, comp_orientation, comp_node] : orientation_view) {
-            backend.set_node_orientation(comp_orientation.ori, comp_node.node_id);
-            // std::cout << "entity: " << entity << " - updated\n";
-        }
-        //COPY SCALES
-        auto scale_view = ecs.iter_leading<const tasy::scale&, const tasy::node&>();
-        for (auto [entity, comp_scale, comp_node] : scale_view) {
-            if (ecs.has_component<tasy::rendering_entity>(entity)) {
-				auto render_ent = ecs.find<tasy::rendering_entity>(entity);
-				backend.set_node_scale(comp_scale.scale, comp_node.node_id/*, render_ent.convert_to_normalized_cube_size_multiplier*/);
-				auto box = backend.get_bounding_box_size(render_ent.rendering_entity_id);
-                (void)box;
-                /*
-                std::cout << "AABB: " << box.x() << " " << box.y() << " " << box.z() <<
-                    " == SCALE: " << comp_scale.scale.x() << " " << comp_scale.scale.y() << " " << comp_scale.scale.z() << 
-                    " ? MULT: " << render_ent.convert_to_normalized_cube_size_multiplier.x() << " " << render_ent.convert_to_normalized_cube_size_multiplier.y() << " " << render_ent.convert_to_normalized_cube_size_multiplier.z()<<'\n';
-            */
-            }
-            else {
-                backend.set_node_scale(comp_scale.scale, comp_node.node_id);
-            }// std::cout << "entity: " << entity << " - updated\n";
-        }
-    }
-
-    void rendering_frontend::update_image_pos_n_scale(tasy::ecs& ecs)
-    {
-        //COPY image_data
-        auto image_view = ecs.iter_leading<const tasy::image2d&>();
-        for (auto [entity, comp_image2d] : image_view) {
-            //backend.set_node_scale(comp_scale.scale, comp_node.node_id);
-            // std::cout << "entity: " << entity << " - updated\n";
-            backend.set_image_visibility_as(comp_image2d, comp_image2d.visible);
-        }
-        auto rect_view = ecs.iter_leading<const tasy::image2d&, const tasy::rect&>();
-        for (auto [entity, image2d, rect] : rect_view) {
-            backend.update_image_pos(image2d, rect);
-        }
-    }
-
-    void rendering_frontend::update_text_pos_n_scale(tasy::ecs& ecs)
-    {
-        auto rect_view = ecs.iter_leading<tasy::uitext&, const tasy::rect&>();
-        for (auto [entity, text, rect] : rect_view) {
-            backend.update_text_pos(text, rect);
-        }
-    }
-
-    void rendering_frontend::update_buttons_images(tasy::ecs& ecs)
-    {
-        auto button_view = ecs.iter_leading<const tasy::button&, tasy::image2d&>();
-        for (auto [entity, button, image] : button_view) {
-            if (is_button_pressed(button)) {
-                image.name = button.pressed_texture;
-			}
-            else if (is_button_hovered(button)) {
-                image.name = button.hover_texture;
-            }
-            else {
-				image.name = button.idle_texture;
-            }
-        }
-
-        auto only_image_view = ecs.iter_leading<const tasy::image2d&>();
-        for (auto [entity, image] : only_image_view) {
-            backend.tasy_ui.change_image(image);
-        }
-    }
-
-
-    auto rendering_frontend::create_component_node_visible(tasy::ecs &ecs, const tasy::entity ent) -> tasy::node & {
-        return ecs.emplace_component<tasy::node>(ent, tasy::node{backend.create_node(true), true});
-    }
-    auto rendering_frontend::create_component_node_invisible(tasy::ecs &ecs, const tasy::entity ent) -> tasy::node &{
-        return ecs.emplace_component<tasy::node>(ent, tasy::node{backend.create_node(false), false});
-    }
-
-    auto rendering_frontend::create_component_camera(tasy::ecs &ecs, const tasy::entity ent, const tasy::camera_descriptor &cam_desc, const tasy::node &node) -> tasy::camera & {
-        return ecs.emplace_component<tasy::camera>(ent, tasy::camera{
-            backend.create_camera(node.node_id, cam_desc.fov, cam_desc.near_plane_distance, cam_desc.far_plane_distance),
-            cam_desc.fov,
-            cam_desc.near_plane_distance,
-            cam_desc.far_plane_distance
-        });
-    }
-    auto rendering_frontend::create_component_light(
-        tasy::ecs &ecs, const tasy::entity ent, const tasy::light_descriptor &light_desc, const tasy::node &node
-    ) -> tasy::light & {
-        return ecs.emplace_component<tasy::light>(ent, tasy::light{
-            backend.create_light(node.node_id, light_desc.light_type, light_desc.color, light_desc.range),
-            light_desc.color,
-            light_desc.range,
-            light_desc.light_type
-        });
-    }
-    auto rendering_frontend::create_component_rendering_entity(
-        tasy::ecs &ecs, tasy::entity ent_id, const tasy::rendering_entity_descriptor &desc, const tasy::node &node
-    ) -> tasy::rendering_entity & {
-        return ecs.emplace_component<tasy::rendering_entity>(
-            ent_id,
-            backend.create_entity(node.node_id, tasy::make_string(desc.mesh_name))
-        );
-    }
-    auto rendering_frontend::create_component_world_image(
-        tasy::ecs &ecs, tasy::entity ent_id, const tasy::world_image_descriptor &desc, const tasy::node &node
-    ) -> tasy::world_image & {
-        return ecs.emplace_component<tasy::world_image>(
-            ent_id,
-            backend.create_world_image(node.node_id, tasy::make_string(desc.image_name))
-        );
-    }
-    auto rendering_frontend::create_component_particle_generator(
-        tasy::ecs &ecs, tasy::entity ent_id, const tasy::particle_generator_descriptor &desc, const tasy::node &node
-    ) -> tasy::particle_generator & {
-        return ecs.emplace_component<tasy::particle_generator>(
-            ent_id,
-            backend.create_particle_generator(node.node_id, desc)
-        );
-    }
-
+    
     void rendering_frontend::erase_node(tasy::ecs& ecs, tasy::entity ent)
     {
-        tasy::debugbreak_fail_if(ecs.has_component<tasy::camera>(ent), "THIS ENTITY HAD A CAMERA. A CAMERA CANNOT EXIST WITHOUT A NODE COMPONENT");
-        tasy::debugbreak_fail_if(ecs.has_component<tasy::light>(ent), "THIS ENTITY HAD A LIGHT. A LIGHT CANNOT EXIST WITHOUT A NODE COMPONENT");
-		tasy::debugbreak_fail_if(ecs.has_component<tasy::rendering_entity>(ent), "THIS ENTITY HAD A RENDERING ENTITY. A RENDERING ENTITY CANNOT EXIST WITHOUT A NODE COMPONENT");
+        tasy::debugbreak_fail_if(ecs.has_component<tasy::camera>(ent), "[rendering_frontend::erase_node] This entity had a camera. A CAMERA CANNOT EXIST WITHOUT A NODE COMPONENT");
+        tasy::debugbreak_fail_if(ecs.has_component<tasy::light>(ent), "[rendering_frontend::erase_node] This entity had a light. A LIGHT CANNOT EXIST WITHOUT A NODE COMPONENT");
+		tasy::debugbreak_fail_if(ecs.has_component<tasy::rendering_entity>(ent), "[rendering_frontend::erase_node] This entity had a rendering entity. A RENDERING ENTITY CANNOT EXIST WITHOUT A NODE COMPONENT");
         
         backend.destroy_node(ecs.find<tasy::node>(ent).node_id);
     }
@@ -263,23 +221,27 @@ namespace tasy {
             ecs.find<tasy::rendering_entity>(ent_id).rendering_entity_id
 		);
     }
+
     void rendering_frontend::erase_particle_generator(tasy::ecs& ecs, tasy::entity ent_id) {
         backend.destroy_particle_generator(
             ecs.find<tasy::node>(ent_id).node_id,
             ecs.find<tasy::particle_generator>(ent_id).particle_generator_id
         );
     }
+
     void rendering_frontend::erase_image(tasy::ecs& ecs, tasy::entity ent_id) {
         backend.tasy_ui.erase_image(
             ecs.find<tasy::image2d>(ent_id)
 		);
     }
+
     void rendering_frontend::erase_text(tasy::ecs& ecs, tasy::entity ent_id)
     {
         backend.tasy_ui.erase_text(
             ecs.find<tasy::uitext>(ent_id)
         );
     }
+
     void rendering_frontend::erase_world_image(tasy::ecs& ecs, tasy::entity ent_id) {
         backend.destroy_world_image(
             ecs.find<tasy::node>(ent_id).node_id,
@@ -287,9 +249,98 @@ namespace tasy {
         );
     }
 
-    void rendering_frontend::render_one_frame() {
-        backend.update();
-	}
+    void rendering_frontend::render_gizmos(const physics_debug_data& data)
+    {
+        backend.render_gizmos(data);
+    }
+
+    auto rendering_frontend::bounding_box_size(const tasy::rendering_entity& entity) const -> tasy::vec3_f32 {
+        return backend.get_bounding_box_size(entity.rendering_entity_id);
+    }
+
+    void rendering_frontend::set_as_main_camera(tasy::ecs& ecs, tasy::entity ent)
+    {
+        debugbreak_fail_if(!ecs.has_component<tasy::camera>(ent), "[rendering_frontend::set_as_main_camera] This entity doesn´t have a camera.");
+        backend.set_as_main_camera(ecs.find<tasy::camera>(ent).camera_id);
+    }
+
+    void rendering_frontend::update_nodes_visibility(tasy::ecs& ecs)
+    {
+        auto position_view = ecs.iter_leading<const tasy::node&>();
+        for (auto [entity, node_id] : position_view) {
+            backend.set_entity_visibility(node_id.node_id, node_id.visible);
+        }
+    }
+
+    void rendering_frontend::update_render_objects_transforms(tasy::ecs& ecs) {
+        // COPY POSITIONS
+        auto position_view = ecs.iter_leading<const tasy::node&, const tasy::position&>();
+        for (auto [entity, comp_node, comp_position] : position_view) {
+            backend.set_node_position(comp_position.pos, comp_node.node_id);
+        }
+
+        //COPY ORIENTATIONS
+        auto orientation_view = ecs.iter_leading<const tasy::orientation&, const tasy::node&>();
+        for (auto [entity, comp_orientation, comp_node] : orientation_view) {
+            backend.set_node_orientation(comp_orientation.ori, comp_node.node_id);
+        }
+
+        //COPY SCALES
+        auto scale_view = ecs.iter_leading<const tasy::scale&, const tasy::node&>();
+        for (auto [entity, comp_scale, comp_node] : scale_view) {
+            if (ecs.has_component<tasy::rendering_entity>(entity)) {
+                auto render_ent = ecs.find<tasy::rendering_entity>(entity);
+                backend.set_node_scale(comp_scale.scale, comp_node.node_id);
+                auto box = backend.get_bounding_box_size(render_ent.rendering_entity_id);
+                (void)box;
+            }
+            else {
+                backend.set_node_scale(comp_scale.scale, comp_node.node_id);
+            }
+        }
+    }
+
+    void rendering_frontend::update_image_pos_n_scale(tasy::ecs& ecs)
+    {
+        //COPY image_data
+        auto image_view = ecs.iter_leading<const tasy::image2d&>();
+        for (auto [entity, comp_image2d] : image_view) {
+            backend.set_image_visibility_as(comp_image2d, comp_image2d.visible);
+        }
+        auto rect_view = ecs.iter_leading<const tasy::image2d&, const tasy::rect&>();
+        for (auto [entity, image2d, rect] : rect_view) {
+            backend.update_image_pos(image2d, rect);
+        }
+    }
+
+    void rendering_frontend::update_text_pos_n_scale(tasy::ecs& ecs)
+    {
+        auto rect_view = ecs.iter_leading<tasy::uitext&, const tasy::rect&>();
+        for (auto [entity, text, rect] : rect_view) {
+            backend.update_text_pos(text, rect);
+        }
+    }
+
+    void rendering_frontend::update_buttons_images(tasy::ecs& ecs)
+    {
+        auto button_view = ecs.iter_leading<const tasy::button&, tasy::image2d&>();
+        for (auto [entity, button, image] : button_view) {
+            if (is_button_pressed(button)) {
+                image.name = button.pressed_texture;
+            }
+            else if (is_button_hovered(button)) {
+                image.name = button.hover_texture;
+            }
+            else {
+                image.name = button.idle_texture;
+            }
+        }
+
+        auto only_image_view = ecs.iter_leading<const tasy::image2d&>();
+        for (auto [entity, image] : only_image_view) {
+            backend.tasy_ui.change_image(image);
+        }
+    }
 
     void rendering_frontend::update_particle_generators(tasy::ecs& ecs)
     {
@@ -316,58 +367,7 @@ namespace tasy {
         }
     }
 
-    std::pair<int,int> rendering_frontend::get_window_size()
-    {
-        std::pair<int,int> size = backend.get_window_size();
-        return size;
-    }
-    void rendering_frontend::render_gizmos(const physics_debug_data& data)
-    {
-        backend.render_gizmos(data);
-    }
-    int rendering_frontend::get_window_width()
-    {
-        return window_width;
-    }
-
-    int rendering_frontend::get_window_height()
-    {
-        return window_height;
-    }
-
-    auto rendering_frontend::bounding_box_size(const tasy::rendering_entity &entity) const -> tasy::vec3_f32 {
-        return backend.get_bounding_box_size(entity.rendering_entity_id);
-    }
-
-    void rendering_frontend::set_as_main_camera(tasy::ecs& ecs, tasy::entity ent)
-    {
-        debugbreak_fail_if(!ecs.has_component<tasy::camera>(ent), "Esta entidad no tiene una camara");
-		backend.set_as_main_camera(ecs.find<tasy::camera>(ent).camera_id);
-
-        
-    }
-
-    auto rendering_frontend::create_component_image_visible(
-        tasy::ecs &ecs, const tasy::entity entity, const panel scene, const tasy::image_descriptor &descriptor, const tasy::rect &rect
-    ) -> tasy::image2d & {
-        return ecs.emplace_component<tasy::image2d>(
-            entity,
-            backend.add_image(scene, tasy::make_string(descriptor.image_path), rect, true)
-        );
-    }
-    auto rendering_frontend::create_component_image_invisible(
-        tasy::ecs &ecs, const tasy::entity entity, const panel scene, const tasy::image_descriptor &descriptor, const tasy::rect &rect
-    ) -> tasy::image2d & {
-        return ecs.emplace_component<tasy::image2d>(
-            entity,
-            backend.add_image(scene, tasy::make_string(descriptor.image_path), rect, false)
-        );
-    }
-
-    auto rendering_frontend::create_component_uitext(
-        tasy::ecs &ecs, tasy::entity entity, const panel scene_id, const uitext_descriptor &text, const rect &rect) -> tasy::uitext &
-    {
-        auto text_result = backend.add_text(scene_id, text, rect);
-        return ecs.emplace_component<tasy::uitext>(entity, std::move(text_result));
+    void rendering_frontend::render_one_frame() {
+        backend.update();
     }
 }
