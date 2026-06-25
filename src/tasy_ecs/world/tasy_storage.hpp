@@ -11,8 +11,7 @@
 
 /**
  * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- * IMPORTANTE:
- * Ver tasy_world.hpp. Tiene una capa de abstracción sobre todo esto, es posible que no necesites acceder aquí
+ * NOTE: tasy_world has an additional abstraction layer -- please consult tasy_world.hpp.
  * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  */
 
