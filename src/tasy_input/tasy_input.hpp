@@ -23,7 +23,7 @@ using HWND = HWND__*;
 namespace tasy {
     struct input{
         enum Key : uint8_t {
-            Invalid = SDL_SCANCODE_UNKNOWN,
+            INVALID = SDL_SCANCODE_UNKNOWN,
         
             // Leters
             A = SDL_SCANCODE_A,
@@ -53,23 +53,23 @@ namespace tasy {
             Y = SDL_SCANCODE_Y,
             Z = SDL_SCANCODE_Z,
         
-            // Numbers
-            Num0 = SDL_SCANCODE_0,
-            Num1 = SDL_SCANCODE_1,
-            Num2 = SDL_SCANCODE_2,
-            Num3 = SDL_SCANCODE_3,
-            Num4 = SDL_SCANCODE_4,
-            Num5 = SDL_SCANCODE_5,
-            Num6 = SDL_SCANCODE_6,
-            Num7 = SDL_SCANCODE_7,
-            Num8 = SDL_SCANCODE_8,
-            Num9 = SDL_SCANCODE_9,
+            // NUMbers
+            NUM0 = SDL_SCANCODE_0,
+            NUM1 = SDL_SCANCODE_1,
+            NUM2 = SDL_SCANCODE_2,
+            NUM3 = SDL_SCANCODE_3,
+            NUM4 = SDL_SCANCODE_4,
+            NUM5 = SDL_SCANCODE_5,
+            NUM6 = SDL_SCANCODE_6,
+            NUM7 = SDL_SCANCODE_7,
+            NUM8 = SDL_SCANCODE_8,
+            NUM9 = SDL_SCANCODE_9,
         
             // Arrows
-            Up = SDL_SCANCODE_UP,
-            Down = SDL_SCANCODE_DOWN,
-            Left = SDL_SCANCODE_LEFT,
-            Right = SDL_SCANCODE_RIGHT,
+            UP = SDL_SCANCODE_UP,
+            DOWN = SDL_SCANCODE_DOWN,
+            LEFT = SDL_SCANCODE_LEFT,
+            RIGHT = SDL_SCANCODE_RIGHT,
         
             // Functions
             F1 = SDL_SCANCODE_F1,
@@ -86,25 +86,25 @@ namespace tasy {
             F12 = SDL_SCANCODE_F12,
         
             // Special
-            Esc = SDL_SCANCODE_ESCAPE,
-            Space = SDL_SCANCODE_SPACE,
-            Enter = SDL_SCANCODE_RETURN,
-            LControl = SDL_SCANCODE_LCTRL,
-            RControl = SDL_SCANCODE_RCTRL,
+            ESC = SDL_SCANCODE_ESCAPE,
+            SPACE = SDL_SCANCODE_SPACE,
+            ENTER = SDL_SCANCODE_RETURN,
+            LCONTROL = SDL_SCANCODE_LCTRL,
+            RCONTROL = SDL_SCANCODE_RCTRL,
         
             // Iteration and size
-            KeyEnd
+            KEYEND
         };
 
         enum mouse_button : uint8_t
         {
-            Mouse_L = 0, // Left click
-            Mouse_M = 1, // Middle (wheel)
-            Mouse_R = 2, // Right click
-            Mouse_X1 = 3, // Side button 1
-            Mouse_X2 = 4,  // Side button 2
+            MOUSE_L = 0, // Left click
+            MOUSE_M = 1, // Middle (wheel)
+            MOUSE_R = 2, // Right click
+            MOUSE_X1 = 3, // Side button 1
+            MOUSE_X2 = 4,  // Side button 2
             
-            mouse_button_end
+            MOUSE_BUTTON_END
         };
 
 		//ptrdiff_t is int64 in 64 bit systems and int32 in 32 bit systems, so it can hold any possible screen coordinate without overflow
@@ -215,17 +215,17 @@ namespace tasy {
         
         // NOTE: introduced `Key::KeyEnd` as the size of the bitset, and changed the underlying type of the enum to `uint8_t` to save memory, since SDL_Scancode values fit in 8 bits.
         // Before it was set to the magical number of 256, which we do not know if it fits all the keys defined in the enumeration.
-		std::bitset<Key::KeyEnd> current_frame{0};
-        std::bitset<Key::KeyEnd> previous_frame{0};
+		std::bitset<Key::KEYEND> current_frame{0};
+        std::bitset<Key::KEYEND> previous_frame{0};
 
 
-        // NOTE: `mouseButtons` and `mouseLastButtons` are now `std::bitset` with size `mouse_button::mouse_button_end`.
+        // NOTE: `mouse_buttons` and `mouse_last_buttons` are now `std::bitset` with size `mouse_button::MOUSE_BUTTON_END`.
         // Before it used full uint8_t range despite only holding binary values {0, 1}. A bit(set) suffices. 
-        std::bitset<mouse_button::mouse_button_end> mouseButtons{0};
-        std::bitset<mouse_button::mouse_button_end> mouseLastButtons{0};
+        std::bitset<mouse_button::MOUSE_BUTTON_END> mouse_buttons{0};
+        std::bitset<mouse_button::MOUSE_BUTTON_END> mouse_last_buttons{0};
         
-        screen_position mousePos = {0,0};
-        screen_position mouseLastPos = {0,0};
+        screen_position mouse_pos = {0,0};
+        screen_position mouse_last_pos = {0,0};
         bool input_requested_close = false;
         
         uint8_t map_mouse_button(uint8_t mouseButton) const;

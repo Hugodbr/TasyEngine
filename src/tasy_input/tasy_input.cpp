@@ -84,8 +84,8 @@ namespace tasy
     void input::update(void) {
         //Update previous frame with current one
         previous_frame = current_frame;
-        mouseLastButtons = mouseButtons;
-        mouseLastPos = mousePos;
+        mouse_last_buttons = mouse_buttons;
+        mouse_last_pos = mouse_pos;
 
         //Process input events
         SDL_Event event;
@@ -97,14 +97,14 @@ namespace tasy
             case SDL_EVENT_KEY_DOWN:
             {
                 Key key = map_keyboard(event.key.scancode);
-                if (key != Key::Invalid ) current_frame.set((uint16_t)key, true);
+                if (key != Key::INVALID ) current_frame.set((uint16_t)key, true);
                     
                 break;
             }
             case SDL_EVENT_KEY_UP:
             {
                 Key key = map_keyboard(event.key.scancode);
-                if (key != Key::Invalid ) current_frame.set((uint16_t)key, false);
+                if (key != Key::INVALID ) current_frame.set((uint16_t)key, false);
                     
                 break;
             }
@@ -112,14 +112,14 @@ namespace tasy
             case SDL_EVENT_MOUSE_BUTTON_DOWN:
             {
                 uint16_t button = map_mouse_button(event.button.button);
-                if (button < 5) mouseButtons.set(button);
+                if (button < 5) mouse_buttons.set(button);
                     
                 break;
             }
             case SDL_EVENT_MOUSE_BUTTON_UP:
             {
                 uint16_t button = map_mouse_button(event.button.button);
-                if (button < 5) mouseButtons.reset(button);
+                if (button < 5) mouse_buttons.reset(button);
                     
                 break;
             }
@@ -142,8 +142,8 @@ namespace tasy
         float x, y;
         SDL_GetMouseState(&x, &y);
 
-        mousePos.x() = static_cast<screen_position::scalar_type>(x);
-        mousePos.y() = static_cast<screen_position::scalar_type>(y);
+        mouse_pos.x() = static_cast<screen_position::scalar_type>(x);
+        mouse_pos.y() = static_cast<screen_position::scalar_type>(y);
 
     }
 
@@ -157,12 +157,12 @@ namespace tasy
         previous_frame.reset();
 
         // Reset mouse buttons
-        mouseButtons.reset();
-        mouseLastButtons.reset();
+        mouse_buttons.reset();
+        mouse_last_buttons.reset();
 
         // Reset mouse position
-        mousePos = { 0, 0 };
-        mouseLastPos = { 0, 0 };
+        mouse_pos = { 0, 0 };
+        mouse_last_pos = { 0, 0 };
 
         input_requested_close = false;
     }
@@ -186,33 +186,33 @@ namespace tasy
 
     bool input::get_mouse(mouse_button button) const
     {
-        return mouseButtons.test(static_cast<uint8_t>(button));
+        return mouse_buttons.test(static_cast<uint8_t>(button));
     }
 
     bool input::get_mouse_down(mouse_button button) const
     {
-        return mouseButtons.test(static_cast<uint8_t>(button)) && !mouseLastButtons.test(static_cast<uint8_t>(button));
+        return mouse_buttons.test(static_cast<uint8_t>(button)) && !mouse_last_buttons.test(static_cast<uint8_t>(button));
     }
 
     bool input::get_mouse_up(mouse_button button) const
     {
-        return !mouseButtons.test(static_cast<uint8_t>(button)) && mouseLastButtons.test(static_cast<uint8_t>(button));
+        return !mouse_buttons.test(static_cast<uint8_t>(button)) && mouse_last_buttons.test(static_cast<uint8_t>(button));
     }
 
     input::screen_position input::get_mouse_position(void) const
     {
-        return mousePos;
+        return mouse_pos;
     }
 
     input::screen_position input::get_mouse_delta(void) const
     {
-        return {mousePos.x() - mouseLastPos.x(), mousePos.y() - mouseLastPos.y()};
+        return {mouse_pos.x() - mouse_last_pos.x(), mouse_pos.y() - mouse_last_pos.y()};
     }
 
     void input::set_mouse_position(input::screen_position pos)
     {
         SDL_WarpMouseInWindow(window.get(), static_cast<float>(pos.x()), static_cast<float>(pos.y()));
-        mousePos = pos;
+        mouse_pos = pos;
     }
 
     void input::toggle_show_cursor(bool show)
@@ -280,9 +280,9 @@ namespace tasy
 
     static void update_button_inside(const input &in, button &b) {
         b.state = button::Hovered;
-        if (in.get_mouse(input::Mouse_L))
+        if (in.get_mouse(input::MOUSE_L))
             b.state |= button::Pressed;
-        if (in.get_mouse_down(input::Mouse_L))
+        if (in.get_mouse_down(input::MOUSE_L))
             b.state |= button::Clicked;
 
     }
