@@ -89,11 +89,11 @@ int main() {
         break;
 
     default:
-        tasy::debugbreak_unreachable("Unknown initialization error");
+        tasy::debugbreak_unreachable("Unknown initialization error.\n");
     }
 
     if (init_return) {
-        std::cerr << "Could not initialize ECStasy.";
+        std::cerr << "Could not initialize ECStasy.\n";
         return EXIT_FAILURE;
     }
 
