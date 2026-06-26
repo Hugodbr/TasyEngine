@@ -65,7 +65,7 @@ int main() {
         break;
 
     case tasy::FAILURE_LOAD_GAMEPLUGIN:
-        std::cerr << "A game plugin could not be loaded, 'game_plugin.dll' was not found.\n";
+        std::cerr << "A game plugin could not be loaded. 'game_plugin.dll' was not found.\n";
         break;
 
     case tasy::FAILURE_SEARCH_INIT_GAME:
