@@ -167,7 +167,6 @@ namespace tasy {
          */
         TASY_MODULE_API void free_resource(const resource id);
 
-
         /**
          * Retrieves a reference to a specific component attached to a specific unit, using their identifiers. Component type must be specified.
          * Will throw an exception if the component type or the entity do not exist or the component could not be found in the entity.
@@ -287,11 +286,14 @@ namespace tasy {
         */
         template <typename T>
         auto find_resource_ok(const resource resource_id) const -> std::optional<std::reference_wrapper<const T>>;
-
+        /**
+        * Checks whether a component type is attached to an entity, using their identifiers.
+        */
         TASY_MODULE_API bool has_component(const component, const entity) const;
-
+        /**
+        * Retrieves the number of unique component types that have been registered.
+        */
         TASY_MODULE_API size_t get_number_of_components() const;
-
         /**
          * Retrieves the updated identifier for an entity.
          * This should be called after registering or modifying an entity to update the identifier provided by allocate methods.

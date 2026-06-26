@@ -47,10 +47,10 @@ namespace tasy {
 		// Has submethods
 		void consume_commands(physics_world &physical_world);
 
-		// 
+		// Checks for modified physical materials and bridges the updated properties.
 		void resolve_dirty_materials(ecs& engine_ecs_system, physics_world& physical_world);
 
-		//
+		// Performs integration to update the physical properties of kinematic bodies.
 		void integrate_kinematic_bodies(ecs& engine_ecs_system);
 
 		// Clear all debug data
@@ -65,6 +65,7 @@ namespace tasy {
 		// Get physx debug data to be rendered by rendering system later
 		void fill_debug_buffer(physics_world &physical_world);
 
+		// Adds collision data components to entities that have collided with one another, for further access.
 		void add_collision_components_and_data(ecs& engine_ecs_system);
 
 		// After the simulation, entites that take part on it will have position, velocity, orientation, acceleration changed due to physical interations. This means that the entities components of those kinds are outdated and need to be written.
