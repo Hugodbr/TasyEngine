@@ -1,6 +1,5 @@
 #pragma once
 #include <tasy_audio.hpp>
-//#include <tasy_event_spatial.hpp>
 #include <tasy_input.hpp>
 
 #include <backend/tasy_physics_engine.hpp>
@@ -32,10 +31,6 @@ namespace tasy {
     
     // Different resource types that can be loaded with engine::load
     enum TASY_RESOURCE_TYPE {
-        //MESH, // Render3D
-        //IMAGE, // Render2D
-        //MATERIAL, // Render2D
-        //BUTTON, // Render2D
         SOUND, // Sound
         BANK, // Music
     };
@@ -60,11 +55,11 @@ namespace tasy {
 
     struct engine {
         /**
-         * 
+         * Initialize the engine
          */
         static TASY_ENGINE_INIT_ERROR init();
         /**
-        * 
+        * Free the engine
         */
         static bool release();
     private:
@@ -139,28 +134,10 @@ namespace tasy {
 
         /**
          * Loads a resource from the path given by resource_name. Returns whether the load was succesful
-        TODO: si vamos a usar el typename como cosa que distinga, el enum o sobra, o es para redundancia, y habría que checar si coincide en cada caso o lanzar excepción
-        Lo que parece un poco más coñazo. Por mi parte quitaría el enum
         */
         template <typename T>
         bool load(const T& component, TASY_RESOURCE_TYPE resource_type) {
             bool load_result = false;
-            /*
-            if (resource_type == tasy::MESH) {
-                //Todavia no hay componente mesh y no se si lo habra asi que lo dejamos asi por ahora
-                //load_result = loquesea.load_mesh(resource_name);
-                tasy::unimplemented_fail("Mesh loading is not yet implemented");
-            }
-            else if (resource_type == tasy::IMAGE) {
-                tasy::unimplemented_fail("Image loading is not yet implemented");
-            }
-            else if (resource_type == tasy::MATERIAL) {
-                //load_result = TasyUI::create_material(resource_name);
-                tasy::unimplemented_fail("Material loading is not yet implemented");
-            }
-            
-            else 
-            */
             if constexpr (std::is_same_v<T, tasy::speaker>) {
                 if (resource_type == SOUND) {   //No estoy segura de si este if es necesario
                     engine_audio.load_sound(component);
@@ -535,10 +512,7 @@ namespace tasy {
         TASY_API auto add_component_bundle_image_invisible(
             const tasy::entity entity, const tasy::panel &panel, const tasy::image_descriptor &image_desc, tasy::rect &&rect
         ) -> std::pair<tasy::image2d&, tasy::rect&>;
-        
-        // TASY_API auto add_component_button(
-        //     const tasy::entity entity, const tasy::panel &panel, const tasy::button &button, const tasy::image2d &image
-        // ) -> void;
+
         TASY_API auto add_component_bundle_button(
             const tasy::entity entity, const tasy::panel &panel, const tasy::button &button, const tasy::image_descriptor &image_desc, tasy::rect &&rect
         ) -> std::pair<tasy::image2d&, tasy::rect&>;
@@ -853,7 +827,6 @@ namespace tasy {
 
 #pragma region Lua
         TASY_API bool load_level_n_unload_prior_ok(const std::string& level);
-        //TASY_API void load_level(const std::string& level);
         TASY_API bool load_level_ok(const std::string& level);
         TASY_API void unload_level();
         TASY_API bool unload_level_ok();
@@ -1030,7 +1003,7 @@ namespace tasy {
 
 #pragma endregion
 
-    //RESOURCES
+    
 #pragma region Resources
 
     template<typename T>
