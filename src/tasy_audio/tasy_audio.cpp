@@ -58,6 +58,7 @@ namespace tasy {
 
     void audio::update(const tasy::ecs& ecs)
     {
+        //Update 3D audio
         for (auto [listener, comp1] : ecs.iter_leading<tasy::listener>()) {
             set_3d_listener_and_orientation(ecs, listener);
         }
@@ -115,7 +116,7 @@ namespace tasy {
     void audio::load_all_banks()
     {
         for (const auto& entry : std::filesystem::directory_iterator(root)) {
-            //If the field ends in '.bank'
+            //If the file ends in '.bank'
             if (entry.path().extension() == ".bank") {
 
                 const std::string path = entry.path().string();
@@ -138,7 +139,6 @@ namespace tasy {
                 }
             }
         }
-        //load_master_bank();
     }
 
     void audio::load_bank(const bank& bank)
@@ -333,7 +333,6 @@ namespace tasy {
             tasy::debugbreak_fail_message("Sound " + sound_name + " not found");
         }
 
-        sound_to_free->second->release();
         m_sounds.erase(sound_to_free);
     }
 
@@ -435,10 +434,6 @@ namespace tasy {
 
     void audio::unload_all_sounds()
     {
-        for (auto it = m_sounds.begin(), it_end = m_sounds.end(); it != it_end; it++) {
-            it->second->release();
-        }
-
         m_sounds.clear();
     }
 
@@ -456,7 +451,6 @@ namespace tasy {
 
         auto channel = m_channels.find(name.sound_name.data());
 
-        // SEE: <./tasy_audio.cpp:164>
         if (channel == m_channels.end()) tasy_unlikely{
             std::cerr << "Channel " + std::string(name.sound_name.data()) + " does not exist\n";
             return false;
@@ -494,7 +488,6 @@ namespace tasy {
     {
         auto channel = m_channels.find(channel_ID);
 
-        // SEE: <./tasy_audio.cpp:164>
         if (channel == m_channels.end()) {
             tasy::debugbreak_fail_message("Channel does not exist");
         }
@@ -630,7 +623,6 @@ namespace tasy {
             return FMOD_STUDIO_LOAD_BANK_UNENCRYPTED;
 
         default:
-            //unreachable();
             return FMOD_STUDIO_LOAD_BANK_NORMAL;
         }
     }
