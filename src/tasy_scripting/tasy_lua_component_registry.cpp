@@ -18,7 +18,9 @@ namespace tasy {
 
             if (it != parsers.end()) {
                 // If found, we use the lambda function
-                it->second(comp_data, ent);
+                if (!it->second(comp_data, ent)) {
+                    return false;
+                }
             }
             else {
                 // Else, the name might be a mistake, so we tell the user

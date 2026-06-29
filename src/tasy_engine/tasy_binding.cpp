@@ -40,6 +40,37 @@
 #include <functional>
 #include "tasy_bundle.hpp"
 
+
+// EXTENSION AND FILE CHECKER----------------------------------------------
+#include <filesystem>
+#include <string_view>
+#include <initializer_list>
+#include <algorithm>
+
+namespace fs = std::filesystem;
+
+bool fileExistsWithExtension(
+    const fs::path& path,
+    std::initializer_list<std::string_view> extensions)
+{
+    if (!fs::exists(path) || !fs::is_regular_file(path))
+        return false;
+
+    const auto ext = path.extension().string();
+
+    return std::find(extensions.begin(), extensions.end(), ext) != extensions.end();
+}
+bool fileExistsWithExtension(
+    const fs::path& path,
+    std::string_view extensions)
+{
+	return fileExistsWithExtension(path, { extensions });
+}
+//--------------------------------------------------------------------------
+
+template<class T>
+using bool_fn = std::function<bool(tasy::entity, T&&)>;
+
 namespace tasy {
     static void register_engine_types_vector(tasy::lua_user &binder) {
        binder.register_usertype<tasy::vec2_f32>("Vec2",
@@ -209,27 +240,40 @@ namespace tasy {
             "MakeEventBundleThreeDimensionalDefault", sol::factories(make_event_bundle_threedimensional_default)
         );
 
-
         tasy::register_scripting_type<rendering_entity_descriptor>(binder, "RenderingEntityDescriptor", "rendering_entity_descriptor",
-            [&engine](tasy::entity entity, rendering_entity_descriptor &&component) {
-                auto node = engine.find_component_ok<tasy::node>(entity);
-                if (node.has_value()) {
-                    engine.add_component_rendering_entity(entity, std::forward<rendering_entity_descriptor>(component), node.value().get());
-                } else {
-                    engine.add_component_bundle_rendering_entity(entity, std::forward<rendering_entity_descriptor>(component));
-                }
+            bool_fn<rendering_entity_descriptor&&>{
+                [&engine](tasy::entity entity, rendering_entity_descriptor&& component) -> bool {
+                    if (!fileExistsWithExtension(make_string(component.mesh_name), ".mesh")) {
+                        return false;
+                    }
+                    auto node = engine.find_component_ok<tasy::node>(entity);
+                    if (node.has_value()) {
+                        engine.add_component_rendering_entity(entity, std::forward<rendering_entity_descriptor>(component), node.value().get());
+                    }
+                    else {
+                        engine.add_component_bundle_rendering_entity(entity, std::forward<rendering_entity_descriptor>(component));
+                    }
+                    return true;
+                } 
             },
             "MakeRenderingEntityDescriptor", sol::factories(make_rendering_entity_descriptor),
             "mesh_name", &rendering_entity_descriptor::mesh_name
         );
         tasy::register_scripting_type<rendering_entity_descriptor_aabb>(binder, "RenderingEntityDescriptorAABB", "rendering_entity_descriptor_aabb",
-            [&engine](tasy::entity entity, rendering_entity_descriptor_aabb &&component) {
-                auto node = engine.find_component_ok<tasy::node>(entity);
-                if (node.has_value()) {
-                    engine.add_component_rendering_entity_aabb(entity, std::forward<rendering_entity_descriptor>(component.descriptor), node.value().get());
-                    //engine.add_component_rendering_entity(entity, component.descriptor, node.value().get());
-                } else {
-                    engine.add_component_bundle_rendering_entity_aabb(entity,  std::forward<rendering_entity_descriptor>(component.descriptor));
+            bool_fn<rendering_entity_descriptor_aabb&&>{
+                [&engine](tasy::entity entity, rendering_entity_descriptor_aabb&& component) -> bool {
+                    if (!fileExistsWithExtension(make_string(component.descriptor.mesh_name), ".mesh")) {
+                        return false;
+                    }
+                    auto node = engine.find_component_ok<tasy::node>(entity);
+                    if (node.has_value()) {
+                        engine.add_component_rendering_entity_aabb(entity, std::forward<rendering_entity_descriptor>(component.descriptor), node.value().get());
+                        //engine.add_component_rendering_entity(entity, component.descriptor, node.value().get());
+                    }
+                    else {
+                        engine.add_component_bundle_rendering_entity_aabb(entity, std::forward<rendering_entity_descriptor>(component.descriptor));
+                    }
+                    return true;
                 }
             },
             "MakeRenderingEntityDescriptorAABB", sol::factories(make_rendering_entity_descriptor_aabb),
@@ -239,12 +283,16 @@ namespace tasy {
 
         tasy::register_scripting_type<world_image_descriptor>(binder, "WorldImageDescriptor", "world_image_descriptor",
             [&engine](tasy::entity entity, world_image_descriptor &&component) {
+                /*if (!fileExistsWithExtension(make_string(component.image_name), {".png",".jpg",".jpeg"})) {
+                    return false;
+                }*/
                 auto node = engine.find_component_ok<tasy::node>(entity);
                 if (node.has_value()) {
                     engine.add_component_world_image(entity, std::forward<world_image_descriptor>(component), node.value().get());
                 } else {
                     engine.add_component_bundle_world_image(entity, std::forward<world_image_descriptor>(component));
                 }
+                //return true;
             },
             "MakeWorldImageDescriptor", sol::factories(make_world_image_descriptor),
             "image_name", &world_image_descriptor::image_name

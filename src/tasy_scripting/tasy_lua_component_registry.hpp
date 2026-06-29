@@ -24,19 +24,39 @@ namespace tasy {
     public:
 
         // We use the name and the function to create the component
-        template<typename T, typename AddFunc>
-        void register_component_type(std::string lua_name, AddFunc&& add_func) {
+        template<typename T>
+        void register_component_type(std::string lua_name, std::function<void(tasy::entity, T&&)> add_func) {
 
-            static_assert(std::is_invocable_v<AddFunc&, tasy::entity, T&&>,
+            static_assert(std::is_invocable_v<std::function<void(tasy::entity, T&&)>&, tasy::entity, T&&>,
                 "[tasy_lua_component_registry:register_component_type] requires a callable with signature void(entity, T&&)");
 
             if (parsers.find(lua_name) != parsers.end()) return; 
 
-            parsers[std::move(lua_name)] = [functor = std::forward<AddFunc>(add_func)](const sol::object& lua_obj, tasy::entity ent) -> bool {
+            parsers[std::move(lua_name)] = [functor = std::forward<std::function<void(tasy::entity, T&&)>>(add_func)](const sol::object& lua_obj, tasy::entity ent) -> bool {
                 if (lua_obj.is<T>()) {
                     T component = lua_obj.as<T>();
                     // Use the function
                     std::invoke(functor, ent, std::move(component));
+                    return true;
+                }
+                return false;
+                };
+        }
+
+        // We use the name and the function to create the component
+        template<typename T>
+        void register_component_type(std::string lua_name, std::function<bool(tasy::entity, T&&)> add_func) {
+
+            static_assert(std::is_invocable_v<std::function<bool(tasy::entity, T&&)>&, tasy::entity, T&&>,
+                "[tasy_lua_component_registry:register_component_type] requires a callable with signature void(entity, T&&)");
+
+            if (parsers.find(lua_name) != parsers.end()) return;
+
+            parsers[std::move(lua_name)] = [functor = std::forward<std::function<bool(tasy::entity, T&&)>>(add_func)](const sol::object& lua_obj, tasy::entity ent) -> bool {
+                if (lua_obj.is<T>()) {
+                    T component = lua_obj.as<T>();
+                    // Use the function
+                    return std::invoke(functor, ent, std::move(component));
                 }
                 return false;
                 };
