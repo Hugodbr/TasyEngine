@@ -45,6 +45,10 @@ namespace tasy {
             ptr->stop(FMOD_STUDIO_STOP_IMMEDIATE);
         };
 
+        inline static constexpr auto fmod_studio_bank_deleter = [](FMOD::Studio::Bank* ptr) {
+            ptr->unload();
+        };
+
         std::unique_ptr<FMOD::System, decltype(fmod_system_deleter)> system{ nullptr, fmod_system_deleter };
         std::unique_ptr<FMOD::Studio::System, decltype(fmod_studio_system_deleter)> S_system{ nullptr, fmod_studio_system_deleter };
 
@@ -53,7 +57,7 @@ namespace tasy {
         using sound_map = std::unordered_map <std::string, std::unique_ptr<FMOD::Sound, decltype(fmod_sound_deleter)>>;
         using channel_map = std::unordered_map <std::string, std::unique_ptr<FMOD::Channel, decltype(fmod_channel_deleter)>>;
         using event_map = std::unordered_map <std::string, std::unique_ptr<FMOD::Studio::EventInstance, decltype(fmod_studio_event_deleter)>>;
-        using bank_map = std::unordered_map <std::string, std::unique_ptr<FMOD::Studio::Bank>>;
+        using bank_map = std::unordered_map <std::string, std::unique_ptr<FMOD::Studio::Bank, decltype(fmod_studio_bank_deleter)>>;
 
 
         sound_map m_sounds{};
