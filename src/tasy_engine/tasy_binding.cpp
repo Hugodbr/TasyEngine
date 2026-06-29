@@ -244,6 +244,8 @@ namespace tasy {
             bool_fn<rendering_entity_descriptor&&>{
                 [&engine](tasy::entity entity, rendering_entity_descriptor&& component) -> bool {
                     if (!fileExistsWithExtension(make_string(component.mesh_name), ".mesh")) {
+                        std::cout << "Mesh file does not exist: " << make_string(component.mesh_name) << '\n';
+                        std::cout << "Please ensure the mesh file is present in the correct directory, or that the name is correct.\n";
                         return false;
                     }
                     auto node = engine.find_component_ok<tasy::node>(entity);
@@ -263,6 +265,8 @@ namespace tasy {
             bool_fn<rendering_entity_descriptor_aabb&&>{
                 [&engine](tasy::entity entity, rendering_entity_descriptor_aabb&& component) -> bool {
                     if (!fileExistsWithExtension(make_string(component.descriptor.mesh_name), ".mesh")) {
+                        std::cout << "Mesh file does not exist: " << make_string(component.descriptor.mesh_name) << '\n';
+						std::cout << "Please ensure the mesh file is present in the correct directory, or that the name is correct.\n";
                         return false;
                     }
                     auto node = engine.find_component_ok<tasy::node>(entity);
