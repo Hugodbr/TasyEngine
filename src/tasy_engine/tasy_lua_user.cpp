@@ -231,6 +231,11 @@ bool tasy::lua_user::check_physics_invariants(const std::unordered_set<std::stri
             std::cout << "ERROR: entity has collider_auto_fit or sensor_auto_fit but is missing AABB\n";
             return false;
         }
+        // it should have a collider or a sensor also
+        if (!(has("collider_box") || has("collider_sphere") || has("collider_capsule") || has("sensor_box") || has("sensor_sphere") || has("sensor_capsule"))) {
+            std::cout << "ERROR: entity has collider_auto_fit or sensor_auto_fit but is missing a collider or a sensor\n";
+            return false;
+        }
     }
 
     // cant have different collider types or different sensor types
@@ -258,6 +263,13 @@ bool tasy::lua_user::check_physics_invariants(const std::unordered_set<std::stri
     }
     else if (has("sensor_capsule") && (has("sensor_box") || has("sensor_sphere"))) {
         std::cout << "ERROR: entity has more than one type of sensor\n";
+        return false;
+    }
+
+    // if have a sensor or a collider, must have a rigidbody
+    if ((has("collider_box") || has("collider_sphere") || has("collider_capsule") || has("sensor_box") || has("sensor_sphere") || has("sensor_capsule")) &&
+        !(has("rigidbody_dynamic") || has("rigidbody_kinematic") || has("rigidbody_static"))) {
+        std::cout << "ERROR: entity has a collider or sensor but is missing a RigidBody\n";
         return false;
     }
 
