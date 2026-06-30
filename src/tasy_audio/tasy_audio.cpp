@@ -451,8 +451,7 @@ namespace tasy {
 
         auto channel = m_channels.find(name.sound_name.data());
 
-        if (channel == m_channels.end()) tasy_unlikely{
-            std::cerr << "Channel " + std::string(name.sound_name.data()) + " does not exist\n";
+        if (channel == m_channels.end()) { // this channel has already been stopped
             return false;
         }
 
