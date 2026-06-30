@@ -43,6 +43,20 @@ namespace tasy {
         return { literal, n };
     }
 
+    constexpr std::string_view truncate_view(std::string_view view, std::size_t size) {
+        return view.substr(0, std::min(view.size(), size));
+    }
+
+    template <std::size_t N>
+    constexpr std::string_view truncate_literal(const char(&literal)[N], std::size_t size) {
+        static_assert(N >= 1u, "Literal must include null terminator");
+
+        constexpr std::size_t literal_size = N - 1u; // exclude '\0'
+        const std::size_t count = std::min(literal_size, size);
+
+        return std::string_view{ literal, count };
+    }
+
     template <std::size_t capacity, std::align_val_t alignment = std::align_val_t(alignof(char))>
     struct inplace_string {
         using char_type = char;
@@ -150,37 +164,73 @@ namespace tasy {
 // ===== out-of-line definitions =====
 
 namespace tasy {
+
+    //template <std::size_t capacity, std::align_val_t alignment>
+    //template <std::size_t N>
+    //inline constexpr inplace_string<capacity, alignment>::inplace_string(const char_type(&literal)[N]) : buffer{} {
+
+    //    static_assert(N >= 1u, "Literal string must have at least one character (the null terminator) for inplace_string");
+    //    std::string s = truncate(literal, capacity_v);
+    //    tasy::debugbreak_fail_unless(s.size() <= capacity_v, "String is too long for inplace_string");
+    //    buffer.extend_from_span(std::span<const char_type>{s.data(), s.size()});
+
+    //    //static_assert(N >= 1u, "Literal string must have at least one character (the null terminator) for inplace_string");
+    //    //static_assert(N <= capacity_v, "Literal string is too long for inplace_string");
+    //    //buffer.extend_from_span(std::span<const char_type>{literal, N - 1u});
+    //    //buffer.storage_mut().at_mut(N - 1u) = char_type{'\0'};
+    //}
+    //template <std::size_t capacity, std::align_val_t alignment>
+    //inline constexpr inplace_string<capacity, alignment>::inplace_string(std::string_view view) : buffer{} {
+    //    //if (view.size() <= capacity_v) {
+    //    //    std::string truncated = 
+    //    //}
+    //    //tasy::debugbreak_fail_unless(view.size() <= capacity_v, "String view is too long for inplace_string");
+    //    //buffer.extend_from_span(std::span<const char_type>{view.data(), view.size()});
+
+    //    std::string s = truncate(view, capacity_v);
+    //    tasy::debugbreak_fail_unless(s.size() <= capacity_v, "String is too long for inplace_string");
+    //    buffer.extend_from_span(std::span<const char_type>{s.data(), s.size()});
+    //}
+    //template <std::size_t capacity, std::align_val_t alignment>
+    //inline constexpr inplace_string<capacity, alignment>::inplace_string(const std::string& str) : buffer{} {
+    //    std::string s = truncate(str, capacity_v);
+    //    tasy::debugbreak_fail_unless(s.size() <= capacity_v, "String is too long for inplace_string");
+    //    buffer.extend_from_span(std::span<const char_type>{s.data(), s.size()});
+    //}
+
+
     template <std::size_t capacity, std::align_val_t alignment>
     template <std::size_t N>
-    inline constexpr inplace_string<capacity, alignment>::inplace_string(const char_type(&literal)[N]) : buffer{} {
+    inline constexpr inplace_string<capacity, alignment>::inplace_string(
+        const char_type(&literal)[N]
+    ) : buffer{} {
+        auto view = truncate_literal(literal, capacity_v);
 
-        static_assert(s.size() >= 1u, "Literal string must have at least one character (the null terminator) for inplace_string");
-        std::string s = truncate(literal, capacity_v);
-        tasy::debugbreak_fail_unless(str.size() <= capacity_v, "String is too long for inplace_string");
-        buffer.extend_from_span(std::span<const char_type>{s.data(), s.size()});
-
-        //static_assert(N >= 1u, "Literal string must have at least one character (the null terminator) for inplace_string");
-        //static_assert(N <= capacity_v, "Literal string is too long for inplace_string");
-        //buffer.extend_from_span(std::span<const char_type>{literal, N - 1u});
-        //buffer.storage_mut().at_mut(N - 1u) = char_type{'\0'};
+        buffer.extend_from_span(
+            std::span<const char_type>{view.data(), view.size()}
+        );
     }
-    template <std::size_t capacity, std::align_val_t alignment>
-    inline constexpr inplace_string<capacity, alignment>::inplace_string(std::string_view view) : buffer{} {
-        //if (view.size() <= capacity_v) {
-        //    std::string truncated = 
-        //}
-        //tasy::debugbreak_fail_unless(view.size() <= capacity_v, "String view is too long for inplace_string");
-        //buffer.extend_from_span(std::span<const char_type>{view.data(), view.size()});
 
-        std::string s = truncate(view, capacity_v);
-        tasy::debugbreak_fail_unless(str.size() <= capacity_v, "String is too long for inplace_string");
-        buffer.extend_from_span(std::span<const char_type>{s.data(), s.size()});
-    }
     template <std::size_t capacity, std::align_val_t alignment>
-    inline constexpr inplace_string<capacity, alignment>::inplace_string(const std::string& str) : buffer{} {
-        std::string s = truncate(str, capacity_v);
-        tasy::debugbreak_fail_unless(str.size() <= capacity_v, "String is too long for inplace_string");
-        buffer.extend_from_span(std::span<const char_type>{s.data(), s.size()});
+    inline constexpr inplace_string<capacity, alignment>::inplace_string(
+        std::string_view view
+    ) : buffer{} {
+        view = truncate_view(view, capacity_v);
+
+        buffer.extend_from_span(
+            std::span<const char_type>{view.data(), view.size()}
+        );
+    }
+
+    template <std::size_t capacity, std::align_val_t alignment>
+    inline constexpr inplace_string<capacity, alignment>::inplace_string(
+        const std::string& str
+    ) : inplace_string(std::string_view{ str }) {}
+
+    template <std::size_t capacity, std::align_val_t alignment>
+    inline constexpr typename inplace_string<capacity, alignment>::char_type&
+        inplace_string<capacity, alignment>::front_mut() noexcept {
+        return buffer.at_mut(0);
     }
 
     template <std::size_t capacity, std::align_val_t alignment>
@@ -279,31 +329,6 @@ namespace tasy {
         buffer.truncate(new_size);
     }
 
-    template <std::size_t capacity, std::align_val_t alignment>
-    template <std::size_t N>
-    inline constexpr void inplace_string<capacity, alignment>::append(const char_type(&literal)[N]) {
-        static_assert(N >= 1u, "[tasy_inplace_string] Literal string must have at least one character (the null terminator) for inplace_string.");
-        static_assert(N <= capacity_v, "[tasy_inplace_string] Literal string is too long to append to inplace_string.");
-        tasy::debugbreak_fail_unless(size() + N <= capacity(), "[tasy_inplace_string] Literal string is too long to append to inplace_string.");
-        buffer.extend_from_span(std::span<const char_type>{literal, N - 1u});
-        buffer.storage_mut().at_mut(size()) = char_type{ '\0' };
-    }
-    template <std::size_t capacity, std::align_val_t alignment>
-    inline constexpr void inplace_string<capacity, alignment>::append(std::string_view view) {
-        tasy::debugbreak_fail_unless(size() + view.size() <= capacity(), "[tasy_inplace_string] String view is too long to append to inplace_string.");
-        buffer.extend_from_span(std::span<const char_type>{view.data(), view.size()});
-    }
-    template <std::size_t capacity, std::align_val_t alignment>
-    inline constexpr void inplace_string<capacity, alignment>::append(const std::string& str) {
-        tasy::debugbreak_fail_unless(size() + str.size() <= capacity(), "[tasy_inplace_string] String is too long to append to inplace_string.");
-        buffer.extend_from_span(std::span<const char_type>{str.data(), str.size()});
-    }
-
-    template <std::size_t capacity, std::align_val_t alignment>
-    inline constexpr typename inplace_string<capacity, alignment>::char_type&
-        inplace_string<capacity, alignment>::front_mut() noexcept {
-        return buffer.at_mut(0);
-    }
     template <std::size_t capacity, std::align_val_t alignment>
     inline constexpr const typename inplace_string<capacity, alignment>::char_type&
         inplace_string<capacity, alignment>::front() const noexcept {
