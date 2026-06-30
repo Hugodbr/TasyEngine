@@ -2,13 +2,11 @@
 #include <tasy_error.hpp>
 #include <iostream>
 #include <filesystem>
-#include <tasy_error.hpp>
 #include <OgreNode.h>
 #include <tasy_path_utilities.hpp>
 #include "utils/tasy_rendering_ogre_path_loading.hpp"
 
 #include <string>
-#include <iostream>
 
 namespace tasy{
     rendering_backend_ogre::rendering_backend_ogre() : root{"plugins.cfg"} { }
@@ -363,6 +361,9 @@ namespace tasy{
 
     void rendering_backend_ogre::set_sky_dome(const std::string& png_path, float curvature, float tiling, float distance, bool draw_first)
     {
+        if (!std::filesystem::exists(png_path) || !std::filesystem::is_regular_file(png_path)) {
+            return;
+        }
 		load_material_for_sky_dome(png_path);
 
 		scene_storage.at(0)->setSkyDome(true, png_path, curvature, tiling, distance, draw_first);
