@@ -28,7 +28,7 @@ namespace tasy
 
     // Mapping for keyboard from SDL to tasy::Key
     input::Key input::map_keyboard(SDL_Scancode scancode) const {
-		if (scancode >= KEYEND) return Key::INVALID;
+		if (((int)scancode) >= ((int)KEYEND)) return Key::INVALID;
         return static_cast<Key>(scancode);
     }
 
