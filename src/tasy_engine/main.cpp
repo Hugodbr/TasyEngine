@@ -88,6 +88,10 @@ int main() {
         std::cerr << "init_game returned with error.\n";
         break;
 
+    case tasy::FAILURE_LUA_VALIDATION:
+        std::cerr << "One or more Lua assets failed component invariant validation. See log above.\n";
+        break;
+
     default:
         tasy::debugbreak_unreachable("Unknown initialization error.\n");
     }

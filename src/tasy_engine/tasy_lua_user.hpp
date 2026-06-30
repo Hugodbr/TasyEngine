@@ -4,6 +4,7 @@
 #include <tasy_lua_component_registry.hpp>
 #include <string_view>
 #include <stack>
+#include <unordered_set>
 
 namespace tasy {
 
@@ -65,6 +66,14 @@ namespace tasy {
 		tasy::ComponentRegistry &get_lua_component_registry() { return lua_component_registry; }
 
 		void destroy();
+
+		// Recursively reads every lua file under root_dir and checks declared component. Returns false if any file has an unregistered component name or a broken invariant
+		bool validate_lua_assets_ok(const std::string& root_dir);
+
+		private:
+
+		bool check_physics_invariants(const std::unordered_set<std::string>& component_names);
+		bool validate_components_table(const sol::table& components, const std::string& file_path);
 	};
 }
 

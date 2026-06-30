@@ -62,7 +62,10 @@ namespace tasy {
                 };
         }
 
-        bool parse_lua_components(sol::table lua_components, tasy::entity ent, int level = 0);
+        bool parse_lua_components(sol::table lua_components, tasy::entity ent, std::unordered_set<std::string>& parsed_names, int level = 0);
+
+        // True if a Lua component name has a registered parser (used to flag unknown/misspelled component keys).
+        bool is_registered(const std::string& lua_name) const { return parsers.find(lua_name) != parsers.end(); }
 
         void destroy();
     };

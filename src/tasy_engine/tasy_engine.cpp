@@ -106,6 +106,9 @@ engine* engine::_singleton = nullptr;
         if (!init_game(this))
             return FAILURE_LOAD_INIT_GAME;
 
+        // Every component (engine + game plugin) is registered by now
+        if (!engine_lua.validate_lua_assets_ok("assets"))
+            return FAILURE_LUA_VALIDATION;
 
         last_frame_time_stamp = std::chrono::steady_clock::now();
         return NONE;
@@ -904,6 +907,11 @@ engine* engine::_singleton = nullptr;
         } else {
             return std::nullopt;
         }
+    }
+
+    TASY_API bool engine::validate_lua_assets_ok(const std::string& root_dir) {
+        if (!std::filesystem::exists(root_dir)) return false;
+        return engine_lua.validate_lua_assets_ok(root_dir);
     }
 
 #pragma endregion

@@ -3,15 +3,13 @@
 namespace tasy {
 
     // Iterate on all the components on that table
-    bool ComponentRegistry::parse_lua_components(sol::table lua_components, tasy::entity ent, int level) {
+    bool ComponentRegistry::parse_lua_components(sol::table lua_components, tasy::entity ent, std::unordered_set<std::string>& parsed_names, int level) {
 
+        (void)level;
         for (auto& pair : lua_components) {
             // Obtain the name of the component
             std::string comp_name = pair.first.as<std::string>();
             sol::object comp_data = pair.second;
-            for (int i = 0; i < level; ++i) {
-                std::cout << "    ";
-            }
 
             // Search in the map
             auto it = parsers.find(comp_name);
@@ -21,6 +19,7 @@ namespace tasy {
                 if (!it->second(comp_data, ent)) {
                     return false;
                 }
+                parsed_names.insert(std::move(comp_name));
             }
             else {
                 // Else, the name might be a mistake, so we tell the user

@@ -50,6 +50,7 @@ namespace tasy {
         FAILURE_SEARCH_END_GAME,
         FAILURE_SEARCH_FIXED_UPDATE_GAME,
         FAILURE_LOAD_INIT_GAME,
+        FAILURE_LUA_VALIDATION,
 
     };
 
@@ -833,6 +834,9 @@ namespace tasy {
         TASY_API void unload_all_levels();
         TASY_API tasy::entity instantiate(const std::string& path);
         TASY_API std::optional<tasy::entity> instantiate_ok(const std::string& path);
+
+        // Reads every .lua file under root_dir and checks declared component invariants
+        TASY_API bool validate_lua_assets_ok(const std::string& root_dir);
 
 #pragma endregion
 
